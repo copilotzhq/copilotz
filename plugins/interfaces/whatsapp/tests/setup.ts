@@ -57,7 +57,11 @@ export const echo: LlmAdapter = {
     if (text.includes("ask me")) {
       yield {
         type: "tool_call",
-        call: { id: "ask", name: "send_message", input: { to: "ana", text: "Which color?" } },
+        call: {
+          id: "ask",
+          name: "send_message",
+          input: { to: "ana", text: "Which color?", waitForReply: true },
+        },
       };
       return;
     }

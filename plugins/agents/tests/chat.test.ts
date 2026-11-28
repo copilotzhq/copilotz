@@ -421,13 +421,49 @@ each("a new thread starts from the message alone, and records where it came from
   await runtime.close();
 });
 
-each("a question to a person waits until they reply to it", async (make) => {
+each(
+  "word to a person in the chat doesn't pause the turn: it goes on, and answers",
+  async (make) => {
+    const { runtime, calls, send, history } = await start(make, {
+      lead: {
+        tools: ["send_message"],
+        script: ({ turn, last }) =>
+          turn === 0
+            ? { send: [{ to: "ana", text: "Started on the email." }] }
+            : turn === 1
+            ? "May I send it?"
+            : `Sent, since ana said: ${text(last)}`,
+      },
+    });
+    const { thread } = await send({ text: "Email the team", from: "ana" });
+    const said = await history(thread);
+    const word = said.find((m) => m.text === "Started on the email.")!;
+    const question = said.at(-1)!;
+    assertEquals([word.from, word.to, word.expectReply], ["lead", ["ana"], false]);
+    // The turn went on to its answer, without ana: the question is the answer.
+    assertEquals([question.text, question.to], ["May I send it?", ["ana"]]);
+    assertEquals(calls.length, 2);
+    assertEquals(
+      await runtime.query("message.questions", { person: "ana" }, {
+        actor: { kind: "person", id: "ana" },
+      }),
+      [],
+    );
+    // What she says starts the lead's next turn.
+    await send({ thread, text: "yes", from: "ana" });
+    const final = (await history(thread)).at(-1)!;
+    assertEquals([final.text, final.to], ["Sent, since ana said: ana: yes", ["ana"]]);
+    await runtime.close();
+  },
+);
+
+each("a question to a person here waits until they reply, when the agent asks to", async (make) => {
   const { runtime, calls, send, history } = await start(make, {
     lead: {
       tools: ["send_message"],
       script: ({ turn, last }) =>
         turn === 0
-          ? { send: [{ to: "ana", text: "May I send the email?" }] }
+          ? { send: [{ to: "ana", text: "May I send the email?", waitForReply: true }] }
           : `Sent, since ana said: ${text(last)}`,
     },
   });
@@ -439,6 +475,20 @@ each("a question to a person waits until they reply to it", async (make) => {
   const final = (await history(thread)).at(-1)!;
   assertEquals(final.text, "Sent, since ana said: ana: yes");
   assertEquals(final.to, ["ana"]);
+  await runtime.close();
+});
+
+each("word to nobody named goes to the one person in the chat", async (make) => {
+  const { runtime, send, history } = await start(make, {
+    lead: {
+      tools: ["send_message"],
+      script: ({ turn }) => turn === 0 ? { send: [{ text: "On it." }] } : "Done.",
+    },
+  });
+  const { thread } = await send({ text: "Go", from: "ana" });
+  const word = (await history(thread)).find((m) => m.text === "On it.")!;
+  assertEquals([word.to, word.expectReply], [["ana"], false]);
+  assertEquals((await history(thread)).at(-1)!.text, "Done.");
   await runtime.close();
 });
 

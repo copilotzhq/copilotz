@@ -11,7 +11,8 @@ import type { Message } from "../collections/message.ts";
 import type { Thread } from "../collections/thread.ts";
 import { peopleIn, SEND, type Team } from "../shared/agents.ts";
 import { ageStart } from "../shared/lineage.ts";
-import { sendTool } from "../shared/send.ts";
+import { sendTool, shownPeople } from "../shared/send.ts";
+import { namesIn } from "../../../access/spaces/contract.ts";
 import { toolsOf } from "../shared/tools.ts";
 import { trusted } from "./context.ts";
 import type { Agent, ContextEntry, Prompt, Told } from "../shared/types.ts";
@@ -104,11 +105,13 @@ export function prompt(thread: Thread, ctx: ViewContext): Prompt {
     };
   });
   if (agent?.tools?.includes(SEND)) {
+    const people = peopleIn(history, agents);
     tools.push(
       sendTool(
         (team?.here ?? []).filter((other) => other !== name && agents[other])
           .map((other) => [other, agents[other]]),
-        peopleIn(history, agents),
+        // By name, as they're addressed: an id says nothing to a model.
+        shownPeople(people, namesIn(ctx, people)),
       ),
     );
   }

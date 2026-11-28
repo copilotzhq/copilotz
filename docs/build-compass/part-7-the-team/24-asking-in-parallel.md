@@ -48,7 +48,7 @@ export const north: Agent = {
 ```
 
 Chat describes the tool to each agent with the others in the conversation's space, by their
-descriptions (that's what they're for), and says how it works: unless `expectReply` is false, the
+descriptions (that's what they're for), and says how it works: unless `waitForReply` is false, the
 agent's turn pauses once that step's tools have run, and resumes when every message it sent in that
 step has a reply. Send several in one step, and they go out together; the teammates take their turns
 in parallel. A message goes in the conversation itself by default (`in: "thread"`), where you see

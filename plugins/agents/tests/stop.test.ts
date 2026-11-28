@@ -19,7 +19,11 @@ const model: LlmAdapter = {
     if (connection.model === "asker") {
       yield {
         type: "tool_call",
-        call: { id: "q", name: "send_message", input: { to: "ana", text: "Which city?" } },
+        call: {
+          id: "q",
+          name: "send_message",
+          input: { to: "ana", text: "Which city?", in: "subthread" },
+        },
       };
       return;
     }

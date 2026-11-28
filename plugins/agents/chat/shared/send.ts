@@ -3,12 +3,19 @@ import { type Context, principalOf } from "../../../../runtime/mod.ts";
 import type { LlmTool } from "../../../models/contract.ts";
 import type { Message } from "../collections/message.ts";
 import type { Thread } from "../collections/thread.ts";
-import { beyond } from "../../../access/spaces/contract.ts";
+import { beyond, nameOf, namesFor } from "../../../access/spaces/contract.ts";
 import { agentsNamed, now, rosterOf, SEND, type Team } from "./agents.ts";
 import { chatOf, subthreadOf } from "./chat-of.ts";
 import { starts } from "./delivery.ts";
 import { previewOf, type Refused } from "./share.ts";
 import { type Agent, DELEGATED, settingsOf, type Turn } from "./types.ts";
+
+/**
+ * Whether a message waits for its reply, as the agent asked (`waitForReply`;
+ * `expectReply`, its old name, still works). Stored as `expectReply: false`.
+ */
+const waitOf = (input: Record<string, unknown>): boolean | undefined =>
+  (input.waitForReply ?? input.expectReply) as boolean | undefined;
 
 export type Send = {
   output: string;
@@ -98,7 +105,7 @@ async function handOver(
   const { called, from } = ends(as, t, where);
   return {
     output: `Sent to ${to} in a new chat in that space (${chat})${
-      input.expectReply === false ? "." : "; you'll have the reply before you continue."
+      waitOf(input) === false ? "." : "; you'll have the reply before you continue."
     }`,
     across: true,
     message: {
@@ -111,7 +118,7 @@ async function handOver(
       hops: t.hops + 1,
       via: { kind: DELEGATED, name: (await called(where)).slice(0, 120), path: from },
       back: { thread: t.thread, ...(where ? { in: where } : {}), from: await called(space) },
-      ...(input.expectReply === false ? { expectReply: false } : {}),
+      ...(waitOf(input) === false ? { expectReply: false } : {}),
       at,
     },
     thread: {
@@ -180,7 +187,7 @@ async function toChat(
   return {
     output: `Sent to ${to} in ${title} (/thread/${encodeURIComponent(thread)}${
       chat.in ? `?in=${encodeURIComponent(chat.in)}` : ""
-    })${input.expectReply === false ? "." : "; you'll have the reply before you continue."}`,
+    })${waitOf(input) === false ? "." : "; you'll have the reply before you continue."}`,
     across: true,
     chat: await chatOf(ctx.as().db, chat),
     message: {
@@ -193,7 +200,7 @@ async function toChat(
       hops: t.hops + 1,
       via: { kind: DELEGATED, name: (await called(where)).slice(0, 120), path: from },
       back: { thread: t.thread, ...(where ? { in: where } : {}), from: await called(chat.in) },
-      ...(input.expectReply === false ? { expectReply: false } : {}),
+      ...(waitOf(input) === false ? { expectReply: false } : {}),
       at: now(),
     },
   };
@@ -236,19 +243,26 @@ export const prepare = async (
   }
   if (space && !input.to) return { output: "Not sent: you're working in that space already." };
   const team = await here();
-  const to = String(input.to ?? "");
-  const agents = team.open && !team.agents[to]
-    ? { ...team.agents, ...await agentsNamed(ctx, [to]) }
+  const asked = String(input.to ?? "").trim();
+  const agents = team.open && asked && !team.agents[asked]
+    ? { ...team.agents, ...await agentsNamed(ctx, [asked]) }
     : team.agents;
   const text = String(input.text ?? "");
   const place = (input.in ?? "thread") as "thread" | "subthread" | "new_thread";
   const fail = (why: string) => ({ output: `Not sent: ${why}` });
   if (!text) return fail("the message is empty.");
-  if (to === t.agent) return fail("you can't message yourself.");
-  const people = agents[to] ? undefined : await known();
-  if (people && !people.has(to)) {
-    const names = [...Object.keys(agents).filter((n) => n !== t.agent), ...people];
-    return fail(`nobody called "${to}" here. You can message: ${names.join(", ")}.`);
+  if (asked === t.agent) return fail("you can't message yourself.");
+  // A person goes by their name or their id; left out, it's the one person in this chat.
+  let to = asked;
+  let called = asked;
+  if (!agents[asked]) {
+    const found = await whom(ctx, [...await known()], asked);
+    if ("why" in found) {
+      const names = [...Object.keys(agents).filter((n) => n !== t.agent), ...found.names];
+      return fail(`${found.why} You can message: ${names.join(", ")}.`);
+    }
+    to = found.id;
+    called = found.name;
   }
   if (agents[to] && !starts(ctx, t.hops + 1)) {
     return fail(
@@ -257,6 +271,12 @@ export const prepare = async (
   }
   const at = now();
   const inSpace = where ? { in: where } : {};
+  // A person in this chat answers here, when they're back: what they say starts the agent's next
+  // turn, with this chat before it.
+  const inChat = !agents[to] && place === "thread";
+  // Word to a person here goes on unless the agent asks to wait (waitForReply true): then it stops
+  // until they answer, as anywhere else. Elsewhere, it waits unless told not to.
+  const waiting = inChat ? waitOf(input) === true : waitOf(input) !== false;
   const base = {
     _id: id,
     ...inSpace,
@@ -264,14 +284,21 @@ export const prepare = async (
     to: [to],
     text,
     hops: t.hops + 1,
-    ...(input.expectReply === false ? { expectReply: false } : {}),
+    ...(waiting ? {} : { expectReply: false }),
     at,
   };
-  const waits = input.expectReply === false ? "." : "; you'll have the reply before you continue.";
+  const waits = waiting ? "; you'll have the reply before you continue." : ".";
+  if (inChat && !waiting) {
+    return {
+      output: `Sent to ${called}; your turn goes on. If you need their answer, ask in your ` +
+        "answer: what they say then starts your next turn.",
+      message: { ...base, thread: t.thread },
+    };
+  }
   if (place === "subthread") {
     const sub = subthreadOf(id);
     return {
-      output: `Sent to ${to} in a subthread${waits}`,
+      output: `Sent to ${called} in a subthread${waits}`,
       message: { ...base, thread: t.thread, subthread: sub },
       // A fork: whoever is messaged there sees this conversation up to the message.
       thread: {
@@ -287,7 +314,7 @@ export const prepare = async (
   if (place === "new_thread") {
     const fresh = `${id}:thread`;
     return {
-      output: `Sent to ${to} in a new thread${waits}`,
+      output: `Sent to ${called} in a new thread${waits}`,
       message: { ...base, thread: fresh },
       // Starts from the message alone, and records the step that started it.
       thread: {
@@ -300,8 +327,60 @@ export const prepare = async (
       },
     };
   }
-  return { output: `Sent to ${to}${waits}`, message: { ...base, thread: t.thread } };
+  return { output: `Sent to ${called}${waits}`, message: { ...base, thread: t.thread } };
 };
+
+/** A name or an id, the same however it's spaced or capitalized (and without a leading `@`). */
+const plain = (s: string) =>
+  s.normalize("NFKC").trim().replace(/^@/, "").replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * How people show to an agent: by name; by id when they have none, or when
+ * another here has the same one.
+ */
+export function shownPeople(ids: string[], names: Record<string, string>): string[] {
+  const named = ids.map((id) => {
+    const name = nameOf(id, names);
+    return name === "someone" ? id : name;
+  });
+  return named.map((name, i) =>
+    name !== ids[i] && named.filter((n) => plain(n) === plain(name)).length > 1
+      ? `${name} (${ids[i]})`
+      : name
+  );
+}
+
+/**
+ * The person a message is for, among the chat's (`people`, their ids): by id,
+ * by name, or `Name (id)` as they're listed; left out, the only person here.
+ */
+export async function whom(
+  ctx: Context,
+  people: string[],
+  asked: string,
+): Promise<{ id: string; name: string } | { why: string; names: string[] }> {
+  const names = people.length ? await namesFor(ctx, people).catch(() => ({})) : {};
+  const shown = shownPeople(people, names);
+  const at = (i: number) => ({ id: people[i], name: shown[i] });
+  if (!asked) {
+    return people.length === 1 ? at(0) : { why: "say who it's for (to).", names: shown };
+  }
+  const want = plain(asked);
+  const bare = (id: string) => plain(id).replace(/^person:/, "");
+  const byId = people.findIndex((id) => bare(id) === bare(asked));
+  if (byId >= 0) return at(byId);
+  const byName = people.flatMap((id, i) =>
+    plain(shown[i]) === want || plain(nameOf(id, names)) === want ? [i] : []
+  );
+  if (byName.length === 1) return at(byName[0]);
+  if (byName.length > 1) {
+    return {
+      why: `more than one person here is called "${asked}": say which, as listed.`,
+      names: shown,
+    };
+  }
+  return { why: `nobody called "${asked}" here.`, names: shown };
+}
 
 /** The `send_message` tool as an agent sees it: whom it can reach and how. */
 export function sendTool(others: [string, Agent][], people: string[]): LlmTool {
@@ -310,9 +389,13 @@ export function sendTool(others: [string, Agent][], people: string[]): LlmTool {
     name: SEND,
     description: [
       "Send a message to another agent or a person.",
-      "Unless expectReply is false, your turn pauses once this step's tools run, and resumes " +
-      "when every message you sent in it has a reply: send several in one step to work in " +
-      "parallel. Replies come back to you wherever they were written.",
+      "To a person in this chat, it's said at once and your turn goes on: for word while you " +
+      "work. To ask them something and stop until they answer, set waitForReply true (or ask " +
+      "in your answer, which ends your turn). To an agent, or elsewhere " +
+      "(a subthread, a new thread, another chat or space), unless waitForReply is false, your " +
+      "turn pauses once this step's tools run, and resumes when every message you sent in it " +
+      "has a reply: send several in one step to work in parallel. Replies come back to you " +
+      "wherever they were written.",
       "in: thread (here, for everyone), subthread (a side conversation hanging from your " +
       "message, where the recipient also sees this conversation so far), new_thread (a " +
       "separate conversation that starts from your message alone).",
@@ -331,12 +414,20 @@ export function sendTool(others: [string, Agent][], people: string[]): LlmTool {
     input: {
       type: "object",
       properties: {
-        to: { type: "string", description: "One agent or person, by name." },
+        to: {
+          type: "string",
+          description: "One agent or person, by name as listed (a person's id works too). " +
+            "Left out, the one person in this chat.",
+        },
         text: { type: "string" },
         in: { type: "string", enum: ["thread", "subthread", "new_thread"] },
         thread: { type: "string", description: "A chat that's there already, by its id." },
         space: { type: "string", description: "Another space's id, to hand work to its agents." },
-        expectReply: { type: "boolean", description: "False for a message that needs no answer." },
+        waitForReply: {
+          type: "boolean",
+          description: "Whether your turn stops until they answer. To a person in this chat, " +
+            "false unless you say true; to anyone else, true unless you say false.",
+        },
       },
       required: ["text"],
     },

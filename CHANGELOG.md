@@ -1,3 +1,23 @@
+## 1.0.0-rc.72 — 2026-11-28
+
+An agent's message to a person in its own chat no longer pauses its turn: it's word while the agent
+works, and the agent stops for their answer only when it says so. People are named by their names.
+
+**Changes:**
+
+- **`send_message` to a person in the same chat goes on.** It's said at once and the turn continues;
+  until now every message waited for a reply unless the agent remembered `expectReply: false`, so a
+  progress update could stop an agent until the person came back. To stop until they answer, the
+  agent sets `waitForReply: true` (or asks in its answer, which ends its turn, as before). To an
+  agent, or anywhere else (a subthread, a new thread, another chat or space), it still waits unless
+  told not to. Permission requests (approvals) are unchanged: they always wait.
+- **`waitForReply`** is the option's name now; `expectReply`, its old name, still works. The stored
+  message field stays `expectReply`.
+- **People by name.** The tool lists the people in the chat by their names (an id only for someone
+  without one, or beside a name two people share), and takes a person by name, in any spacing or
+  case, with or without `@`, or by id. Left out, `to` is the one person in the chat; with more than
+  one, the agent is told to say who it's for (until now: `nobody called ""`).
+
 ## 1.0.0-rc.71 — 2026-11-27
 
 Push notifications, in the library: a person turns them on per device, and is told when something
@@ -7,13 +27,13 @@ app. Off in every app until it's given a VAPID key pair.
 **New:**
 
 - **The `push` plugin** (`copilotz/plugins/interfaces`; `pushWeb` from
-  `copilotz/plugins/interfaces/web`). Each device's subscription is its person's alone, changed only through `push.subscribe` and
-  `push.unsubscribe`; its endpoint and keys are private. `push.send` `{ person, notice }`, for the
-  app's own code only, encrypts for each device (RFC 8291, `aes128gcm`) and signs with the app's key
-  (RFC 8292 VAPID), on WebCrypto alone (Deno, Node, Bun); a device its push service says is gone
-  (404, 410) is forgotten. Its settings, `resources.push`: `publicKey`, `privateKey` (make a pair
-  once with `vapidKeys()`, and keep it: a new pair breaks every subscription) and `contact`
-  (`mailto:` or `https://`). Without a pair, push is off.
+  `copilotz/plugins/interfaces/web`). Each device's subscription is its person's alone, changed only
+  through `push.subscribe` and `push.unsubscribe`; its endpoint and keys are private. `push.send`
+  `{ person, notice }`, for the app's own code only, encrypts for each device (RFC 8291,
+  `aes128gcm`) and signs with the app's key (RFC 8292 VAPID), on WebCrypto alone (Deno, Node, Bun);
+  a device its push service says is gone (404, 410) is forgotten. Its settings, `resources.push`:
+  `publicKey`, `privateKey` (make a pair once with `vapidKeys()`, and keep it: a new pair breaks
+  every subscription) and `contact` (`mailto:` or `https://`). Without a pair, push is off.
 - **When it notifies:** an `approval` a person answers ("<agent> asks for your yes", with what it
   would do), and a message whose `to` names them (an agent's reply in a chat they left, a person
   writing to them, a mention): the sender's name and its first words; a tap opens the chat, and one

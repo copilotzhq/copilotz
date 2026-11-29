@@ -25,6 +25,7 @@ import type { Mentioned } from "./composer.tsx";
 import { handDraft } from "./handed.ts";
 import { setNotesOpen, useNotesOpen } from "./lane.ts";
 import { names } from "./who.ts";
+import { RepliesLane, useReplies } from "./replies.tsx";
 import { say } from "./words.ts";
 
 /** The one lane on the page, for the buttons that open it to name. */
@@ -89,15 +90,36 @@ export function NotesSwitch({ who, count }: { who: string; count?: number }): Re
   );
 }
 
-/** The conversation, and beside it the notes' lane while it's open. */
+/**
+ * The conversation, and beside it the notes' lane while it's open; or, where
+ * threads fold under their messages (`aside`), the thread open, in its place.
+ */
 export function WithNotes(
-  { who, lane, children }: { who: string; lane?: Lane; children: ReactNode },
+  { who, lane, aside, children }: {
+    who: string;
+    lane?: Lane;
+    aside?: { conversation: string; in?: string; name: string };
+    children: ReactNode;
+  },
 ): ReactNode {
-  const open = useNotesOpen(who) && !!lane;
+  const notes = useNotesOpen(who) && !!lane;
+  const thread = useReplies(aside?.conversation ?? "");
+  const open = notes || (!!aside && !!thread);
   return (
     <div className="chat-split" data-notes={open ? "open" : undefined}>
       <div className="chat-main">{children}</div>
-      {open && lane ? <NotesLane who={who} lane={lane} /> : null}
+      {aside && thread
+        ? (
+          <RepliesLane
+            conversation={aside.conversation}
+            message={thread}
+            {...(aside.in ? { space: aside.in } : {})}
+            name={aside.name}
+          />
+        )
+        : notes && lane
+        ? <NotesLane who={who} lane={lane} />
+        : null}
     </div>
   );
 }

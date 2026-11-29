@@ -30,6 +30,7 @@ import {
   Chip,
   CopyButton,
   Icon,
+  IconButton,
   Markdown,
   Notice,
   Time,
@@ -45,6 +46,7 @@ import { Steps } from "./steps.tsx";
 import { toolView } from "./tool-view.ts";
 import { byAgent } from "./who.ts";
 import { say } from "./words.ts";
+import { openReplies, type Replies, RepliesButton, rootOf } from "./replies.tsx";
 import { nameOf, namesIn, picturesIn } from "../../../../access/spaces/contract.ts";
 
 /**
@@ -89,7 +91,25 @@ export const messageView = (m: Message, ctx: ViewContext<ReactNode>): ReactNode 
   // Words that may go on to the chat these notes are about, as the person's own.
   const sendTo = ctx.hints.sendTo as SendTo | undefined;
   const words = !m.toolCalls && !m.failed ? m.text?.trim() : undefined;
-  const copy = agent && words ? <CopyButton text={m.text!} label={say("copyReply")} /> : null;
+  // Where threads fold under their messages (channels'): this one's, and a way to start one.
+  const channel = typeof ctx.hints.thread === "string" ? ctx.hints.thread : undefined;
+  const folded = ctx.hints.folded === true && !!channel;
+  const replies = folded ? ctx.hints.replies as Replies | undefined : undefined;
+  const threaded = folded && ctx.hints.reply === true && !m.subthread
+    ? (
+      <IconButton
+        icon="branch"
+        size="sm"
+        label={say("replyInThread")}
+        className="msg-reply"
+        onClick={() => openReplies(channel!, m._id)}
+      />
+    )
+    : null;
+  const copied = agent && words ? <CopyButton text={m.text!} label={say("copyReply")} /> : null;
+  const copy = copied || threaded ? <>{copied}{threaded}</> : null;
+  // Said in a thread first, and here too: the way to that thread.
+  const from = folded && m.also && m.thread === channel ? rootOf(m.also) : undefined;
 
   const addressees = addressed
     ? (
@@ -204,7 +224,26 @@ export const messageView = (m: Message, ctx: ViewContext<ReactNode>): ReactNode 
             </div>
           )
           : null}
-        {m.subthread
+        {from
+          ? (
+            <button
+              type="button"
+              className="msg-note msg-also"
+              onClick={() => openReplies(channel!, from)}
+            >
+              <Icon name="branch" size={14} />
+              {say("repliedInThread")}
+            </button>
+          )
+          : null}
+        {replies || (folded && m.subthread)
+          ? (
+            <RepliesButton
+              replies={replies ?? { count: 0, who: [], writing: false }}
+              open={() => openReplies(channel!, m._id)}
+            />
+          )
+          : m.subthread
           ? (
             <p className="msg-note">
               <Icon name="branch" size={14} />

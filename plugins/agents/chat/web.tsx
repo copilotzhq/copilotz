@@ -78,6 +78,7 @@ import { liveView } from "./views/web/live.tsx";
 import { messageView } from "./views/web/message.tsx";
 import { movingView } from "./views/web/moving.tsx";
 import { notesView } from "./views/web/notes.tsx";
+import { repliesView } from "./views/web/replies.tsx";
 import { archivedView } from "./views/web/archived.tsx";
 import { chatsView, othersView } from "./views/web/chats.tsx";
 import { newThreadRailView, newThreadView } from "./views/web/new-thread.tsx";
@@ -104,6 +105,7 @@ export const chatWeb: Plugin = definePlugin({
     "chats.archived": archivedView,
     "chat.palette": chatPaletteView,
     "chat.notes": notesView,
+    "chat.replies": repliesView,
     "chat.moving": movingView,
   },
   resources: {

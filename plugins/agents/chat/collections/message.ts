@@ -24,6 +24,8 @@ const messageSchema = {
     expectReply: { type: "boolean" },
     /** The subthread that hangs from this message. */
     subthread: { type: "string" },
+    /** Said in a subthread first, this one ("Also send to the channel"): its copy here. */
+    also: { type: "string" },
     /** Agent messages since the last person's message. */
     hops: { type: "integer" },
     /** The turn that wrote it. */
@@ -169,9 +171,15 @@ export const message = defineCollection({
      */
     conversation: {
       allow: people,
-      run: async (messages, params: { thread: string; limit?: number }, ctx) => {
+      run: async (
+        messages,
+        params: { thread: string; limit?: number; folded?: boolean },
+        ctx,
+      ) => {
         const limit = params.limit ?? 40;
         const own = await lineage(ctx.db, params.thread, { limit });
+        // Folded (channels'): subthreads show under their message, opened apart.
+        if (params.folded) return own;
         const subthreads = own.flatMap((m) => m.subthread ? [m.subthread] : []);
         const inside = subthreads.length
           ? await messages.find({ thread: { $in: subthreads } }, { sort: { at: -1 }, limit })

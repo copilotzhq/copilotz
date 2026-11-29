@@ -442,6 +442,27 @@ a.msg-name:hover { text-decoration: underline; text-underline-offset: 3px;
 .notes-banner p { flex: 1; min-width: 0; margin: 0; color: var(--muted-foreground); font-size: 13.5px; line-height: 1.4; }
 .notes-banner b { color: var(--foreground); font-weight: 620; }
 .notes-banner-only::before { content: "·"; margin: 0 7px; }
+/* Threads under a message (channels'): "3 replies" under it, the thread in the lane, plainly (not notes' tint) */
+.msg-replies { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 30px; margin: 6px 0 0 -8px;
+  padding: 0 10px 0 8px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent;
+  color: var(--muted-foreground); font: inherit; font-size: 13px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.msg-replies b { color: var(--primary); font-weight: 620; white-space: nowrap; }
+.msg-replies span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-replies:hover, .msg-replies:focus-visible { border-color: var(--border); background: var(--card); }
+.msg-replies-live { color: var(--success-text); }
+.msg-mine .msg-replies { align-self: flex-end; margin: 6px -8px 0 0; }
+.msg-also { padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; cursor: pointer; }
+.msg-also:hover { color: var(--foreground); }
+.thread-lane { border-left-color: var(--border); background: var(--background); }
+.thread-lane .notes-head { border-bottom-color: var(--border); }
+.thread-lane .notes-head-text { padding-left: 2px; }
+.thread-back { display: none; }
+.thread-talk .msg-person .msg-bubble { background: var(--muted); outline: 0; }
+.thread-talk .chat-composer { background: linear-gradient(to bottom, transparent, var(--background) 18px); }
+.thread-also { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.thread-also input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }
+.thread-banner { border-bottom-color: var(--border); background: var(--card); }
+.thread-banner .notes-mark { background: var(--muted); color: var(--muted-foreground); }
 @container chat-split (max-width: 880px) {
   .notes-lane { position: absolute; z-index: 6; inset: 0 0 0 auto; width: min(100%, 420px); box-shadow: var(--shadow-lg); }
 }
@@ -511,6 +532,10 @@ a.msg-name:hover { text-decoration: underline; text-underline-offset: 3px;
   .notes-head p { color: var(--secondary-foreground); font-size: 13px; white-space: normal; }
   .notes-head .notes-mark { width: 26px; height: 26px; }
   .notes-close { display: none; }
+  .thread-back { display: inline-grid; }
+  .thread-close { display: none; }
+  .thread-lane .notes-head h2 { display: block; }
+  .thread-lane .notes-head p { display: none; }
   .notes-banner { align-items: flex-start; flex-wrap: wrap; padding: 8px 10px 8px 14px; }
   .notes-banner p { flex-basis: calc(100% - 40px); }
   .notes-banner .copilotz-button { margin-left: auto; }

@@ -33,6 +33,15 @@
  * or says where it goes and that its audio goes untranscribed (`transcribe:
  * false`).
  * People's messages go as ever.
+ *
+ * `under` (a message's id) writes in the thread hanging from that message
+ * (its subthread, `<message>:sub`, as an agent's `send_message` opens one),
+ * made by the first reply: a fork of the message's thread at it, in its
+ * space, with the agent who wrote it (else that thread's agents). The
+ * message then says it has one (`subthread`). With `also`, the reply is said
+ * in that thread too, to nobody (`to: []`, `also`: the subthread it came
+ * from), so everyone there reads it and no agent answers it there. A contact
+ * replies under nothing.
  */
 import { type Actor, type Context, defineAction, failure } from "../../../../runtime/mod.ts";
 import type { Transcript } from "../../../models/contract.ts";
@@ -50,7 +59,7 @@ import {
   rosterOf,
 } from "../shared/agents.ts";
 import { letIn } from "../shared/contact-send.ts";
-import { chatOf } from "../shared/chat-of.ts";
+import { chatOf, subthreadOf } from "../shared/chat-of.ts";
 import { delivery } from "../shared/delivery.ts";
 import { movedBy, revived, startedWith } from "../shared/summary.ts";
 import { settingsOf } from "../shared/types.ts";
@@ -136,6 +145,36 @@ async function awaited(
   return elsewhere ?? null;
 }
 
+/**
+ * The message a reply goes under (`under`): one its sender reads, said where
+ * people read it (no agent's private step, no reply held apart), and not a
+ * contact's to make. `thread`, if given too, is the one hanging from it.
+ */
+async function underOf(
+  ctx: Context,
+  input: { under?: string; thread?: string },
+  contact: boolean,
+): Promise<Message> {
+  if (contact) throw failure("invalid", "A contact replies in their chat.", { public: true });
+  const root = await ctx.db.collection<Message>("message").findOne({ _id: input.under! });
+  if (!root || root.private) {
+    throw failure("not_found", `No message "${input.under}" to reply under.`, { public: true });
+  }
+  if (input.thread && input.thread !== subthreadOf(root._id)) {
+    throw failure("invalid", `Replies under "${root._id}" go in "${subthreadOf(root._id)}".`, {
+      public: true,
+    });
+  }
+  return root;
+}
+
+/** Who answers in a thread hanging from `root`, made now: the agent who wrote it, else its thread's. */
+async function underWith(ctx: Context, root: Message): Promise<string[]> {
+  if (Object.keys(await agentsNamed(ctx, [root.from])).length) return [root.from];
+  const parent = await ctx.db.collection<Thread>("thread").findOne({ _id: root.thread });
+  return parent?.agents ?? [];
+}
+
 /** Who a message is from, pinned to whoever sends it: a person by id, a contact as `contact:<id>`. */
 const fromOf = (actor?: Actor) =>
   actor?.kind === "person"
@@ -205,6 +244,10 @@ export const sendAction = defineAction({
        * bursts): they answer once it's been quiet that long, everything at once.
        */
       quiet: { type: "integer", minimum: 0, maximum: 30_000 },
+      /** The message it replies under: it goes to the thread hanging from it, made if need be. */
+      under: { type: "string", minLength: 1 },
+      /** With `under`: said in that message's thread too, to nobody there. */
+      also: { type: "boolean" },
     },
     additionalProperties: false,
   },
@@ -254,13 +297,19 @@ export const sendAction = defineAction({
       })
       : {};
     const threads = ctx.db.collection<Thread>("thread");
-    const named = input.thread ?? allowed.thread;
+    // Under a message: the thread hanging from it, which the first reply makes.
+    const root = input.under ? await underOf(ctx, input, contact) : null;
+    const named = root ? subthreadOf(root._id) : input.thread ?? allowed.thread;
     const threadId = named ?? crypto.randomUUID();
     const existing = named ? await threads.findOne({ _id: threadId }) : null;
     const from = fromOf(ctx.actor) ?? input.from ?? "user";
-    const where = existing ? existing.in : input.in;
+    const where = existing ? existing.in : root ? root.in : input.in;
     const roster = await rosterOf(ctx, where);
-    const members = existing ? existing.agents ?? [] : roster.default;
+    const members = existing
+      ? existing.agents ?? []
+      : root
+      ? await underWith(ctx, root)
+      : roster.default;
     const mentioned = contact ? [] : await mentionsIn(ctx, said, threadId, roster, members);
     // What it answers: the message it names, one the sender reads in this conversation; naming
     // none, the question an agent waits on its sender for (not when sent for them: a routine's).
@@ -375,7 +424,8 @@ export const sendAction = defineAction({
       } else {
         await tx.db.collection("thread").insertOne({
           _id: threadId,
-          agents: joined,
+          agents: root ? members : joined,
+          ...(root ? { parent: { thread: root.thread, message: root._id }, fork: true } : {}),
           ...(where ? { in: where } : {}),
           ...(input.title && !contact ? { title: input.title } : {}),
           ...(input.renamable && !contact ? { renamable: true } : {}),
@@ -396,7 +446,31 @@ export const sendAction = defineAction({
       }
       await tx.db.collection("message").insertOne(sent);
       await deliver(tx);
+      // Said where it hangs from too, to nobody there: everyone reads it, no agent answers it.
+      if (root && input.also && said.trim()) {
+        const copy = {
+          _id: crypto.randomUUID(),
+          thread: root.thread,
+          from,
+          ...(where ? { in: where } : {}),
+          to: [],
+          text: said,
+          hops: 0,
+          also: threadId,
+          at: sent.at,
+        };
+        await tx.db.collection("thread").updateOne({ _id: root.thread }, movedBy(copy), NO_ANSWER);
+        await tx.db.collection("message").insertOne(copy);
+      }
     });
+    // The message it hangs from says it has a thread now (the system's word: it may be anyone's).
+    if (root && !root.subthread) {
+      await ctx.as().db.collection("message").updateOne(
+        { _id: root._id, subthread: { $exists: false } },
+        { $set: { subthread: threadId } },
+        NO_ANSWER,
+      );
+    }
     return { thread: threadId, message: sent._id };
   },
 });

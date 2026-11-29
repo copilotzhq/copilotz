@@ -76,6 +76,7 @@ import { nameOf, namesIn, picturesIn } from "../../../../access/spaces/contract.
 import { DELEGATED } from "../../shared/types.ts";
 import { channels, threadsOf } from "../../shared/threads.ts";
 import { rememberLast } from "./add.tsx";
+import { hangs, type Replies, ThreadBanner, threadTalk } from "./replies.tsx";
 
 /** Messages this close after the one before, from the same author, go under its name. */
 const GROUP_MS = 5 * 60_000;
@@ -98,6 +99,10 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
         <Missing fresh={fresh} />
       </>
     );
+  }
+  // A thread under a message, where they fold (channels'): that message first, the way back over it.
+  if (settings.replies === "folded" && hangs(thread)) {
+    return <ThreadPage ctx={ctx} thread={thread} />;
   }
   // Who's outside its space: this chat's, or, for notes, the chat's they're about.
   const outside = outsideIn(ctx, thread.about ?? t._id);
@@ -122,9 +127,11 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
   // The newest message the page draws: its own, and its notes' while their lane is open.
   const drawn = drawnLatest(ctx, t._id, false);
   const withNotes = lane ? drawnLatest(ctx, t._id, true) : drawn;
+  const folded = settings.replies === "folded";
   const { main, title, people, space } = talk(ctx, {
     id: t._id,
     thread,
+    ...(folded ? { folded: true } : {}),
     ...(thread.about
       ? {
         placeholder: say("notesPlaceholder"),
@@ -186,7 +193,15 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
         : null}
       {archived ? <ArchivedNote thread={t._id} notes={!!thread.about} call={ctx.call} /> : null}
       {lane ? <NotesSwitch who={me} count={notes?.messages} /> : null}
-      <WithNotes who={me} lane={lane}>{main}</WithNotes>
+      <WithNotes
+        who={me}
+        lane={lane}
+        aside={folded
+          ? { conversation: t._id, in: thread.in, name: hashed(title, thread) }
+          : undefined}
+      >
+        {main}
+      </WithNotes>
     </section>
   );
 };
@@ -235,6 +250,12 @@ export type Talk = {
   made?(): Promise<string>;
   /** Whether where you type takes the keys once shown (see `Composer`). */
   autoFocus?: boolean | (() => boolean);
+  /** Threads under messages fold under them, opened beside (channels'), with "Reply in thread". */
+  folded?: boolean;
+  /** A thread under this message: it first, then the thread's own (not what came before it). */
+  root?: string;
+  /** What each message sent here says besides (a thread's first reply makes it: `under`). */
+  sendWith?(): Record<string, unknown>;
 };
 
 /**
@@ -251,18 +272,24 @@ export function talk(
   const me = ctx.viewer?.name ?? "";
   const { id, thread } = o;
   const within = thread?.in ?? o.in;
-  const said = thread
+  const read = thread
     ? ctx.db.collection<Message>("message").query<Message[]>("conversation", {
       thread: id,
       limit: 120,
+      ...(o.folded ? { folded: true } : {}),
     }).value ?? []
     : [];
+  // A thread under a message: that message, then its own (what came before it is the channel's).
+  const said = o.root ? read.filter((m) => m.thread === id || m._id === o.root) : read;
   const subthreads = said.flatMap((m) => m.subthread ? [m.subthread] : []);
-  const live = thread
+  const lively = thread
     ? ctx.db.collection<Live>("live").find({ thread: { $in: [id, ...subthreads] } }, {
       sort: { at: 1 },
     }).value ?? []
     : [];
+  // Folded, what's written in a thread shows in it, and under its message as "writing…".
+  const live = o.folded ? lively.filter((l) => l.thread === id) : lively;
+  const folds = o.folded ? repliesUnder(ctx, subthreads, lively) : {};
   // What agents still wait on me for, among these messages: asked by their threads.
   const threads = [...new Set(said.map((m) => m.thread))].sort();
   const asked = new Set(
@@ -353,8 +380,17 @@ export function talk(
               const follows = !!before && before.from === m.from && before.thread === m.thread &&
                 !before.failed && before.via?.kind !== DELEGATED && m.via?.kind !== DELEGATED &&
                 Date.parse(m.at) - Date.parse(before.at) < GROUP_MS;
+              const replies = m.subthread ? folds[m.subthread] : undefined;
               return ctx.show("web.message", m, {
-                thread: id,
+                // The message a thread hangs from is its channel's.
+                thread: m._id === o.root ? m.thread : id,
+                ...(o.folded
+                  ? {
+                    folded: true,
+                    ...(replies ? { replies } : {}),
+                    ...(m.thread === id && !m.private ? { reply: true } : {}),
+                  }
+                  : {}),
                 who: shown,
                 usual: thread?.agents ?? [],
                 ...(follows ? { follows: true } : {}),
@@ -389,6 +425,7 @@ export function talk(
             ...(text ? { text } : {}),
             ...(files.length ? { files } : {}),
             ...options,
+            ...o.sendWith?.(),
           });
         }}
         working={working.map((name) => who[name]?.name ?? name)}
@@ -419,6 +456,71 @@ export function talk(
     </>
   );
   return { main, title, people, ...(space ? { space } : {}) };
+}
+
+/**
+ * Under each message with a thread: how many replies, who wrote the latest
+ * (up to three, by name), when, and whether an agent writes there now.
+ */
+function repliesUnder(
+  ctx: ViewContext<ReactNode>,
+  subthreads: string[],
+  live: Live[],
+): Record<string, Replies> {
+  if (!subthreads.length) return {};
+  const threads = ctx.db.collection<Thread>("thread").find({ _id: { $in: subthreads } }).value ??
+    [];
+  const latest = ctx.db.collection<Message>("message").find(
+    { thread: { $in: subthreads }, private: { $ne: true } },
+    { sort: { at: -1 }, limit: 200 },
+  ).value ?? [];
+  const authors = [...new Set(latest.map((m) => m.from))];
+  const team = ctx.db.collection("thread").query<Team>("agents", { names: authors }).value;
+  const known = namesIn(ctx, authors.filter((a) => !team?.agents[a]));
+  const named = (a: string) => team?.agents[a]?.name ?? nameOf(a, known);
+  return Object.fromEntries(subthreads.map((sub) => {
+    const doc = threads.find((t) => t._id === sub);
+    const by = [...new Set(latest.filter((m) => m.thread === sub).map((m) => m.from))];
+    return [sub, {
+      count: doc?.messages ?? 0,
+      ...(doc?.at ? { at: doc.at } : {}),
+      who: by.slice(0, 3).map(named),
+      writing: live.some((l) => l.thread === sub),
+    }];
+  }));
+}
+
+/** A channel's name as a thread's lane says it is in: "#launch". */
+const hashed = (title: string, thread: Thread): string => thread.channel ? `#${title}` : title;
+
+/** A thread under a message opened as a page: what it's in, over that message and its replies. */
+function ThreadPage(
+  { ctx, thread }: { ctx: ViewContext<ReactNode>; thread: Thread },
+): ReactNode {
+  const parent = ctx.db.collection<Thread>("thread").findOne({ _id: thread.parent!.thread }).value;
+  const name = parent ? hashed(threadTitle(parent) ?? say("thisChat"), parent) : say("thisChat");
+  const { main, people, space } = threadTalk(ctx, {
+    root: thread.parent!.message,
+    thread,
+    ...(thread.in ? { in: thread.in } : {}),
+    name,
+  });
+  return (
+    <section className="chat" aria-label={say("threadTitle")}>
+      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <Header
+        title={say("threadTitle")}
+        thread={thread._id}
+        space={space}
+        people={people}
+        call={ctx.call}
+      />
+      <ThreadBanner name={name} href={pathOf(thread.parent!.thread, thread.in)} />
+      <div className="chat-split">
+        <div className="chat-main">{main}</div>
+      </div>
+    </section>
+  );
 }
 
 /** Where its space opens next time, on this device: here (`threads.landing: "last"`). */

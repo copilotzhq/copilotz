@@ -305,8 +305,13 @@ export const sendAction = defineAction({
     const from = fromOf(ctx.actor) ?? input.from ?? "user";
     const where = existing ? existing.in : root ? root.in : input.in;
     const roster = await rosterOf(ctx, where);
+    // A thread hanging from a message that has no agent of its own (one an agent opened with a
+    // person) has who wrote that message, as a reply under it would: so a reply there is answered.
+    const hung = existing && !existing.agents?.length && existing.fork && existing.parent?.message
+      ? await ctx.db.collection<Message>("message").findOne({ _id: existing.parent.message })
+      : null;
     const members = existing
-      ? existing.agents ?? []
+      ? existing.agents?.length ? existing.agents : hung ? await underWith(ctx, hung) : []
       : root
       ? await underWith(ctx, root)
       : roster.default;

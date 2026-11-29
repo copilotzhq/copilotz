@@ -180,11 +180,18 @@ export const message = defineCollection({
         const own = await lineage(ctx.db, params.thread, { limit });
         // Folded (channels'): subthreads show under their message, opened apart.
         if (params.folded) return own;
-        const subthreads = own.flatMap((m) => m.subthread ? [m.subthread] : []);
+        // Opened on a subthread, its lineage holds the message it hangs from: its own messages
+        // are already there, and aren't added twice.
+        const subthreads = own.flatMap((m) =>
+          m.subthread && m.subthread !== params.thread ? [m.subthread] : []
+        );
         const inside = subthreads.length
           ? await messages.find({ thread: { $in: subthreads } }, { sort: { at: -1 }, limit })
           : [];
-        return [...own, ...inside].sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0)
+        const seen = new Set(own.map((m) => m._id));
+        return [...own, ...inside.filter((m) => !seen.has(m._id))].sort((a, b) =>
+          a.at < b.at ? -1 : a.at > b.at ? 1 : 0
+        )
           .slice(-limit);
       },
     },

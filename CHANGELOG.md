@@ -1,3 +1,11 @@
+## 1.0.0-rc.76 — 2026-11-29
+
+- **Images reach plan engines on a fresh session.** When a plan session (Claude Code, Codex, Cursor,
+  Antigravity) started fresh, only the last user message counted as new, and that is usually the
+  turn's `<context>` message, so the person's message before it went into the text history and its
+  image was dropped. The whole trailing run of user messages now counts as new, so images go as
+  image blocks. Found testing an image sent to an agent on Cursor in Compass.
+
 ## 1.0.0-rc.75 — 2026-11-29
 
 Threads: two fixes found testing rc.74 on a phone.

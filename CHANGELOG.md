@@ -1,3 +1,29 @@
+## 1.0.0-rc.73 — 2026-11-29
+
+### Channels: a space's threads as Slack-like channels, by configuration
+
+Same threads, same memory, agents and notifications; only how they're shown and started changes.
+Apps that don't opt in see no change: chats stay as they were.
+
+- **`chatChannels` (and `chatChannelsPtBR`)**, from `copilotz/web`: add it to the front end and a
+  space's threads are channels: named, few, long-lived. No "New chat" (sidebar, rail, headers,
+  palette); each space lists its channels by name, its starter ("general") first, with **Add
+  channel** in the list, the space's header and the palette. Adding a name that's there opens it.
+- **Landing:** opening a space goes to the last channel opened there on this device, else the most
+  recently active, else the starter, made on first open. Back doesn't bounce
+  (`go(path, { replace })`).
+- **Other conversations:** routine runs, agents' new threads and older chats are listed apart,
+  folded under the channels. Renaming one makes it a channel.
+- **Server:** `thread.channel`, `thread.starter`; `chat.open { channel, starter }` (the starter at a
+  fixed id, made once even when two open it together), `chat.rename { channel }`,
+  `thread.recent { channel }`. The starter is never archived nor moved.
+- **Agents:** `chat: { channels: true }` tells them to keep side work in subthreads and start a new
+  thread only when asked.
+- **Settings**, for apps that want their own mix: the page resource
+  `threads: { create: "header" | "list" | "none", named, landing: "new" | "last", starter }`.
+- **Permissions:** as for chats. Who may write in a space adds and renames channels; readers and
+  contacts can't, and contacts don't list them.
+
 ## 1.0.0-rc.72 — 2026-11-28
 
 An agent's message to a person in its own chat no longer pauses its turn: it's word while the agent

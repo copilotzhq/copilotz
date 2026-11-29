@@ -32,9 +32,21 @@ export type ThreadsSettings = {
   landing: "new" | "last";
   /** The thread every space starts with, by its title (`"general"`): none by default. */
   starter?: string;
+  /**
+   * Where a thread hanging from a message shows (a subthread): `"inline"`,
+   * its messages beside the conversation's (today), or `"folded"`, under the
+   * message as "3 replies", opened beside it, with "Reply in thread" on
+   * every message (Slack's).
+   */
+  replies?: "inline" | "folded";
 };
 
-export const THREADS: ThreadsSettings = { create: "header", named: false, landing: "new" };
+export const THREADS: ThreadsSettings = {
+  create: "header",
+  named: false,
+  landing: "new",
+  replies: "inline",
+};
 
 /** The page's threads settings, over the defaults. */
 export const threadsOf = (ctx: { resources: Resources }): ThreadsSettings => ({

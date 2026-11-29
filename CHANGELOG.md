@@ -1,3 +1,28 @@
+## 1.0.0-rc.74 — 2026-11-29
+
+### Threads under a message, like Slack's
+
+Built on the records subthreads already had (`message.subthread`, a thread's `parent` and `fork`):
+no data migration. Apps that don't opt in see no change.
+
+- **Folded replies:** with `threads.replies: "folded"` (set by `chatChannels`), a subthread's
+  messages leave the channel's timeline. The message it hangs from shows "N replies · who · when",
+  and "writing…" while an agent answers there.
+- **Opened beside:** tapping that opens the thread next to the channel on desktop, full screen on a
+  phone (the panel staff notes use), with its own composer. Opened as a page (a notification's tap),
+  it says which channel it's in and links back.
+- **Reply in thread** on every message of a channel. The first reply makes the thread
+  (`<message>:sub`, a fork of the channel at that message, in its space); if the message is an
+  agent's, that agent answers there, else the channel's agents.
+- **Also send to #channel:** a box in the thread's composer (off by default) also says the reply in
+  the channel, marked "Replied in a thread", to nobody there, so no agent answers it twice.
+- **Server:** `chat.send { under, also }`; `message.also`; `message.conversation { folded }`. Who
+  may reply under a message is who writes in its space; contacts can't.
+- **Context, unchanged:** agents in the channel see the ask and replies addressed to them, not the
+  thread's back-and-forth; the thread sees the channel up to the message it hangs from.
+- **Known gap:** two people sending the very first reply under one message at the same instant: one
+  gets an error and sends again.
+
 ## 1.0.0-rc.73 — 2026-11-29
 
 ### Channels: a space's threads as Slack-like channels, by configuration

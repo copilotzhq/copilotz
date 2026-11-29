@@ -180,7 +180,7 @@ function screens(): ReactNode[] {
       working={["Maya", "Bo"]}
       agents={[{ id: "maya", name: "Maya" }]}
       where="Launch"
-      suggestions={["Draft a reply"]}
+      suggestions={["Draft an answer"]}
       note={<span>{say("startsInPersonal")}</span>}
     />,
     <Composer

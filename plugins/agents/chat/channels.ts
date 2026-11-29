@@ -29,6 +29,7 @@ const settings: ThreadsSettings = {
   named: true,
   landing: "last",
   starter: "general",
+  replies: "folded",
 };
 
 const tab = { view: "chats", icon: "hash", order: 10 };

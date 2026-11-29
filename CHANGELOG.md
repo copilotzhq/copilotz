@@ -1,3 +1,13 @@
+## 1.0.0-rc.77 — 2026-11-29
+
+- **An agent that asks without waiting gets the answer.** When an agent sent a message to another
+  agent with `waitForReply: false`, the other agent's answer was addressed to nobody, so the asker
+  never heard back and its turn never resumed. Now the answer goes back to the asker and starts its
+  next turn, so an agent can work on other things in parallel and pick the answer up when it comes.
+  An agent's answer to an answer still goes back to nobody, so two agents can't keep answering each
+  other (`maxHops` is off by default). The `send_message` description says so. Found in Compass: 32
+  of 35 agent-to-agent asks in one channel had been sent without waiting.
+
 ## 1.0.0-rc.76 — 2026-11-29
 
 - **Images reach plan engines on a fresh session.** When a plan session (Claude Code, Codex, Cursor,

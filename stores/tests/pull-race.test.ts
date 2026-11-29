@@ -32,8 +32,9 @@ for (const [name, make] of Object.entries(adapters)) {
         const stuck: string[] = [];
         for (let r = 0; r < ROUNDS; r++) {
           const id = `w${r}`;
-          await store.transaction(epoch, (tx) =>
-            tx.insert("wait", [{ _id: id, waitingFor: ["a", "b"], received: [] }])
+          await store.transaction(
+            epoch,
+            (tx) => tx.insert("wait", [{ _id: id, waitingFor: ["a", "b"], received: [] }]),
           );
           const answer = (x: string) =>
             store.transaction(epoch, async (tx) => {

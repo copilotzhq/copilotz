@@ -1,3 +1,16 @@
+## 1.0.0-rc.75 — 2026-11-29
+
+Threads: two fixes found testing rc.74 on a phone.
+
+- **A thread opened on its own shows each reply once.** `message.conversation` added the replies of
+  the subthreads hanging from messages in its lineage, and a subthread's lineage holds the message
+  it hangs from, so its own replies came twice. It skips the thread itself and never returns a
+  message twice.
+- **A thread an agent opens with a person is answered.** `send_message` with `in: "subthread"` to a
+  person made the thread with no agent, so what the person replied there went to nobody. The agent
+  who asked is now in it. A reply in such a thread made before (no agents) goes to whoever wrote the
+  message it hangs from, so existing threads work without migration.
+
 ## 1.0.0-rc.74 — 2026-11-29
 
 ### Threads under a message, like Slack's

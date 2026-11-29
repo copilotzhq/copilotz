@@ -305,7 +305,8 @@ export const prepare = async (
         _id: sub,
         parent: { thread: t.thread, message: id },
         fork: true,
-        agents: agents[to] ? [to] : [],
+        // With a person, the agent who asked is there: what they reply there, it answers.
+        agents: agents[to] ? [to] : [t.agent],
         ...inSpace,
         at,
       },

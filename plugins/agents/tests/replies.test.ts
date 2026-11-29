@@ -12,6 +12,7 @@ import { memoryStore } from "../../../stores/memory/mod.ts";
 import { sqliteStore } from "../../../stores/sql/sqlite/mod.ts";
 import { postgresStore } from "../../../stores/sql/postgres/mod.ts";
 import { tempFile, test } from "../../../testing/mod.ts";
+import type { Message } from "../chat/mod.ts";
 import { subthreadOf } from "../chat/shared/chat-of.ts";
 import { ana, archiveKit, bob, carla, eve } from "./archive-kit.ts";
 
@@ -63,6 +64,28 @@ for (const [store, make] of Object.entries(stores)) {
       assertEquals(here.length, 3);
       assertEquals((await k.messages(sub)).filter((m) => m.from === "lead").length, 1);
       assertEquals((await k.thread(channel))?.messages, 3);
+    }, { store: make });
+  });
+
+  test(`${store}: a thread an agent opens with a person: their reply there, it answers; read once`, async () => {
+    await archiveKit(async (k) => {
+      const channel = await k.send({ in: k.shop, text: "aside ana" }, ana);
+      const asked = (await k.messages(channel)).find((m) => m.text === "Can you check?")!;
+      const sub = asked.subthread!;
+      assertEquals((await k.thread(sub))?.agents, ["lead"]);
+      await k.send({ thread: sub, text: "Hey" }, ana);
+      const there = await k.messages(sub);
+      assertEquals(there.map((m) => [m.from, m.text]), [[ana.id, "Hey"], [
+        "lead",
+        "lead heard: Hey",
+      ]]);
+      // Opened on its own, each message shows once.
+      const read = await k.runtime.query<Message[]>("message.conversation", { thread: sub }, {
+        actor: ana,
+      });
+      const ids = read.map((m) => m._id);
+      assertEquals(ids.length, new Set(ids).size);
+      assert(ids.includes(asked._id) && there.every((m) => ids.includes(m._id)));
     }, { store: make });
   });
 

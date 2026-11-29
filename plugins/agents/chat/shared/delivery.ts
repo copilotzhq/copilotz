@@ -127,14 +127,18 @@ export const answer = async (
     how.failed || how.stopped ? ctx.db.collection<Intent>("intent").findOne({ _id: run }) : null,
   ]);
   const back = trigger?.back && trigger.expectReply !== false ? trigger.back : undefined;
+  // An answer goes back to who asked, whether they wait for it or not: one that didn't wait
+  // gets a new turn with it. An agent's answer that started this turn gets none back, so two
+  // agents can't answer each other's answers forever.
+  const echo = trigger?.replyTo !== undefined &&
+    !!(await agentsNamed(ctx, [trigger.from]))[trigger.from];
   const reply = {
     _id: `${run}:reply`,
     thread: t.thread,
     ...(thread?.in ? { in: thread.in } : {}),
     from: t.agent,
-    to: !back && trigger && trigger.expectReply !== false && trigger.from !== t.agent
-      ? [trigger.from]
-      : [],
+    // Handed over from another space, it goes back there instead (below).
+    to: trigger && !trigger.back && !echo && trigger.from !== t.agent ? [trigger.from] : [],
     text,
     replyTo: t.trigger,
     hops: t.hops + 1,

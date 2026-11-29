@@ -760,6 +760,39 @@ each("a turn takes as many steps as it needs, unless maxSteps says otherwise", a
   await held.runtime.close();
 });
 
+each(
+  "an agent that doesn't wait goes on, and the answer starts its next turn, once",
+  async (make) => {
+    const { runtime, calls, send, history } = await start(make, {
+      lead: {
+        tools: ["send_message"],
+        script: ({ turn, last }) =>
+          turn === 0
+            ? { send: [{ to: "helper", text: "Check the numbers.", waitForReply: false }] }
+            : turn === 1
+            ? "Working on the rest meanwhile."
+            : `Got it: ${text(last)}`,
+      },
+      helper: { delayMs: 60, script: () => "numbers ok" },
+    });
+    const { thread } = await send({ text: "go", from: "ana" });
+    const said = await history(thread);
+    const ask = said.find((m) => m.text === "Check the numbers.")!;
+    assertEquals(ask.expectReply, false);
+    // The helper's answer goes to the lead, who didn't wait for it.
+    const answer = said.find((m) => m.from === "helper" && m.replyTo === ask._id)!;
+    assertEquals(answer.to, ["lead"]);
+    // The lead went on, then took another turn with the answer.
+    assertEquals(calls.map((c) => c.agent).filter((a) => a === "lead").length, 3);
+    const last = said.at(-1)!;
+    assertEquals([last.from, last.text], ["lead", "Got it: helper: numbers ok"]);
+    // An answer to an answer goes back to nobody: no ping-pong.
+    assertEquals(last.to, []);
+    assertEquals(calls.filter((c) => c.agent === "helper").length, 1);
+    await runtime.close();
+  },
+);
+
 each("maxHops stops agents from starting each other's turns", async (make) => {
   const { runtime, calls, send, history } = await start(make, {
     lead: {

@@ -14,10 +14,20 @@
  * helps with shows its View (the `refusals` resource), and over where you
  * type, what they want known before sending (`composerNotes`); `?to=maya`
  * (an agent's page's "Ask") starts with `@maya ` typed.
+ *
+ * Where a space opens on its last thread (`threads.landing: "last"`, as
+ * channels do: shared/threads.ts), home goes on there instead, in place of
+ * itself (Back skips it): the thread last opened in that space on this
+ * device, else the one last written in (a channel, where they're channels),
+ * else its starter, made then. The app's welcome shows first, the first
+ * time; `?to=` stays home, to ask that agent.
  */
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import type { ViewContext } from "../../../../../runtime/mod.ts";
-import { EmptyState, go, Icon, Logo, Title } from "../../../../../hosts/web/mod.ts";
+import { EmptyState, go, Icon, Logo, Skeleton, Title } from "../../../../../hosts/web/mod.ts";
+import { channels, threadsOf, type ThreadsSettings } from "../../shared/threads.ts";
+import { lastIn, threadPath } from "./add.tsx";
+import type { Listed } from "./listed.ts";
 import type { Team } from "../../shared/agents.ts";
 import type {
   ComposerControl,
@@ -80,6 +90,37 @@ export const homeView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
       />
     )
     : null;
+  const settings = threadsOf(ctx);
+  // Read as soon as it's known to land, whatever else is read yet.
+  const landing = settings.landing === "last" && !!here && !to;
+  const threads = landing
+    ? ctx.db.collection("thread").query<Listed[]>("recent", {
+      limit: 100,
+      in: here,
+      ...(channels(settings) ? { channel: true } : {}),
+    }).value
+    : undefined;
+  if (landing && here && space) {
+    const last = lastIn(here);
+    const target = threads && ((last && threads.find((t) => t._id === last)) || threads[0]);
+    if (threads === undefined || target || settings.starter) {
+      return (
+        <section className="chat chat-home" aria-busy="true">
+          <style href="chat-web" precedence="copilotz">{STYLE}</style>
+          <Title text={shared ? space.name : say("personal")} />
+          {welcome}
+          <Land
+            ready={threads !== undefined && !welcome}
+            space={here}
+            to={target ? target._id : undefined}
+            settings={settings}
+            call={ctx.call}
+            name={shared ? space.name : say("personal")}
+          />
+        </section>
+      );
+    }
+  }
   if (here && space === null) {
     return (
       <section className="chat chat-missing" aria-labelledby="chat-home-title">
@@ -147,3 +188,33 @@ export const homeView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
     </section>
   );
 };
+
+/** Going on to where the space opens: there, or its starter, made first. */
+function Land(
+  { ready, space, to, settings, call, name }: {
+    ready: boolean;
+    space: string;
+    to?: string;
+    settings: ThreadsSettings;
+    call: ViewContext<ReactNode>["call"];
+    name: string;
+  },
+): ReactNode {
+  useEffect(() => {
+    if (!ready) return;
+    if (to) return go(threadPath(to, space), { replace: true });
+    if (!settings.starter) return;
+    call<{ thread: string }>("chat.open", {
+      in: space,
+      title: settings.starter,
+      channel: true,
+      starter: true,
+    }).then((made) => go(threadPath(made.thread, space), { replace: true })).catch(() => {});
+  }, [ready, to, space]);
+  return (
+    <div className="chat-home-body">
+      <p className="chats-none" role="status">{say("landing", { space: name })}</p>
+      <Skeleton height={58} radius="lg" />
+    </div>
+  );
+}

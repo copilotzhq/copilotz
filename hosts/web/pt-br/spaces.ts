@@ -170,6 +170,7 @@ export const spaces: Words = {
   "spaces.nameSettingPersonal": "Seu espaço Pessoal sempre se chama Pessoal.",
   "spaces.nameSettingShared": "Como todos veem este espaço: na barra lateral e nas conversas dele.",
   "spaces.nameSpace": "Dê um nome ao espaço",
+  "spaces.addNamed": "Adicionar uma conversa",
   "spaces.newChat": "Nova conversa",
   "spaces.newChatHere": "Nova conversa aqui",
   "spaces.newName": "O novo nome",

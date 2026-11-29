@@ -33,6 +33,12 @@ export const moveAction = defineAction({
     if (found.about) {
       throw refused("Staff notes go wherever their chat goes: move the chat.", "invalid");
     }
+    if (found.starter && found.in !== input.to) {
+      throw refused(
+        "A space's first channel stays in its space: it's where the space opens.",
+        "invalid",
+      );
+    }
     if (found.in === input.to) return { moved: 0, to: input.to };
     const all = await conversationOf(ctx, input.thread);
     if (await ctx.db.collection("live").countDocuments({ thread: { $in: all } })) {

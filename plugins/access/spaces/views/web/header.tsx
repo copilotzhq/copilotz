@@ -2,7 +2,8 @@
  * A space's page frame and header: its mark, its name (those who manage it
  * rename it in place), whether it's Personal or shared (or archived) and the
  * person's role there, its people's faces, inviting someone (those who
- * manage a shared space in use), a new chat there, and a menu of the rest:
+ * manage a shared space in use), a new chat there (or, where threads are
+ * channels, adding one: chat's `threads` resource, read by name), and a menu of the rest:
  * renaming, archiving or restoring it, leaving it (each asking first, in the
  * command palette), its settings. What the page shows goes under it.
  */
@@ -41,7 +42,7 @@ const together = (people: number, agents: number) =>
     : say("workPeopleOnly", { count: people });
 
 export function SpaceHeader(
-  { space, members, manage, me, call, children, names = {} }: {
+  { space, members, manage, me, call, children, names = {}, create = "header" }: {
     space: Reached;
     members: Member[];
     manage: boolean;
@@ -50,6 +51,12 @@ export function SpaceHeader(
     children: ReactNode;
     /** People by name (`namesIn`): its members, whose it is. */
     names?: Record<string, string>;
+    /**
+     * Where people make threads (chat's `threads.create`): here, a new chat
+     * (`"header"`); added to the space's list by name (`"list"`: "Add channel",
+     * which opens it there); or nowhere (`"none"`).
+     */
+    create?: "header" | "list" | "none";
   },
 ): ReactNode {
   const [renaming, setRenaming] = useState(false);
@@ -59,7 +66,11 @@ export function SpaceHeader(
   const people = peopleIn(members);
   const agents = members.filter((m) => whoOf(m.member).kind === "agent").length;
   const role = members.find((m) => m.member === `person:${me}`)?.role;
-  const fresh = `/?in=${encodeURIComponent(space._id)}`;
+  const fresh = create === "list"
+    ? `/space/${encodeURIComponent(space._id)}?tab=chats&add=1`
+    : `/?in=${encodeURIComponent(space._id)}`;
+  const start = create === "list" ? say("addNamed") : say("newChat");
+  const startHere = create === "list" ? say("addNamed") : say("newChatHere");
   const archived = !!space.archived;
   const invite = manage && !personal && !archived;
   const acts: MenuItem[] = personal ? [] : [
@@ -179,16 +190,25 @@ export function SpaceHeader(
               </>
             )
             : null}
-          <Button variant="primary" icon="compose" href={fresh} className="space-wide">
-            {say("newChat")}
-          </Button>
-          <IconButton
-            icon="compose"
-            label={say("newChatHere")}
-            variant="primary"
-            href={fresh}
-            className="space-narrow"
-          />
+          {create === "none" || archived ? null : (
+            <>
+              <Button
+                variant="primary"
+                icon={create === "list" ? "plus" : "compose"}
+                href={fresh}
+                className="space-wide"
+              >
+                {start}
+              </Button>
+              <IconButton
+                icon={create === "list" ? "plus" : "compose"}
+                label={startHere}
+                variant="primary"
+                href={fresh}
+                className="space-narrow"
+              />
+            </>
+          )}
           {more.length ? <Menu label={say("moreOf", { name })} items={more} align="end" /> : null}
         </>
       }

@@ -30,7 +30,7 @@
  * agent there offers to ask in the notes instead. Notes opened as a page
  * say what they're about, and their messages' words can go on to the chat.
  */
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import type { ViewContext } from "../../../../../runtime/mod.ts";
 import { Icon } from "../../../../../hosts/web/mod.ts";
 import type { Live } from "../../collections/live.ts";
@@ -74,6 +74,8 @@ import { byAgent, names } from "./who.ts";
 import { say } from "./words.ts";
 import { nameOf, namesIn, picturesIn } from "../../../../access/spaces/contract.ts";
 import { DELEGATED } from "../../shared/types.ts";
+import { channels, threadsOf } from "../../shared/threads.ts";
+import { rememberLast } from "./add.tsx";
 
 /** Messages this close after the one before, from the same author, go under its name. */
 const GROUP_MS = 5 * 60_000;
@@ -87,6 +89,7 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
   // Undefined while it's read; null when it isn't there, or isn't theirs to see.
   const thread = ctx.db.collection<Thread>("thread").findOne({ _id: t._id }).value;
   const fresh = here ? `/?in=${encodeURIComponent(here)}` : "/";
+  const settings = threadsOf(ctx);
   if (thread === undefined) return <section className="chat" aria-busy="true" />;
   if (thread === null) {
     return (
@@ -147,12 +150,19 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
   return (
     <section className="chat" aria-label={say("conversation")}>
       <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      {settings.landing === "last" && thread.in && !thread.about && !thread.held &&
+          !thread.fork && (!channels(settings) || thread.channel)
+        ? <Remember space={thread.in} thread={t._id} />
+        : null}
       <Header
         title={title.length > 90 ? `${title.slice(0, 88)}…` : title}
         thread={t._id}
         space={space}
         people={people}
-        fresh={fresh}
+        {...(settings.create === "header" ? { fresh } : {})}
+        named={channels(settings)}
+        channel={!!thread.channel}
+        starter={!!thread.starter}
         call={ctx.call}
         tools={lane ? <NotesToggle who={me} count={notes?.messages} /> : undefined}
         archive={{
@@ -409,4 +419,10 @@ export function talk(
     </>
   );
   return { main, title, people, ...(space ? { space } : {}) };
+}
+
+/** Where its space opens next time, on this device: here (`threads.landing: "last"`). */
+function Remember({ space, thread }: { space: string; thread: string }): null {
+  useEffect(() => rememberLast(space, thread), [space, thread]);
+  return null;
 }

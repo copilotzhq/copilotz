@@ -68,6 +68,7 @@
  * (chat's contract): typed in after what's there, for the person to send.
  */
 import { definePlugin, type Plugin } from "../../../runtime/mod.ts";
+import { THREADS } from "./shared/threads.ts";
 import { asksView } from "./views/web/asks.tsx";
 import { waitingRailView, waitingView } from "./views/web/asking.tsx";
 import { conversationView } from "./views/web/conversation.tsx";
@@ -78,7 +79,7 @@ import { messageView } from "./views/web/message.tsx";
 import { movingView } from "./views/web/moving.tsx";
 import { notesView } from "./views/web/notes.tsx";
 import { archivedView } from "./views/web/archived.tsx";
-import { chatsView } from "./views/web/chats.tsx";
+import { chatsView, othersView } from "./views/web/chats.tsx";
 import { newThreadRailView, newThreadView } from "./views/web/new-thread.tsx";
 import { chatPaletteView } from "./views/web/palette.tsx";
 import { recentView } from "./views/web/recent.tsx";
@@ -98,6 +99,7 @@ export const chatWeb: Plugin = definePlugin({
     "new-thread": newThreadView,
     "new-thread.rail": newThreadRailView,
     chats: chatsView,
+    "chats.others": othersView,
     "chats.recent": recentView,
     "chats.archived": archivedView,
     "chat.palette": chatPaletteView,
@@ -115,6 +117,9 @@ export const chatWeb: Plugin = definePlugin({
     spaceTabs: { chats: { title: "Chats", view: "chats", icon: "chat", order: 10 } },
     spaceSidebar: { chats: { view: "chats.recent", title: "chats" } },
     palette: { chats: { view: "chat.palette", order: 20 } },
+    // How threads show: as chats (made freely, titled by what's said first) unless an app
+    // says channels (shared/threads.ts; `chatChannels` says so, with their words).
+    threads: THREADS,
     suggestions: {
       week: "Help me plan a calm, focused week",
       explain: "Explain a tricky idea simply, with an example",

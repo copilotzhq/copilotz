@@ -383,7 +383,12 @@ export async function whom(
 }
 
 /** The `send_message` tool as an agent sees it: whom it can reach and how. */
-export function sendTool(others: [string, Agent][], people: string[]): LlmTool {
+export function sendTool(
+  others: [string, Agent][],
+  people: string[],
+  /** The app shows threads as channels: a new one is a new channel, made when asked. */
+  channels = false,
+): LlmTool {
   const agents = others.map(([name, a]) => `- ${name}${a.description ? `: ${a.description}` : ""}`);
   return {
     name: SEND,
@@ -398,7 +403,11 @@ export function sendTool(others: [string, Agent][], people: string[]): LlmTool {
       "wherever they were written.",
       "in: thread (here, for everyone), subthread (a side conversation hanging from your " +
       "message, where the recipient also sees this conversation so far), new_thread (a " +
-      "separate conversation that starts from your message alone).",
+      "separate conversation that starts from your message alone)." +
+      (channels
+        ? " Here, conversations are a space's channels, few and long-lived: keep side " +
+          "work in a subthread, and start a new_thread only when someone asks for one."
+        : ""),
       "thread: a conversation that's there already, by its id (list_conversations lists them): another of " +
       "this space's, or one in another space where the person you work for can write. Who " +
       "answers there gets it (to, or the chat's own agent), it says where it came from, and " +

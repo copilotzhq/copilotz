@@ -4,7 +4,9 @@
  * for one), who may write in its space: the access rules check it. Its notes
  * (`chat.notes`), titled as it is, take the new title too; asking about them
  * renames the chat. A name someone gave stays: an agent that may name a chat
- * it started (a routine's run, `renamable`) no longer does.
+ * it started (a routine's run, `renamable`) no longer does. With `channel`,
+ * it's one of its space's channels from then on (a chat named where
+ * channels show).
  */
 import { defineAction, failure, inPerson } from "../../../../runtime/mod.ts";
 import type { Thread } from "../collections/thread.ts";
@@ -18,6 +20,8 @@ export const renameAction = defineAction({
     properties: {
       thread: { type: "string", minLength: 1 },
       title: { type: "string", minLength: 1, maxLength: LONGEST_TITLE },
+      /** Named as one of its space's channels, too (a front end that shows channels). */
+      channel: { type: "boolean" },
     },
     required: ["thread", "title"],
     additionalProperties: false,
@@ -34,7 +38,7 @@ export const renameAction = defineAction({
       const threads = tx.db.collection("thread");
       const renamed = await threads.updateOne(
         { _id: thread },
-        { $set: { title }, $unset: { renamable: "" } },
+        { $set: { title, ...(input.channel ? { channel: true } : {}) }, $unset: { renamable: "" } },
       );
       if (!renamed.matchedCount) {
         throw failure("forbidden", "Only someone who may write in its space renames it.", {

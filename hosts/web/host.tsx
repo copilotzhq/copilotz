@@ -81,7 +81,7 @@ export function queryOf(search: string): Record<string, string> | undefined {
   return params.length ? Object.fromEntries(params) : undefined;
 }
 
-let follow: ((path: string) => void) | undefined;
+let follow: ((path: string, replace?: boolean) => void) | undefined;
 
 /** Once the host's own look is in the page, the server's first-paint copy goes. */
 function Painted(): null {
@@ -89,9 +89,14 @@ function Painted(): null {
   return null;
 }
 
-/** Goes to `path` without reloading (a handler moving on, as a link does). */
-export function go(path: string): void {
-  if (follow) follow(path);
+/**
+ * Goes to `path` without reloading (a handler moving on, as a link does);
+ * with `replace`, in place of the page it's on, so Back skips it (a page
+ * that only sends on: home, landing in a channel).
+ */
+export function go(path: string, options: { replace?: boolean } = {}): void {
+  if (follow) follow(path, options.replace);
+  else if (options.replace) location.replace(path);
   else location.assign(path);
 }
 
@@ -280,8 +285,9 @@ export async function web(options: WebOptions): Promise<Client | undefined> {
     showing(shell);
   };
 
-  follow = (path) => {
-    history.pushState(null, "", path);
+  follow = (path, replace) => {
+    if (replace) history.replaceState(null, "", path);
+    else history.pushState(null, "", path);
     show();
   };
   addEventListener("popstate", show);

@@ -25,8 +25,10 @@ export const rowLatest = (t: Listed, drawn: Listed[]) => {
 };
 
 export function ChatRow(
-  { thread: t, latest = t.latest, compact, call }: {
+  { thread: t, latest = t.latest, compact, call, named = false }: {
     thread: Listed;
+    /** Threads are named channels here: renaming one makes it one. */
+    named?: boolean;
     /** What it shows last (see `rowLatest`): its own latest, unless said. */
     latest?: string | null;
     compact: boolean;
@@ -45,7 +47,7 @@ export function ChatRow(
       >
         {compact ? null : (
           <span className="chats-row-icon" aria-hidden="true">
-            <Icon name="chat" size={16} />
+            <Icon name={named && t.channel ? "hash" : "chat"} size={16} />
           </span>
         )}
         <span className="chats-row-text">
@@ -70,14 +72,18 @@ export function ChatRow(
             {
               label: say("rename"),
               icon: "pencil",
-              onSelect: () => openPalette(renameStep({ thread: t._id, title, call })),
+              onSelect: () =>
+                openPalette(renameStep({ thread: t._id, title, call, channel: named })),
             },
-            {
-              label: say("moveToSpace"),
-              icon: "move",
-              onSelect: () => openPalette(moveStep({ thread: t._id, title, from: t.in, call })),
-            },
-            archiveItem({
+            // A space's starter stays where it is: it's where the space opens.
+            ...(t.starter ? [] : [
+              {
+                label: say("moveToSpace"),
+                icon: "move" as const,
+                onSelect: () => openPalette(moveStep({ thread: t._id, title, from: t.in, call })),
+              },
+            ]),
+            ...(t.starter ? [] : [archiveItem({
               thread: t._id,
               archived: !!t.archived,
               latest,
@@ -85,7 +91,7 @@ export function ChatRow(
                 t.in ? `?in=${encodeURIComponent(t.in)}` : ""
               }`,
               call,
-            }),
+            })]),
           ]}
         />
       </span>

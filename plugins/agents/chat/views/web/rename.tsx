@@ -11,7 +11,13 @@ import { say } from "./words.ts";
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
 export function renameStep(
-  { thread, title, call }: { thread: string; title: string; call: Call },
+  { thread, title, call, channel = false }: {
+    thread: string;
+    title: string;
+    call: Call;
+    /** Where threads are named channels: named, it's one of them. */
+    channel?: boolean;
+  },
 ): PaletteStep {
   return {
     title: say("renameTitle", { title: shortened(title) }),
@@ -31,7 +37,7 @@ export function renameStep(
           icon: "pencil",
           disabled: long,
           ...(long ? { description: say("titleAtMost", { count: LONGEST_TITLE }) } : {}),
-          run: () => call("chat.rename", { thread, title: next }),
+          run: () => call("chat.rename", { thread, title: next, ...(channel ? { channel } : {}) }),
         }],
       }];
     },

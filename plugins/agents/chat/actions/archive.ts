@@ -50,6 +50,11 @@ export const archiveAction = defineAction({
       failure("not_found", `No conversation "${input.thread}".`, { public: true });
     const asked = await ctx.db.collection<Thread>("thread").findOne({ _id: input.thread });
     if (!asked) throw missing();
+    if (asked.starter && input.archived) {
+      throw failure("invalid", "A space's first channel stays: it's where the space opens.", {
+        public: true,
+      });
+    }
     // Its notes and subthreads go with it: it's the chat that's put away.
     const chat = await chatOf(ctx.as().db, asked);
     // What it's made of, read as the system (where threads hang from, nothing shown): a subthread

@@ -91,6 +91,8 @@ export const spaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
       me={ctx.viewer?.name}
       call={ctx.call}
       names={names}
+      create={(ctx.resources.threads as { create?: "header" | "list" | "none" } | undefined)
+        ?.create ?? "header"}
     >
       {style}
       <Title text={spaceName(space, ctx.viewer?.name, names)} />
@@ -131,11 +133,11 @@ export const spaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
                     onPick={(key) => go(spacePath(id, key, key === tab.key))}
                     counts={counts}
                   >
-                    {ctx.show((section ?? tab).view, { _id: id }, { in: id, mode: "page" })}
+                    {ctx.show((section ?? tab).view, { _id: id }, { in: id, mode: "page", query })}
                   </TabSections>
                 )
                 : tab
-                ? ctx.show(tab.view, { _id: id }, { in: id, mode: "page" })
+                ? ctx.show(tab.view, { _id: id }, { in: id, mode: "page", query })
                 : null}
             </div>
           </>

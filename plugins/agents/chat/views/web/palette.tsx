@@ -9,11 +9,14 @@
  *   found by what they're called and what was said first and last, each
  *   saying its space; and the archived ones after them, said so (read only
  *   while searching).
- * - **Create:** a new chat where the person is, or in another space.
+ * - **Create:** a new chat where the person is, or in another space; where
+ *   threads are channels, adding one where the person is (add.tsx).
  */
 import type { ReactNode } from "react";
 import type { ViewContext } from "../../../../../runtime/mod.ts";
 import { go, type PaletteGroup, type PaletteItem } from "../../../../../hosts/web/mod.ts";
+import { channels, threadsOf } from "../../shared/threads.ts";
+import { addStep } from "./add.tsx";
 import type { Thread } from "../../collections/thread.ts";
 import { type Archiving, archiving, drawnLatest } from "./archive.tsx";
 import { notesOpen } from "./lane.ts";
@@ -66,6 +69,8 @@ export const chatPaletteView = (_: unknown, ctx: ViewContext<ReactNode>): Palett
     spaces.map((s) => [s._id, s.kind === "personal" ? say("personal") : s.name]),
   );
   const groups: PaletteGroup[] = [];
+  const settings = threadsOf(ctx);
+  const named_ = channels(settings);
 
   if (open && thread) {
     const listed = [...threads, ...shelved].find((t) => t._id === open);
@@ -79,23 +84,23 @@ export const chatPaletteView = (_: unknown, ctx: ViewContext<ReactNode>): Palett
           label: say("renameThisChat"),
           icon: "pencil",
           keywords: [say("keywordTitle")],
-          step: renameStep({ thread: open, title, call: ctx.call }),
+          step: renameStep({ thread: open, title, call: ctx.call, channel: named_ }),
         },
-        {
+        ...(thread.starter ? [] : [{
           key: "chat:move",
           label: say("moveThisChat"),
-          icon: "move",
+          icon: "move" as const,
           keywords: [
             say("keywordSpace"),
             ...(thread.in && named.has(thread.in) ? [named.get(thread.in)!] : []),
           ],
           step: moveStep({ thread: open, title, from: thread.in, call: ctx.call, open: true }),
-        },
-        archiveThis(ctx.call, {
+        }]),
+        ...(thread.starter ? [] : [archiveThis(ctx.call, {
           thread: open,
           archived: !!chat?.archived,
           latest: drawnLatest(ctx, open, notesOpen(ctx.viewer?.name ?? "")),
-        }),
+        })]),
       ],
     });
   }
@@ -123,6 +128,31 @@ export const chatPaletteView = (_: unknown, ctx: ViewContext<ReactNode>): Palett
     }),
   });
 
+  if (settings.create !== "header") {
+    // Added where the person is, by name, as their list adds one; none elsewhere.
+    if (settings.create === "list" && here && named.has(here)) {
+      const space = spaces.find((s) => s._id === here);
+      groups.push({
+        title: say("create"),
+        order: 40,
+        items: [{
+          key: "chat:add-named",
+          label: say("addNamed"),
+          icon: "plus",
+          description: say("inSpace", { space: named.get(here)! }),
+          keywords: [say("keywordStart"), say("keywordConversation")],
+          step: addStep({
+            space: here,
+            name: named.get(here)!,
+            personal: space?.kind === "personal",
+            existing: threads.filter((t) => t.in === here && t.channel),
+            call: ctx.call,
+          }),
+        }],
+      });
+    }
+    return groups;
+  }
   groups.push({
     title: say("create"),
     order: 40,

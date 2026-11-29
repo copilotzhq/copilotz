@@ -13,6 +13,18 @@ const threadSchema = {
     title: { type: "string" },
     /** An agent working here may name it, as what it found (a routine's run, its own chat). */
     renamable: { type: "boolean" },
+    /**
+     * Named as one of its space's channels (`chat.open` or `chat.rename` with
+     * `channel`): front ends that show channels list it among them, and every
+     * other thread (a routine's run, one an agent started, an older chat)
+     * apart. Front ends that show chats don't tell them apart.
+     */
+    channel: { type: "boolean" },
+    /**
+     * Its space's starter (`starterOf(space)`, its id): the channel it opens
+     * on when nothing else is there. It stays: never archived, nor moved.
+     */
+    starter: { type: "boolean" },
     /** Who a message nobody is mentioned in goes to. */
     agents: names,
     /** Where it came from: a thread, and the message there it started at. */
@@ -139,7 +151,7 @@ export const thread = defineCollection({
       allow: people,
       run: async (
         threads,
-        params: { limit?: number; in?: string; archived?: boolean } = {},
+        params: { limit?: number; in?: string; archived?: boolean; channel?: boolean } = {},
         ctx,
       ) => {
         const shelved = params.archived === true;
@@ -148,6 +160,10 @@ export const thread = defineCollection({
             fork: { $ne: true },
             archived: { $exists: shelved },
             ...(params.in ? { in: params.in } : {}),
+            // Channels alone, or every other thread; both without it.
+            ...(params.channel === undefined
+              ? {}
+              : { channel: params.channel ? true : { $ne: true } }),
           },
           { sort: { at: -1 }, limit: params.limit ?? 20 },
         );

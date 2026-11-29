@@ -23,6 +23,7 @@ export const STYLE = `
 .chat-head-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
 .chat-head h1 { margin: 0; min-width: 0; font-family: var(--font-display); font-size: 16px; font-weight: 620;
   letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-head-hash { vertical-align: -3px; margin-inline-end: 3px; color: var(--muted-foreground, currentColor); opacity: .7; }
 .chat-space { flex: none; }
 .chat-people { flex: none; display: flex; align-items: center; padding-left: 6px; }
 .chat-people > * { margin-left: -6px; outline: 2px solid var(--background); }

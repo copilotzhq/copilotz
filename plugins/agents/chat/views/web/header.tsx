@@ -15,6 +15,7 @@ import {
   Badge,
   Chip,
   formatNumber,
+  Icon,
   IconButton,
   Menu,
   openPalette,
@@ -31,13 +32,31 @@ export type Someone = { name: string; agent: boolean; icon?: string; picture?: s
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
 export function Header(
-  { title, thread, space, people, fresh, call, tools, archive }: {
+  {
+    title,
+    thread,
+    space,
+    people,
+    fresh,
+    call,
+    tools,
+    archive,
+    named = false,
+    channel = false,
+    starter = false,
+  }: {
     title: string;
     thread: string;
     space?: { _id: string; name: string; kind: string };
     people: Someone[];
-    /** Where a new chat starts. */
-    fresh: string;
+    /** Where a new chat starts; none where people don't start them from a chat (channels). */
+    fresh?: string;
+    /** Threads are named channels here: it shows as one, and renaming it makes it one. */
+    named?: boolean;
+    /** It's one of its space's channels: `#` before its name. */
+    channel?: boolean;
+    /** It's its space's starter: it stays, neither moved nor archived. */
+    starter?: boolean;
     call: Call;
     /** Before its menu: what the chat offers beside it (its staff notes' button). */
     tools?: ReactNode;
@@ -54,7 +73,10 @@ export function Header(
     <header className="chat-head">
       <Title text={title} />
       <div className="chat-head-text">
-        <h1 title={title}>{title}</h1>
+        <h1 title={title}>
+          {named && channel ? <Icon name="hash" size={18} className="chat-head-hash" /> : null}
+          {title}
+        </h1>
         {space
           ? (
             <Chip
@@ -99,7 +121,16 @@ export function Header(
         )
         : null}
       {tools}
-      <IconButton icon="compose" label={say("newChat")} href={fresh} className="chat-head-new" />
+      {fresh
+        ? (
+          <IconButton
+            icon="compose"
+            label={say("newChat")}
+            href={fresh}
+            className="chat-head-new"
+          />
+        )
+        : null}
       <Menu
         label={say("chatMore")}
         align="end"
@@ -107,16 +138,18 @@ export function Header(
           {
             label: say("rename"),
             icon: "pencil",
-            onSelect: () => openPalette(renameStep({ thread, title, call })),
+            onSelect: () => openPalette(renameStep({ thread, title, call, channel: named })),
           },
-          {
-            label: say("moveToSpace"),
-            icon: "move",
-            onSelect: () =>
-              openPalette(moveStep({ thread, title, from: space?._id, call, open: true })),
-          },
-          ...(archive ? [archiveItem({ ...archive, thread, call })] : []),
-          { label: say("newChat"), icon: "compose", href: fresh },
+          ...(starter ? [] : [
+            {
+              label: say("moveToSpace"),
+              icon: "move" as const,
+              onSelect: () =>
+                openPalette(moveStep({ thread, title, from: space?._id, call, open: true })),
+            },
+          ]),
+          ...(archive && !starter ? [archiveItem({ ...archive, thread, call })] : []),
+          ...(fresh ? [{ label: say("newChat"), icon: "compose" as const, href: fresh }] : []),
         ]}
       />
     </header>

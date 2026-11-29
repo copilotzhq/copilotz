@@ -69,6 +69,7 @@ export const say = defineWords("spaces", {
   inviteSomeone: "Invite someone",
   newChat: "New chat",
   newChatHere: "New chat here",
+  addNamed: "Add a chat",
   moreOf: "{name}: more",
 
   // A space's agents (agents.tsx)

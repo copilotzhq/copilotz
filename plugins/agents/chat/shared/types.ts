@@ -177,6 +177,13 @@ export type ChatSettings = {
    */
   maxSteps?: number;
   /**
+   * The app shows a space's threads as channels (its front end's `threads`
+   * resource, named and few: see shared/threads.ts): agents are told so,
+   * and keep side work in subthreads, starting a new thread only when asked
+   * for one. Off by default.
+   */
+  channels?: boolean;
+  /**
    * The model that transcribes audio sent with a message (default: the
    * `transcribe` alias, from `resources.model`).
    */

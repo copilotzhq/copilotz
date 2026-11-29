@@ -1,6 +1,6 @@
 {
   "name": "@copilotz/copilotz",
-  "version": "1.0.0-rc.72",
+  "version": "1.0.0-rc.73",
   "exports": {
     ".": "./runtime/mod.ts",
     "./gen": "./cli/mod.ts",

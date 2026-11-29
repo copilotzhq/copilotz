@@ -53,6 +53,12 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 |---|---|
 | `chat.aConversation` | a conversation |
 | `chat.addMessage` | Add a message, or just send it |
+| `chat.addNamed` | Add a chat |
+| `chat.addNamedNote` | Everyone in {space} sees it, and its agents work there. |
+| `chat.addNamedNotePersonal` | Only you see it. |
+| `chat.addNamedPlaceholder` | Name it: what it's for |
+| `chat.addNamedTitle` | A new chat in {space} |
+| `chat.addNamedTo` | Add “{title}” |
 | `chat.agentsHere` | Agents here |
 | `chat.agentsIn` | Agents in {space} |
 | `chat.allChats` | All chats |
@@ -136,6 +142,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.inThisChat` | In this chat: {names} |
 | `chat.jumpToLatest` | Jump to latest |
 | `chat.keepWhereItIs` | Keep it where it is |
+| `chat.keptNamed` | Every space keeps this one: it's where the space opens. |
 | `chat.keyEnter` | Enter |
 | `chat.keyEsc` | Esc |
 | `chat.keyShift` | Shift |
@@ -147,6 +154,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.keywordStart` | start |
 | `chat.keywordTitle` | change title |
 | `chat.kilobytes` | {n} KB |
+| `chat.landing` | Opening {space}… |
 | `chat.latestAreHere` | The latest {count} are here. |
 | `chat.latestChats` | Latest chats |
 | `chat.letsAlways` | {agent} may {doing} without asking again, in any conversation. |
@@ -183,6 +191,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.movingEveryoneThere` | Everyone in {space} will see this whole conversation. |
 | `chat.movingTheirs` | {name} will see this whole conversation, in their Personal space. |
 | `chat.movingYours` | Only you will see this conversation, in your Personal space. |
+| `chat.namedList` | Chats |
 | `chat.namesAnd` | {rest} and {last} |
 | `chat.needsYourOk` | {agent} needs your OK |
 | `chat.newChat` | New chat |
@@ -215,9 +224,12 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.open` | Open {name} |
 | `chat.openChat` | Open chat |
 | `chat.openConversation` | Open conversation |
+| `chat.openNamed` | Open “{title}”, already here |
 | `chat.openNotes` | Open staff notes |
 | `chat.openSpace` | Open {space} |
 | `chat.otherSpaces` | one: {count} other space / other: {count} other spaces |
+| `chat.otherThreads` | Other conversations |
+| `chat.otherThreadsNote` | Routine runs, side work agents started, and chats from before. |
 | `chat.overLimit` | Over 10 MB |
 | `chat.pastedFile` | pasted file |
 | `chat.personal` | Personal |
@@ -685,6 +697,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `spaces.addAgent` | Add an agent |
 | `spaces.addAgentAbout` | Agents work for whoever asks them, and reach only what that person can. |
 | `spaces.addAgentTitle` | Add an agent to {name} |
+| `spaces.addNamed` | Add a chat |
 | `spaces.addSend` | one: Add {who} and send / other: Add them and send |
 | `spaces.agentEditorLets` | Answers chats here, and adds notes, memories and files |
 | `spaces.agents` | Agents |

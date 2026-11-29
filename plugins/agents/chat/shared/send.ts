@@ -400,8 +400,9 @@ export function sendTool(
       "in your answer, which ends your turn). To an agent, or elsewhere " +
       "(a subthread, a new thread, another chat or space), unless waitForReply is false, your " +
       "turn pauses once this step's tools run, and resumes when every message you sent in it " +
-      "has a reply: send several in one step to work in parallel. Replies come back to you " +
-      "wherever they were written.",
+      "has a reply: send several in one step to work in parallel. With waitForReply false, " +
+      "your turn goes on, and their answer starts your next turn when it comes. Replies come " +
+      "back to you wherever they were written.",
       "in: thread (here, for everyone), subthread (a side conversation hanging from your " +
       "message, where the recipient also sees this conversation so far), new_thread (a " +
       "separate conversation that starts from your message alone)." +

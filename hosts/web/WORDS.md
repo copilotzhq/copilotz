@@ -62,6 +62,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.agentsHere` | Agents here |
 | `chat.agentsIn` | Agents in {space} |
 | `chat.allChats` | All chats |
+| `chat.alsoSendTo` | Also send to {name} |
 | `chat.anotherSpace` | another space |
 | `chat.answerAlways` | Yes, always |
 | `chat.answered` | What {agent} answered |
@@ -226,6 +227,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.openConversation` | Open conversation |
 | `chat.openNamed` | Open “{title}”, already here |
 | `chat.openNotes` | Open staff notes |
+| `chat.openParent` | Open {name} |
 | `chat.openSpace` | Open {space} |
 | `chat.otherSpaces` | one: {count} other space / other: {count} other spaces |
 | `chat.otherThreads` | Other conversations |
@@ -249,6 +251,10 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.renameThisChat` | Rename this chat… |
 | `chat.renameTitle` | Rename “{title}” |
 | `chat.renameTo` | Rename to “{title}” |
+| `chat.repliedInThread` | Replied in a thread |
+| `chat.repliesCount` | one: {count} reply / other: {count} replies |
+| `chat.replyInThread` | Reply in thread |
+| `chat.replyPlaceholder` | Reply… |
 | `chat.restore` | Restore |
 | `chat.restoreThisChat` | Restore this chat |
 | `chat.result` | Result |
@@ -290,6 +296,10 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.thisChatGroup` | This chat |
 | `chat.thisMonth` | This month |
 | `chat.thisWeek` | This week |
+| `chat.threadAsPage` | Open the thread as a page |
+| `chat.threadClose` | Close thread |
+| `chat.threadIn` | In {name} |
+| `chat.threadTitle` | Thread |
 | `chat.timeLeft` | {time} left |
 | `chat.titleAtMost` | At most {count} characters |
 | `chat.to` | to |
@@ -328,6 +338,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.wouldSend` | What {agent} would send |
 | `chat.writing` | writing |
 | `chat.writingLabel` | {name}, writing |
+| `chat.writingReply` | writing… |
 | `chat.yesterday` | Yesterday |
 | `chat.you` | you |
 | `chat.youLabel` | You |

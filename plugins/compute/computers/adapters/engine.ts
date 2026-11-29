@@ -133,7 +133,12 @@ const blocks = (messages: LlmMessage[]) =>
 /** The input for a session: the newest messages, or (`history`) all, earlier ones told as such. */
 function input(messages: LlmMessage[], history: boolean): unknown[] {
   if (!history) return blocks(messages);
-  const lastUser = messages.findLastIndex((m) => m.role === "user");
+  // The newest turn is the whole run of user messages at the end (a person's message, then the
+  // turn's <context>), so the person's images go as images, not only named in the history.
+  const lastOther = messages.findLastIndex((m) => m.role !== "user");
+  const lastUser = lastOther + 1 < messages.length
+    ? lastOther + 1
+    : messages.findLastIndex((m) => m.role === "user");
   const before = lastUser > 0 ? messages.slice(0, lastUser) : [];
   const now = lastUser >= 0 ? messages.slice(lastUser) : messages;
   return [

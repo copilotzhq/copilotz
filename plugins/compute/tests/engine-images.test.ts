@@ -10,8 +10,14 @@ import { test } from "../../../testing/mod.ts";
 
 type Block = { type: string; text?: string; mimeType?: string; data?: string };
 
+const shot = {
+  role: "user",
+  text: "what's wrong here?",
+  files: [{ name: "shot.png", type: "image/png", data: "iVBORw0KGgo=" }],
+};
+
 /** The prompt `computer.engine` was asked, on `engine`, for a message with an image. */
-async function promptOn(engine: string): Promise<Block[]> {
+async function promptOn(engine: string, messages?: unknown[]): Promise<Block[]> {
   let prompt: Block[] = [];
   const request = {
     connection: {
@@ -27,11 +33,7 @@ async function promptOn(engine: string): Promise<Block[]> {
     },
     options: { engine },
     instructions: "Lead.",
-    messages: [{
-      role: "user",
-      text: "what's wrong here?",
-      files: [{ name: "shot.png", type: "image/png", data: "iVBORw0KGgo=" }],
-    }],
+    messages: messages ?? [shot],
     tags: { thread: "t-1", turn: `turn-${engine}` },
   } as unknown as LlmRequest;
   for await (const _ of engineAdapter.generate(request)) { /* drained */ }
@@ -52,6 +54,26 @@ test("an image goes to Claude Code and Codex as an image block; other engines ar
     assertStringIncludes(
       prompt.map((b) => b.text ?? "").join("\n"),
       "shot.png isn't shown: this model can't read image files",
+    );
+  }
+});
+
+test("a person's image still goes as an image when the turn's <context> follows it, with history before", async () => {
+  const messages = [
+    { role: "user", text: "hi" },
+    { role: "assistant", text: "Hello." },
+    shot,
+    { role: "user", text: '<context name="today">Sunday</context>' },
+  ];
+  for (const engine of ["claude", "codex", "cursor", "antigravity"]) {
+    const prompt = await promptOn(engine, messages);
+    const image = prompt.find((b) => b.type === "image");
+    assert(image, `${engine} gets the image`);
+    assertEquals([image.mimeType, image.data], ["image/png", "iVBORw0KGgo="]);
+    assertStringIncludes(prompt[0].text ?? "", "Hello.");
+    assert(
+      !(prompt[0].text ?? "").includes("what's wrong here?"),
+      "the person's message is new, not history",
     );
   }
 });

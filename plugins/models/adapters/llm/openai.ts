@@ -7,6 +7,7 @@
 import { alive, post, sse, usageOf } from "../../shared/provider.ts";
 import { answerable, type LlmAdapter, type LlmFile, type LlmMessage } from "../../shared/types.ts";
 import { OPENAI } from "./openai-compatible.ts";
+import type { Endpoint } from "../../shared/provider.ts";
 
 /** A file as the Responses API takes it: an image, or a PDF. */
 const part = (file: LlmFile) =>
@@ -118,6 +119,41 @@ const refusedPoints = refusedFor(/prompt_cache_breakpoint/);
 const refusedInclude = refusedFor(/"param":\s*"include|['"]include['"]|argument[^.]*\binclude\b/i);
 const refusedStore = refusedFor(/"param":\s*"store|['"]store['"]|argument[^.]*\bstore\b/i);
 
+const refusedKey = refusedFor(/prompt_cache_key/);
+const refusedOpening = refusedFor(/instructions/i);
+
+/** Servers that want the instructions top-level (refused them as a developer message). */
+const toplevel = new Set<string>();
+
+/** Servers that refused a cache key: not sent one again. */
+const keyless = new Set<string>();
+
+/**
+ * The cache key of a conversation's calls (`prompt_cache_key`): the same for
+ * every call of one agent in one thread, so they reach the machine that has
+ * its prefix cached. ChatGPT's backend routes by the `session-id` header
+ * instead, which Codex sets to the same key. None for a call that isn't a
+ * thread's.
+ */
+async function keyOf(tags?: Record<string, string>): Promise<string | undefined> {
+  if (!tags?.thread) return undefined;
+  const of = `${tags.thread}\n${tags.agent ?? tags.purpose ?? ""}`;
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(of));
+  return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/** The endpoint, with the session header that routes a call to its cache. */
+const routed = (connection: Endpoint, key: string): Endpoint => ({
+  ...connection,
+  headers: async (caller) => ({
+    ...(typeof connection.headers === "function"
+      ? await connection.headers(caller)
+      : connection.headers),
+    "session-id": key,
+  }),
+});
+
 /** What's asked to come back with the answer: its reasoning, encrypted, to go back to it. */
 const REASONING = ["reasoning.encrypted_content"];
 
@@ -134,6 +170,7 @@ export const openaiResponses: LlmAdapter = {
       instructions,
       messages,
       tools = [],
+      tags,
       signal,
     },
   ) {
@@ -144,10 +181,15 @@ export const openaiResponses: LlmAdapter = {
     let points = pointless.has(where) ? new Set<number>() : pointsOf(asked);
     let include = info?.reasoning !== false && !unreasoned.has(where);
     let unstored = !storing.has(where);
+    let key = keyless.has(where) ? undefined : await keyOf(tags);
+    // The instructions open the input, as a developer message: in the cached prefix. (From
+    // GPT-6.2, top-level instructions come after the input, uncached on every call.)
+    let opening = !!instructions && !toplevel.has(where);
     const body = (input: Record<string, unknown>[]) => ({
       model: connection.model,
-      ...(instructions ? { instructions } : {}),
-      input,
+      ...(instructions && !opening ? { instructions } : {}),
+      input: opening ? [{ role: "developer", content: instructions }, ...input] : input,
+      ...(key ? { prompt_cache_key: key } : {}),
       ...(tools.length
         ? {
           tools: tools.map((tool) => ({
@@ -173,7 +215,7 @@ export const openaiResponses: LlmAdapter = {
     for (;;) {
       try {
         response = await post(
-          connection,
+          key ? routed(connection, key) : connection,
           OPENAI,
           "/responses",
           body(inputOf(asked, points)),
@@ -187,6 +229,12 @@ export const openaiResponses: LlmAdapter = {
         } else if (include && refusedInclude(error)) {
           unreasoned.add(where);
           include = false;
+        } else if (opening && refusedOpening(error)) {
+          toplevel.add(where);
+          opening = false;
+        } else if (key && refusedKey(error)) {
+          keyless.add(where);
+          key = undefined;
         } else if (unstored && refusedStore(error)) {
           storing.add(where);
           unstored = false;

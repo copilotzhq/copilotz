@@ -279,6 +279,14 @@ async function server() {
         { type: "response.output_text.delta", delta: "Hi" },
         { type: "response.completed", response: { usage: { input_tokens: 3, output_tokens: 1 } } },
       ], true));
+  // A server that wants its instructions top-level (as ChatGPT's Codex backend once did).
+  const toplevel = (body: string) =>
+    !JSON.parse(body).instructions
+      ? Response.json({ detail: "Instructions are required" }, { status: 400 })
+      : new Response(sse([
+        { type: "response.output_text.delta", delta: "Hi" },
+        { type: "response.completed", response: { usage: { input_tokens: 3, output_tokens: 1 } } },
+      ], true));
   // A server that doesn't know `store`.
   const storing = (body: string) =>
     "store" in JSON.parse(body)
@@ -306,6 +314,7 @@ async function server() {
     if (url.pathname === "/v1/pointless/responses") return pointless(text);
     if (url.pathname === "/v1/unreasoned/responses") return unreasoned(text);
     if (url.pathname === "/v1/storing/responses") return storing(text);
+    if (url.pathname === "/v1/toplevel/responses") return toplevel(text);
     return (replies[url.pathname] ?? (() => new Response("unknown", { status: 404 })))();
   });
   return { url: http.url, seen, close: () => http.close() };
@@ -468,10 +477,15 @@ test("openai (Responses): request and streamed answer", async () => {
     const [req] = mock.seen;
     assertEquals(req.path, "/v1/responses");
     const body = req.body as Record<string, unknown>;
-    assertEquals(body.instructions, "Be brief.");
+    // The instructions open the input, in the cached prefix (from GPT-6.2, top-level ones
+    // come after it, uncached).
+    assertEquals(body.instructions, undefined);
     // Nothing kept at OpenAI: what a call needs (its reasoning too) comes with it.
     assertEquals(body.store, false);
+    // Not a thread's call: no cache key.
+    assertEquals([body.prompt_cache_key, req.headers.get("session-id")], [undefined, null]);
     assertEquals(body.input, [
+      { role: "developer", content: "Be brief." },
       { role: "user", content: "roll a die" },
       { role: "assistant", content: "Rolling." },
       { type: "function_call", call_id: "c0", name: "roll", arguments: '{"sides":6}' },
@@ -725,6 +739,42 @@ test("openai (Responses): a server that refuses `store` is asked again without, 
     assertEquals(bodies.map((b) => b.store), [false, undefined, undefined]);
     // Its reasoning is still asked for.
     assertEquals(bodies.map((b) => b.include !== undefined), [true, true, true]);
+  } finally {
+    await mock.close();
+  }
+});
+
+test("openai (Responses): one agent's calls in a thread share a cache key, sent as session-id too", async () => {
+  const mock = await server();
+  try {
+    const connection = { model: "m", baseURL: `${mock.url}/v1/`, apiKey: "k" };
+    await run(openaiResponses, connection, { tags: { thread: "t1", agent: "west" } });
+    await run(openaiResponses, connection, { tags: { thread: "t1", agent: "west", turn: "x" } });
+    await run(openaiResponses, connection, { tags: { thread: "t1", agent: "east" } });
+    await run(openaiResponses, connection, { tags: { thread: "t2", agent: "west" } });
+    const keys = mock.seen.map((s) => (s.body as { prompt_cache_key?: string }).prompt_cache_key!);
+    assertEquals(keys.map((k) => /^[0-9a-f]{32}$/.test(k)), [true, true, true, true]);
+    // The same agent in the same thread, whatever the turn; another agent or thread, another.
+    assertEquals(keys[0], keys[1]);
+    assertEquals(new Set(keys).size, 3);
+    // ChatGPT's backend routes by the header, as Codex sends it.
+    assertEquals(mock.seen.map((s) => s.headers.get("session-id")), keys);
+  } finally {
+    await mock.close();
+  }
+});
+
+test("openai (Responses): a server that wants instructions top-level is sent them so, from then on", async () => {
+  const mock = await server();
+  try {
+    const connection = { model: "m", baseURL: `${mock.url}/v1/toplevel`, apiKey: "k" };
+    assertEquals(answer(await run(openaiResponses, connection)).text, "Hi");
+    await run(openaiResponses, connection);
+    const bodies = mock.seen.map((s) =>
+      s.body as { instructions?: string; input: { role?: string }[] }
+    );
+    assertEquals(bodies.map((b) => b.instructions), [undefined, "Be brief.", "Be brief."]);
+    assertEquals(bodies.map((b) => b.input[0].role), ["developer", "user", "user"]);
   } finally {
     await mock.close();
   }

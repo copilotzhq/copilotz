@@ -1,3 +1,16 @@
+## 1.0.0-rc.78
+
+### Fixed
+
+- **OpenAI (Responses) prompt cache.** Calls to GPT-6.2 models, ChatGPT's plan above all, reused
+  little of their cache (10–26% in production). Two causes, both fixed in the Responses adapter:
+  - The instructions now open the input as a developer message, inside the cached prefix. From
+    GPT-6.2, top-level `instructions` come after the input and are billed uncached on every call. A
+    server that refuses them there is sent them top-level, from then on.
+  - Each agent's calls in a thread share a `prompt_cache_key` (a hash of thread and agent), sent too
+    as the `session-id` header, which ChatGPT's Codex backend routes its cache by (as Codex does). A
+    server that refuses the key isn't sent it again.
+
 ## 1.0.0-rc.77 — 2026-11-29
 
 - **An agent that asks without waiting gets the answer.** When an agent sent a message to another

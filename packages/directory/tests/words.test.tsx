@@ -84,8 +84,8 @@ const code = (more: Partial<GiftCode> = {}): GiftCode => ({
   short: "GIFT-12",
   amount: 25.5,
   at,
-  expires: "2027-01-01",
-  until: "2026-12-01",
+  expires: "2100-01-01",
+  until: "2099-12-01",
   note: "Conference",
   ...more,
 } as GiftCode);

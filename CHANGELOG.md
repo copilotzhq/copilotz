@@ -1,3 +1,23 @@
+## 1.0.0-rc.80 — 2026-12-02
+
+### Fixed
+
+- **A page comes back on its own after its connection drops.** A network blip, a laptop waking, a
+  tab left in the background or the app restarting could leave a page cut off for half a minute or
+  more after it could connect again, with what it showed failing meanwhile. Three causes:
+  - **It tried again up to 30 s apart** (Oxian's default backoff). The client now tries again soon,
+    then at most 5 s apart, and at once when the browser says it's back online or its tab is shown
+    again. What failed meanwhile shows again by itself, as before, once it's back.
+  - **A ticket it couldn't get failed the page.** When the page needed a new ticket from
+    `POST /connect` and the network was down, or the server busy or restarting (5xx, 429, 408), the
+    page's first connection failed, or a later one waited for the next try. The web host now asks
+    again (soon, then up to 5 s apart, at once when back online) until it has one, or hears the
+    browser is nobody (401). Any other refusal is said, as before.
+  - **A tab in the background was cut every minute or two** (`4403 lease_expired`). Chrome runs a
+    hidden tab's timers about once a minute, so its heartbeats came later than the owner's 30 s
+    lease allowed. The owner's lease is now 3 minutes, for every worker's connection: one lost
+    without a close (a network gone, a laptop shut) is let go that much later, a computer's too.
+
 ## 1.0.0-rc.79
 
 ### Added

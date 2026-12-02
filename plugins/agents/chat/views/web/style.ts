@@ -249,6 +249,27 @@ a.msg-name:hover { text-decoration: underline; text-underline-offset: 3px;
 .chat-box-end > * { flex: none; }
 .chat-box-end > :not(.copilotz-tooltip-for, button) { flex: 0 1 auto; min-width: 0; }
 .chat-send { border-radius: var(--radius-full); }
+/* What's typed, with each @name naming an agent here marked behind it (the text stays the box's own). */
+.chat-input-wrap { position: relative; }
+.chat-input-wrap > .copilotz-textarea { position: relative; z-index: 1; }
+.chat-input-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: transparent;
+  line-height: var(--textarea-line-height, 1.5); white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+.chat-input-wrap { --chat-mark: color-mix(in oklab, var(--primary-text) 15%, transparent); }
+.chat-mark { color: transparent; border-radius: 4px; background: var(--chat-mark); box-shadow: 0 0 0 2px var(--chat-mark); }
+/* Who it goes to, beside the clip: small, and the first to give way after the tier. */
+.chat-to { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 32px;
+  padding: 0 10px 0 6px; border: 0; border-radius: var(--radius-full); background: transparent;
+  color: var(--muted-foreground); font: 500 13px/1 inherit; cursor: pointer; transition: background .15s, color .15s; }
+.chat-to:hover { background: var(--accent); color: var(--foreground); }
+.chat-to:disabled { opacity: .6; cursor: default; }
+.chat-to-named, .chat-to-asked { background: color-mix(in oklab, var(--primary-text) 11%, transparent);
+  color: var(--primary-text); }
+.chat-to-faces { display: inline-flex; flex: none; }
+.chat-to-faces > * + * { margin-left: -6px; box-shadow: 0 0 0 2px var(--card); border-radius: var(--radius-full); }
+.chat-to-reply { flex: none; font-size: 13px; }
+.chat-to-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container chat-box (max-width: 420px) { .chat-to-name { max-width: 84px; } }
+@container chat-box (max-width: 300px) { .chat-to-name, .chat-to-reply { display: none; } .chat-to { padding: 0 6px; } }
 .chat-status-spin { color: var(--primary-text); }
 
 /* Recording a voice message */

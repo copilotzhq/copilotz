@@ -96,3 +96,50 @@ export function matching<A extends { id: string; name: string }>(agents: A[], qu
   return agents.map((a) => ({ a, r: rank(a) })).filter(({ r }) => r < 2)
     .sort((x, y) => x.r - y.r).map(({ a }) => a);
 }
+
+/**
+ * Who what's typed goes to, as `chat.send` reads it, for the box to show:
+ * the agents here it mentions (`named`); else the agent waiting on an
+ * answer from you (`asked`); else the chat's own, a new chat's being who
+ * answers new chats (`usual`).
+ */
+export function addressed(
+  text: string,
+  o: { here: string[]; asking?: string; usual: string[] },
+): { to: string[]; why: "named" | "asked" | "usual" } {
+  const named = mentions(text).filter((name) => o.here.includes(name));
+  if (named.length) return { to: named, why: "named" };
+  if (o.asking) return { to: [o.asking], why: "asked" };
+  return { to: o.usual, why: "usual" };
+}
+
+/** `text` in pieces, each `@name` naming an agent `here` a piece of its own, marked. */
+export function marked(text: string, here: string[]): { text: string; mention?: true }[] {
+  const pieces: { text: string; mention?: true }[] = [];
+  let from = 0;
+  for (const m of text.matchAll(/(?:^|\s)(@([\w.-]*\w))/g)) {
+    if (!here.includes(m[2])) continue;
+    const at = m.index! + m[0].length - m[1].length;
+    if (at > from) pieces.push({ text: text.slice(from, at) });
+    pieces.push({ text: m[1], mention: true });
+    from = at + m[1].length;
+  }
+  if (from < text.length || !pieces.length) pieces.push({ text: text.slice(from) });
+  return pieces;
+}
+
+/**
+ * Backspace right after a whole `@name` naming an agent `here`: the text
+ * without it, and the caret where it began (as a mention goes in Slack);
+ * anywhere else, nothing.
+ */
+export function unmention(
+  text: string,
+  caret: number,
+  here: string[],
+): { text: string; caret: number } | undefined {
+  const m = /(?:^|\s)@([\w.-]*\w)$/.exec(text.slice(0, caret));
+  if (!m || !here.includes(m[1]) || /^[\w.-]/.test(text.slice(caret))) return undefined;
+  const start = caret - m[1].length - 1;
+  return { text: text.slice(0, start) + text.slice(caret), caret: start };
+}

@@ -152,6 +152,7 @@ export const homeView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
           key={to}
           initial={to && team?.here.includes(to) ? `@${to} ` : undefined}
           agents={team ? mentionable(team) : undefined}
+          usual={team?.default ?? []}
           where={space ? space.kind === "personal" ? say("personal") : space.name : undefined}
           refusals={ctx.resources.refusals as Record<string, RefusalView | null> | undefined}
           notes={ctx.resources.composerNotes as Record<string, ComposerNote | null> | undefined}

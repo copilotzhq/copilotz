@@ -303,8 +303,11 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `chat.timeLeft` | {time} left |
 | `chat.titleAtMost` | At most {count} characters |
 | `chat.to` | to |
+| `chat.toAsked` | Answers {name}'s question: tap to mention someone else |
 | `chat.today` | Today |
+| `chat.toMany` | {name} +{count} |
 | `chat.tooShort` | That was too short to send. Hold on a moment longer. |
+| `chat.toWho` | Goes to {names}: tap to mention someone else |
 | `chat.transcribingAudio` | Transcribing the audio… |
 | `chat.transcribingRecording` | Transcribing your recording… |
 | `chat.transcript` | Transcript |

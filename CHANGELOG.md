@@ -1,3 +1,16 @@
+## 1.0.0-rc.79
+
+### Added
+
+- **Who a message goes to, in the composer.** Beside the clip, a small chip shows who what's typed
+  goes to, by the rule `chat.send` follows: the agents it mentions; else the agent waiting on an
+  answer from you (with ↩); else the chat's own agent (a new chat's: who answers new chats). A tap
+  starts an `@name` and opens the agent list. On a narrow box the name shortens, then only the
+  avatar shows. `Composer` takes `usual` and `asking` for it; the conversation and home pass them.
+- **Mentions look like mentions.** Each `@name` naming an agent here is marked in the box as you
+  type (a layer behind the text; typing, pasting and the phone keyboard are unchanged), and
+  Backspace right after one takes it whole, as in Slack.
+
 ## 1.0.0-rc.78
 
 ### Fixed

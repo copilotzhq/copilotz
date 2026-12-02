@@ -352,6 +352,8 @@ export function talk(
   const title = (thread && threadTitle(thread)) || plain(first && words(first)) ||
     say("newChat");
   const last = said[said.length - 1];
+  // The agent waiting on an answer from me here: what I send naming nobody answers it.
+  const asking = [...said].reverse().find((m) => m.thread === id && asked.has(m._id))?.from;
   const addressed = thread?.agents?.length
     ? say("messageAgents", { names: names(thread.agents.map((name) => who[name]?.name ?? name)) })
     : say("messageTheAgents");
@@ -432,6 +434,8 @@ export function talk(
         stop={() => ctx.call("chat.stop", { thread: id })}
         placeholder={o.placeholder ?? addressed}
         agents={team ? mentionable(team) : undefined}
+        usual={thread?.agents?.length ? thread.agents : team?.default ?? []}
+        {...(asking ? { asking } : {})}
         where={space ? space.kind === "personal" ? say("personal") : space.name : undefined}
         refusals={ctx.resources.refusals as Record<string, RefusalView | null> | undefined}
         notes={ctx.resources.composerNotes as Record<string, ComposerNote | null> | undefined}

@@ -51,9 +51,20 @@ import {
   optionId,
   Spinner,
   Textarea,
+  Tooltip,
 } from "../../../../../hosts/web/mod.ts";
 import type { ComposerControl, ComposerNote, RefusalView } from "../../shared/types.ts";
-import { matching, mention, type Mentionable, mentions, typingAt, unanswered } from "./agents.ts";
+import {
+  addressed,
+  marked,
+  matching,
+  mention,
+  type Mentionable,
+  mentions,
+  typingAt,
+  unanswered,
+  unmention,
+} from "./agents.ts";
 import { type Attached, chosen, FILES, read, size } from "./attach.ts";
 import { handedTo, onHanded, takeDraft } from "./handed.ts";
 import { record, type Recorder as Recording, type Take } from "./record.ts";
@@ -138,6 +149,14 @@ export function Composer(props: {
   autoFocus?: boolean | (() => boolean);
   /** The agents here, for `@` to list: who answers new chats first. */
   agents?: Mentionable[];
+  /**
+   * Who a message goes to when it mentions none: the chat's agents (a new
+   * chat's, who answers new chats). With `agents`, the box says who what's
+   * typed goes to, and a tap there starts an `@name`.
+   */
+  usual?: string[];
+  /** The agent waiting on an answer from you here: what you send without a mention answers it. */
+  asking?: string;
   /** Where they work, as the list's heading says it ("Launch"). */
   where?: string;
   /** By the code a send is refused with, the View to show over the box (`refusals`). */
@@ -323,6 +342,20 @@ export function Composer(props: {
   const named = props.mentionNote && !listing && !live
     ? mentions(text).flatMap((id) => props.agents?.find((a) => a.id === id) ?? [])
     : [];
+  // Who what's typed goes to, as sending reads it: shown beside the clip.
+  const here = (props.agents ?? []).map((a) => a.id);
+  const goes = props.agents?.length && props.usual
+    ? addressed(text, {
+      here,
+      usual: props.usual,
+      ...(props.asking ? { asking: props.asking } : {}),
+    })
+    : undefined;
+  const going = (goes?.to ?? []).map((name) =>
+    props.agents?.find((a) => a.id === name) ?? { id: name, name }
+  );
+  const pieces = props.agents?.length ? marked(text, here) : [];
+  const mirror = useRef<HTMLDivElement>(null);
   const clear = () => {
     setText("");
     setCaret(0);
@@ -337,6 +370,21 @@ export function Composer(props: {
     requestAnimationFrame(() => {
       area.current?.focus();
       area.current?.setSelectionRange(next.caret, next.caret);
+    });
+  };
+
+  // A tap on who it goes to starts an `@name` where the caret is: the list opens.
+  const address = () => {
+    const at = area.current?.selectionStart ?? text.length;
+    const gap = at > 0 && !/\s$/.test(text.slice(0, at)) ? " " : "";
+    const next = text.slice(0, at) + gap + "@" + text.slice(at);
+    const caretAt = at + gap.length + 1;
+    setText(next);
+    setCaret(caretAt);
+    setClosed(undefined);
+    requestAnimationFrame(() => {
+      area.current?.focus();
+      area.current?.setSelectionRange(caretAt, caretAt);
     });
   };
 
@@ -447,6 +495,20 @@ export function Composer(props: {
       if (event.key === "Escape") {
         event.preventDefault();
         return setClosed(typing!.start);
+      }
+    }
+    // Backspace right after a mention takes it whole.
+    if (event.key === "Backspace" && !event.nativeEvent.isComposing && here.length) {
+      const el = event.currentTarget;
+      const gone = el.selectionStart === el.selectionEnd
+        ? unmention(text, el.selectionStart, here)
+        : undefined;
+      if (gone) {
+        event.preventDefault();
+        setText(gone.text);
+        setCaret(gone.caret);
+        requestAnimationFrame(() => el.setSelectionRange(gone.caret, gone.caret));
+        return;
       }
     }
     if (sends(event, fine) && !event.nativeEvent.isComposing) {
@@ -624,29 +686,44 @@ export function Composer(props: {
             : null}
           <div className="chat-box-text" hidden={live}>
             <label className="copilotz-sr" htmlFor={id}>{say("message")}</label>
-            <Textarea
-              id={id}
-              ref={area}
-              rows={1}
-              bare
-              autoGrow
-              className="chat-input"
-              value={text}
-              placeholder={take ? say("addMessage") : props.placeholder ?? say("message")}
-              enterKeyHint={fine ? "send" : "enter"}
-              readOnly={!!sending}
-              aria-autocomplete={props.agents?.length ? "list" : undefined}
-              aria-controls={props.agents?.length ? list : undefined}
-              aria-activedescendant={listing ? optionId(list, active) : undefined}
-              onChange={(event) => {
-                setText(event.target.value);
-                setCaret(event.target.selectionStart);
-                setRefused(undefined);
-              }}
-              onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
-              onKeyDown={keys}
-              onPaste={paste}
-            />
+            <div className="chat-input-wrap">
+              {pieces.some((p) => p.mention)
+                ? (
+                  <div className="chat-input chat-input-marks" aria-hidden="true" ref={mirror}>
+                    {pieces.map((p, i) =>
+                      p.mention ? <mark key={i} className="chat-mark">{p.text}</mark> : p.text
+                    )}
+                    {"\u200b"}
+                  </div>
+                )
+                : null}
+              <Textarea
+                id={id}
+                ref={area}
+                rows={1}
+                bare
+                autoGrow
+                className="chat-input"
+                value={text}
+                placeholder={take ? say("addMessage") : props.placeholder ?? say("message")}
+                enterKeyHint={fine ? "send" : "enter"}
+                readOnly={!!sending}
+                aria-autocomplete={props.agents?.length ? "list" : undefined}
+                aria-controls={props.agents?.length ? list : undefined}
+                aria-activedescendant={listing ? optionId(list, active) : undefined}
+                onChange={(event) => {
+                  setText(event.target.value);
+                  setCaret(event.target.selectionStart);
+                  setRefused(undefined);
+                }}
+                onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+                onKeyDown={keys}
+                onPaste={paste}
+                onScroll={(event) => {
+                  if (mirror.current) mirror.current.scrollTop = event.currentTarget.scrollTop;
+                }}
+              />
+            </div>
             {props.agents?.length
               ? (
                 <Autocomplete
@@ -688,6 +765,39 @@ export function Composer(props: {
                   event.target.value = "";
                 }}
               />
+              {going.length
+                ? (
+                  <Tooltip
+                    text={goes!.why === "asked"
+                      ? say("toAsked", { name: going[0].name })
+                      : say("toWho", { names: names(going.map((a) => a.name)) })}
+                  >
+                    <button
+                      type="button"
+                      className={`chat-to chat-to-${goes!.why}`}
+                      aria-label={goes!.why === "asked"
+                        ? say("toAsked", { name: going[0].name })
+                        : say("toWho", { names: names(going.map((a) => a.name)) })}
+                      disabled={!!sending}
+                      onClick={address}
+                    >
+                      <span className="chat-to-faces">
+                        {going.slice(0, 3).map((a) => (
+                          <Avatar key={a.id} name={a.name} kind="agent" icon={a.icon} size={20} />
+                        ))}
+                      </span>
+                      {goes!.why === "asked"
+                        ? <span className="chat-to-reply" aria-hidden="true">↩</span>
+                        : null}
+                      <span className="chat-to-name">
+                        {going.length === 1
+                          ? going[0].name
+                          : say("toMany", { name: going[0].name, count: going.length - 1 })}
+                      </span>
+                    </button>
+                  </Tooltip>
+                )
+                : null}
               <div className="chat-box-end" ref={mic}>
                 {controls.map((control) => (
                   <LazyView

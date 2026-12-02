@@ -263,7 +263,7 @@ test("home, with channels, goes on to the space's channel instead of a fresh com
   const rows = [thread("launch", { channel: true })];
   const landing = html(homeView({}, viewCtx(CHANNELS, rows, { in: "s1" }).ctx));
   assertStringIncludes(landing, "Opening Launch");
-  assert(!landing.includes("textarea"), "no composer");
+  assert(!landing.includes("<textarea"), "no composer");
   // By default, home as before: its greeting and where you type.
   const home = html(homeView({}, viewCtx(CHATS, rows, { in: "s1" }).ctx));
   assertStringIncludes(home, "What are we working on in");

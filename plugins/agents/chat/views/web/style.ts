@@ -255,7 +255,7 @@ a.msg-name:hover { text-decoration: underline; text-underline-offset: 3px;
 .chat-input-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: transparent;
   line-height: var(--textarea-line-height, 1.5); white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
 .chat-input-wrap { --chat-mark: color-mix(in oklab, var(--primary-text) 15%, transparent); }
-.chat-mark { color: transparent; border-radius: 4px; background: var(--chat-mark); box-shadow: 0 0 0 2px var(--chat-mark); }
+.chat-mark { color: transparent; border-radius: var(--radius-xs); background: var(--chat-mark); outline: 2px solid var(--chat-mark); }
 /* Who it goes to, beside the clip: small, and the first to give way after the tier. */
 .chat-to { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 32px;
   padding: 0 10px 0 6px; border: 0; border-radius: var(--radius-full); background: transparent;
@@ -265,7 +265,7 @@ a.msg-name:hover { text-decoration: underline; text-underline-offset: 3px;
 .chat-to-named, .chat-to-asked { background: color-mix(in oklab, var(--primary-text) 11%, transparent);
   color: var(--primary-text); }
 .chat-to-faces { display: inline-flex; flex: none; }
-.chat-to-faces > * + * { margin-left: -6px; box-shadow: 0 0 0 2px var(--card); border-radius: var(--radius-full); }
+.chat-to-faces > * + * { margin-left: -6px; outline: 2px solid var(--card); border-radius: var(--radius-full); }
 .chat-to-reply { flex: none; font-size: 13px; }
 .chat-to-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container chat-box (max-width: 420px) { .chat-to-name { max-width: 84px; } }

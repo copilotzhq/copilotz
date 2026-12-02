@@ -38,6 +38,12 @@
  * of them. What it knows of the reads watched now is `known()`: a snapshot,
  * by the same keys.
  *
+ * **Its connection lost** (a network gone, a laptop asleep, the owner
+ * restarting), it tries to come back soon, then at most `BACK_MS` apart, and
+ * at once when a browser says it's back (online again, or its page shown
+ * again): what's shown is asked for again then, Views that failed meanwhile
+ * included.
+ *
  * It loads front ends only (their Views, and their resources): the plugins
  * they build on live with the owner.
  */
@@ -178,6 +184,36 @@ const notStarted = (error: unknown) => {
 };
 /** How long a call waits for the connection to come back, in all. */
 const RECONNECT_MS = 30_000;
+/** The longest a client waits between tries to come back (ms). */
+const BACK_MS = 5_000;
+
+/**
+ * Waits `ms`, or less: in a browser, until it's back online or its page is
+ * shown again (a laptop woken, a tab come back to), when trying again at
+ * once is what helps.
+ */
+export function pause(ms: number): Promise<void> {
+  const page = globalThis as Partial<Pick<typeof globalThis, "addEventListener">> & {
+    document?: { visibilityState?: string } & Pick<EventTarget, "addEventListener">;
+  };
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      stop.abort();
+      resolve();
+    };
+    const stop = new AbortController();
+    const timer = setTimeout(done, ms);
+    page.addEventListener?.("online", done, { signal: stop.signal });
+    page.document?.addEventListener("visibilitychange", () => {
+      if (page.document?.visibilityState === "visible") done();
+    }, { signal: stop.signal });
+  });
+}
+
+/** How long the `tries`-th try to come back waits (from 0): soon, then longer, up to `BACK_MS`. */
+export const backoff = (tries: number) =>
+  Math.round(Math.min(250 * 2 ** tries, BACK_MS) * (0.8 + Math.random() * 0.4));
 
 /** How many tickets a client never let in tries, each refused, before it stays out. */
 const FIRST_TRIES = 3;
@@ -329,6 +365,11 @@ function open(options: ClientOptions): Client {
       }),
       capacity: 1,
       hostCalls: { maxConcurrent: 64 },
+      // Back soon, not up to Oxian's 30 s apart: a network back, the page is back with it.
+      reconnectDelay: async ({ attempt }) => {
+        await pause(backoff(attempt - 1));
+        return 0;
+      },
       workloads: {
         // What the owner tells: each line, the new results of the reads one commit
         // changed. A new connection after the first watches nothing yet: what's
@@ -398,11 +439,11 @@ function open(options: ClientOptions): Client {
       }
       // Back in after having been in: a refusal (a busy moment) is tried again, longer apart.
       if (closed || !again) return;
-      setTimeout(() => {
+      void pause(backoff(again)).then(() => {
         if (closed || current !== worker) return;
         worker = enrol(oxian!);
         follow(worker, again + 1);
-      }, Math.min(500 * 2 ** (again - 1), 5_000));
+      });
     };
     void current.ready.then(() => {
       everIn = true;

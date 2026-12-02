@@ -354,6 +354,15 @@ const DELIVERY_ATTEMPTS = 3;
 const DRAIN_MS = 5_000;
 /** How long a worker welcomed has to say it's ready (ms) before its connection closes. */
 const READY_MS = 10_000;
+/**
+ * How long a connection lasts without word from its worker (ms), not
+ * Oxian's 30 s: a browser tab in the background runs its timers about once
+ * a minute (Chrome, a few minutes after it's hidden), so its heartbeats come
+ * that far apart, and its connection was cut every minute or two. A
+ * connection gone without a word (a network lost, no close) is let go this
+ * late.
+ */
+const LEASE_MS = 3 * 60_000;
 /** How often an owner that hasn't committed since makes sure it still holds its store (ms). */
 const FENCE_CHECK_MS = 5_000;
 /** How long a lost owner lets its connections move off before it shuts the rest (ms). */
@@ -1899,6 +1908,7 @@ export async function createOwner(
       maxQueuedDispatches: 100_000,
       dispatchQueueTimeoutMs: 30_000,
       readyTimeoutMs: READY_MS,
+      leaseTimeoutMs: LEASE_MS,
     },
     workerCalls: {
       maxConcurrent: 65_536,

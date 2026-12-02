@@ -36,6 +36,7 @@ import { Going, Part } from "./part.tsx";
 import { screens } from "./screens.ts";
 import { followViewer, session, type Shown, viewerOf } from "./session.ts";
 import { SignIn, type Ways } from "./signin.tsx";
+import { answered, ticketFrom } from "./ticket.ts";
 import { inviteOf } from "./signin-email.tsx";
 import { signInPageOf } from "./signin-words.ts";
 import { BASE } from "./style.ts";
@@ -112,18 +113,6 @@ const config = () =>
     base?: string;
   };
 
-/** What the runtime answered, or the error it said. */
-async function answered<T>(
-  response: Response,
-  what: "couldntComeIn" | "couldntConnect",
-): Promise<T> {
-  if (!response.ok) {
-    const said = await response.json().catch(() => null) as { error?: string } | null;
-    throw new Error(said?.error ?? `${say(what)}: ${response.statusText}`);
-  }
-  return await response.json() as T;
-}
-
 /**
  * Comes in as a visitor of a site chat (`POST <base>/web/<name>`), unless the
  * browser is someone already: its cookie is set on the way back.
@@ -139,13 +128,9 @@ async function arriving(arrive: { name: string; challenge?: string }): Promise<v
 
 /**
  * A ticket for one connection, or nothing when the browser is nobody: from
- * the app the page is (its `base`).
+ * the app the page is (its `base`), the network or a busy server waited out.
  */
-async function ticket(): Promise<{ ticket: string; actor: Who } | undefined> {
-  const response = await fetch(`${config().base ?? ""}/connect`, { method: "POST" });
-  if (response.status === 401) return undefined;
-  return await answered(response, "couldntConnect");
-}
+const ticket = () => ticketFrom(config().base ?? "");
 
 /** What identity's `/me` says the person signed in is shown as; nothing, for anyone else. */
 async function shownOf(): Promise<Shown> {

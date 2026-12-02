@@ -229,6 +229,8 @@ test("the same read made twice at once is asked for, and answered, once", async 
 /** A client over a real socket, with the sockets it opens, to drop one. */
 async function overSocket(
   fn: (rt: Runtime, client: ReturnType<typeof connect>, sockets: WebSocket[]) => Promise<void>,
+  /** While `down`, the owner can't be reached: each try to connect fails. */
+  reach = { down: false },
 ) {
   const rt = await createRuntime({
     store: memoryStore(),
@@ -243,7 +245,7 @@ async function overSocket(
         url: `ws://127.0.0.1:${new URL(String(listener.url)).port}/oxian`,
         allowInsecureLoopback: true,
         socket: ({ url, protocol }) => {
-          const socket = new WebSocket(url, protocol);
+          const socket = new WebSocket(reach.down ? "ws://127.0.0.1:9/oxian" : url, protocol);
           sockets.push(socket);
           return socket;
         },
@@ -278,6 +280,52 @@ test("a client that loses its connection sees what changed meanwhile, and what c
     assert(sockets.length >= 2, "it connected again");
     view.close();
   });
+});
+
+/** The page's events (`online`), where the global scope isn't an event target (Node) too. */
+async function withPage(fn: (page: EventTarget) => Promise<void>) {
+  const page = globalThis as unknown as Partial<EventTarget>;
+  const own = new EventTarget();
+  const had = typeof page.addEventListener === "function";
+  if (!had) {
+    page.addEventListener = own.addEventListener.bind(own);
+    page.removeEventListener = own.removeEventListener.bind(own);
+    page.dispatchEvent = own.dispatchEvent.bind(own);
+  }
+  try {
+    await fn(page as EventTarget);
+  } finally {
+    if (!had) {
+      delete page.addEventListener;
+      delete page.removeEventListener;
+      delete page.dispatchEvent;
+    }
+  }
+}
+
+test("a client kept from the owner a while comes back at once when the browser is online again", async () => {
+  const reach = { down: false };
+  await withPage((page) =>
+    overSocket(async (rt, client, sockets) => {
+      const view = client.observe<{ texts: string[] }>("notes", {});
+      await view.ready;
+      const texts = () => (view.get() as { value?: { texts: string[] } }).value?.texts ?? [];
+      // The network goes: the connection drops, and each try to come back fails, longer apart.
+      reach.down = true;
+      sockets.at(-1)!.close();
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+      await rt.call("note.add", { text: "a1" }, { actor: ana });
+      // Back online: it tries at once, not when its next wait (seconds still) is over.
+      reach.down = false;
+      const tried = sockets.length;
+      const back = Date.now();
+      page.dispatchEvent(new Event("online"));
+      await until(() => sockets.length > tried, "it tried again", 5_000);
+      assert(Date.now() - back < 1_000, `it waited ${Date.now() - back} ms to try again`);
+      await until(() => texts().length === 1, "what changed meanwhile shows", 5_000);
+      view.close();
+    }, reach)
+  );
 });
 
 test("what's pushed while a read's batch is answered isn't lost to the older answer", async () => {

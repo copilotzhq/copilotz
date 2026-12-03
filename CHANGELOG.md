@@ -1,3 +1,47 @@
+## Unreleased
+
+### Changed
+
+- **Copilotz is now Pairz.** The package is `pairz` on npm and `@pairz/pairz` on JSR, the product
+  packages `@pairz/work`, `@pairz/team`, `@pairz/billing` and `@pairz/directory`, the CLI `pairz`
+  (`pairz init`, `pairz gen`), and the agent skill and plugin `pairz`. The website is
+  https://pairz.ai, Compass is at https://compass.pairz.ai, previews are on `pairz.dev` and
+  published apps on `pairz.app`. The default theme draws the new logo.
+- **Nothing breaks, and nothing has to change today.** `copilotz` and `@copilotz/*` keep working
+  through 1.x: each is now a re-export of its new package at the same version (deprecated, gone in
+  2.0), with every entry point and `COPILOTZ_ABOUT` (now `PAIRZ_ABOUT`) as before. The `copilotz`
+  command runs `pairz`, and in an app that depends on `copilotz`, gen writes `copilotz` as it did,
+  so `copilotz gen --check` passes as it is.
+- **Environment variables are `PAIRZ_*`.** Each `COPILOTZ_*` the code reads is read as `PAIRZ_*`
+  first, then under its old name through 1.x, with one warning naming the new one: the computer
+  program's `PAIRZ_CHROMIUM`, `PAIRZ_BROWSER_WINDOWS`, `PAIRZ_SEARCH_URL`, `PAIRZ_COMPUTER_STATE`,
+  `PAIRZ_POOL_TOKEN` and `PAIRZ_BROWSER_DEBUG` (its installed service carries both names), the
+  examples' `PAIRZ_EXECUTOR_KEY` and `PAIRZ_TRACE_SQL`, and the suite's `PAIRZ_TEST_POSTGRES_URL`,
+  `PAIRZ_LIVE` and `PAIRZ_TEST_*`. The API snippet's key is `$PAIRZ_KEY`.
+- **Moving to the new name**, when you like:
+  1. `npm uninstall copilotz @copilotz/<name>` and `npm install pairz @pairz/<name>` (on Deno, map
+     `"pairz": "jsr:@pairz/pairz@^<version>"` and `@pairz/<name>` in `deno.json`).
+  2. In your code, `copilotz` becomes `pairz` and `@copilotz/` becomes `@pairz/`, in imports and
+     `declare module`; `COPILOTZ_ABOUT` becomes `PAIRZ_ABOUT`.
+  3. Rename the `COPILOTZ_*` variables you set to `PAIRZ_*`.
+  4. Run `pairz gen` and commit what it changes: the generated plugins and `copilotz-env.d.ts` then
+     import `pairz`. Scripts that say `copilotz gen` say `pairz gen`.
+- **What keeps its old name, so nobody is signed out, loses data or has an app, a computer or a
+  dashboard break** (until 2.0): what's stored (the PostgreSQL schema `copilotz`, its tables and
+  roles such as `copilotz_lease` and `copilotz_maintenance`, the tenant setting `copilotz.tenant`,
+  SQLite's `copilotz_regex`); the keys signed links and sealed secrets are derived with; browser
+  storage keys and the service worker's caches and messages; CSS classes and variables
+  (`copilotz-*`, `--copilotz-*`), `@layer copilotz-base` and `<style precedence="copilotz">`; the
+  routes and files under `/__copilotz/` and `/assets/copilotz/`, and the `x-copilotz-front` header;
+  an app's `.copilotz/build`, `#copilotz/*` imports and `copilotz-env.d.ts`; metric names
+  (`copilotz.*`, `copilotz_*_total`) and the OTLP scope; MCP's `copilotz_read`, the widget's
+  `copilotz/*` `_meta` keys, and the computer program's MCP server name (`mcp__copilotz__…`); and
+  the computer program as installed: its service (`com.copilotz.computer`,
+  `copilotz-computer.service`, the `Copilotz computer` task), its binaries (`copilotz-computer-*`,
+  which updates fetch), and its folders (`~/.copilotz/bin`, `~/Copilotz`, its state). The web tools'
+  user agent says `PairzBot` and still `CopilotzBot`. The repository stays at
+  github.com/copilotzhq/copilotz for now.
+
 ## 1.0.0-rc.80 — 2026-12-02
 
 ### Fixed

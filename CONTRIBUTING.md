@@ -213,6 +213,9 @@ every runtime for that commit on main.
      `plugins/compute/tests/program-platform.test.ts`;
    - the README's Deno install line, the versions in [AGENTS.md](AGENTS.md), and the reference's
      install line and product packages' example ([docs/reference.md](docs/reference.md));
+   - the docs' commands that install or run a release (Getting Started, the compiler's guide, the
+     business screens' guide, Build Compass) and the plugins' reference pages
+     (`docs/reference/plugins/`);
    - the `computerDownloads({ dir })` line in
      [docs/guides/installing-a-computer.md](docs/guides/installing-a-computer.md).
 

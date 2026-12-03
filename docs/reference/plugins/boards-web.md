@@ -39,7 +39,7 @@ Nothing to set. It reads `boardsText`, resource kinds the app and other plugins 
 
 The runtime doesn't start without [`web-shell`](web-shell.md): add it too.
 
-It ships in a package of its own, `@pairz/work@1.0.0-rc.66`, for `pairz` `1.0.0-rc.66`: install it
+It ships in a package of its own, `@pairz/work@1.0.0-rc.80`, for `pairz` `1.0.0-rc.80`: install it
 beside `pairz`.
 
 ## Listing

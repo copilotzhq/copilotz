@@ -2,7 +2,8 @@
  * A release's version, everywhere it's said, in lockstep: Pairz's deno.json
  * and package.json (and package-lock.json), the computer program's, and every
  * product package's deno.json (its version, and the Pairz it imports) and
- * package.json; and where the README, AGENTS.md, the reference and the
+ * package.json; and where the README, AGENTS.md, the reference, the docs'
+ * commands that install a release, the plugins' reference pages and the
  * computer's downloads name it.
  * The tag's version is the publish workflow's to check (`v<version>`), and
  * the changelog's heading the release's to write.
@@ -34,6 +35,13 @@ const files = [
   "README.md",
   "AGENTS.md",
   "docs/reference.md",
+  // The docs' commands that install or run a release, and the plugins' reference pages.
+  "docs/getting-started.md",
+  "docs/guides/the-compiler.md",
+  "docs/guides/a-business-apps-screens.md",
+  "docs/build-compass.md",
+  ...readdirSync(join(ROOT, "docs/reference/plugins")).filter((name) => name.endsWith(".md"))
+    .map((name) => `docs/reference/plugins/${name}`),
   // The agent plugin's manifests (skills/pairz).
   ".claude-plugin/plugin.json",
   "plugin.json",
@@ -44,8 +52,9 @@ const quoted = (version: string) => version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 for (const file of files) {
   const path = join(ROOT, file);
   const text = readFileSync(path, "utf8");
-  // The version where it's a version: quoted, after `@`, or a folder's name; never inside another.
-  const changed = text.replace(new RegExp(`(?<=["@/^])${quoted(now)}(?=["/\`)\\s])`, "g"), next);
+  // The version where it's a version: quoted, after `@`, code, or a folder's name; never inside
+  // another.
+  const changed = text.replace(new RegExp(`(?<=["@/^\`])${quoted(now)}(?=["/\`)\\s])`, "g"), next);
   if (changed === text) console.warn(`version: ${file} doesn't say ${now}`);
   writeFileSync(path, changed);
 }

@@ -62,8 +62,20 @@ const SKIP = [
   /\.(png|jpe?g|gif|ico|webp|woff2?|ttf|otf|pdf|zip|gz|tgz|wasm)$/,
 ];
 
+/** This release: what a version pinned under the old name points at under the new one. */
+const VERSION = (JSON.parse(readFileSync(join(ROOT, "deno.json"), "utf8")) as { version: string })
+  .version;
+
 /** Renamed before anything is kept: names inside a kept shape that must follow the packages. */
 const FIRST: Rule[] = [
+  {
+    name: "version-pins",
+    why:
+      "a version pinned under the old name, which the new one never had: this release's (scripts/version.ts moves it on)",
+    pattern:
+      /(?<=(?:^|[\s`'"(:])(?:npm:|jsr:)?(?:@copilotz\/[\w-]+|copilotz)@\^?)\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?(?=[\s`'"/)]|$)|(?<=for `copilotz` `)\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?(?=`)/gm,
+    to: VERSION,
+  },
   {
     name: "npm-tarballs",
     why: "npm pack names a tarball after its package (pairz-<v>.tgz, pairz-work-<v>.tgz)",

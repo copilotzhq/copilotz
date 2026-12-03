@@ -38,7 +38,7 @@ Nothing to set. It reads `notices`, resource kinds the app and other plugins fil
 
 The runtime doesn't start without [`terminal`](terminal.md): add it too.
 
-It ships with `pairz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.80`.
 
 ## Listing
 

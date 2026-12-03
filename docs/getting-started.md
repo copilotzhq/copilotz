@@ -11,7 +11,7 @@ status: stable
 Start an app on Node 24 or newer with the project template:
 
 ```sh
-npx pairz@1.0.0-rc.64 init orders
+npx pairz@1.0.0-rc.80 init orders
 cd orders
 npm run check
 npm run dev
@@ -69,10 +69,10 @@ git switch -c my-salon chapter-1
 npm ci
 ```
 
-`chapter-0` is the empty start: `package.json` with `pairz@1.0.0-rc.32`, React and the TypeScript
-toolchain, and `tsconfig.json`. Node runs TypeScript files as they are, so there's no build step.
-Each chapter says which scripts it adds: `npm run hello`, `dev`, `terminal`, `tour`, and always
-`npm test` and `npm run check`. A `.env` beside them may hold your `OPENAI_API_KEY`.
+`chapter-0` is the empty start: `package.json` with Pairz, React and the TypeScript toolchain, and
+`tsconfig.json`. Node runs TypeScript files as they are, so there's no build step. Each chapter says
+which scripts it adds: `npm run hello`, `dev`, `terminal`, `tour`, and always `npm test` and
+`npm run check`. A `.env` beside them may hold your `OPENAI_API_KEY`.
 
 The course keeps each plugin's primitives in a file each (`actions.ts`, `queries.ts`, `views.ts`),
 and saves bookings through Actions. That still works. An app of your own follows the convention in

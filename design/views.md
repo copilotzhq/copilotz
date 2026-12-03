@@ -485,9 +485,9 @@ resources: {
   (`currentColor`, the default), a hex or a colour function (`light-dark()`, `color-mix()`,
   `var()`…) over plain values, never `url()`, and anything else drops the picture (`pictureOf`):
   nothing in a logo reaches the page but paths and colours, and drawing one fetches nothing. Pairz's
-  are its real paths (`theme/pairz.ts`): the navy "C" and name are `currentColor`, so they're navy
-  on a light page and near-white on a dark one, and the inner arc's cyan (`#19F9F0`) and the dot's
-  blue (`#3A8CFE`) are the brand's own in both (14:1 and 5.7:1 on the dark page).
+  are its real paths (`theme/pairz.ts`): the navy ring and name are `currentColor`, so they're navy
+  on a light page and near-white on a dark one, and the two dots, blue (`#3A8CFE`) for you and cyan
+  (`#19F9F0`) for your agent, are the brand's own in both.
 - **The page's icon is the mark:** the server draws it as an SVG file of its own
   (`/assets/copilotz/icon.svg`, centred in a square, `currentColor` in each scheme's `foreground`,
   so it's light on a dark tab), with the theme's PNG after it. A mark that's an image file is the

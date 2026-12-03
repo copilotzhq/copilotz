@@ -36,6 +36,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { llmsTxt } from "../llms.ts";
+import { REPOSITORY } from "./repository.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const arg = (name: string) =>
@@ -313,8 +314,8 @@ async function buildCore(out: string) {
       "react",
     ],
     homepage: "https://pairz.ai",
-    bugs: "https://github.com/pairzhq/pairz/issues",
-    repository: { type: "git", url: "git+https://github.com/pairzhq/pairz.git" },
+    bugs: `${REPOSITORY}/issues`,
+    repository: { type: "git", url: `git+${REPOSITORY}.git` },
     license: "MIT",
     type: "module",
     engines: root.engines,
@@ -448,11 +449,11 @@ async function buildPackage(name: string) {
     version: own.version,
     description: npm.description,
     keywords: ["pairz", "agents", "ai", "plugin"],
-    homepage: `https://github.com/pairzhq/pairz/tree/main/packages/${name}#readme`,
-    bugs: "https://github.com/pairzhq/pairz/issues",
+    homepage: `${REPOSITORY}/tree/main/packages/${name}#readme`,
+    bugs: `${REPOSITORY}/issues`,
     repository: {
       type: "git",
-      url: "git+https://github.com/pairzhq/pairz.git",
+      url: `git+${REPOSITORY}.git`,
       directory: `packages/${name}`,
     },
     license: "MIT",

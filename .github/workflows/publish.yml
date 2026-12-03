@@ -199,8 +199,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # A failure shows (the job fails, after everything else is published): never silently.
       - name: The old names
-        continue-on-error: true
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
@@ -278,9 +278,9 @@ jobs:
             (cd "$dir" && npm publish --access public --tag "$DIST_TAG") || failed="$failed $name"
           done
           if [ -n "$failed" ]; then echo "::warning::not on npm at $VERSION:$failed"; exit 1; fi
-      # The old names (npm run build made them), after the packages they re-export.
+      # The old names (npm run build made them), after the packages they re-export. A failure
+      # shows (the job fails, after everything else is published): never silently.
       - name: The old names
-        continue-on-error: true
         run: |
           failed=""
           for dir in dist/shims/npm/*/; do

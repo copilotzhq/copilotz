@@ -36,6 +36,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { REPOSITORY } from "./repository.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const arg = (name: string) =>
@@ -137,7 +138,7 @@ Move to the new name when you can:
   }
 
 Your data, sign-ins and the installed computer program are untouched. See the changelog:
-https://github.com/copilotzhq/copilotz/blob/main/CHANGELOG.md
+${REPOSITORY}/blob/main/CHANGELOG.md
 `;
 };
 
@@ -213,8 +214,8 @@ function build(out: string): Map<string, string> {
           description,
           keywords: ["copilotz", "pairz", "deprecated"],
           homepage: "https://pairz.ai",
-          bugs: "https://github.com/copilotzhq/copilotz/issues",
-          repository: { type: "git", url: "git+https://github.com/copilotzhq/copilotz.git" },
+          bugs: `${REPOSITORY}/issues`,
+          repository: { type: "git", url: `git+${REPOSITORY}.git` },
           license: "MIT",
           type: "module",
           engines: npm.engines,

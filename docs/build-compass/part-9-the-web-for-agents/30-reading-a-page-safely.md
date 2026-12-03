@@ -124,8 +124,7 @@ Then the page has to be HTML or text (JSON, XML, Markdown and CSV are text; a PD
 refused), and it's read in chunks, stopping past `maxBytes` (2 MB) rather than cutting the page. One
 timer, `timeout` (15 s), covers every hop. No cookies go with the request (`credentials:
 "omit"`),
-and the user agent says what it is (`PairzBot`, with the `CopilotzBot` it was before so a site that
-turned that away still does, unless the app sets `userAgent`).
+and the user agent says what it is (`PairzBot`, unless the app sets `userAgent`).
 
 One thing this doesn't catch: resolving and fetching are two steps, so a host that answers a public
 address to the check and a private one to the fetch (DNS rebinding) gets through. Pairz says the

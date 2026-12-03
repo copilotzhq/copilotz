@@ -56,7 +56,6 @@ const postgres = args.postgres;
 const backing = postgres
   ? await postgresStore({
     url: postgres,
-    schema: "app",
     trace: envVar("PAIRZ_TRACE_SQL")
       ? (sql) => console.error(`  sql: ${sql.slice(0, 90)}`)
       : undefined,

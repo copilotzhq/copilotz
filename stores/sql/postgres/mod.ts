@@ -58,6 +58,7 @@ import {
   type Session,
   TABLES,
 } from "./layout.ts";
+import { defaultSchema } from "./legacy.ts";
 import { type PostgresPool, postgresPool } from "./pool.ts";
 import { dropTenant } from "./tenants.ts";
 import { statement } from "../shared/statement.ts";
@@ -221,7 +222,14 @@ export async function postgresStore(options: {
   const own = !options.pool;
   // A pool of its own holds what a store alone may need: an owner's commits run together.
   const pool = options.pool ?? await postgresPool({ url: options.url!, writes: 5, reads: 5 });
-  const schema = options.schema ?? "app";
+  let schema: string;
+  try {
+    // The default, `app`; a store left in the one before 1.0 is moved there first (legacy.ts).
+    schema = options.schema ?? await defaultSchema(pool);
+  } catch (error) {
+    if (own) await pool.close();
+    throw error;
+  }
   /** Which store this is, in what a fenced owner logs: never its URL, which may hold a password. */
   const which = `postgres schema ${JSON.stringify(schema)}` +
     (tenant ? `, tenant ${JSON.stringify(tenant)}` : "");

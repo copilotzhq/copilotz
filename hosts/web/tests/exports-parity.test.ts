@@ -10,6 +10,8 @@ import { loadTsx } from "./load-tsx.ts";
 const { Barcode } = await loadTsx(() => import("../toolkit/barcode.tsx"));
 
 // SHA-256 of the actual bytes produced by 2383779c. Its PDF and ZIP writers have no timestamps.
+// The barcodes' SVGs are the same bytes with the toolkit's class names and layers as they're named since
+// the rename (pairz-barcode, pairz-base…).
 const expected: Record<string, string> = JSON.parse(
   readFileSync(new URL("./rc63-exports.sha256.json", import.meta.url), "utf8"),
 );

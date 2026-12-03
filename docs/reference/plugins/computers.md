@@ -13,7 +13,7 @@ Computers: people connect a machine (the computer program, run once, with a one-
 space, and the agents of that space's conversations work on it.
 
 ```ts
-import { computers } from "copilotz/plugins/compute";
+import { computers } from "pairz/plugins/compute";
 ```
 
 ## What it keeps
@@ -140,7 +140,7 @@ resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`chat`](chat.md) and [`spaces`](spaces.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## What it does on its own
 

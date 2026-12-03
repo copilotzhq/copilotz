@@ -12,11 +12,11 @@ A client's network that keeps their database user out is the usual reason.
 
 ## Turning it on
 
-The plugin comes from `copilotz/plugins/interfaces`. It answers under `/maintenance/`, with a key
-the app gives it:
+The plugin comes from `pairz/plugins/interfaces`. It answers under `/maintenance/`, with a key the
+app gives it:
 
 ```ts
-import { maintenance } from "copilotz/plugins/interfaces";
+import { maintenance } from "pairz/plugins/interfaces";
 
 const runtime = await createRuntime({
   store,
@@ -60,8 +60,8 @@ curl https://app.example.com/maintenance/actions/chat.unmark -H "authorization: 
   -H "content-type: application/json" -d '{"dryRun": true}'
 ```
 
-To rehearse against a copy of a database before the deploy, without the app, Copilotz's repository
-has a script that reads the store and writes nothing (`DATABASE_URL`, `DATABASE_SCHEMA` and
+To rehearse against a copy of a database before the deploy, without the app, Pairz's repository has
+a script that reads the store and writes nothing (`DATABASE_URL`, `DATABASE_SCHEMA` and
 `DATABASE_TENANT`, or `SQLITE_PATH`): `deno task unmark --dry-run`.
 
 ## Keys

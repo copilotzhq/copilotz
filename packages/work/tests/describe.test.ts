@@ -1,11 +1,11 @@
 /**
- * Boards' and documents' declarations, as `describe` reads them (`copilotz/describe`): their
+ * Boards' and documents' declarations, as `describe` reads them (`pairz/describe`): their
  * collections under the access rules, their Actions for people (an agent working for one too,
  * never a contact or someone signed out), their tools for agents, and the listing's rules kept.
  */
 import { assert, assertEquals } from "@std/assert";
-import { describe } from "copilotz/describe";
-import { test } from "copilotz/testing";
+import { describe } from "pairz/describe";
+import { test } from "pairz/testing";
 import { boards, documents } from "../mod.ts";
 
 test("describe: boards' collections, Actions and tools; listable", async () => {

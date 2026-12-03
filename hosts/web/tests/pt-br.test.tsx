@@ -1,8 +1,8 @@
 /**
- * Brazilian Portuguese out of the box (`ptBR`, `copilotz/web/pt-br`): a phrase for every key the
+ * Brazilian Portuguese out of the box (`ptBR`, `pairz/web/pt-br`): a phrase for every key the
  * web front ends show (hosts/web/WORDS.md) and none they don't, each with the blanks its English
  * has and plural forms where it has them; every phrase of the sign-in page, the same way; and
- * Copilotz's pitch beside the form, point for point. As a plugin of the page's, it's what the
+ * Pairz's pitch beside the form, point for point. As a plugin of the page's, it's what the
  * page says, and an app's own plugin after it still has the last word.
  */
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
@@ -14,7 +14,7 @@ import "../../../plugins/interfaces/web.tsx";
 import "../mod.ts";
 import { definePlugin } from "../../../runtime/mod.ts";
 import { test } from "../../../testing/mod.ts";
-import { COPILOTZ_ABOUT, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
+import { PAIRZ_ABOUT, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
 import { type Phrase, wordsOf } from "../words.ts";
 import { ptBR } from "../pt-br/mod.ts";
 import { frontEndWords } from "./keys.ts";
@@ -58,7 +58,7 @@ test("a phrase for every key the web front ends show, with the English's blanks 
   assert(same.length < 40, `the same as English: ${same.join(", ")}`);
 });
 
-test("every phrase of the sign-in page, and Copilotz's pitch point for point", () => {
+test("every phrase of the sign-in page, and Pairz's pitch point for point", () => {
   const { words, about } = signInPageOf([ptBR]);
   const keys = Object.keys(SIGN_IN_WORDS) as (keyof typeof SIGN_IN_WORDS)[];
   const given = (ptBR.resources?.signInPage as { words: Record<string, string> }).words;
@@ -66,10 +66,10 @@ test("every phrase of the sign-in page, and Copilotz's pitch point for point", (
   assertEquals(keys.flatMap((key) => wrong(key, SIGN_IN_WORDS[key], given[key])), []);
   assertEquals(words.signIn, "Entrar");
   assertEquals(words.password, "Senha");
-  assertNotEquals(about?.headline, COPILOTZ_ABOUT.headline);
+  assertNotEquals(about?.headline, PAIRZ_ABOUT.headline);
   assertEquals(
     about?.points?.map((point) => point.icon),
-    COPILOTZ_ABOUT.points?.map((point) => point.icon),
+    PAIRZ_ABOUT.points?.map((point) => point.icon),
   );
 });
 
@@ -86,7 +86,7 @@ test("an app's own plugin after it has the last word: its phrases, its pitch", (
   const page = signInPageOf([ptBR, brand]);
   assertEquals([page.words.signIn, page.words.password], ["Acessar", "Senha"]);
   assertEquals(page.about, { headline: "Seus projetos," });
-  // An app with no pitch of its own after it shows Copilotz's, in Portuguese.
+  // An app with no pitch of its own after it shows Pairz's, in Portuguese.
   assertEquals(
     signInPageOf([ptBR, definePlugin({ name: "app" })]).about?.headline,
     "Seus agentes,",

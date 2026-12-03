@@ -69,7 +69,7 @@ test({
       const home = tempDir();
       const first = await install(home, [url, "--code", "K7Q-4MZ"]);
       assertEquals(first.code, 0, first.said);
-      assertStringIncludes(first.said, "Copilotz computer 1.2.3");
+      assertStringIncludes(first.said, "Pairz computer 1.2.3");
       assertStringIncludes(first.said, "checked: its SHA-256 is the release's");
       const bin = join(home, ".copilotz", "bin", "computer");
       assertEquals(readFileSync(bin, "utf8"), program);

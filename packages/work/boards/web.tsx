@@ -22,7 +22,7 @@
  * await web({ plugins: [webShell, chatWeb, spacesWeb, boardsWeb], root });
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { boardInlineView, boardPageView } from "./views/web/board-page.tsx";
 import { boardsTabView } from "./views/web/boards-tab.tsx";
 import { boardsPaletteView } from "./views/web/palette.tsx";

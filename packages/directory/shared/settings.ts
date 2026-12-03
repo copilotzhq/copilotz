@@ -14,7 +14,7 @@
  *   they live): move them to another placement, export them, drop them.
  *   The directory closes the org first where it must.
  */
-import type { ReadContext, Runtimes } from "copilotz";
+import type { ReadContext, Runtimes } from "pairz";
 
 /** An org as the directory opens it: its name, its kind, where its rows live. */
 export type OrgInfo = {

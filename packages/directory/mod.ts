@@ -1,5 +1,5 @@
 /**
- * The directory (`@copilotz/directory`), for apps that serve many orgs behind
+ * The directory (`@pairz/directory`), for apps that serve many orgs behind
  * one address (see design/tenancy.md): a runtime of its own, beside identity and the ways to
  * sign in, in front of every org's. It knows who signs in (the identity
  * plugin's people, by their sign-in method), which orgs each belongs to,
@@ -33,8 +33,8 @@
  * again.
  *
  * ```ts
- * import { identity, googleSignIn } from "copilotz/plugins/access";
- * import { directory } from "@copilotz/directory";
+ * import { identity, googleSignIn } from "pairz/plugins/access";
+ * import { directory } from "@pairz/directory";
  *
  * const dir = await createRuntime({ store, plugins: [identity, googleSignIn, directory,
  *   definePlugin({ name: "d", resources: {
@@ -48,7 +48,7 @@
  * Deno.serve(dir.fetch);
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { answerInviteRoute, enterOrgRoute, orgsRoute } from "./routes/orgs.ts";
 import { signOutRoute } from "./routes/signout.ts";
 import { codesRoute, consoleOrgsRoute, operateRoute, revokeCodeRoute } from "./routes/console.ts";

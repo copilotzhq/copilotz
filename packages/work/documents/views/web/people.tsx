@@ -7,10 +7,10 @@
  * for what goes stale (who's here).
  */
 import { type ReactNode, useEffect, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { namesIn } from "copilotz/plugins/access/contract";
-import type { Agent, Team } from "copilotz/plugins/agents/contract";
-import { Avatar } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { namesIn } from "pairz/plugins/access/contract";
+import type { Agent, Team } from "pairz/plugins/agents/contract";
+import { Avatar } from "pairz/web";
 import { personName, whoOf } from "../../shared/who.ts";
 
 export type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;

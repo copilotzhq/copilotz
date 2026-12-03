@@ -1,7 +1,7 @@
 /**
- * The npm packages, built from the TypeScript sources: Copilotz (`copilotz`)
+ * The npm packages, built from the TypeScript sources: Pairz (`pairz`)
  * into `dist/npm/`, and each product package (`packages/<name>`,
- * `@copilotz/<name>`) into `dist/packages/<name>/`: the entry points its
+ * `@pairz/<name>`) into `dist/packages/<name>/`: the entry points its
  * `deno.json` exports (the same names on JSR and npm) and everything they
  * import, as JavaScript with `.d.ts` beside it.
  *
@@ -15,12 +15,12 @@
  *   on Node, Postgres in the process), and the rest pinned as `deno.json` pins
  *   them. The web host's fonts and icon are modules, so they ship as code; their
  *   licenses ship beside them.
- * - A product package imports Copilotz by its entry points (`copilotz/web`…),
- *   typed by the core's build, so the core is built first. Copilotz is its
+ * - A product package imports Pairz by its entry points (`pairz/web`…),
+ *   typed by the core's build, so the core is built first. Pairz is its
  *   peer at the same version (one runtime per app, as React is one), and so is
  *   any other package it imports (a contract). Every version agrees: the
- *   package's deno.json and package.json, the Copilotz its deno.json imports,
- *   and Copilotz's own.
+ *   package's deno.json and package.json, the Pairz its deno.json imports,
+ *   and Pairz's own.
  *
  * Type errors stop the build. Runs on Node 24 (and Deno, Bun):
  *
@@ -53,7 +53,7 @@ const ON_NPM: Record<string, string> = {
 const PEERS = new Set(["react", "react-dom"]);
 /** Needed only for what uses them, by the app's choice (and its version). */
 const OPTIONAL: Record<string, string> = {
-  // The web host on Node bundles the browser's code with it (`copilotz/web/node`).
+  // The web host on Node bundles the browser's code with it (`pairz/web/node`).
   esbuild: ">=0.20.0",
   // Postgres in this process (`postgresStore({ url: ":memory:" | "file://…" })`).
   "@electric-sql/pglite": "^0.4.5",
@@ -98,7 +98,7 @@ const root = await json<Npm>(join(ROOT, "package.json"));
 if (root.version !== deno.version) {
   fail(`package.json is ${root.version}, deno.json ${deno.version}: make them the same`);
 }
-// In this repo, Node and Bun find `copilotz/…` by package.json's exports: the same as deno.json's.
+// In this repo, Node and Bun find `pairz/…` by package.json's exports: the same as deno.json's.
 if (JSON.stringify(root.exports) !== JSON.stringify(deno.exports)) {
   fail("package.json's exports aren't deno.json's: make them the same");
 }
@@ -182,7 +182,7 @@ function emit(program: ts.Program): string[] {
   return written;
 }
 
-/** What the built code imports, as written (`copilotz/web`, `react/jsx-runtime`). */
+/** What the built code imports, as written (`pairz/web`, `react/jsx-runtime`). */
 async function specifiersIn(written: string[]): Promise<Set<string>> {
   const found = new Set<string>();
   for (const file of written.filter((name) => /\.(js|d\.ts)$/.test(name))) {
@@ -214,7 +214,7 @@ const size = async (dir: string): Promise<number> => {
   return total;
 };
 
-/** Copilotz itself, `copilotz`, into `out`. */
+/** Pairz itself, `pairz`, into `out`. */
 async function buildCore(out: string) {
   const entries = Object.entries(deno.exports);
   const missing = [];
@@ -312,14 +312,14 @@ async function buildCore(out: string) {
       "event-sourcing",
       "react",
     ],
-    homepage: "https://copilotz.com",
+    homepage: "https://pairz.ai",
     bugs: "https://github.com/copilotzhq/copilotz/issues",
     repository: { type: "git", url: "git+https://github.com/copilotzhq/copilotz.git" },
     license: "MIT",
     type: "module",
     engines: root.engines,
     sideEffects: false,
-    bin: { copilotz: js(deno.exports["./gen"]) },
+    bin: { pairz: js(deno.exports["./gen"]) },
     types: types(deno.exports["."]),
     exports: {
       ...Object.fromEntries(
@@ -356,7 +356,7 @@ async function packageNames(): Promise<string[]> {
   ).map((entry) => entry.name).sort();
 }
 
-/** A product package, `@copilotz/<name>`, into `dist/packages/<name>/`, typed by the core's build. */
+/** A product package, `@pairz/<name>`, into `dist/packages/<name>/`, typed by the core's build. */
 async function buildPackage(name: string) {
   const home = join(ROOT, "packages", name);
   if (!existsSync(join(home, "deno.json"))) fail(`there's no packages/${name}/deno.json`);
@@ -368,31 +368,31 @@ async function buildPackage(name: string) {
   const said: Record<string, string | undefined> = {
     "its deno.json": own.version,
     "its package.json": npm.version,
-    "the Copilotz its deno.json imports": /^jsr:@copilotz\/copilotz@(.+)$/.exec(
-      own.imports?.copilotz ?? "",
+    "the Pairz its deno.json imports": /^jsr:@pairz\/pairz@(.+)$/.exec(
+      own.imports?.pairz ?? "",
     )?.[1],
-    "Copilotz's deno.json": deno.version,
-    "Copilotz's build": core.version,
+    "Pairz's deno.json": deno.version,
+    "Pairz's build": core.version,
   };
   if (new Set(Object.values(said)).size !== 1) {
     const each = Object.entries(said).map(([where, v]) => `${where} ${v ?? "(none)"}`);
     fail(`${own.name}: the versions disagree: ${each.join(", ")}`);
   }
-  if (own.name !== `@copilotz/${name}` || npm.name !== own.name) {
+  if (own.name !== `@pairz/${name}` || npm.name !== own.name) {
     fail(`packages/${name}: deno.json names ${own.name}, package.json ${npm.name}`);
   }
 
-  // Copilotz by its entry points, as the core's build declares them; other packages' contracts,
+  // Pairz by its entry points, as the core's build declares them; other packages' contracts,
   // as their builds do (those built already).
   const paths: Record<string, string[]> = {};
   for (const [entry, path] of Object.entries(deno.exports)) {
-    paths[`copilotz${entry.slice(1)}`] = [join(CORE, types(path))];
+    paths[`pairz${entry.slice(1)}`] = [join(CORE, types(path))];
   }
   for (const other of existsSync(PACKAGES) ? await readdir(PACKAGES) : []) {
     if (other === name || !existsSync(join(ROOT, "packages", other, "deno.json"))) continue;
     const theirs = await json<Deno>(join(ROOT, "packages", other, "deno.json"));
     for (const [entry, path] of Object.entries(theirs.exports)) {
-      paths[`@copilotz/${other}${entry.slice(1)}`] = [join(PACKAGES, other, types(path))];
+      paths[`@pairz/${other}${entry.slice(1)}`] = [join(PACKAGES, other, types(path))];
     }
   }
 
@@ -403,7 +403,7 @@ async function buildPackage(name: string) {
     rootNames: entries.map(([, path]) => join(home, path)),
     options: optionsFor(home, out, paths),
   });
-  // The package's own sources, nothing else: Copilotz is a package beside it.
+  // The package's own sources, nothing else: Pairz is a package beside it.
   const outside = program.getSourceFiles().map((file) => file.fileName).filter((file) =>
     !file.endsWith(".d.ts") && !file.includes("/node_modules/") && !file.startsWith(home + sep)
   );
@@ -417,20 +417,20 @@ async function buildPackage(name: string) {
   await copyFile(join(ROOT, "LICENSE"), join(out, "LICENSE"));
 
   const specs = await specifiersIn(written);
-  const named = Object.keys(core.exports).map((entry) => `copilotz${entry.slice(1)}`);
+  const named = Object.keys(core.exports).map((entry) => `pairz${entry.slice(1)}`);
   const strange = [...specs].filter((spec) =>
-    (spec === "copilotz" || spec.startsWith("copilotz/")) && !named.includes(spec)
+    (spec === "pairz" || spec.startsWith("pairz/")) && !named.includes(spec)
   );
   if (strange.length) {
-    fail(`${own.name} imports what Copilotz doesn't export: ${strange.join(", ")}`);
+    fail(`${own.name} imports what Pairz doesn't export: ${strange.join(", ")}`);
   }
   const used = packagesOf(specs);
   const dependencies: Record<string, string> = {};
-  const peerDependencies: Record<string, string> = { copilotz: own.version };
+  const peerDependencies: Record<string, string> = { pairz: own.version };
   const unknown: string[] = [];
   for (const dep of [...used].sort()) {
-    if (dep === "copilotz") continue;
-    else if (dep.startsWith("@copilotz/")) peerDependencies[dep] = own.version;
+    if (dep === "pairz") continue;
+    else if (dep.startsWith("@pairz/")) peerDependencies[dep] = own.version;
     else if (dep in OPTIONAL) peerDependencies[dep] = OPTIONAL[dep];
     else if (PEERS.has(dep)) peerDependencies[dep] = `^${versions.get(dep)}`;
     else if (dep.startsWith("@types/")) continue;
@@ -447,7 +447,7 @@ async function buildPackage(name: string) {
     name: own.name,
     version: own.version,
     description: npm.description,
-    keywords: ["copilotz", "agents", "ai", "plugin"],
+    keywords: ["pairz", "agents", "ai", "plugin"],
     homepage: `https://github.com/copilotzhq/copilotz/tree/main/packages/${name}#readme`,
     bugs: "https://github.com/copilotzhq/copilotz/issues",
     repository: {

@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { IconButton, Kbd, Markdown, Popover, Tabs, Textarea, Tooltip } from "copilotz/web";
+import { IconButton, Kbd, Markdown, Popover, Tabs, Textarea, Tooltip } from "pairz/web";
 import {
   type Change,
   enter,

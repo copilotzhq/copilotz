@@ -10,8 +10,8 @@
  * through their Actions.
  */
 import assert from "node:assert/strict";
-import { test } from "copilotz/testing";
-import type { Runtime } from "copilotz";
+import { test } from "pairz/testing";
+import type { Runtime } from "pairz";
 import type { Card, Column } from "../contract.ts";
 import { byOrder } from "../shared/order.ts";
 import { ana, bob, cy, failure, join, peekAs, start, stores } from "./start.ts";

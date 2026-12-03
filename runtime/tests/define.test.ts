@@ -40,6 +40,6 @@ test("a type-first collection in a hand-written plugin names the missing schema 
   const order = defineCollection<{ customerId: string }>({ indexes: [["customerId"]] });
   await assert.rejects(
     createRuntime({ store: memoryStore(), plugins: [{ name: "orders", collections: { order } }] }),
-    /Collection "order" has no schema: run `copilotz gen` or write `schema`/,
+    /Collection "order" has no schema: run `pairz gen` or write `schema`/,
   );
 });

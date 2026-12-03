@@ -4,8 +4,8 @@
  * app's) says only what the org changed, over the app's: no model of its own,
  * so the app's, and its tiers, choose it.
  */
-import type { Effort } from "copilotz/plugins/models/contract";
-import type { Agent } from "copilotz/plugins/agents/contract";
+import type { Effort } from "pairz/plugins/models/contract";
+import type { Agent } from "pairz/plugins/agents/contract";
 import type { AgentDoc } from "../collections/agent.ts";
 
 export const definitionOf = (doc: AgentDoc, base?: Agent): Agent =>

@@ -8,7 +8,7 @@
  * admins run it from here; the others see what it is, and who's in it.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Badge,
   Button,
@@ -21,9 +21,9 @@ import {
   Skeleton,
   Tabs,
   Title,
-} from "copilotz/web";
+} from "pairz/web";
 import { orgName, useOrgs } from "./orgs.ts";
-import { type OrgSection, runs, useStanding } from "copilotz/plugins/interfaces/contract";
+import { type OrgSection, runs, useStanding } from "pairz/plugins/interfaces/contract";
 import { chosenSection, sectionsOf, standingName } from "./lists.ts";
 import { OrgFace, style } from "./switcher.tsx";
 import { say } from "./words.ts";

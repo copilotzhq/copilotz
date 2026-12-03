@@ -16,7 +16,7 @@
  *   directory's plugins: [identity, directory, stripeWebhook, …]
  *   resources: { stripe: { ...stripeSettings, orgs } }
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { checkoutAction, portalAction, seatsAction, sellableAction } from "./actions/checkout.ts";
 import { factAction } from "./actions/fact.ts";
 import { webhookRoute } from "./routes/webhook.ts";

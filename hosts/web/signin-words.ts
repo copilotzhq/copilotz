@@ -4,7 +4,7 @@
  * in order, as the theme is. Its `words` patch one by one, by key: an app
  * gives its language (pt-BR, say) or changes one phrase. Its `about`,
  * the panel beside the form (a headline, its quieter end, and a few points),
- * is given whole: an app that gives one never shows Copilotz's pitch beside
+ * is given whole: an app that gives one never shows Pairz's pitch beside
  * its own, and `null` leaves the form alone. The logo over it is the
  * theme's (`theme.logo`), and the name the page's title.
  *
@@ -152,8 +152,8 @@ export type SignInPage = {
   about?: SignInAbout | null;
 };
 
-/** Copilotz's pitch: what an app that says nothing shows. */
-export const COPILOTZ_ABOUT: SignInAbout = {
+/** Pairz's pitch: what an app that says nothing shows. */
+export const PAIRZ_ABOUT: SignInAbout = {
   headline: "Your agents,",
   quiet: "with you and your team.",
   points: [
@@ -180,7 +180,7 @@ export const COPILOTZ_ABOUT: SignInAbout = {
 /** The defaults, as the first `signInPage` resource: the app's patch them as any later plugin's would. */
 const defaults = definePlugin({
   name: "web-sign-in",
-  resources: { signInPage: { words: SIGN_IN_WORDS, about: COPILOTZ_ABOUT } },
+  resources: { signInPage: { words: SIGN_IN_WORDS, about: PAIRZ_ABOUT } },
 });
 
 /** What the sign-in page says: every word, and the panel beside the form (or none). */

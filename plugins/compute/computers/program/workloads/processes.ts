@@ -1,6 +1,6 @@
 /**
  * What every child process shares: the person's environment (minus the
- * program's own `COPILOTZ_*` settings), a tree of its own that stopping
+ * program's own `PAIRZ_*` settings), a tree of its own that stopping
  * reaches whole, and an exit code even when a signal ended it.
  *
  * On macOS and Linux a child leads its own process group (spawned detached),
@@ -43,13 +43,13 @@ export function givenEnv(env: unknown): Record<string, string> | undefined {
 }
 
 /**
- * The environment children inherit: the person's, without `COPILOTZ_*`, and
+ * The environment children inherit: the person's, without `PAIRZ_*`, and
  * what the work says over it (`given`: its space's, the caller's).
  */
 export function childEnv(given?: Record<string, string>): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined && !key.startsWith("COPILOTZ_")) env[key] = value;
+    if (value !== undefined && !key.startsWith("PAIRZ_")) env[key] = value;
   }
   return given ? { ...env, ...given } : env;
 }

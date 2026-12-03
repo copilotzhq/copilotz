@@ -6,7 +6,7 @@ export function llmsTxt(): string {
     sections: { title: string; items: { title: string; slug: string; description: string }[] }[];
   } = JSON.parse(readFileSync(new URL("../docs/manifest.json", import.meta.url), "utf8"));
   const lines = [
-    "# Copilotz",
+    "# Pairz",
     "",
     "> Build business apps that people and agents use through the same Actions, data and rules.",
     "",

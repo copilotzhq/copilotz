@@ -28,9 +28,9 @@ Three parts: who is asking, where things live, and one rule.
 
 ### Who is asking
 
-Copilotz's `access` plugins know who is who. `spaces` keeps spaces and their members, `identity`
-keeps people, and `contacts` keeps people from outside. `app.ts` adds them, with Copilotz's `models`
-and `chat`, because a customer's chat is chat's `thread`:
+Pairz's `access` plugins know who is who. `spaces` keeps spaces and their members, `identity` keeps
+people, and `contacts` keeps people from outside. `app.ts` adds them, with Pairz's `models` and
+`chat`, because a customer's chat is chat's `thread`:
 
 ```ts
 export function plugins(): Plugin[] {
@@ -147,7 +147,7 @@ someone, such as a tool the salon's agent calls. For an agent, it's asked of the
 it works for. So an agent working for a customer can't call what only staff may (`allow: people`),
 whatever the model is told. Chapter 4 tests it.
 
-What only a person decides says `inPerson`, which never lets in an agent or a key. Copilotz's own
+What only a person decides says `inPerson`, which never lets in an agent or a key. Pairz's own
 `space.create`, which `openDesk` calls as Sam, is one.
 
 ### Only through the Actions

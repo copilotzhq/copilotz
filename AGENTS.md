@@ -1,16 +1,16 @@
 # AGENTS.md
 
-A guide for coding agents (Claude Code, Codex, Cursor, Gemini) building an app with Copilotz. Read
-it whole before you write code. The last section is for work on Copilotz itself.
+A guide for coding agents (Claude Code, Codex, Cursor, Gemini) building an app with Pairz. Read it
+whole before you write code. The last section is for work on Pairz itself.
 
-It ships in the package (`node_modules/copilotz/AGENTS.md`, and `@copilotz/copilotz` on JSR) and
-goes with `copilotz@1.0.0-rc.80`. The [reading list](llms.txt) links to every docs page in the
-installed package. The same pages are online at https://copilotz.com/llms.txt. When you're unsure of
-a name, fetch its page or read the package's types (`node_modules/copilotz/**/*.d.ts`). Don't guess.
+It ships in the package (`node_modules/pairz/AGENTS.md`, and `@pairz/pairz` on JSR) and goes with
+`pairz@1.0.0-rc.80`. The [reading list](llms.txt) links to every docs page in the installed package.
+The same pages are online at https://pairz.ai/llms.txt. When you're unsure of a name, fetch its page
+or read the package's types (`node_modules/pairz/**/*.d.ts`). Don't guess.
 
 It also comes as an Agent Skill, for any coding agent: `npx skills add copilotzhq/copilotz`.
 
-## What Copilotz is
+## What Pairz is
 
 A runtime for apps that people and AI use alike. You write the app once: its data, what can be done,
 who may do it, and how it shows. People use it on a web page or in a terminal, the app's own agents
@@ -22,21 +22,21 @@ It runs on Node 24+, Deno 2.9+ and Bun.
 
 **Starting and checking an app**
 
-- Start a checked TypeScript app → `copilotz init [dir]` →
+- Start a checked TypeScript app → `pairz init [dir]` →
   [Start an app](docs/guides/the-compiler.md#start-an-app).
-- Assemble plugins from declarations → `copilotz gen` →
+- Assemble plugins from declarations → `pairz gen` →
   [The files and their names](docs/guides/the-compiler.md#the-files-and-their-names).
 - Load only one host's declarations → `#copilotz/plugins/<name>/web.ts` →
   [Load a plugin](docs/guides/the-compiler.md#load-a-plugin).
 - Catch misspelled registry names → `AppNames` →
   [Typed names](docs/guides/the-compiler.md#typed-names).
-- Keep generated files current → `copilotz gen --watch` →
+- Keep generated files current → `pairz gen --watch` →
   [Watch and check](docs/guides/the-compiler.md#watch-and-check).
-- Check generated files in CI → `copilotz gen --check` →
+- Check generated files in CI → `pairz gen --check` →
   [Watch and check](docs/guides/the-compiler.md#watch-and-check).
-- Take over a plugin's assembly → `copilotz gen --eject [plugin]` →
+- Take over a plugin's assembly → `pairz gen --eject [plugin]` →
   [Mix generated and hand-written plugins](docs/guides/the-compiler.md#mix-generated-and-hand-written-plugins).
-- Validate an Action's annotated input → `defineAction({ run })`, `copilotz gen` →
+- Validate an Action's annotated input → `defineAction({ run })`, `pairz gen` →
   [An Action's input from its type](docs/guides/the-compiler.md#an-actions-input-from-its-type).
 - Validate collection writes from a document type → `defineCollection<Order>({ indexes, queries })`
   → [A collection from its type](docs/guides/the-compiler.md#a-collection-from-its-type).
@@ -146,7 +146,7 @@ It runs on Node 24+, Deno 2.9+ and Bun.
 - Compute or verify a product's EAN check digit → `eanDigits` →
   [Images and barcodes in a document](docs/guides/the-web-toolkit.md#images-and-barcodes-in-a-document).
 - Print a screen → `NoPrint`, `PrintOnly` → [Printing](docs/guides/the-web-toolkit.md#printing).
-- Build a PDF on the server → `documentPdf` from `copilotz/web/export` →
+- Build a PDF on the server → `documentPdf` from `pairz/web/export` →
   [PDFs on a server](docs/guides/the-web-toolkit.md#pdfs-on-a-server).
 - Read a file without loading it in a list → `projection`, `runtime.bytes` →
   [Pictures in a list](docs/guides/a-business-apps-screens.md#pictures-in-a-list).
@@ -189,7 +189,7 @@ It runs on Node 24+, Deno 2.9+ and Bun.
 - Show what a cloud computer costs → `computer.cost`, `computerWake.prices` →
   [What a plan costs](docs/guides/agents-on-peoples-plans.md#what-a-plan-costs).
 
-## How Copilotz works, in one minute
+## How Pairz works, in one minute
 
 An app is a **runtime** made of **plugins**. A plugin is plain objects, made of six primitives:
 
@@ -235,7 +235,7 @@ Plugins reach each other only through the runtime, by name. One that builds on a
 Start on Node 24 or newer:
 
 ```sh
-npx copilotz@1.0.0-rc.80 init orders
+npx pairz@1.0.0-rc.80 init orders
 cd orders
 npm run check
 npm run dev
@@ -250,11 +250,11 @@ default export. Put a collection's type and named queries in `collections/`, bus
 for fields such as `requires`, `defaults` and `guard`, `lib/web/` for React components, and
 `contract.ts` for shapes other plugins import.
 
-`copilotz gen` assembles the files, writes schemas from the TypeScript types, and records the app's
+`pairz gen` assembles the files, writes schemas from the TypeScript types, and records the app's
 names in `copilotz-env.d.ts`. Commit that declaration and ignore `.copilotz/build/`. The server
 imports `#copilotz/plugins/<name>/mod.ts`, the browser `web.ts` and the terminal `terminal.ts` from
 the same folder. The starter's dev script watches declarations and the server. On Deno, the compiler
-entry is `deno run -A jsr:@copilotz/copilotz@1.0.0-rc.80/gen`.
+entry is `deno run -A jsr:@pairz/pairz@1.0.0-rc.80/gen`.
 
 Existing plugins with a hand-written `mod.ts` keep their own assembly and explicit schemas. List
 them alongside generated plugins in `app.ts`. [The compiler](docs/guides/the-compiler.md).
@@ -265,8 +265,8 @@ line `@AGENTS.md` (Claude Code reads `CLAUDE.md`, and follows the import). Keep 
 ```markdown
 # AGENTS.md
 
-This app runs on Copilotz (copilotz@1.0.0-rc.80). Read node_modules/copilotz/AGENTS.md first;
-node_modules/copilotz/llms.txt lists the installed guides.
+This app runs on Pairz (pairz@1.0.0-rc.80). Read node_modules/pairz/AGENTS.md first;
+node_modules/pairz/llms.txt lists the installed guides.
 
 - `npm test` runs offline. Run `npm run build` after editing declarations. `npm run check` checks
   generated files, types, unused code, lint, formatting and the plugin's declaration.
@@ -288,7 +288,7 @@ from its file. The example adds tasks to the starter's orders app.
 the query in `plugin.ts`.
 
 ```ts
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 export interface Task {
   /** @minLength 1 */
@@ -308,8 +308,8 @@ export default defineCollection<Task>({
 person it works for, under the rules):
 
 ```ts
-import { failure } from "copilotz";
-import { tool } from "copilotz/plugins/agents";
+import { failure } from "pairz";
+import { tool } from "pairz/plugins/agents";
 
 export default {
   // A plain save: the tool writes the collection, under the rules, as its agent's person.
@@ -331,7 +331,7 @@ export default {
 the one way every caller completes one:
 
 ```ts
-import { defineAction, failure } from "copilotz";
+import { defineAction, failure } from "pairz";
 
 /** Done once, by whoever reaches the task: a rule the schema can't say, so an Action. */
 export default defineAction({
@@ -355,7 +355,7 @@ export default defineAction({
 them.
 
 ```ts
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import type { Task } from "../collections/task.ts";
 
 export default function tasks(_: unknown, ctx: ViewContext) {
@@ -368,7 +368,7 @@ export default function tasks(_: unknown, ctx: ViewContext) {
 `views/tool/add_task.ts` shows the list after a save. A failure passes its words to the model.
 
 ```ts
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 
 export default (call: { output: string }, ctx: ViewContext) =>
   call.output.startsWith("Error:") ? call.output : ctx.show("tasks", {});
@@ -399,7 +399,7 @@ export default {
 ```
 
 ```ts
-import { people, type Plugin } from "copilotz";
+import { people, type Plugin } from "pairz";
 
 export default { requires: ["chat", "spaces"], defaults: { allow: people } } satisfies Partial<
   Plugin
@@ -407,14 +407,14 @@ export default { requires: ["chat", "spaces"], defaults: { allow: people } } sat
 ```
 
 `app.ts` lists the plugins and sets the model alias the agent names. Without a key it's
-`"fake/echo"`, Copilotz's offline model: it echoes what it's told, and calls a tool, with no input,
+`"fake/echo"`, Pairz's offline model: it echoes what it's told, and calls a tool, with no input,
 when the message names it ("add task" for `add_task`).
 
 ```ts
-import { definePlugin, type Plugin } from "copilotz";
-import { models } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access, devSignIn } from "copilotz/plugins/access";
+import { definePlugin, type Plugin } from "pairz";
+import { models } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access, devSignIn } from "pairz/plugins/access";
 import orders from "#copilotz/plugins/orders/mod.ts";
 import tasks from "#copilotz/plugins/tasks/mod.ts";
 
@@ -434,12 +434,12 @@ formatting and the plugin's declaration. No test needs a key or the network. Run
 makes it, with fakes only where it meets the world: a scripted model (below);
 `createRuntime({ clock: manualClock(Date.now()) })` and `clock.advance(ms)` for time;
 `createRuntime({ fetch })` for what plugins call outside (`ctx.fetch`). A model provider is called
-with the platform's `fetch`, so a fake one is a local server (`serve`, from `copilotz/testing`) set
-as the provider's `baseURL`. `runtime.fetch(new Request(…))` tests HTTP without a port, and
+with the platform's `fetch`, so a fake one is a local server (`serve`, from `pairz/testing`) set as
+the provider's `baseURL`. `runtime.fetch(new Request(…))` tests HTTP without a port, and
 `await runtime.idle()` waits until nothing is left to run.
 
 **Mail in tests.** Trusted code sends invoices and receipts with `ctx.call("email.send", message)`.
-In a test, import `captureEmail` and `email` from `copilotz/plugins/access/email`, make
+In a test, import `captureEmail` and `email` from `pairz/plugins/access/email`, make
 `const inbox = captureEmail()`, register `adapters: { email: { capture: inbox } }` and select
 `resources: { email: { adapter: "capture", from: "orders@example.com" } }`. Read `inbox.messages`
 after the send and call `inbox.clear()` to empty it. The exported `mime(message, from).source`
@@ -449,9 +449,9 @@ builds its MIME source.
 `tests/kit.ts`:
 
 ```ts
-import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import type { LlmAdapter, LlmRequest } from "copilotz/plugins/models";
+import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import type { LlmAdapter, LlmRequest } from "pairz/plugins/models";
 import { plugins } from "../app.ts";
 
 export type Move = string | { tool: string; input?: Record<string, unknown> };
@@ -493,7 +493,7 @@ export async function start(moves: Move[] = []) {
 ```ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Actor, personOf } from "copilotz";
+import { type Actor, personOf } from "pairz";
 import { start } from "./kit.ts";
 
 test("the agent adds a task for Ana; she completes it, once", async () => {
@@ -525,13 +525,13 @@ test("the agent adds a task for Ana; she completes it, once", async () => {
 ```
 
 Test what callers may not do as well: call as someone else, and `assert.rejects`. And a test that
-reads each of the app's plugins as a tool does (`copilotz/describe`), and fails on what it finds
-wrong (a schema that names no fields, a route outside the plugin's name), `tests/describe.test.ts`:
+reads each of the app's plugins as a tool does (`pairz/describe`), and fails on what it finds wrong
+(a schema that names no fields, a route outside the plugin's name), `tests/describe.test.ts`:
 
 ```ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { describe } from "copilotz/describe";
+import { describe } from "pairz/describe";
 import tasks from "#copilotz/plugins/tasks/mod.ts";
 
 // Each of the app's own plugins, as a tool reads it: no schema that names no fields, no route
@@ -543,14 +543,14 @@ for (const plugin of [tasks]) {
 }
 ```
 
-And one that holds the app's plugins to their boundaries (`copilotz/testing`'s `boundaries`: one
+And one that holds the app's plugins to their boundaries (`pairz/testing`'s `boundaries`: one
 imports another only through its `contract.ts`, and only one it `requires`),
 `tests/boundaries.test.ts`:
 
 ```ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boundaries } from "copilotz/testing";
+import { boundaries } from "pairz/testing";
 import { plugins } from "../app.ts";
 
 test("each plugin imports another only through its contract, and requires it", () => {
@@ -602,7 +602,7 @@ test("each plugin imports another only through its contract, and requires it", (
   Its `actions/stock.issue.ts` then reads:
 
   ```ts
-  import { defineAction } from "copilotz";
+  import { defineAction } from "pairz";
   import { canUse, issueOne } from "../lib/inventory.ts";
 
   export default defineAction({
@@ -655,8 +655,8 @@ test("each plugin imports another only through its contract, and requires it", (
   (`ctx.as(person)`). Don't call a failed Action again in a loop of your own: let the failure fail
   the caller, and retry the caller. Use `ctx.branch(key)` to keep identical calls of concurrent work
   apart.
-- **Online:** `devSignIn` is for this machine only; Copilotz won't start it with a public origin.
-  Keep the `links` secret (32 bytes or more) across restarts, or MCP conversations start over.
+- **Online:** `devSignIn` is for this machine only; Pairz won't start it with a public origin. Keep
+  the `links` secret (32 bytes or more) across restarts, or MCP conversations start over.
 
 ## The record and bytes
 
@@ -685,7 +685,7 @@ each row shows `/pictures/<id>`, a route that checks who asks before it reads. W
 none, so it's read as the system:
 
 ```ts
-import { definePlugin, people } from "copilotz";
+import { definePlugin, people } from "pairz";
 
 const PICTURE = /^data:(image\/(?:png|jpeg|gif|webp));base64,(.+)$/;
 
@@ -734,7 +734,7 @@ Read both before the first screen.
   its own data.
 - **The app's frame** is a View named `web.shell`, the one the web host observes for the address:
   given `{ path, query }`, it draws the bars and shows ``ctx.show(`screen:${place}`, where)``. List
-  its plugin last among the browser's. Under Copilotz's own shell (`webShell`), `/<kind>/<id>` shows
+  its plugin last among the browser's. Under Pairz's own shell (`webShell`), `/<kind>/<id>` shows
   the View named `<kind>` or `web.<kind>` instead.
 
 **Views read; handlers save, or call Actions.**
@@ -774,7 +774,7 @@ Read both before the first screen.
 
 **Toolkit first.**
 
-- **Every screen is the toolkit's pieces**, `copilotz/web`, layout included. The look is the theme's
+- **Every screen is the toolkit's pieces**, `pairz/web`, layout included. The look is the theme's
   configuration and nothing else: the `theme` resource's colours (`light`, `dark`), sizes (`tokens`)
   and each piece's own tokens (`button-height`, `table-stripe`…). No stylesheet, no `style={{…}}`
   for a look, no rule on a `.copilotz-*` class, no restyled copy of a piece. `className` may name an
@@ -788,8 +788,8 @@ Read both before the first screen.
   ([WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/hosts/web/WORDS.md) lists them). Time
   zone and date patterns are settings the screens read, never the browser's locale.
 - **Where the names are:** the toolkit guide's sections and its "Every piece's tokens" tables; the
-  types, `node_modules/copilotz/hosts/web/toolkit/*.d.ts`, and the theme's,
-  `node_modules/copilotz/hosts/web/theme/default.d.ts`.
+  types, `node_modules/pairz/hosts/web/toolkit/*.d.ts`, and the theme's,
+  `node_modules/pairz/hosts/web/theme/default.d.ts`.
 
 The pieces, by job:
 
@@ -806,7 +806,7 @@ The pieces, by job:
 - **An app's own frame:** `AppBar`, `TopBar`, `TileGrid`, `LiveClock`, `Logo`, `Icon` (`drawing`: an
   app's own glyph).
 - **Paper and files:** `NoPrint`, `PrintOnly`, `Barcode`, `download`, `exportFile`; on a server,
-  `documentPdf` from `copilotz/web/export`. **Keys:** `useShortcuts`, `shortcutLabel`.
+  `documentPdf` from `pairz/web/export`. **Keys:** `useShortcuts`, `shortcutLabel`.
 
 **Short recipes** (whole, in the guide):
 
@@ -822,7 +822,7 @@ The pieces, by job:
   `tableExportOptions` sets CSV's dialect, JSON's shape, SQL's `tableName`, `values: "raw"` and the
   PDF layout. Give `toolbarContent` a button or filter; `showSinglePageSize` keeps a lone size
   visible. [Exporting a table](docs/guides/the-web-toolkit.md#exporting-a-table).
-- **Invoices and product labels:** in an Action, `copilotz/web/export` has `exportTableFile` for a
+- **Invoices and product labels:** in an Action, `pairz/web/export` has `exportTableFile` for a
   report with totals. Prepare a logo with `await pdfImage(bytesOrDataUrl)` for its header or a
   `drawDocumentPdf` page. Draw Code 128, Code 39 or EAN-8/13 with `ProductBarcode` on screen,
   `{ barcode, format, x, y, width, height }` in a PDF and `await barcodePng(value, options)` for an
@@ -850,11 +850,11 @@ The pieces, by job:
   they're shown in. Typed or pasted text: `parseDayTime(text, pattern, locale)`, with
   `patternProblem(pattern)` in a test for the app's patterns. To compare stored timestamps with a
   range, `dateOfDayTime(end, timeZone)` is each end's moment in the app's zone.
-- **A sign-in page:** Copilotz's own, with `passwordSignIn` (staff with usernames) or `emailSignIn`:
+- **A sign-in page:** Pairz's own, with `passwordSignIn` (staff with usernames) or `emailSignIn`:
   the theme gives its look (`themeOf([look])` on the server), the `signInPage` resource its words
   and pitch. Accounts come from an Action of the app's that calls `password.set`. Don't write a
-  sign-in route or a session cookie. A page before sign-in is `routePage` (`copilotz/web/server`)
-  with a `Screen`, which centres a card and keeps a footer at the window's foot.
+  sign-in route or a session cookie. A page before sign-in is `routePage` (`pairz/web/server`) with
+  a `Screen`, which centres a card and keeps a footer at the window's foot.
 - **A home of tiles with an app bar:** the frame's `web.shell`: a `TopBar` (`LiveClock`, who's
   signed in, Sign out with `signOut()`), an `AppBar` (`items`, `active`), the screen, and
   `<Toasts />` once. At `/`, a `Page` of a `TileGrid`.
@@ -936,16 +936,16 @@ Build Compass (41 chapters, written for an earlier release candidate: check name
 - Scripts over REST: [REST and the client](docs/guides/rest-and-the-client.md). Many orgs:
   [many orgs](docs/guides/many-orgs.md).
 - Every entry point, option, event and context field: [reference](docs/reference.md). Each of
-  Copilotz's plugins (`chat`, `spaces`, `mcp`…): [plugins](docs/reference/plugins.md). How it runs:
+  Pairz's plugins (`chat`, `spaces`, `mcp`…): [plugins](docs/reference/plugins.md). How it runs:
   [architecture](docs/architecture.md).
 
-**An Action's schema from its type.** In a plugin built by `copilotz gen`, give the default export's
+**An Action's schema from its type.** In a plugin built by `pairz gen`, give the default export's
 `run` a typed second parameter. The generator uses the app's `typescript` devDependency to make its
 `input` in `mod.ts`. A field's comment reaches the model. A tag puts a constraint in the schema
 checked for every caller.
 
 ```ts
-import { defineAction } from "copilotz";
+import { defineAction } from "pairz";
 
 export default defineAction({
   description: "Calculate an order line's total in cents.",
@@ -963,7 +963,7 @@ export default defineAction({
 A hand-written `input` wins. Use one in a plugin with a hand-written `mod.ts`, or to share an
 existing schema. [Actions](docs/reference.md#actions).
 
-**A collection's schema from its type.** In a plugin built by `copilotz gen`, use
+**A collection's schema from its type.** In a plugin built by `pairz gen`, use
 `export default defineCollection<Order>({ indexes: [["customerId"]] })`. The compiler writes its
 schema and a named collection read knows `Order & { _id: string }`. Leave `_id` out of the document
 type. Write timestamps as `string` with `/** @format date-time */` on the field. An explicit
@@ -975,7 +975,7 @@ on a schema kept in a variable. `Infer<typeof schema>` names its TypeScript type
 takes precedence when generating too.
 
 ```ts
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const schema = {
   type: "object",
@@ -999,7 +999,7 @@ grant (`as: "order-review"`): it runs for nobody, and reads as the event's actor
 checks `event.at`. `processors/tally.ts`:
 
 ```ts
-import type { ProcessorDef } from "copilotz";
+import type { ProcessorDef } from "pairz";
 
 /** Once a task is done, its space's tally counts it: after the commit, retried until it's done. */
 export default {
@@ -1015,24 +1015,23 @@ export default {
 
 ## Entry points
 
-The same names on npm (`copilotz/…`) and JSR (`@copilotz/copilotz/…`); the package's `package.json`
-lists them all. Besides those above: `copilotz/stores/sqlite` and `copilotz/stores/postgres`
-(stores), `copilotz/plugins/interfaces` (`mcp`, `api`, `whatsapp`, `voice`, `webLines`),
-`copilotz/web` (the web host, `web`), `copilotz/web/pt-br` (`ptBR`: every web word in Brazilian
-Portuguese, first among the page's plugins), `copilotz/web/server` (`webPage`), `copilotz/web/node`
-(`listen`, `serve`, `bundle`), `copilotz/terminal` (`terminal`) and `copilotz/testing`. Each plugin
-of `agents`, `access` and `interfaces` is also its own entry point, which loads it alone:
-`copilotz/plugins/interfaces/mcp`, `copilotz/plugins/agents/chat`, `copilotz/plugins/access/spaces`…
-Front ends sit beside each theme (`copilotz/plugins/agents/web` has `chatWeb`). Product packages
-ship at the same version: `@copilotz/work` (`boards`, `documents`), `@copilotz/team`,
-`@copilotz/directory` and `@copilotz/billing`.
+The same names on npm (`pairz/…`) and JSR (`@pairz/pairz/…`); the package's `package.json` lists
+them all. Besides those above: `pairz/stores/sqlite` and `pairz/stores/postgres` (stores),
+`pairz/plugins/interfaces` (`mcp`, `api`, `whatsapp`, `voice`, `webLines`), `pairz/web` (the web
+host, `web`), `pairz/web/pt-br` (`ptBR`: every web word in Brazilian Portuguese, first among the
+page's plugins), `pairz/web/server` (`webPage`), `pairz/web/node` (`listen`, `serve`, `bundle`),
+`pairz/terminal` (`terminal`) and `pairz/testing`. Each plugin of `agents`, `access` and
+`interfaces` is also its own entry point, which loads it alone: `pairz/plugins/interfaces/mcp`,
+`pairz/plugins/agents/chat`, `pairz/plugins/access/spaces`… Front ends sit beside each theme
+(`pairz/plugins/agents/web` has `chatWeb`). Product packages ship at the same version: `@pairz/work`
+(`boards`, `documents`), `@pairz/team`, `@pairz/directory` and `@pairz/billing`.
 
-## Working on Copilotz itself
+## Working on Pairz itself
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest. The checks:
 
 ```sh
-deno task check && deno task test     # types, the suite (COPILOTZ_TEST_POSTGRES_URL: PostgreSQL)
+deno task check && deno task test     # types, the suite (PAIRZ_TEST_POSTGRES_URL: PostgreSQL)
 npm install && npm test               # the suite on Node 24 (bun test --timeout 60000 on Bun)
 deno fmt --check                      # the format CI checks
 npm run build && node scripts/npm/smoke.ts && deno publish --dry-run    # the packages

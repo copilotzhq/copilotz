@@ -180,9 +180,8 @@ $ curl http://localhost:8080/api/collections/card -H "Host: example.com"
 ## Check it
 
 `tests/api.test.ts` runs the script's own functions through `runtime.fetch`, with the address a
-listener would have seen (`setClientAddress`, from `copilotz`): from `127.0.0.1` it reads the board
-and moves a card; from `203.0.113.7` it's nobody, reads an empty list and gets a 401 from
-`card.move`.
+listener would have seen (`setClientAddress`, from `pairz`): from `127.0.0.1` it reads the board and
+moves a card; from `203.0.113.7` it's nobody, reads an empty list and gets a 401 from `card.move`.
 
 ```text
 ✔ from this machine, the script reads your board and moves a card

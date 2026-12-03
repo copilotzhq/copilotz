@@ -1,6 +1,6 @@
 ---
 title: "Chapter 12: Documents and their versions"
-description: "Rebuild Copilotz's documents plugin for one person by its contract: Markdown in a space, every save a version that says who, what and when, an old version brought back as a new one, and a stale save refused."
+description: "Rebuild Pairz's documents plugin for one person by its contract: Markdown in a space, every save a version that says who, what and when, an old version brought back as a new one, and a stale save refused."
 section: Build Compass
 order: 120
 status: stable
@@ -23,7 +23,7 @@ to the board. Writing it together brings two needs. Every change must be on the 
 see who changed what, when, and bring an older text back. And two writers must not lose each other's
 work: if North saved while you were editing, your save must not silently write over it.
 
-Copilotz has this as its `documents` plugin, and its contract is your specification again: the
+Pairz has this as its `documents` plugin, and its contract is your specification again: the
 `document` and `documentVersion` collections, their queries, and the Actions `document.create`,
 `document.save`, `document.rename`, `document.restore` and `document.delete`. What exists there only
 because several people share an app (viewers who may only read, editors, names from profiles) stays
@@ -162,10 +162,10 @@ document's space is archived: restore the space to change it."
 
 How many lines a save `added` and `removed` comes from `shared/diff.ts`: the two texts compared line
 by line, after their common start and end are set aside, by a table of how many lines each pair of
-positions keeps in common (the longest common subsequence). Copilotz's documents use Myers'
-algorithm, which is faster on long texts; the table is simpler to read, and past four million line
-pairs it counts the middle as replaced whole. On texts of ordinary size both find the fewest lines
-added and removed, so the counts agree.
+positions keeps in common (the longest common subsequence). Pairz's documents use Myers' algorithm,
+which is faster on long texts; the table is simpler to read, and past four million line pairs it
+counts the middle as replaced whole. On texts of ordinary size both find the fewest lines added and
+removed, so the counts agree.
 
 ### Saving says where you started
 
@@ -289,8 +289,8 @@ API is a 403 while reads still work.
 ## Also in this chapter
 
 - `app.ts`: `documents` after `boards`, after `spaces`, which it requires.
-- `plugins/spaces/tests/work.test.ts`: the test that runs Copilotz's own boards and documents on
-  your spaces takes your `documents` out of the list too, since two plugins can't share a name.
+- `plugins/spaces/tests/work.test.ts`: the test that runs Pairz's own boards and documents on your
+  spaces takes your `documents` out of the list too, since two plugins can't share a name.
 - The rest of documents: `contract.ts` (the shapes of a document and a version, its addresses and
   limits), `collections/document.ts`, `actions/create.ts`, `rename.ts`, `restore.ts`, `delete.ts`,
   `shared/text.ts` (sizes, keys, addresses, and how a document opens as plain text), and

@@ -1,6 +1,6 @@
 ---
 title: "Chapter 1: One booking"
-description: "A salon's bookings as a Copilotz plugin: a collection, an Action, a View and a resource. Sam books a slot, and the record says he did."
+description: "A salon's bookings as a Pairz plugin: a collection, an Action, a View and a resource. Sam books a slot, and the record says he did."
 section: Getting Started
 order: 10
 status: stable
@@ -23,8 +23,8 @@ and every booking remembers who made it. And the salon's hours should be setting
 
 ## The solution
 
-A Copilotz app is a **runtime** made of **plugins**, and a plugin is plain objects. The salon's
-first plugin, bookings, has four:
+A Pairz app is a **runtime** made of **plugins**, and a plugin is plain objects. The salon's first
+plugin, bookings, has four:
 
 - a **collection**, `booking`: documents with a JSON Schema;
 - an **Action**, `booking.make`: the one way to make a booking;

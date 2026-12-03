@@ -16,7 +16,7 @@
  *
  * Going into an org answers `{ org }`, with its cookies (see shared/enter.ts).
  */
-import { type Actor, jsonOf, type Route, type RouteContext } from "copilotz";
+import { type Actor, jsonOf, type Route, type RouteContext } from "pairz";
 import { enter, personIn, profileOf } from "../shared/enter.ts";
 import { CURRENT, json, orgCookie, orgsOf } from "../shared/http.ts";
 import { infoOf } from "../shared/state.ts";

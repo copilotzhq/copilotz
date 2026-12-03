@@ -12,7 +12,7 @@
  * answers 500, and Stripe does; what never can (no such org, an event not
  * ours, a plan the app no longer has) answers 200.
  */
-import type { Route } from "copilotz";
+import type { Route } from "pairz";
 import type { Fact } from "../shared/events.ts";
 import { verified } from "../shared/events.ts";
 import { settingsOf } from "../shared/settings.ts";

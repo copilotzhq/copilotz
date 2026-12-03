@@ -1,4 +1,4 @@
-import { definePlugin } from "copilotz";
+import { definePlugin } from "pairz";
 import plugin from "../../../../plugins/orders/plugin.ts";
 import actionInvoiceIssue from "../../../../plugins/orders/actions/invoice.issue.ts";
 import actionOrderShip from "../../../../plugins/orders/actions/order.ship.ts";
@@ -11,9 +11,9 @@ import resourceTools from "../../../../plugins/orders/resources/tools.ts";
 import routeOrders from "../../../../plugins/orders/routes/orders.ts";
 import scheduleDispatch from "../../../../plugins/orders/schedules/dispatch.ts";
 import viewToolShipOrder from "../../../../plugins/orders/views/tool/ship_order.ts";
-import type { DocumentOf } from "copilotz";
+import type { DocumentOf } from "pairz";
 
-declare module "copilotz" {
+declare module "pairz" {
   interface AppDocuments {
     "orders": {
       "invoice": DocumentOf<typeof collectionInvoice>;

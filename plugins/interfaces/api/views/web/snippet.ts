@@ -11,7 +11,7 @@ import type { CodePart } from "../../../../../hosts/web/mod.ts";
 export type Snippet = { title: string; code: CodePart[]; text: string };
 
 /** The variable a key goes in, when the snippet doesn't carry it. */
-export const VARIABLE = "COPILOTZ_KEY";
+export const VARIABLE = "PAIRZ_KEY";
 
 /** The kinds of names a scope lists, in the order they're said. */
 export const KINDS = ["call", "query", "view", "read", "write"] as const;

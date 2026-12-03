@@ -44,7 +44,7 @@ export type WidgetsOptions = {
   /**
    * The widget host and the app's widget front ends, bundled as one file
    * (`bundle(entry, { split: false })`), or a function that bundles it, once.
-   * Its entry calls `widget({ plugins, root })` (`copilotz/web/widget`).
+   * Its entry calls `widget({ plugins, root })` (`pairz/web/widget`).
    */
   code: Code | (() => Code | Promise<Code>);
   /** The same front ends, here: the Views a snapshot runs, and the theme the page is in. */

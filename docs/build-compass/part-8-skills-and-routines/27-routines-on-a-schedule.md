@@ -1,6 +1,6 @@
 ---
 title: "Chapter 27: Routines on a schedule"
-description: "Rebuild Copilotz's routines for one person: a message sent to an agent on a schedule, with time as one more caller of Actions, every run recorded, and tests that move time with a manual clock."
+description: "Rebuild Pairz's routines for one person: a message sent to an agent on a schedule, with time as one more caller of Actions, every run recorded, and tests that move time with a manual clock."
 section: Build Compass
 order: 270
 status: stable
@@ -27,7 +27,7 @@ has to be testable without waiting until nine o'clock.
 
 A **routine** is a message sent to an agent on a schedule, in a space: what to send, to whom, when
 (every day, weekdays or some days at a time, every few hours, or once, in a timezone), and where it
-posts: always the same chat, or a new one each run. `plugins/routines` rebuilds Copilotz's routines
+posts: always the same chat, or a new one each run. `plugins/routines` rebuilds Pairz's routines
 plugin for one person, with the same contract: the `routine` and `routineRun` collections, the
 Actions `routine.create`, `routine.update`, `routine.pause`, `routine.resume`, `routine.delete` and
 `routine.run`, and the queries `routine.list` and `routine.runs`.
@@ -181,13 +181,13 @@ Three things to notice:
 
 ### What's left out
 
-Copilotz's routines are for a team: only a routine's maker or a space's managers change it, and a
-maker who left the space makes its runs fail until a manager takes it over (`adopt`). Its runs also
-carry the routine as their origin (`routine.origin`), so a yes can be given for that routine alone
+Pairz's routines are for a team: only a routine's maker or a space's managers change it, and a maker
+who left the space makes its runs fail until a manager takes it over (`adopt`). Its runs also carry
+the routine as their origin (`routine.origin`), so a yes can be given for that routine alone
 (computers ask for one), and changing what it does makes a new version (`rev`) the old yes doesn't
-cover. For one person, all of it is yours, and Compass has no computers to ask a yes. Copilotz's
-also takes a cron expression, for experts; a day, weekdays, some days, every few hours or once say
-what one person needs, and its `next` would need a cron library of its own.
+cover. For one person, all of it is yours, and Compass has no computers to ask a yes. Pairz's also
+takes a cron expression, for experts; a day, weekdays, some days, every few hours or once say what
+one person needs, and its `next` would need a cron library of its own.
 
 ### Showing them
 
@@ -244,9 +244,9 @@ and the next run comes by itself.
 
 ## Check it
 
-Nobody waits for nine o'clock in a test. `createRuntime` takes a `clock`, and Copilotz's
-`manualClock` is one that moves only when told to, firing what comes due on the way, in time order.
-The tests start it on Monday 2 November 2026, 8:00 UTC (`tests/start.ts`), and move it on:
+Nobody waits for nine o'clock in a test. `createRuntime` takes a `clock`, and Pairz's `manualClock`
+is one that moves only when told to, firing what comes due on the way, in time order. The tests
+start it on Monday 2 November 2026, 8:00 UTC (`tests/start.ts`), and move it on:
 
 ```ts
 const advance = async (ms: number) => {
@@ -263,10 +263,10 @@ const advance = async (ms: number) => {
 2026-11-02" and the agent reading `Ana (via routine "Morning news")`; a day later, a new chat for
 one and always the same for the other. Another pauses, runs now, resumes, archives the space (the
 run is `forbidden`, and says why) and deletes; a third checks what a routine needs.
-`tests/parity.test.ts` runs the same scenario, on the same clock, on Copilotz's routines (on
-Copilotz's identity and spaces) and on yours, and compares the answers, the timers, the runs and
-what the agents were sent. `tests/web.test.ts` and `tests/terminal.test.ts` draw the tab, the page
-and `/routines`.
+`tests/parity.test.ts` runs the same scenario, on the same clock, on Pairz's routines (on Pairz's
+identity and spaces) and on yours, and compares the answers, the timers, the runs and what the
+agents were sent. `tests/web.test.ts` and `tests/terminal.test.ts` draw the tab, the page and
+`/routines`.
 
 ## Also in this chapter
 

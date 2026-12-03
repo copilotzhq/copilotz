@@ -319,7 +319,7 @@ function Offline({ name, theirs }: { name: string; theirs?: string }): ReactNode
     <div className="computer-offline">
       <Notice tone="neutral" icon="computer" title={`${name} is offline`}>
         Its terminal, jobs and files show here while it's running, and your agents can use it again
-        then. To start it, run this on it, from your copy of Copilotz:
+        then. To start it, run this on it, from your copy of Pairz:
       </Notice>
       <CodeBlock
         code={[{ text: "$ ", tone: "muted" }, { text: command }]}

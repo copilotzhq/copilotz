@@ -1,6 +1,6 @@
 ---
 title: "Chapter 7: Spaces"
-description: "Rebuild Copilotz's spaces plugin for one person by its contract: what chat and other plugins ask of it, a rule that keeps shared documents in real spaces, and a parity test against Copilotz's own."
+description: "Rebuild Pairz's spaces plugin for one person by its contract: what chat and other plugins ask of it, a rule that keeps shared documents in real spaces, and a parity test against Pairz's own."
 section: Build Compass
 order: 70
 status: stable
@@ -19,8 +19,8 @@ And North, answering in one conversation, has no idea which project it's in.
 
 Work needs places: a space for the course launch, another for the house, and your Personal space for
 the rest. Conversations, and later boards and documents, live in one of them, and agents are told
-which. In Copilotz, places are the `spaces` plugin, and other plugins depend on it: chat asks it who
-answers in a space, and Copilotz's boards and documents keep their documents in its spaces. You're
+which. In Pairz, places are the `spaces` plugin, and other plugins depend on it: chat asks it who
+answers in a space, and Pairz's boards and documents keep their documents in its spaces. You're
 rebuilding a plugin other code calls, so its contract is the specification: what they ask, by name,
 and what they expect back.
 
@@ -28,13 +28,13 @@ and what they expect back.
 
 ### What the others ask
 
-Reading how Copilotz's plugins and front ends use spaces gives the contract to keep:
+Reading how Pairz's plugins and front ends use spaces gives the contract to keep:
 
 - the `space` collection, with `name` and `kind` (`"personal"` for your Personal space), and its
   `space.reached` query: each space with what you may do there;
 - `space.personal`, `space.create`, `space.rename`, `space.archive`, `space.can` (may you `read`,
   `write` or `manage` it?), `space.agent` (which agent answers new chats) and `space.roster` (who
-  works there), with the inputs and answers Copilotz's have;
+  works there), with the inputs and answers Pairz's have;
 - the `shared` resource kind: collections whose documents live `in` a space, and the rule that keeps
   them there;
 - for chat, a `roster` resource that names the Action answering who works in a space, and a `where`
@@ -86,7 +86,7 @@ export const space = defineCollection({
 });
 ```
 
-A query that a browser or a script may run says who, with `allow` (`people`, from `copilotz`, is
+A query that a browser or a script may run says who, with `allow` (`people`, from `pairz`, is
 `(actor) => actor.kind === "person"`). Without it, only the app's own code runs it.
 
 `space.create` (`actions/create.ts`) writes the space and seats the app's agents in it, in one
@@ -171,8 +171,8 @@ export const rules: Guard = async (_, { collection, access, direct }, ctx) => {
 A rule returns a filter, and the runtime does the rest: an insert, and whatever an update leaves,
 must match it. Chat declares its own collections as `shared`, so from now on every chat lives in a
 space: a person's `chat.send` without one is refused
-(`That "thread" document would be out of your reach.`), exactly as with Copilotz's spaces. The
-terminal and the page start in your Personal space, so you never see it.
+(`That "thread" document would be out of your reach.`), exactly as with Pairz's spaces. The terminal
+and the page start in your Personal space, so you never see it.
 
 ### Telling agents where they are
 
@@ -227,8 +227,8 @@ export const spaces: Plugin = definePlugin({
 });
 ```
 
-The `names` resource says where people's names are: identity's `person` collection. Copilotz's
-spaces keeps profiles for that; here identity already knows your name.
+The `names` resource says where people's names are: identity's `person` collection. Pairz's spaces
+keeps profiles for that; here identity already knows your name.
 
 `spacesTerminal` (`terminal.ts`) adds three commands, a `commands` resource the terminal shell
 reads: `/spaces` lists them, `/space <name>` makes one and works in it, `/work <n>` works in
@@ -277,14 +277,14 @@ Its agents: north.
 Two kinds of tests. The plugin's own (`tests/spaces.test.ts`): your Personal space is made once; a
 chat sent in a space lands there; a document can't be written into a space that doesn't exist; and
 even you can't write spaces through the REST API. And a **parity test** (`tests/parity.test.ts`):
-the same scenario runs on Copilotz's `spaces` and `identity` and on yours, and the answers must be
-the same. Another test runs Copilotz's own boards and documents on your spaces, unchanged. That's
-what "same contract" means in practice: code written for Copilotz's plugin works with yours.
+the same scenario runs on Pairz's `spaces` and `identity` and on yours, and the answers must be the
+same. Another test runs Pairz's own boards and documents on your spaces, unchanged. That's what
+"same contract" means in practice: code written for Pairz's plugin works with yours.
 
 ## Also in this chapter
 
 - `plugins/identity/collections/person.ts`: two queries the `names` resource needs, `names` and
-  `pictures` (ids in, names or pictures out), which Copilotz's front ends and plugins ask when they
+  `pictures` (ids in, names or pictures out), which Pairz's front ends and plugins ask when they
   show a person.
 - `tests/store.test.ts`: it sends in Ana's Personal space (`in: space`), since a person's chat now
   lives in a space.

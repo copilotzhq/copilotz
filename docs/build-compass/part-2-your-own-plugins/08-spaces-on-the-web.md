@@ -94,7 +94,7 @@ export const spacesView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode =
 `ctx.call` from a handler is an Action call, as you, under the rules: a click calls `space.create`
 exactly as the terminal's `/space` does. The View doesn't refresh itself: it's observed, so when the
 new space is committed, the query it read changes and it renders again. Buttons, pages, tabs and the
-rest come from `copilotz/web`, the web host's toolkit, so front ends look alike and follow the app's
+rest come from `pairz/web`, the web host's toolkit, so front ends look alike and follow the app's
 theme.
 
 ### A resource kind as a place to plug in
@@ -133,7 +133,7 @@ export const spaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
 ```
 
 `ctx.show(name, item, hints)` renders the View registered under that name, whoever registered it.
-Chat's front end already adds a Chats tab to `spaceTabs`, because Copilotz's spaces has the same
+Chat's front end already adds a Chats tab to `spaceTabs`, because Pairz's spaces has the same
 resource kind; your page shows it with no change to either. In Part 3 the board adds a Board tab the
 same way. That's the third way plugins reach each other, beside calling Actions and hearing events:
 **plugging into resource kinds**.
@@ -164,6 +164,6 @@ it has never heard of.
 
 ## What you have now
 
-Two of Copilotz's plugins rebuilt, each with a terminal and a web front end, and the three ways
-plugins reach each other: Actions, events, and resource kinds. Part 3 builds a feature on all of it:
-the board.
+Two of Pairz's plugins rebuilt, each with a terminal and a web front end, and the three ways plugins
+reach each other: Actions, events, and resource kinds. Part 3 builds a feature on all of it: the
+board.

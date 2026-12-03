@@ -7,7 +7,7 @@
  * words as well as colour; at it, plainly.
  */
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { Badge, Button, Card, Checkbox, Dialog, Field, Icon, Input, Notice } from "copilotz/web";
+import { Badge, Button, Card, Checkbox, Dialog, Field, Icon, Input, Notice } from "pairz/web";
 import { amountOf, type BillingState, budgetStand, dayShown, money } from "./numbers.ts";
 import { type Call, useAct } from "./types.ts";
 

@@ -4,7 +4,7 @@
  * temporary files, environment variables, a local HTTP server, a child
  * process, serving an owner's Hypervisor to remote executors, saying
  * who a request is (`testWho`, `ticketFor`), what a kind of caller is let
- * into (`openTo`), and a worker of the Oxian this Copilotz runs on
+ * into (`openTo`), and a worker of the Oxian this Pairz runs on
  * (`createWorker`), for fakes of what connects as one (a computer).
  *
  * Only tests import this module; library code uses web standards alone.

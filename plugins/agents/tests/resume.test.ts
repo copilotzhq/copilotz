@@ -24,7 +24,7 @@ import { type Booking, booking, type Run } from "./fixtures/booking.ts";
 /** Where a store's data lives, so a later runtime can open it again. */
 type Place = { open(): Store | Promise<Store>; done(): Promise<void> };
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const places: Record<string, () => Place> = {
   memory: () => {
     const store = memoryStore();
@@ -294,7 +294,7 @@ test("memory: a tool its executor's crash cut short runs again as itself", async
   const executor = () => {
     const child = spawn(fileURLToPath(new URL("./fixtures/executor.ts", import.meta.url)), {
       args: [port],
-      env: { COPILOTZ_EXECUTOR_KEY: key },
+      env: { PAIRZ_EXECUTOR_KEY: key },
     });
     children.push(child);
     return child;

@@ -147,18 +147,18 @@ posix("a command times out, and a shell unused for a while goes", async () => {
 
 posix("children see the person's environment, not the program's own settings", async () => {
   const env = process.env;
-  env.COPILOTZ_TEST_HIDDEN = "hidden";
+  env.PAIRZ_TEST_HIDDEN = "hidden";
   env.PERSON_TEST_SHOWN = "shown";
   try {
     await setup(async ({ work }) => {
       const seen = await work<TerminalResult>(WORK.terminal, {
         scope: scope("agent:a"),
-        stdin: 'echo "${COPILOTZ_TEST_HIDDEN:-none} $PERSON_TEST_SHOWN"',
+        stdin: 'echo "${PAIRZ_TEST_HIDDEN:-none} $PERSON_TEST_SHOWN"',
       });
       assertEquals(seen.stdout, "none shown\n");
     });
   } finally {
-    delete env.COPILOTZ_TEST_HIDDEN;
+    delete env.PAIRZ_TEST_HIDDEN;
     delete env.PERSON_TEST_SHOWN;
   }
 });

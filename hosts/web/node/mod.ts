@@ -1,5 +1,5 @@
 /**
- * Copilotz on Node: what an app needs beside its runtime to serve it there.
+ * Pairz on Node: what an app needs beside its runtime to serve it there.
  * `listen` serves a fetch handler with Node's HTTP server, through Oxian's
  * Node adapter, sockets included (`runtime.fetch` accepts its own); `serve`
  * serves a runtime through a deploy (below); `bundle`
@@ -7,9 +7,9 @@
  * the page (`webPage`'s `code`). Bun and Deno run it too.
  *
  * ```ts
- * import { createRuntime, definePlugin } from "copilotz";
- * import { webPage } from "copilotz/web/server";
- * import { bundle, listen } from "copilotz/web/node";
+ * import { createRuntime, definePlugin } from "pairz";
+ * import { webPage } from "pairz/web/server";
+ * import { bundle, listen } from "pairz/web/node";
  *
  * const code = await bundle(new URL("./browser.tsx", import.meta.url));
  * const runtime = await createRuntime({
@@ -26,7 +26,7 @@
  *
  * `serve` does what a deploy needs around that: it listens first (requests
  * are told it's starting), takes the store's lease (`lease` from
- * `copilotz/stores/postgres`), waiting for the previous process to hand
+ * `pairz/stores/postgres`), waiting for the previous process to hand
  * over, then opens the runtime; and it hands over in turn when a newer
  * process asks, so no two processes write the store at once and browsers
  * reconnect to the newer one instead of being fenced.
@@ -37,8 +37,8 @@
  * the platform starts a new one. `stopped` says what to do instead.
  *
  * ```ts
- * import { lease, postgresPool, postgresStore } from "copilotz/stores/postgres";
- * import { serve } from "copilotz/web/node";
+ * import { lease, postgresPool, postgresStore } from "pairz/stores/postgres";
+ * import { serve } from "pairz/web/node";
  *
  * const pool = await postgresPool({ url: process.env.DATABASE_URL!, writes: 5, reads: 5 });
  * const sigterm = new AbortController();

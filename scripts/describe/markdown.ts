@@ -399,18 +399,18 @@ function requires(d: Declaration, options: PageOptions): string[] {
     const at = d.package.version ? `${d.package.name}@${d.package.version}` : d.package.name;
     out.push(
       `It ships in a package of its own, ${code(at)}` +
-        (d.runtime ? `, for \`copilotz\` ${code(d.runtime)}` : "") +
-        ": install it beside `copilotz`.",
+        (d.runtime ? `, for \`pairz\` ${code(d.runtime)}` : "") +
+        ": install it beside `pairz`.",
       "",
     );
   } else if (d.package) {
     const at = d.package.version ? `${d.package.name}@${d.package.version}` : d.package.name;
     const same = d.runtime && d.package.version === d.runtime &&
-      ["copilotz", "@copilotz/copilotz"].includes(d.package.name);
+      ["pairz", "@pairz/pairz"].includes(d.package.name);
     out.push(
       same
         ? `It ships with ${code(at)}.`
-        : `It ships in ${code(at)}` + (d.runtime ? `, for \`copilotz\` ${code(d.runtime)}` : "") +
+        : `It ships in ${code(at)}` + (d.runtime ? `, for \`pairz\` ${code(d.runtime)}` : "") +
           ".",
       "",
     );

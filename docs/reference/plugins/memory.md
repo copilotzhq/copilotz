@@ -12,7 +12,7 @@ order: 3
 Memory: what agents know across conversations.
 
 ```ts
-import { memory } from "copilotz/plugins/agents";
+import { memory } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -83,7 +83,7 @@ You set it in `resources.memory`.
 
 The runtime doesn't start without [`chat`](chat.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

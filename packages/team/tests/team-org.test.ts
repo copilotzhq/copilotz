@@ -5,15 +5,15 @@
  * made only on its person's yes. And the app's welcome: once per person.
  */
 import { assertEquals } from "@std/assert";
-import { type Actor, createRuntime, definePlugin, type Runtime } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import models, { type LlmAdapter } from "copilotz/plugins/models";
-import { type Agent, chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { ORG } from "copilotz/plugins/access/contract";
+import { type Actor, createRuntime, definePlugin, type Runtime } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import models, { type LlmAdapter } from "pairz/plugins/models";
+import { type Agent, chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { ORG } from "pairz/plugins/access/contract";
 import { team } from "../team/mod.ts";
 import { tiers } from "../tiers/mod.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 const bob: Actor = { kind: "person", id: "bob" };

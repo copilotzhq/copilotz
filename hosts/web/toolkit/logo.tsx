@@ -1,5 +1,5 @@
 /**
- * The app's logo, from its theme (`theme.logo`, Copilotz's by default): the
+ * The app's logo, from its theme (`theme.logo`, Pairz's by default): the
  * mark alone, or `full`, the mark with the name. Drawn inline, `size` pixels
  * high: what's filled `currentColor` takes the text's colour where it sits
  * (navy on a light page, near-white on a dark one), and the rest keeps the
@@ -10,7 +10,7 @@
  *
  * ```tsx
  * <Logo size={44} />
- * <Logo variant="full" name="Copilotz" size={32} />
+ * <Logo variant="full" name="Pairz" size={32} />
  * ```
  */
 import { type CSSProperties, type ReactNode, useContext } from "react";

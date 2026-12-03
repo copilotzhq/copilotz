@@ -4,7 +4,7 @@
  * in a sentence, and the spaces someone makes them in.
  */
 import { assertEquals } from "@std/assert";
-import type { Agent } from "copilotz/plugins/agents";
+import type { Agent } from "pairz/plugins/agents";
 import {
   agentPath,
   found,
@@ -14,7 +14,7 @@ import {
   usualTools,
 } from "../team/views/web/agents.ts";
 import { managed, manages, placeName, placePath } from "../team/views/web/places.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 test("what a new agent is called by, as agent.create makes it, and its page", () => {
   assertEquals(handleOf("Maya"), "maya");

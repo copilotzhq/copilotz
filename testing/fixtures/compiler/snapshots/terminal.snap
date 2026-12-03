@@ -1,4 +1,4 @@
-import { definePlugin } from "copilotz";
+import { definePlugin } from "pairz";
 import viewOrders from "../../../../plugins/orders/views/terminal/orders.ts";
 
 export default definePlugin({

@@ -107,7 +107,7 @@ const installable = (title: string) =>
  * the scale, so people can still pinch to read.
  */
 const html = (page: PageSettings, theme: Theme | undefined, entry: string) => {
-  const title = quoted(page.title ?? "Copilotz");
+  const title = quoted(page.title ?? "Pairz");
   return `<!doctype html>
 <html lang="${quoted(page.lang ?? "en")}">
 <head>

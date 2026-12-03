@@ -28,22 +28,22 @@ for real and puts fakes only at the edges.
 
 ## The solution
 
-Copilotz makes each edge something you can replace:
+Pairz makes each edge something you can replace:
 
 - **The model.** An LLM adapter is an object with `generate(request)`, which yields chunks,
   `{ type: "text", text }` and `{ type: "tool_call", call }` among them. A plugin adds one under
   `adapters.llm`, a `provider` names it (`{ script: { adapter: "script" } }`), and a `model` alias
   points at it (`north: "script/north"`). Chapter 6 did this for chat titles.
 - **The clock.** `createRuntime({ clock })`. Timers run on the system's clock unless you pass
-  another one. `manualClock(start)`, from `copilotz`, moves only when a test moves it
-  (`advance(ms)`, `set(time)`).
+  another one. `manualClock(start)`, from `pairz`, moves only when a test moves it (`advance(ms)`,
+  `set(time)`).
 - **Outside services.** `createRuntime({ fetch })` is what plugin code uses to call outside services
-  (`ctx.fetch`): Copilotz's web tools, email and payments all go through it, so a test passes a fake
+  (`ctx.fetch`): Pairz's web tools, email and payments all go through it, so a test passes a fake
   there. The models plugin is the exception. It posts to its provider with the platform's own
   `fetch`, so a fake provider is a server on this machine, at the address the `provider` resource
   gives (`baseURL`).
 
-And `copilotz/testing` is Copilotz's own test API, the one its suite runs on: `test` (on Node it's
+And `pairz/testing` is Pairz's own test API, the one its suite runs on: `test` (on Node it's
 `node:test`'s, and the same file runs under Deno and Bun), `tempDir` (a temporary directory, removed
 when the test ends), `serve` (a local HTTP server that answers with your handler), and `testWho` and
 `ticketFor` (saying who a request is; the next chapter uses `testWho`).
@@ -216,7 +216,7 @@ test moves it past two seconds, not exactly to them.
 
 The last edge is OpenAI. With a key, app.ts says North thinks with `openai/gpt-6-luna` at low
 effort, and titles with the same model at no effort. A test can check that without a real key. A
-server on this machine (`serve`, from `copilotz/testing`) plays OpenAI, and the `provider` resource
+server on this machine (`serve`, from `pairz/testing`) plays OpenAI, and the `provider` resource
 sends calls there:
 
 ```ts
@@ -249,8 +249,8 @@ const { runtime, space } = await compass({
 ```
 
 The fake speaks just enough of OpenAI's Responses API (`POST /responses`, streamed as server-sent
-events) for Copilotz's `openai` adapter: one piece of text, then "completed". The test then reads
-what Compass sent: `/responses`, `Bearer sk-test`, the model `gpt-6-luna`, and
+events) for Pairz's `openai` adapter: one piece of text, then "completed". The test then reads what
+Compass sent: `/responses`, `Bearer sk-test`, the model `gpt-6-luna`, and
 `reasoning: { effort: "low" }` for North and `"none"` for the title.
 
 With a key, memory finds what it recalls with OpenAI's embeddings too (app.ts names
@@ -268,9 +268,9 @@ the app sent.
 
 ```ts
 import assert from "node:assert/strict";
-import { createRuntime } from "copilotz";
-import { captureEmail, email, mime } from "copilotz/plugins/access/email";
-import { memoryStore } from "copilotz/stores/memory";
+import { createRuntime } from "pairz";
+import { captureEmail, email, mime } from "pairz/plugins/access/email";
+import { memoryStore } from "pairz/stores/memory";
 
 const inbox = captureEmail();
 const runtime = await createRuntime({
@@ -339,12 +339,12 @@ break what each one covers and run it again: the model North thinks with when th
 
 ## Also in this chapter
 
-- `tests/store.test.ts` takes `test` from `copilotz/testing` too, so the temporary directory each
-  test made is removed when it ends.
+- `tests/store.test.ts` takes `test` from `pairz/testing` too, so the temporary directory each test
+  made is removed when it ends.
 
 `git diff lesson-9.2 lesson-10.1` shows every change.
 
 ## What you have now
 
 A kit that starts Compass the way it ships, and one test of what a person does with it, from the
-message to the record. Next, the other half of testing a rebuilt plugin: parity with Copilotz's own.
+message to the record. Next, the other half of testing a rebuilt plugin: parity with Pairz's own.

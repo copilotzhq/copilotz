@@ -7,8 +7,8 @@
  * again when what it read changes.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import { namesIn } from "copilotz/plugins/access/contract";
+import type { ViewContext } from "pairz";
+import { namesIn } from "pairz/plugins/access/contract";
 import type { Board, Card } from "../../contract.ts";
 import { type Names, peopleOf, type Someone, type Team } from "./shown.ts";
 

@@ -9,7 +9,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { lease, type PostgresPool, postgresPool } from "../sql/postgres/mod.ts";
 import { env, test } from "../../testing/mod.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 /** Where pools connect: PGlite in memory (a new database for each pool), and the server. */
 const databases: Record<string, string> = {
   pglite: ":memory:",

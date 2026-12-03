@@ -1,4 +1,4 @@
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 import type { Invoice } from "../contract.ts";
 
 export default defineCollection<Invoice>({

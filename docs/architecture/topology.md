@@ -1,6 +1,6 @@
 ---
 title: "Topology and runtimes"
-description: "Where the owner, its executors, plugins' workers and browsers run, one instance per store and what a second one does, what a turn costs, many runtimes behind one address, and the JavaScript runtimes Copilotz runs on."
+description: "Where the owner, its executors, plugins' workers and browsers run, one instance per store and what a second one does, what a turn costs, many runtimes behind one address, and the JavaScript runtimes Pairz runs on."
 section: Architecture
 order: 6
 ---
@@ -62,12 +62,12 @@ can open). Then it stops serving, for good:
 - nothing more goes to the store, not even the Processors' last positions (the new owner delivers
   from the positions saved, at least once, as after any stop);
 - it logs one line, such as
-  `copilotz: This owner was fenced: another owner holds the store (postgres schema "app") at epoch 8. It held epoch 7, and stopped serving: every request gets 503 from now on.`
+  `pairz: This owner was fenced: another owner holds the store (postgres schema "app") at epoch 8. It held epoch 7, and stopped serving: every request gets 503 from now on.`
 
 Then `runtime.lost` resolves with the epoch it held and that line. What's left is the host's.
-`serve` and `listen` from `copilotz/web/node` (serving `runtime.fetch` itself) stop listening and
-exit the process with code 1, so the platform starts a new one; their `stopped` option says what to
-do instead. With `Deno.serve`, say it yourself:
+`serve` and `listen` from `pairz/web/node` (serving `runtime.fetch` itself) stop listening and exit
+the process with code 1, so the platform starts a new one; their `stopped` option says what to do
+instead. With `Deno.serve`, say it yourself:
 
 ```ts
 Deno.serve({ port: 8080 }, runtime.fetch);
@@ -97,23 +97,23 @@ to see what a turn costs at production latency, and `--postgres=URL` runs it on 
 ## Many runtimes behind one address
 
 An app that serves many orgs gives each org a runtime of its own, with its own store and one writer.
-A pool, `runtimes` from `copilotz`, opens one on its first use and closes it after 30 idle minutes,
-and never runs 2 runtimes of one id at once. A directory runtime in front signs people in and sends
-each request to its org's `runtime.fetch`. An org's runtime that loses its store answers 503 and
-stays so, without exiting the process (its other orgs are still its own), until the pool opens it
-again on its first use 30 minutes after the loss (`idleMs`). See
+A pool, `runtimes` from `pairz`, opens one on its first use and closes it after 30 idle minutes, and
+never runs 2 runtimes of one id at once. A directory runtime in front signs people in and sends each
+request to its org's `runtime.fetch`. An org's runtime that loses its store answers 503 and stays
+so, without exiting the process (its other orgs are still its own), until the pool opens it again on
+its first use 30 minutes after the loss (`idleMs`). See
 [many orgs behind one address](../guides/many-orgs.md) and
 [the tenancy design](../../design/tenancy.md).
 
 ## Runtimes
 
-Copilotz runs on Node first, then Deno and Bun. It's built on web standards for Cloudflare Workers
-and the browser.
+Pairz runs on Node first, then Deno and Bun. It's built on web standards for Cloudflare Workers and
+the browser.
 
 - **Library code uses web standards only:** fetch, streams, Web Crypto, `URL`, `AbortSignal`. What
   differs by runtime sits behind the runtime's ports: the store, blobs, and the transport.
 - **The runtime is a fetch handler itself.** `Deno.serve` serves `runtime.fetch` as it is, and so
-  does workerd. On Node and Bun, `listen` from `copilotz/web/node` serves it, sockets included.
+  does workerd. On Node and Bun, `listen` from `pairz/web/node` serves it, sockets included.
 - **Stores pick what the runtime has.** SQLite opens `node:sqlite` on Node and Deno and `bun:sqlite`
   on Bun, or any database with the same small API, such as a Durable Object's. PostgreSQL runs on
   Ominipg, against a server or PGlite in the process. File blobs use `node:fs`.
@@ -124,5 +124,5 @@ processes, instead of a runtime's own APIs. CI runs the suite on Deno, Node and 
 PostgreSQL, and on Node on macOS and Windows. Front ends are `.tsx`: Deno and Bun run them as they
 are, and Node runs the npm package's JavaScript.
 
-Copilotz is published twice, from the same sources. JSR takes the TypeScript, as
-`@copilotz/copilotz`. npm takes JavaScript with its types beside it, as `copilotz`.
+Pairz is published twice, from the same sources. JSR takes the TypeScript, as `@pairz/pairz`. npm
+takes JavaScript with its types beside it, as `pairz`.

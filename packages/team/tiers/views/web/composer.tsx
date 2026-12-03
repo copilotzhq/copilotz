@@ -10,9 +10,9 @@
  * it. Back to the default where one was chosen.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Menu, type MenuItem, toast } from "copilotz/web";
-import { runs, useStanding } from "copilotz/plugins/interfaces/contract";
+import type { ViewContext } from "pairz";
+import { Menu, type MenuItem, toast } from "pairz/web";
+import { runs, useStanding } from "pairz/plugins/interfaces/contract";
 import type { Shown } from "../../contract.ts";
 import { STYLE } from "./style.ts";
 import { say } from "./say.ts";

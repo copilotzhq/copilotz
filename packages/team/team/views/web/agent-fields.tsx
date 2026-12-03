@@ -19,7 +19,7 @@ import {
   Skeleton,
   Spinner,
   Textarea,
-} from "copilotz/web";
+} from "pairz/web";
 import { ICONS, type Options } from "./agents.ts";
 import { ModelPicker } from "./model-picker.tsx";
 import { say } from "./words.ts";

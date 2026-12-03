@@ -11,7 +11,7 @@
  * marks it wanted; the holder hears so as it renews (`asked`) and hands over:
  * it stops listening (its sockets close, and browsers reconnect, to the new
  * process), finishes what's running, and lets go. `serve`
- * (`copilotz/web/node`) does all of that.
+ * (`pairz/web/node`) does all of that.
  *
  * Only a process of a revision at least as new as the holder's asks: the
  * platform may restart the old revision's process while traffic moves over,

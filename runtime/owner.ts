@@ -315,7 +315,7 @@ export type Owner<
    * which store, the epochs, and that it stopped. `close()` after it only
    * waits for that.
    *
-   * What's left is the host's: `serve` and `listen` (`copilotz/web/node`)
+   * What's left is the host's: `serve` and `listen` (`pairz/web/node`)
    * exit the process with code 1, so the platform starts a new one; a pool
    * (`runtimes`) keeps it answering 503 a while (see runtimes.ts). Never
    * resolves for an owner that keeps its store.
@@ -1840,7 +1840,7 @@ export async function createOwner(
     return {
       definition: {
         workerId: identity.workerId,
-        providerId: "copilotz",
+        providerId: "pairz",
         workloads,
         capacity,
         providerConfig: {},
@@ -2506,7 +2506,7 @@ export async function createOwner(
     const message = `${error.message} It held epoch ${epoch}, and stopped serving: every ` +
       "request gets 503 from now on.";
     lostWith = { error, lost: { epoch, message } };
-    console.error(`copilotz: ${message}`);
+    console.error(`pairz: ${message}`);
     losing.resolve(lostWith.lost);
     void stop(0).catch(() => {});
   };
@@ -2822,7 +2822,7 @@ const warned = new Set<string>();
 const warnOnce = (message: string) => {
   if (warned.has(message)) return;
   warned.add(message);
-  console.warn(`copilotz: ${message}`);
+  console.warn(`pairz: ${message}`);
 };
 
 /** An observation that failed before it began: refused. */

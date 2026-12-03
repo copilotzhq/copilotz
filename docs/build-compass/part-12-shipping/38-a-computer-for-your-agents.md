@@ -1,6 +1,6 @@
 ---
 title: "Chapter 38: A computer for your agents"
-description: "Run Copilotz's computers plugin, unchanged, on Compass's spaces: a machine you connect with a one-time code, where North gets a terminal, jobs, files, a browser and web search, and asks before it runs anything. One change to spaces makes it fit: you are a member of your spaces, the way Copilotz's keep it."
+description: "Run Pairz's computers plugin, unchanged, on Compass's spaces: a machine you connect with a one-time code, where North gets a terminal, jobs, files, a browser and web search, and asks before it runs anything. One change to spaces makes it fit: you are a member of your spaces, the way Pairz's keep it."
 section: Build Compass
 order: 380
 status: stable
@@ -22,23 +22,23 @@ An agent that runs things needs a machine, and the machine is yours: what runs t
 it has to be one you chose to connect, the agent has to ask before it runs a command, starts a job
 or writes a file, and its work has to stay in a folder for the space it's in.
 
-Copilotz has all of this: the `computers` plugin (`copilotz/plugins/compute`), and the computer
-program people run on their machine. It requires `chat` and `spaces`, and Compass has both, so the
-plan is to import it as it is.
+Pairz has all of this: the `computers` plugin (`pairz/plugins/compute`), and the computer program
+people run on their machine. It requires `chat` and `spaces`, and Compass has both, so the plan is
+to import it as it is.
 
 But it doesn't start working at once. Ask it for a code to connect a machine to your Personal space
-(`computer.code`), and it answers `You can't work in this space.` Copilotz's computers don't ask
-spaces whether you may work there through `space.can`; they import `must` from Copilotz's own
-spaces' contract, and `must` asks what you reach, which is worked out from the `member` collection
-directly: the spaces you're a member of, with your role there. Compass's spaces seated only the
-agents: in a space for one person, you didn't need to be a member of anything. To Copilotz's
-computers, you're in no space at all.
+(`computer.code`), and it answers `You can't work in this space.` Pairz's computers don't ask spaces
+whether you may work there through `space.can`; they import `must` from Pairz's own spaces'
+contract, and `must` asks what you reach, which is worked out from the `member` collection directly:
+the spaces you're a member of, with your role there. Compass's spaces seated only the agents: in a
+space for one person, you didn't need to be a member of anything. To Pairz's computers, you're in no
+space at all.
 
 ## The solution
 
 ### You, a member of your spaces
 
-The fix is in your spaces, and it's the contract's own shape: Copilotz's spaces keep the person who
+The fix is in your spaces, and it's the contract's own shape: Pairz's spaces keep the person who
 makes a space as its member,
 `{ _id: "<space>|person:<you>", space, member: "person:<you>", role:
 "manager" }`. Compass's do the
@@ -46,8 +46,8 @@ same now (`plugins/spaces/shared/agents.ts`):
 
 ```ts
 /**
- * You, as a member of a space, the way Copilotz's spaces keep it: its manager.
- * Copilotz's computers read this row to know you may work there.
+ * You, as a member of a space, the way Pairz's spaces keep it: its manager.
+ * Pairz's computers read this row to know you may work there.
  */
 export const yourSeat = (space: string, person: string) => ({
   _id: `${space}|person:${person}`,
@@ -89,15 +89,15 @@ await ctx.as().transaction(async (tx) => {
 });
 ```
 
-The agents keep their role, `editor`. When North acts for you, Copilotz's spaces give it what you
-both reach: read and write, in your spaces.
+The agents keep their role, `editor`. When North acts for you, Pairz's spaces give it what you both
+reach: read and write, in your spaces.
 
 ### The plugin, and the agents' tools
 
 `app.ts` adds `computers` after `spaces`, which it requires:
 
 ```ts
-import { computers } from "copilotz/plugins/compute";
+import { computers } from "pairz/plugins/compute";
 // …
 export function plugins(settings: Settings): Plugin[] {
   return [
@@ -163,8 +163,8 @@ export const north: Agent = {
 };
 ```
 
-East, South and West list `tools`. Copilotz's `preview` tool is left out: it gives what a job serves
-an address of its own, which needs a domain for previews that the app names
+East, South and West list `tools`. Pairz's `preview` tool is left out: it gives what a job serves an
+address of its own, which needs a domain for previews that the app names
 (`computers: { previews }`), and Compass on your machine has none.
 
 An agent with computer tools also gets, each turn, the `computer` context: whose computer this space
@@ -180,11 +180,11 @@ meant to run.
 
 ### On the web
 
-`front.ts` adds Copilotz's `computersWeb`: each space's **Computer** tab, where you connect one, and
+`front.ts` adds Pairz's `computersWeb`: each space's **Computer** tab, where you connect one, and
 the cards in a conversation where you say yes to what North asks to run.
 
 ```ts
-import { computersWeb } from "copilotz/plugins/compute/web";
+import { computersWeb } from "pairz/plugins/compute/web";
 // …
 export const front: Plugin[] = [
   webShell,
@@ -202,12 +202,12 @@ export const front: Plugin[] = [
 ```
 
 And `server.ts` says where the computer program is downloaded from: `computerDownloads()`, this
-Copilotz's own release on GitHub, whose manifest it reads once, as it starts. That's a request to
-the internet, so a failure is said and passed over:
+Pairz's own release on GitHub, whose manifest it reads once, as it starts. That's a request to the
+internet, so a failure is said and passed over:
 
 ```ts
 // The computer program's release, read once (it's online): without it, a space's Computer tab
-// gives the command that runs the program from Copilotz's code instead.
+// gives the command that runs the program from Pairz's code instead.
 const downloads = await computerDownloads().catch((error) => {
   console.error(`Computer downloads unavailable: ${(error as Error).message}`);
   return undefined;
@@ -243,7 +243,7 @@ gets a folder of its own in `~/Copilotz`. The first computer a space has is the 
 
 Compass listens on this machine alone, so the computer you connect is this machine. And it connects
 to Compass on the web: the terminal doesn't listen for anything, and only one process writes the
-store at a time, so Copilotz's `computersTerminal` (`/computer connect`, `/approve`) is left out.
+store at a time, so Pairz's `computersTerminal` (`/computer connect`, `/approve`) is left out.
 Agents ask before they run a command, start a job or write a file; you answer on the card in the
 conversation: once, for the conversation, or always.
 
@@ -282,17 +282,17 @@ connects one, or adds one of theirs (in the terminal: /computer connect or
 …
 ```
 
-That context is Copilotz's text, and it names `/computer connect` for apps whose terminal has it; in
+That context is Pairz's text, and it names `/computer connect` for apps whose terminal has it; in
 Compass, it's the Computer tab.
 
-Copilotz's `computers` has a `web_search` tool of its own, which searches from the connected
-computer. Resources merge field by field, so two plugins declaring one tool would blend; a small
-plugin between the two removes the computer's (`null` removes a resource, as JSON Merge Patch does),
-and webTools then declares its own, whole.
+Pairz's `computers` has a `web_search` tool of its own, which searches from the connected computer.
+Resources merge field by field, so two plugins declaring one tool would blend; a small plugin
+between the two removes the computer's (`null` removes a resource, as JSON Merge Patch does), and
+webTools then declares its own, whole.
 
 ## Check it
 
-`plugins/spaces/tests/computers.test.ts` runs Copilotz's computers on Compass's spaces, offline:
+`plugins/spaces/tests/computers.test.ts` runs Pairz's computers on Compass's spaces, offline:
 North's prompt has the ten computer tools and says the space has no computer; `computer.code` gives
 you a code for your Personal space; the program's first connection is admitted as the runtime admits
 it (`computer.admit` with `code:<code>`, as the system), and coming again with the same code gets
@@ -300,12 +300,12 @@ that same computer or nothing, never a second one; the computer has a desk in `p
 folder `personal`, the space's default; and now North is told this space's computer is offline. The
 machine itself, the program and its socket, isn't in the test.
 
-The second test is parity: the same scenario on Copilotz's own identity and spaces (Compass's boards
+The second test is parity: the same scenario on Pairz's own identity and spaces (Compass's boards
 and MCP server left out), and on Compass's, must answer the same.
 
 ```text
 ✔ North gets a computer in your Personal space, on Compass's spaces
-✔ the same on Copilotz's identity and spaces
+✔ the same on Pairz's identity and spaces
 ```
 
 ## Also in this chapter
@@ -322,4 +322,4 @@ and MCP server left out), and on Compass's, must answer the same.
 
 Compass, shipped: on SQLite or PostgreSQL, with large values in a folder, measured, and with a
 computer for North, on your own machine, that asks before it runs anything. The plugin that does the
-most here is Copilotz's, unchanged, running on spaces you wrote. That's the contract working.
+most here is Pairz's, unchanged, running on spaces you wrote. That's the contract working.

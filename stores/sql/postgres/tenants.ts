@@ -346,7 +346,7 @@ async function* script(options: Location & { tenant: string; into?: string }) {
         .join(" OR ");
       const check = `BEGIN IF ${taken} THEN RAISE EXCEPTION 'The schema already holds tenant %', ` +
         `${T}; END IF; END`;
-      yield `-- Copilotz tenant ${JSON.stringify(options.tenant)}, from schema ` +
+      yield `-- Pairz tenant ${JSON.stringify(options.tenant)}, from schema ` +
         `${JSON.stringify(at.schema)}: its rows in one snapshot, as of ` +
         `${new Date().toISOString()}.\n` +
         `SET client_encoding = 'UTF8';\nBEGIN;\nDO ${constant(check)};\n`;

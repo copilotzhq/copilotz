@@ -1,6 +1,6 @@
 /**
  * The web host's look, as data: its token vocabulary and their default
- * values, light and dark, which are Copilotz's. An app changes them with a
+ * values, light and dark, which are Pairz's. An app changes them with a
  * `theme` resource, merged over these like any resource (see `css.ts`):
  *
  * ```ts
@@ -28,7 +28,7 @@
  * and `-border` (a tinted border). They derive from their role
  * (`color-mix()` over it), as `bubble` and the sidebar's derive from
  * `primary`, so a brand sets `primary` alone, and a theme that recolours a
- * status sets that status alone. Copilotz's focus `ring` is its own colour
+ * status sets that status alone. Pairz's focus `ring` is its own colour
  * on a light screen (the logo's blue): a brand sets it too for a focus in
  * its own. Every token is a CSS variable: `var(--primary)`.
  *
@@ -44,7 +44,7 @@
  *   light: { "dialog-head-background": "#337ab7", "dialog-head-foreground": "#ffffff" } }
  * ```
  */
-import { COPILOTZ_FULL, COPILOTZ_MARK } from "./copilotz.ts";
+import { PAIRZ_FULL, PAIRZ_MARK } from "./pairz.ts";
 import type { Picture } from "./picture.ts";
 
 /** A theme: what an app changes of the defaults. Any token may be set, or `null`ed. */
@@ -125,7 +125,7 @@ const brand = {
 };
 
 /**
- * Copilotz: navy and white, with the logo's cyan and blue. On a light
+ * Pairz: navy and white, with the logo's cyan and blue. On a light
  * screen, a navy brand (buttons, your own messages) on cool slate greys,
  * with focus in the logo's blue; on a dark one, a deep navy page and a cyan
  * brand. Manrope for text and Space Grotesk for
@@ -145,7 +145,7 @@ export const DEFAULT_THEME: Theme = {
       "/assets/copilotz/space-grotesk-v22-latin.woff2",
     ],
   },
-  logo: { mark: COPILOTZ_MARK, full: COPILOTZ_FULL, icon: "/assets/copilotz/icon.png" },
+  logo: { mark: PAIRZ_MARK, full: PAIRZ_FULL, icon: "/assets/copilotz/icon.png" },
   light: {
     ...brand,
     background: "#ffffff",

@@ -109,7 +109,7 @@ export function createSession(
         chromium: options.chromium!,
         profile: session.profile,
         window: session.window,
-        title: `Copilotz – ${who} (${folder})`,
+        title: `Pairz – ${who} (${folder})`,
         userAgent: agent?.userAgent,
         width: options.width,
         height: options.height,

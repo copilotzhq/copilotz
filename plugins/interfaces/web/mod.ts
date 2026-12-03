@@ -45,7 +45,7 @@
  * such as Connected accounts), then signing out.
  *
  * The shell knows no orgs. Where the app serves many, the front end that
- * knows them fills the `orgs` slot (`@copilotz/directory`'s `directoryWeb`):
+ * knows them fills the `orgs` slot (`@pairz/directory`'s `directoryWeb`):
  * its switcher at the top of the sidebar, beside the app's mark (and on the
  * rail, its `rail`, under the mark); its overlay beside every page; and, from
  * its hook, entries in the user menu, groups in

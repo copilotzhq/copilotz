@@ -1,6 +1,6 @@
 ---
 title: "Chapter 9: The board's data and Actions"
-description: "Rebuild Copilotz's boards: two collections that must always agree, seven Actions that are the only way to change them, and transactions that commit what several documents must agree on together."
+description: "Rebuild Pairz's boards: two collections that must always agree, seven Actions that are the only way to change them, and transactions that commit what several documents must agree on together."
 section: Build Compass
 order: 90
 status: stable
@@ -31,9 +31,9 @@ a click, an agent, a script, goes through the same ones.
 
 ### Two collections
 
-Rebuilt with the same contract as Copilotz's `boards`. A board (`collections/board.ts`) is in a
-space, with its columns in order; a new one starts with Backlog, To do, Doing, Blocked, In review
-and Done. A card (`collections/card.ts`):
+Rebuilt with the same contract as Pairz's `boards`. A board (`collections/board.ts`) is in a space,
+with its columns in order; a new one starts with Backlog, To do, Doing, Blocked, In review and Done.
+A card (`collections/card.ts`):
 
 ```ts
 export const card = defineCollection({
@@ -169,7 +169,7 @@ REST API is a 403 while reads still work.
 ## Also in this chapter
 
 - `app.ts`: `boards` after `spaces`.
-- `plugins/spaces/tests/work.test.ts`: the test that runs Copilotz's own boards on your spaces takes
+- `plugins/spaces/tests/work.test.ts`: the test that runs Pairz's own boards on your spaces takes
   your `boards` out of the list first, since two plugins can't share a name.
 - The rest of boards: `collections/board.ts`, `contract.ts`, the other Actions, and `shared/`
   (columns, order, fields, errors, loading a board or a card).

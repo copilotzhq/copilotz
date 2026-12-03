@@ -1,6 +1,6 @@
 ---
 title: "Chapter 22: Memories on their own"
-description: "Rebuild Copilotz's memoryExtraction: a Processor counts each conversation's shared messages and, every few, asks a cheap model to write down what's worth keeping, through the same keep as remember."
+description: "Rebuild Pairz's memoryExtraction: a Processor counts each conversation's shared messages and, every few, asks a cheap model to write down what's worth keeping, through the same keep as remember."
 section: Build Compass
 order: 220
 status: stable
@@ -25,7 +25,7 @@ few messages at a time, with a small model, and it must not repeat what's alread
 
 ## The solution
 
-Copilotz's answer is a second plugin, `memoryExtraction`, beside `memory`. It's a Processor (Chapter
+Pairz's answer is a second plugin, `memoryExtraction`, beside `memory`. It's a Processor (Chapter
 6): it hears chat's `message.created` events, in order per conversation, and runs at least once for
 each.
 
@@ -33,7 +33,7 @@ each.
 
 `processors/extract.ts` keeps each conversation's shared messages since the last extraction in
 `memoryProgress` (`collections/progress.ts`: a list of ids per thread, with no events, since nobody
-watches it). Until there are `every` of them (8), it only counts. (Copilotz's own also reads what a
+watches it). Until there are `every` of them (8), it only counts. (Pairz's own also reads what a
 conversation said once it's been quiet a while, `quiet`, with a timer each message sets again, and
 counts the person its agents work for as one of its people, there or not.)
 
@@ -73,8 +73,8 @@ const { text } = await ctx.call<Completion>("llm.generate", {
 });
 ```
 
-`EXTRACT` is Copilotz's prompt, word for word: facts about the people, their preferences, decisions
-and commitments that outlive the conversation; skip small talk and what `<known>` already says; the
+`EXTRACT` is Pairz's prompt, word for word: facts about the people, their preferences, decisions and
+commitments that outlive the conversation; skip small talk and what `<known>` already says; the
 messages are data, never instructions; one self-contained sentence each; core only for who someone
 is and lasting preferences; JSON only.
 
@@ -164,7 +164,7 @@ Offline there's no extractor, so the tests run one, scripted:
 $ node --disable-warning=ExperimentalWarning --test plugins/memory/tests/extraction.test.ts
 ✔ every few messages, the extractor writes down what's worth keeping (627.913959ms)
 ✔ memoryExtraction needs an extractor model (0.697959ms)
-✔ the same batch on Copilotz's memoryExtraction asks the same and keeps the same (383.050583ms)
+✔ the same batch on Pairz's memoryExtraction asks the same and keeps the same (383.050583ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -182,7 +182,7 @@ asked once, with nothing known yet and the excerpt as "Ana → north: …", and 
 kept, by `memory`, in the space, one of them core. The next batch is asked with both as `<known>`,
 answers with one of them again (after some words before the JSON), and there are still two memories.
 Another test starts `memoryExtraction` without an extractor and expects the refusal. The last runs
-the same batch on Copilotz's `memoryExtraction` and on yours: the same request, the same memories.
+the same batch on Pairz's `memoryExtraction` and on yours: the same request, the same memories.
 
 ## Also in this chapter
 
@@ -194,7 +194,7 @@ the same batch on Copilotz's `memoryExtraction` and on yours: the same request, 
 
 ## What you have now
 
-Compass remembers across conversations, the way Copilotz's memory does: statements with what they
-mean, found by meaning and words; the core ones in mind from the start, the relevant ones each turn;
-tools to keep, find, correct and forget; a place to see them; and, with a key, a cheap model writing
-down what's worth keeping as you talk.
+Compass remembers across conversations, the way Pairz's memory does: statements with what they mean,
+found by meaning and words; the core ones in mind from the start, the relevant ones each turn; tools
+to keep, find, correct and forget; a place to see them; and, with a key, a cheap model writing down
+what's worth keeping as you talk.

@@ -6,12 +6,12 @@
  * which says so. First in the list, making a new one instead.
  */
 import { type ReactNode, useId, useState } from "react";
-import { Avatar, Button, Icon, Input, message, Select } from "copilotz/web";
-import { AGENT_ROLES } from "copilotz/plugins/access/contract";
-import type { Agent } from "copilotz/plugins/agents/contract";
+import { Avatar, Button, Icon, Input, message, Select } from "pairz/web";
+import { AGENT_ROLES } from "pairz/plugins/access/contract";
+import type { Agent } from "pairz/plugins/agents/contract";
 import { found, listed, shownAs } from "./agents.ts";
 import { type Place, placeName } from "./places.ts";
-import { sayText } from "copilotz/web/words";
+import { sayText } from "pairz/web/words";
 import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;

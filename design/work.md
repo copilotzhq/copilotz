@@ -153,7 +153,7 @@ machine agreed, medians within 3%.)
 - **Going beyond is a named grant:** `ctx.as(grant("chat.hand-over"))` acts as the system, for one
   reason, on the record as the grant `via` whose work it was and `in` where; the owner counts its
   ops (`copilotz.elevated.ops`, by grant). The model never holds one: code decides what leaves it.
-  Copilotz's own: `chat.hand-over`, `chat.hand-back`, `web.budget` (pricing a visitor's use). A
+  Pairz's own: `chat.hand-over`, `chat.hand-back`, `web.budget` (pricing a visitor's use). A
   Processor that acts on the app's own rules, whoever's event it is, declares its grant (`as`) and
   acts for nobody (no `via`, 2026-11-26): what goes beyond an actor is then asked about no one.
 - **The helpers say what they mean for an agent:**
@@ -162,7 +162,7 @@ machine agreed, medians within 3%.)
     key, a routine's run, code acting as them for an agent);
   - chat's `themselves` (people and contacts writing as themselves) is `chat.send`'s and
     `chat.attach`'s: an agent never puts words in its person's mouth.
-- **Copilotz's own Actions, one by one.** `inPerson` for what only the person decides:
+- **Pairz's own Actions, one by one.** `inPerson` for what only the person decides:
 
   | What                  | Actions                                                                                                                                                                                                |
   | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

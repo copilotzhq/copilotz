@@ -12,7 +12,7 @@ order: 3
 Usage's terminal front end: how totals look there, and `/usage`.
 
 ```ts
-import { usageTerminal } from "copilotz/plugins/billing/terminal";
+import { usageTerminal } from "pairz/plugins/billing/terminal";
 ```
 
 ## What it keeps
@@ -39,7 +39,7 @@ Nothing to set: it works as it comes.
 The runtime doesn't start without [`usage`](usage.md) and [`terminal-shell`](terminal-shell.md): add
 them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

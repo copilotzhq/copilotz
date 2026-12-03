@@ -29,7 +29,7 @@ the conversation is laid out (the lines first, then the messages still whole).
 Chat leaves both open, as Views. Its prompt View asks a View named `history.since` where whole
 messages start, and lays out the conversation with a View named `history`:
 
-Copilotz's `plugins/agents/chat/views/prompt.ts`:
+Pairz's `plugins/agents/chat/views/prompt.ts`:
 
 ```ts
 // A summarized history (another plugin's) sends messages whole only from where it says;

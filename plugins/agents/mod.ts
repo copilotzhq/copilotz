@@ -8,7 +8,7 @@
  * its OpenAPI spec) and `webTools` (`web_search` and `read_page`, for agents
  * without a computer), each a plugin of its own, configured by its resource
  * (agents people make, and the model tiers an org chooses, are
- * `@copilotz/team`):
+ * `@pairz/team`):
  *
  *   plugins: [models, chat, history, memory, definePlugin({
  *     name: "app",

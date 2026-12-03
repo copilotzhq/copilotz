@@ -92,7 +92,7 @@ const STYLE = `
 `;
 
 /** The app's name, which its logo says: the title the page came with. */
-const app = globalThis.document?.title || "Copilotz";
+const app = globalThis.document?.title || "Pairz";
 
 /** A document as a detail page shows it: one of each kind of value. */
 const now = Date.now();

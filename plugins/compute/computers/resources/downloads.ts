@@ -6,7 +6,7 @@
  * computer older than it updates itself to it (`computer.ready`).
  *
  * `computerDownloads` gives an app both, as a plugin: by default this
- * Copilotz's own release on GitHub (`v<version>`: every release has the
+ * Pairz's own release on GitHub (`v<version>`: every release has the
  * program, built again only when it changed); or a release folder of its
  * own, served from its origin at `/computer/download/` (a route of the
  * plugin: only the release's files, as they are); or one at a URL (a
@@ -26,10 +26,10 @@ import { definePlugin, type Plugin } from "../../../../runtime/mod.ts";
 import { DOWNLOADS, type Manifest } from "../program/release.ts";
 import { VERSION } from "../program/version.ts";
 
-/** Where Copilotz's releases are: each one's computer program, at `v<version>/`. */
+/** Where Pairz's releases are: each one's computer program, at `v<version>/`. */
 export const RELEASES = "https://github.com/copilotzhq/copilotz/releases/download/";
 
-/** This Copilotz's release of the computer program (the default `computerDownloads`). */
+/** This Pairz's release of the computer program (the default `computerDownloads`). */
 export const releaseOf = (version = VERSION): string => `${RELEASES}v${version}/`;
 
 /**
@@ -98,7 +98,7 @@ function serveRelease(dir: string, manifest: Manifest) {
   };
 }
 
-/** The app's downloads (see above): this Copilotz's release, a release folder of its own, or at a URL. */
+/** The app's downloads (see above): this Pairz's release, a release folder of its own, or at a URL. */
 export async function computerDownloads(
   from: { dir: string } | { url: string } = { url: releaseOf() },
 ): Promise<Plugin> {

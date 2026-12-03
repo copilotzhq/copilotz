@@ -310,7 +310,7 @@ export function merge(list: Plugins, options: { elsewhere?: boolean } = {}): Reg
       if ("schema" in def) {
         if (def.schema === missingCollectionSchema) {
           throw invalid(
-            `Collection "${name}" has no schema: run \`copilotz gen\` or write \`schema\`.`,
+            `Collection "${name}" has no schema: run \`pairz gen\` or write \`schema\`.`,
           );
         }
         const allow = plugin.defaults?.allow;

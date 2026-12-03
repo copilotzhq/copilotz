@@ -19,7 +19,7 @@ import {
   Notice,
   Skeleton,
   Time,
-} from "copilotz/web";
+} from "pairz/web";
 import {
   type ConsoleOrg,
   createGiftCode,

@@ -9,7 +9,7 @@
  * `chatChannelsPtBR`, in Portuguese.
  *
  * ```ts
- * import { chatChannels, chatWeb } from "copilotz/plugins/agents/web";
+ * import { chatChannels, chatWeb } from "pairz/plugins/agents/web";
  * await web({ plugins: [webShell, chatWeb, spacesWeb, chatChannels], root });
  * ```
  */

@@ -12,11 +12,11 @@
  * only in words for anyone. (Ported from the orgs host's tests.)
  */
 import { assert, assertEquals } from "@std/assert";
-import { type Actor, createRuntime, definePlugin, type Runtime, setClientAddress } from "copilotz";
-import { connect } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { listen } from "copilotz/web/node";
-import { runtime as which, test } from "copilotz/testing";
+import { type Actor, createRuntime, definePlugin, type Runtime, setClientAddress } from "pairz";
+import { connect } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { listen } from "pairz/web/node";
+import { runtime as which, test } from "pairz/testing";
 import { BASE, browser, served } from "./orgs-served.ts";
 
 const asAna: Actor = { kind: "person", id: "ana@example.com" };

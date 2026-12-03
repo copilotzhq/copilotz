@@ -1,14 +1,14 @@
 ---
 title: "Architecture"
-description: "How Copilotz works underneath: one contract for every caller, one owner that writes, and the promises the runtime keeps whichever way a call comes in."
+description: "How Pairz works underneath: one contract for every caller, one owner that writes, and the promises the runtime keeps whichever way a call comes in."
 section: Architecture
 order: 1
 ---
 
 # Architecture
 
-Copilotz is a runtime with one contract. A web page, the terminal, a script, ChatGPT over MCP and
-your own agents all call the app the same way, and the runtime checks them the same way.
+Pairz is a runtime with one contract. A web page, the terminal, a script, ChatGPT over MCP and your
+own agents all call the app the same way, and the runtime checks them the same way.
 
 This page is the contract, a call from end to end, the runtime's promises and its layers. The pages
 under it go one level down. For every name and option, see the [reference](reference.md).
@@ -95,7 +95,7 @@ cache and kept reach ─► subscribers ─► Processors ─► observed Views 
 - [The ways in](architecture/transports.md): the browser's socket, REST and the client, MCP, and the
   other doors.
 - [Topology and runtimes](architecture/topology.md): where the owner, executors, workers and
-  browsers run, what a turn costs, and the runtimes Copilotz runs on.
+  browsers run, what a turn costs, and the runtimes Pairz runs on.
 
 ## The promises
 
@@ -133,7 +133,7 @@ An app is a list of plugins over a runtime, run by a host. Each layer imports on
 | The runtime              | the engine, its contract and its ports                        | nothing outside it                                                              |
 | Stores and exporters     | where the runtime keeps things, and where its measurements go | the runtime                                                                     |
 | Hosts                    | the places the app runs in: the browser, the terminal         | the runtime's public API                                                        |
-| Plugins                  | the features, Copilotz's and yours                            | the runtime, the hosts' toolkits, their own files, other plugins' `contract.ts` |
+| Plugins                  | the features, Pairz's and yours                               | the runtime, the hosts' toolkits, their own files, other plugins' `contract.ts` |
 | Tests, examples and apps | what composes the layers                                      | anything                                                                        |
 
 The runtime knows only its primitives: collections, Actions, Processors, Views, resources and

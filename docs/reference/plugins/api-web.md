@@ -12,7 +12,7 @@ order: 3
 The developer API's web front end, for the browser.
 
 ```ts
-import { apiWeb } from "copilotz/plugins/interfaces/web";
+import { apiWeb } from "pairz/plugins/interfaces/web";
 ```
 
 ## What it keeps
@@ -39,7 +39,7 @@ Nothing to set. It reads `apiPresets`, resource kinds the app and other plugins 
 
 The runtime doesn't start without [`api`](api.md) and [`web-shell`](web-shell.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

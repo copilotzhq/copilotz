@@ -12,7 +12,7 @@
 const SOURCE = "https://models.dev/api.json";
 const OUT = new URL("../plugins/models/shared/catalog.json", import.meta.url);
 
-/** The protocol each models.dev SDK package speaks, as Copilotz's adapters are named. */
+/** The protocol each models.dev SDK package speaks, as Pairz's adapters are named. */
 const PROTOCOLS: Record<string, string> = {
   "@ai-sdk/openai": "openai",
   "@ai-sdk/openai-compatible": "openai-compatible",
@@ -60,7 +60,7 @@ const url = (value: unknown) => {
 const compact = <T extends Raw>(value: T) =>
   Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 
-/** USD per million tokens, named as Copilotz's `Usage` names what they count. */
+/** USD per million tokens, named as Pairz's `Usage` names what they count. */
 function prices(raw: Raw) {
   return compact({
     input: number(raw.input),

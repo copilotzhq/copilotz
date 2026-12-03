@@ -1,4 +1,4 @@
-# Testing a Copilotz app, offline
+# Testing a Pairz app, offline
 
 Every test runs the app as `app.ts` makes it, with fakes only where it meets the world: a scripted
 model, a manual clock, a fake `fetch`. None needs an API key or the network. Run `npm test` after
@@ -12,9 +12,9 @@ text, or a tool call), and keeps every request it got. `start` points the agents
 (`helper`, here) at it through a provider of its own.
 
 ```ts
-import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import type { LlmAdapter, LlmRequest } from "copilotz/plugins/models";
+import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import type { LlmAdapter, LlmRequest } from "pairz/plugins/models";
 import { plugins } from "../app.ts";
 
 export type Move = string | { tool: string; input?: Record<string, unknown> };
@@ -59,7 +59,7 @@ tool's View. `await runtime.idle()` waits until nothing is left to run.
 ```ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Actor, personOf } from "copilotz";
+import { type Actor, personOf } from "pairz";
 import { start } from "./kit.ts";
 
 test("the agent adds a task for Ana, through the same Action", async () => {
@@ -129,7 +129,7 @@ test("a contact can't complete tasks, and Bo can't reach Ana's", async () => {
 Fakes go in through `createRuntime`. To use them with the kit, let `start` take options and pass
 them on (`createRuntime({ ...options, store, plugins })`).
 
-- **Time:** `manualClock(start)`, from `copilotz`, moves only when a test says so. Pass it as
+- **Time:** `manualClock(start)`, from `pairz`, moves only when a test says so. Pass it as
   `createRuntime({ clock })`: `clock.advance(ms)` fires what comes due, and `await runtime.idle()`
   waits for it to finish. A declared schedule
   (`schedules: { ping: { every: "1m", call: "ping.run", input: {} } }`) runs once per
@@ -137,14 +137,14 @@ them on (`createRuntime({ ...options, store, plugins })`).
 - **Outside calls:** `createRuntime({ fetch })` sets what plugins' `ctx.fetch` calls. Answer with
   `new Response(…)` and assert on the requests it got.
 - **A model provider** is called with the platform's `fetch`, not `ctx.fetch`. To fake one over
-  HTTP, run a local server (`serve(handler)`, from `copilotz/testing`, gives its `url`) and set it
-  as the provider's `baseURL`:
-  [fakes at the edges](https://copilotz.com/docs/build-compass/part-10-testing/31-fakes-at-the-edges.md).
+  HTTP, run a local server (`serve(handler)`, from `pairz/testing`, gives its `url`) and set it as
+  the provider's `baseURL`:
+  [fakes at the edges](https://pairz.ai/docs/build-compass/part-10-testing/31-fakes-at-the-edges.md).
 - **HTTP without a port:** `await runtime.fetch(new Request("http://localhost/…"))` answers routes,
   the REST API at `/api/` and MCP at `/mcp/<name>`. One test can then check every way in:
-  [the same bookings, every way in](https://copilotz.com/docs/getting-started/06-the-same-bookings-every-way-in.md).
+  [the same bookings, every way in](https://pairz.ai/docs/getting-started/06-the-same-bookings-every-way-in.md).
 - **Web Views:** Node doesn't run `.tsx`. Tests that load a `web.tsx` need the loader hook from
-  [Getting Started, chapter 3](https://copilotz.com/docs/getting-started/03-its-own-web-page.md).
+  [Getting Started, chapter 3](https://pairz.ai/docs/getting-started/03-its-own-web-page.md).
 
 ## When a test fails
 

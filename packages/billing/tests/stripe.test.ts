@@ -5,18 +5,18 @@
  * page, for who may, with what the webhook will need.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { type Actor, createRuntime, defineAction, definePlugin, runtimes } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { sqliteStore } from "copilotz/stores/sqlite";
-import models from "copilotz/plugins/models";
-import { access } from "copilotz/plugins/access";
-import { chat } from "copilotz/plugins/agents";
-import { usage } from "copilotz/plugins/billing";
+import { type Actor, createRuntime, defineAction, definePlugin, runtimes } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { sqliteStore } from "pairz/stores/sqlite";
+import models from "pairz/plugins/models";
+import { access } from "pairz/plugins/access";
+import { chat } from "pairz/plugins/agents";
+import { usage } from "pairz/plugins/billing";
 import { credits, stripe, stripeWebhook } from "../mod.ts";
 import { encode } from "../stripe/shared/api.ts";
 import { verified } from "../stripe/shared/events.ts";
 import { sellerFor, type StripeSettings } from "../stripe/shared/settings.ts";
-import { tempFile, test } from "copilotz/testing";
+import { tempFile, test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 const bob: Actor = { kind: "person", id: "bob" };

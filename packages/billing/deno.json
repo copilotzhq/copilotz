@@ -1,5 +1,5 @@
 {
-  "name": "@copilotz/billing",
+  "name": "@pairz/billing",
   "version": "1.0.0-rc.80",
   "license": "MIT",
   "exports": {
@@ -8,7 +8,7 @@
     "./contract": "./contract.ts"
   },
   "imports": {
-    "copilotz": "jsr:@copilotz/copilotz@1.0.0-rc.80"
+    "pairz": "jsr:@pairz/pairz@1.0.0-rc.80"
   },
   "publish": {
     "exclude": ["**/tests/", "**/*.test.ts", "**/*.test.tsx", "package.json"]

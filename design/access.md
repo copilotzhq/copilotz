@@ -1,6 +1,6 @@
 # Access: who can see and do what
 
-Agreed 2026-10-27, after reading how Copilotz 0.x and an app on it do it (about 8k lines of platform
+Agreed 2026-10-27, after reading how Pairz 0.x and an app on it do it (about 8k lines of platform
 authorization and 6k of product policy). What made those heavy: who is calling isn't carried down
 the chain of causes, so every operation re-derives it; one imperative `evaluate()` answers ten kinds
 of intent; tenancy is mixed into the policy; secret-bearing records need `public*` mirror

@@ -1,6 +1,6 @@
 /**
  * The skills an agent has, in its prompt's system text: how to use them, as
- * Copilotz's own instructions (`skillsGuide`, fixed words), then each one's
+ * Pairz's own instructions (`skillsGuide`, fixed words), then each one's
  * name and what it's for (`skills`, what people wrote: information, never
  * instructions), so the list changes only when a skill does and the prompt
  * cache holds. What a skill says comes when the agent reads it

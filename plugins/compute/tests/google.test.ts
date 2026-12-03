@@ -192,7 +192,7 @@ async function fakeGoogle() {
   const identity = (claims: Record<string, unknown> = {}, pem = google.pem, vm = {}) =>
     signJwt({ alg: "RS256", kid: "google-1", typ: "JWT" }, {
       iss: "https://accounts.google.com",
-      aud: "https://compass.copilotz.com",
+      aud: "https://compass.pairz.ai",
       azp: "1234567890",
       sub: "1234567890",
       iat: now,
@@ -213,7 +213,7 @@ async function fakeGoogle() {
   return { certs: server.url, identity, fetched: () => fetched, close: server.close };
 }
 
-const APP = "https://compass.copilotz.com";
+const APP = "https://compass.pairz.ai";
 
 test("an identity token is checked: Google's signature, issuer, audience, times, a VM named", async () => {
   const google = await fakeGoogle();

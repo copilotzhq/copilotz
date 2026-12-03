@@ -15,10 +15,10 @@ import {
   runtimes,
   setClientAddress,
   type Store,
-} from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { webPage } from "copilotz/web/server";
-import { access, devSignIn, identity } from "copilotz/plugins/access";
+} from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { webPage } from "pairz/web/server";
+import { access, devSignIn, identity } from "pairz/plugins/access";
 import { directory, type Operations, type OrgInfo } from "../mod.ts";
 
 export const BASE = "http://localhost:8800";

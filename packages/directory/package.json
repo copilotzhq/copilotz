@@ -1,9 +1,9 @@
 {
-  "name": "@copilotz/directory",
+  "name": "@pairz/directory",
   "version": "1.0.0-rc.80",
   "private": true,
   "type": "module",
-  "description": "Many orgs behind one address: who signs in, which orgs they belong to, and going between them. A Copilotz plugin.",
+  "description": "Many orgs behind one address: who signs in, which orgs they belong to, and going between them. A Pairz plugin.",
   "exports": {
     ".": "./mod.ts",
     "./web": "./web.tsx",

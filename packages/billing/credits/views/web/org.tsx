@@ -12,8 +12,8 @@
  * Platform staff also get their panel (staff.tsx), in the staff colour.
  */
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Button, Card, Icon, IconButton, message, Notice, Skeleton, Spinner } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Button, Card, Icon, IconButton, message, Notice, Skeleton, Spinner } from "pairz/web";
 import { AddCredits, Redeem } from "./add.tsx";
 import { BudgetCard } from "./budget.tsx";
 import { History } from "./history.tsx";

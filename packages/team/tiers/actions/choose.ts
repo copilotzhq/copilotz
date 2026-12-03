@@ -26,9 +26,9 @@
  *
  * A change applies from each conversation's next reply.
  */
-import { type Context, defineAction, failure, inPerson, invalid } from "copilotz";
-import { must, ORG } from "copilotz/plugins/access/contract";
-import type { ModelRef } from "copilotz/plugins/models/contract";
+import { type Context, defineAction, failure, inPerson, invalid } from "pairz";
+import { must, ORG } from "pairz/plugins/access/contract";
+import type { ModelRef } from "pairz/plugins/models/contract";
 import type { ModelChoice } from "../collections/choice.ts";
 import { harnessesOf } from "../shared/plans.ts";
 import { orgTiersOf } from "../shared/shown.ts";

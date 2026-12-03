@@ -444,20 +444,20 @@ filled by the front ends through resources).
   tool that changes things is answered from the first, and the server's limits (calls at once, a
   minute, new conversations an hour, by conversation, user, caller's address and in all) refuse the
   rest. **Widgets** (MCP Apps, ChatGPT's Apps SDK): a tool's calls shown through a web View of the
-  app's (`tools.<name>.widget`), drawn inside the assistant by the widget host
-  (`copilotz/web/widget`) in a template made from the app's `widgets` resource
-  (`widgets: widgetsOf({ code, plugins })`, from `copilotz/web/server`), seeded with what the View
-  reads, answered on the server as the conversation's contact (its first paint asks nothing). What
-  only widgets call (`visibility: ["app"]`, or an Action: `{ action }`, a person's tap or form) is
-  refused without the widget's grant, which only results' `_meta` carry (never what the model
-  reads); the widget's reads go through the line's `copilotz_read`, queries only. One View serves
-  the web and the widget: `surface()`, `display(mode)`, `remind(text)`… from `copilotz/web` are
-  no-ops on the page, and the display mode is the View's `hints.mode`.
+  app's (`tools.<name>.widget`), drawn inside the assistant by the widget host (`pairz/web/widget`)
+  in a template made from the app's `widgets` resource (`widgets: widgetsOf({ code, plugins })`,
+  from `pairz/web/server`), seeded with what the View reads, answered on the server as the
+  conversation's contact (its first paint asks nothing). What only widgets call
+  (`visibility: ["app"]`, or an Action: `{ action }`, a person's tap or form) is refused without the
+  widget's grant, which only results' `_meta` carry (never what the model reads); the widget's reads
+  go through the line's `copilotz_read`, queries only. One View serves the web and the widget:
+  `surface()`, `display(mode)`, `remind(text)`… from `pairz/web` are no-ops on the page, and the
+  display mode is the View's `hints.mode`.
 - **`maintenance`**: HTTP for an app's operators when they can't reach its database, with one key:
   read SQL, the collections' operations through the owner, raw SQL writes inside it, blobs by id
   (see [Maintenance](#maintenance)).
 
-**Metrics** (`copilotz/exporters`): what the runtime and plugins do, measured. There's no plugin to
+**Metrics** (`pairz/exporters`): what the runtime and plugins do, measured. There's no plugin to
 add: each plugin instruments itself.
 
 - In OpenTelemetry's model: counters, histograms and gauges, aggregated in the process

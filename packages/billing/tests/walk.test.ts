@@ -1,7 +1,7 @@
 /** The balance, walked: what's spent first, what lapses, debt, corrections, and periods. */
 import { assertEquals } from "@std/assert";
 import { monthOf, periodOf, walk } from "../credits/shared/walk.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 const grant = (_id: string, kind: string, amount: number, day: string, expires?: string) => ({
   _id,

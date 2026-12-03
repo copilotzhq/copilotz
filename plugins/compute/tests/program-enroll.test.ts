@@ -71,9 +71,9 @@ test("--windows is allow or never", () => {
   assertEquals(windowsSetting("never", "--windows"), "never");
   assertEquals(windowsSetting("allow", "--windows"), "allow");
   assertEquals(windowsSetting(undefined, "--windows"), undefined);
-  const error = assertThrows(() => windowsSetting("sometimes", "COPILOTZ_BROWSER_WINDOWS"));
+  const error = assertThrows(() => windowsSetting("sometimes", "PAIRZ_BROWSER_WINDOWS"));
   assert(
-    String((error as Error).message).includes('COPILOTZ_BROWSER_WINDOWS is "allow" or "never"'),
+    String((error as Error).message).includes('PAIRZ_BROWSER_WINDOWS is "allow" or "never"'),
   );
 });
 

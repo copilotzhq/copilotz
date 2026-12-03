@@ -13,7 +13,7 @@ Google sign-in: `google.sign-in` turns a Google ID token into a person and a ses
 identity plugin).
 
 ```ts
-import { googleSignIn } from "copilotz/plugins/access";
+import { googleSignIn } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -53,7 +53,7 @@ resource's clientId."
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

@@ -73,7 +73,7 @@ const notes = definePlugin({
 test("page: the five sections, in order, in the docs' voice", async () => {
   const d = await describe(notes, {
     summary: "Notes: what people jot down, in a space.",
-    package: { name: "@copilotz/notes" },
+    package: { name: "@pairz/notes" },
     runtime: "^1.0.0",
     layer: "package",
     settings: [{
@@ -90,7 +90,7 @@ test("page: the five sections, in order, in the docs' voice", async () => {
     }],
   });
   const text = page(d, {
-    module: "@copilotz/notes",
+    module: "@pairz/notes",
     export: "notes",
     frontEnds: ["notes-web"],
     pages: new Set(["chat", "notes-web"]),
@@ -110,7 +110,7 @@ test("page: the five sections, in order, in the docs' voice", async () => {
       '---\ntitle: "notes"\ndescription: "Notes: what people jot down, in a space."\n---\n',
     ),
   );
-  assert(text.includes('import { notes } from "@copilotz/notes";'));
+  assert(text.includes('import { notes } from "@pairz/notes";'));
   assert(text.includes("The access rules cover `note`"));
   assert(
     text.includes(
@@ -142,7 +142,7 @@ test("page: the five sections, in order, in the docs' voice", async () => {
   );
   assert(
     text.includes(
-      "It ships in a package of its own, `@copilotz/notes`, for `copilotz` `^1.0.0`: install it beside `copilotz`.",
+      "It ships in a package of its own, `@pairz/notes`, for `pairz` `^1.0.0`: install it beside `pairz`.",
     ),
   );
   assert(text.includes("- `notes.sweep` calls `note.sweep`, cron 0 3 * * * (UTC)."));
@@ -245,7 +245,7 @@ test("sources: a declaration uses what it names, file by file, never the rest", 
 });
 
 test({
-  name: "sources: Copilotz's own plugins, as their code shows them",
+  name: "sources: Pairz's own plugins, as their code shows them",
   ignore: runtime !== "deno",
   fn: async () => {
     const access = join(ROOT, "plugins/access/mod.ts");
@@ -300,7 +300,7 @@ test({
     const d = JSON.parse(new TextDecoder().decode(json.stdout));
     assertEquals([d.name, d.package?.name, d.runtime !== undefined], [
       "boards",
-      "@copilotz/work",
+      "@pairz/work",
       true,
     ]);
     const markdown = await cli("packages/work/mod.ts", "boards", "--markdown");

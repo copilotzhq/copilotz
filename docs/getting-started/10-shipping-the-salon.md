@@ -35,7 +35,7 @@ A store from the environment, a few changes to `server.ts`, and `openDesk` made 
 ```ts
 if (env.DATABASE_URL) {
   // Loaded only when asked for: PostgreSQL's client is more to load than SQLite's.
-  const { lease, postgresPool, postgresStore } = await import("copilotz/stores/postgres");
+  const { lease, postgresPool, postgresStore } = await import("pairz/stores/postgres");
   const pool = await postgresPool({ url: env.DATABASE_URL });
   return {
     store: await postgresStore({ pool }),
@@ -78,7 +78,7 @@ export async function openDesk(runtime: Runtime, staff?: { email: string }): Pro
 
 ### Served
 
-`server.ts` opens the salon through Copilotz's `serve` instead of `listen`. It listens first, so the
+`server.ts` opens the salon through Pairz's `serve` instead of `listen`. It listens first, so the
 platform sees it's up, takes the lease if there is one, then opens the runtime:
 
 ```ts
@@ -117,9 +117,9 @@ if (!env.SALON_SECRET) console.warn("No SALON_SECRET: assistants' and visitors' 
 
 ChatGPT, Claude and Meta need a public `https` address: `SALON_ORIGIN`. Then three things change:
 
-- **Dev sign-in is out.** Copilotz won't start it with a public origin.
+- **Dev sign-in is out.** Pairz won't start it with a public origin.
 - **Staff sign in by email.** With `SALON_STAFF` (Sam's address), `RESEND_API_KEY` and `SALON_FROM`,
-  the app adds Copilotz's `email` and `emailSignIn`, sending through Resend. Nobody signs up
+  the app adds Pairz's `email` and `emailSignIn`, sending through Resend. Nobody signs up
   (`signUp: false`). `openDesk` invites Sam instead: a link, where he chooses a password and arrives
   signed in as `sam`, manager of the desk.
 - **Callers are counted by the proxy's word.** Behind the platform's proxy, every request comes from
@@ -236,4 +236,4 @@ visitors and WhatsApp, with one set of Actions, rules and record.
 - **Chapter 11, signed in from ChatGPT and Claude,** is coming with MCP sign-in. The assistant will
   book for Bia herself, not for "Assistant", and the record will say so.
 - **[Build Compass](../build-compass.md)** is the deep track. You build a workspace for people and
-  agents, and rebuild Copilotz's own plugins to its contract, one primitive at a time.
+  agents, and rebuild Pairz's own plugins to its contract, one primitive at a time.

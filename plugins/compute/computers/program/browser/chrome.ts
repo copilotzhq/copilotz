@@ -25,7 +25,7 @@ export type Windows = "allow" | "never";
 const runnable = (path: string) => access(path, constants.X_OK).then(() => true, () => false);
 
 /**
- * The Chrome or Chromium this machine has, or null: `COPILOTZ_CHROMIUM` if
+ * The Chrome or Chromium this machine has, or null: `PAIRZ_CHROMIUM` if
  * set, else the usual places: macOS apps; on Linux, by name on the PATH; on
  * Windows, where Chrome, Chromium and Edge install, for this person or all.
  */
@@ -33,7 +33,7 @@ export async function findChrome(
   env: Record<string, string | undefined> = process.env,
   platform: string = process.platform,
 ) {
-  const configured = env.COPILOTZ_CHROMIUM;
+  const configured = env.PAIRZ_CHROMIUM;
   if (configured) return await runnable(configured) ? configured : null;
   const candidates = platform === "darwin"
     ? ["", homedir()].flatMap((home) => [
@@ -233,7 +233,7 @@ export async function launch(options: LaunchOptions, signal: AbortSignal): Promi
     stdio: [
       "ignore",
       "ignore",
-      process.env.COPILOTZ_BROWSER_DEBUG === "1" ? "inherit" : "ignore",
+      process.env.PAIRZ_BROWSER_DEBUG === "1" ? "inherit" : "ignore",
       "pipe",
       "pipe",
     ],

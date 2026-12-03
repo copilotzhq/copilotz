@@ -75,7 +75,7 @@ function countedBy(request: Request, runtime: object, resources: Resources): { a
       "unavailable",
       "web: no way to tell visitors apart, so none is let in: say how the app's front " +
         "names callers (the caller resource), or serve with a listener that gives the socket's address " +
-        "(Deno.serve(runtime.fetch), copilotz/web/node's listen; with one of your own, " +
+        "(Deno.serve(runtime.fetch), pairz/web/node's listen; with one of your own, " +
         "setClientAddress)",
     );
   }

@@ -5,7 +5,7 @@
  * `tiers.save`, `tiers.remove` and `tiers.restore`, by the org's owners and
  * admins; everyone in the org reads them, through `modelChoice.offered`.
  */
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 export const tierTemplate = defineCollection({
   schema: {

@@ -6,7 +6,7 @@
  * credits, a waiver that ended. Each has an `_id` of its own, so running it
  * twice changes nothing.
  */
-import type { Context } from "copilotz";
+import type { Context } from "pairz";
 import type { Credit } from "../collections/credit.ts";
 import type { Plan } from "../collections/plan.ts";
 import type { Room } from "../collections/room.ts";

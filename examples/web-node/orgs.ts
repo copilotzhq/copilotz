@@ -23,7 +23,7 @@ import {
 } from "../../runtime/mod.ts";
 import { memoryStore } from "../../stores/memory/mod.ts";
 import { devSignIn, identity } from "../../plugins/access/mod.ts";
-import { directory, type OrgInfo } from "@copilotz/directory";
+import { directory, type OrgInfo } from "@pairz/directory";
 import { type Code, webPage } from "../../hosts/web/server.ts";
 import { themeOf } from "../../hosts/web/theme/css.ts";
 import { bundle, listen } from "../../hosts/web/node/mod.ts";
@@ -40,7 +40,7 @@ const page = [
   webPage,
   definePlugin({
     name: "page",
-    resources: { page: { title: "Copilotz", code }, theme: themeOf([]) },
+    resources: { page: { title: "Pairz", code }, theme: themeOf([]) },
   }),
 ];
 

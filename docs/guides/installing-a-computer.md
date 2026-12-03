@@ -19,15 +19,15 @@ routine can't answer for them, since `chat.approve` is `inPerson`.
 People's computers run the computer program, `plugins/compute/computers/program/`. It's a single
 executable for macOS, Linux and Windows.
 
-Each Copilotz release on GitHub has it, tagged `v<version>`. A release holds a binary per platform,
+Each Pairz release on GitHub has it, tagged `v<version>`. A release holds a binary per platform,
 `install.sh`, `install.ps1`, and `manifest.json` with their sizes and SHA-256.
 
 An app serves it from there by default. It can also serve a folder of its own, or point elsewhere:
 
 ```ts
-import { computerDownloads } from "copilotz/plugins/compute/downloads";
+import { computerDownloads } from "pairz/plugins/compute/downloads";
 
-plugins: [...plugins, await computerDownloads()], // this Copilotz's release
+plugins: [...plugins, await computerDownloads()], // this Pairz's release
 plugins: [...plugins, await computerDownloads({ dir: "dist/computer/1.0.0-rc.64" })], // its own: /computer/download/
 plugins: [...plugins, await computerDownloads({ url: "https://downloads.example.com/computer/" })], // or elsewhere
 ```

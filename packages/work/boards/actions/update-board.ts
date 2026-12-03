@@ -6,7 +6,7 @@
  * when it's empty; one with cards only when `into` says which kept column
  * they go to (at its bottom, in their order). All in one commit.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import type { Card } from "../contract.ts";
 import { changeColumns, MOST_COLUMNS } from "../shared/columns.ts";
 import { invalid, readOnly, said } from "../shared/errors.ts";

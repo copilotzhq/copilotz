@@ -2,7 +2,7 @@
  * `document.rename`: a document's new title, as its next version (its text
  * as it is), by someone who may change it (the rules say).
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { keyOf, TITLE } from "../shared/text.ts";
 import { commit, fail, load, plainly } from "../shared/write.ts";
 

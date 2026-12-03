@@ -7,7 +7,7 @@
  * person turned them off (or there's no display); a search turned away by
  * fetch goes through it; and nothing is left running once the computer stops.
  * Skipped without Chrome or Chromium on the machine. A shown window opens only
- * with COPILOTZ_TEST_HEADED=1.
+ * with PAIRZ_TEST_HEADED=1.
  */
 import { assert, assertEquals, assertNotEquals, assertStringIncludes } from "@std/assert";
 import { execFileSync } from "node:child_process";
@@ -439,7 +439,7 @@ test("who's profile is a plain folder name of its own", () => {
 
 test({
   name: "shown on the person's screen and hidden again: the same profile, the same page",
-  ignore: !chrome || env("COPILOTZ_TEST_HEADED") !== "1",
+  ignore: !chrome || env("PAIRZ_TEST_HEADED") !== "1",
   fn: async () => {
     const { server, url } = await site();
     let browsers = "";
@@ -469,7 +469,7 @@ test({
         const [line] = chromeOn(profile);
         assert(!line.includes("--headless"), line);
         assertStringIncludes(line, "--mute-audio");
-        assertStringIncludes(line, "--window-name=Copilotz");
+        assertStringIncludes(line, "--window-name=Pairz");
         assertStringIncludes(String(shown.results[0].text), "lasting=1");
         assertStringIncludes(String(shown.results[0].text), "session=1");
         const [kept, agent] = shown.results[1].result as string[];

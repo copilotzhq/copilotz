@@ -26,7 +26,7 @@
  * `model`, `failed`).
  */
 export const CURSOR_RUNNER = String
-  .raw`// Copilotz's Cursor runner (written by the computer program: don't edit it).
+  .raw`// Pairz's Cursor runner (written by the computer program: don't edit it).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -58,7 +58,7 @@ if (mode === "status") {
 if (mode === "login") {
   await Cursor.auth.login({
     store,
-    apiKeyName: "Copilotz",
+    apiKeyName: "Pairz",
     onLoginUrl: (url) => console.log("Sign in to Cursor here: " + url),
   });
   console.log("Signed in to Cursor.");
@@ -88,9 +88,9 @@ const sessions = new Map();
 
 /** A session's agent: a new one, or (id) the one it was, taken up again. */
 async function open(params, id) {
-  const meta = params?._meta?.copilotz ?? {};
+  const meta = params?._meta?.pairz ?? {};
   if (typeof meta.instructions !== "string" || typeof meta.model !== "string") {
-    throw failure("_meta.copilotz needs the instructions and model", "failed");
+    throw failure("_meta.pairz needs the instructions and model", "failed");
   }
   const signedIn = await store.load();
   if (!signedIn) throw failure("Cursor isn't signed in on this computer", "signed_out");
@@ -167,7 +167,7 @@ async function prompt(params) {
       ...(used
         ? {
           _meta: {
-            copilotz: {
+            pairz: {
               usage: {
                 input: used.inputTokens + used.cacheReadTokens + used.cacheWriteTokens,
                 output: used.outputTokens,

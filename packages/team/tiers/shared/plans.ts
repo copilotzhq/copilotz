@@ -8,8 +8,8 @@
  * models plugin runs each model on them first. What a chain would try, in
  * order, is `models.check`'s answer.
  */
-import { personOf, type ReadContext, type Resources } from "copilotz";
-import type { ConnectedPlans, PlansConnected, Provider } from "copilotz/plugins/models/contract";
+import { personOf, type ReadContext, type Resources } from "pairz";
+import type { ConnectedPlans, PlansConnected, Provider } from "pairz/plugins/models/contract";
 import { orgTiersOf } from "./shown.ts";
 import { type Choice, personChoice } from "./tiers.ts";
 

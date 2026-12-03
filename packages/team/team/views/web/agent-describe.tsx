@@ -6,7 +6,7 @@
  * give agents their models.
  */
 import { type ReactNode, useState } from "react";
-import { Button, Field, message, Notice, Select, Spinner, Textarea } from "copilotz/web";
+import { Button, Field, message, Notice, Select, Spinner, Textarea } from "pairz/web";
 import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;

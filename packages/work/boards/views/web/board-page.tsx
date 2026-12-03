@@ -8,18 +8,8 @@
  * Live: what others and agents change shows at once.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Menu,
-  message,
-  Notice,
-  Page,
-  Skeleton,
-  Title,
-} from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Badge, Button, EmptyState, Menu, message, Notice, Page, Skeleton, Title } from "pairz/web";
 import type { Board } from "../../contract.ts";
 import { boardPath, boardsTab } from "../../contract.ts";
 import { BoardAbout, boardMenu, BoardName, DeleteBoard, NewBoard } from "./board-head.tsx";

@@ -5,7 +5,7 @@
  * to who made it. The rules decide who may: a document someone can read
  * but not change doesn't match their write, and they're told so.
  */
-import type { ReadContext, TransactionScope } from "copilotz";
+import type { ReadContext, TransactionScope } from "pairz";
 import type { Document } from "../collections/document.ts";
 import { type DocumentVersion, versionId } from "../collections/document-version.ts";
 import { changes } from "./diff.ts";

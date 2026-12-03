@@ -22,7 +22,7 @@ import {
   ownHost,
   type Plugin,
   type Runtime,
-} from "copilotz";
+} from "pairz";
 import { enterRoute } from "../routes/enter.ts";
 import { baseOf, sessionOf } from "./http.ts";
 import type { OrgInfo } from "./settings.ts";

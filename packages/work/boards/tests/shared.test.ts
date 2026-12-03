@@ -5,7 +5,7 @@
  * dates against today, who a typed name is, and answers read back.
  */
 import assert from "node:assert/strict";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 import { changeColumns, columnId, columnOf, DEFAULT_COLUMNS, stageOf } from "../shared/columns.ts";
 import { daysUntil, dueSaid } from "../shared/dates.ts";
 import { between, byOrder, indexOf, orderAt, STEP } from "../shared/order.ts";

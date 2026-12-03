@@ -8,7 +8,7 @@
  * line. The client (acp.ts) asks `initialize`, `session/new` or
  * `session/load`, then `session/prompt`, hearing `session/update`s as it
  * goes; `session/cancel` stops a prompt. What it passes and expects beyond
- * ACP's own is under `_meta.copilotz`.
+ * ACP's own is under `_meta.pairz`.
  */
 
 /** How a peer went: its exit code (a process's), and why, when it broke. */
@@ -63,7 +63,7 @@ export type NewSessionParams = {
   cwd: string;
   mcpServers: McpServerParams[];
   /** The agent's instructions, which replace the CLI's own, and the model, for our adapters. */
-  _meta?: { copilotz?: { instructions: string; model: string } };
+  _meta?: { pairz?: { instructions: string; model: string } };
 };
 
 export type LoadSessionParams = NewSessionParams & { sessionId: string };
@@ -77,7 +77,7 @@ export type Usage = { input: number; output: number; cached?: number; cacheWrite
 /** `session/prompt`'s answer. */
 export type PromptResponse = {
   stopReason: "end_turn" | "cancelled" | "max_tokens" | "max_turn_requests" | "refusal";
-  _meta?: { copilotz?: { usage?: Usage } };
+  _meta?: { pairz?: { usage?: Usage } };
 };
 
 /** What `session/update` carries: one `SessionUpdate`, told by `sessionUpdate`. */

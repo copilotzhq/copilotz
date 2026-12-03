@@ -119,6 +119,6 @@ later as the same occurrence: a declared schedule retries 2 times by default, af
 so on. An Action called by time reads its timer and when it was due in `ctx.scheduled`.
 
 A timer runs as whoever set it, where they were: the timer keeps the actor, `in` included. A
-declared schedule runs as the system. Copilotz's routines run as the person who made them, in the
+declared schedule runs as the system. Pairz's routines run as the person who made them, in the
 routine's space, wherever their timer was set from. So a routine reaches only what its maker's work
 reaches there.

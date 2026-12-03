@@ -11,16 +11,8 @@
  * the provider's own id for it (`{ id: "stripe:evt_…" }`), so the same news
  * twice answers from the log.
  */
-import {
-  type Context,
-  defineAction,
-  failure,
-  forbidden,
-  inPerson,
-  invalid,
-  personOf,
-} from "copilotz";
-import { runsOrg } from "copilotz/plugins/access/contract";
+import { type Context, defineAction, failure, forbidden, inPerson, invalid, personOf } from "pairz";
+import { runsOrg } from "pairz/plugins/access/contract";
 import type { Credit } from "../collections/credit.ts";
 import type { Plan } from "../collections/plan.ts";
 import {

@@ -61,7 +61,7 @@ export async function createRuntime(
 ): Promise<Runtime> {
   const transport = {
     type: "in-process",
-    config: { topic: `copilotz.${crypto.randomUUID()}` },
+    config: { topic: `pairz.${crypto.randomUUID()}` },
   } as const;
   // Browsers and plugins' workers may connect to its socket, so everyone shows something: these
   // executors, the key.

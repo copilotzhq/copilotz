@@ -124,7 +124,7 @@ test("a release at a URL is read once, as the app starts; a folder that isn't on
   );
 });
 
-test("by default, the program is this Copilotz's release on GitHub: the program's version is the package's", () => {
+test("by default, the program is this Pairz's release on GitHub: the program's version is the package's", () => {
   const root = new URL("../../../", import.meta.url);
   for (const file of ["deno.json", "package.json"]) {
     assertEquals(JSON.parse(readFileSync(new URL(file, root), "utf8")).version, VERSION, file);

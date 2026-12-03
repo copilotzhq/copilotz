@@ -24,7 +24,7 @@
  *   secret, `resources.caller.front`), on any host: the front sends a host
  *   with a target (an app's service) straight there.
  */
-import { failure, type Route, type Runtime, vouched } from "copilotz";
+import { failure, type Route, type Runtime, vouched } from "pairz";
 import { enter, landing, personIn, profileOf, report } from "../shared/enter.ts";
 import { CURRENT, json, navigating, orgCookie, orgsOf, RESOLVE } from "../shared/http.ts";
 import { settingsOf } from "../shared/settings.ts";

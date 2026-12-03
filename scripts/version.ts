@@ -1,7 +1,7 @@
 /**
- * A release's version, everywhere it's said, in lockstep: Copilotz's deno.json
+ * A release's version, everywhere it's said, in lockstep: Pairz's deno.json
  * and package.json (and package-lock.json), the computer program's, and every
- * product package's deno.json (its version, and the Copilotz it imports) and
+ * product package's deno.json (its version, and the Pairz it imports) and
  * package.json; and where the README, AGENTS.md, the reference and the
  * computer's downloads name it.
  * The tag's version is the publish workflow's to check (`v<version>`), and
@@ -34,7 +34,7 @@ const files = [
   "README.md",
   "AGENTS.md",
   "docs/reference.md",
-  // The agent plugin's manifests (skills/copilotz).
+  // The agent plugin's manifests (skills/pairz).
   ".claude-plugin/plugin.json",
   "plugin.json",
   "gemini-extension.json",

@@ -9,7 +9,7 @@
  *   deno run -A scripts/describe.ts --docs --check          # …only says if they're stale
  *
  * Without an export, a module's default plugin, or else every plugin it
- * exports. `--docs` describes every plugin Copilotz exports (its entry
+ * exports. `--docs` describes every plugin Pairz exports (its entry
  * points, `deno.json`'s `exports`) and every product package does
  * (`packages/<name>`'s) into `docs/reference/plugins/<name>.md`,
  * with `docs/reference/plugins.json` beside them (the hub's seed): each in
@@ -64,7 +64,7 @@ const exportsOf = (module: Record<string, unknown>) =>
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 
 /**
- * The package a module is in, and the `copilotz` it runs on: the nearest
+ * The package a module is in, and the `pairz` it runs on: the nearest
  * package.json, else deno.json, with a name.
  */
 function packageOf(module: string): { package?: Declaration["package"]; runtime?: string } {
@@ -75,14 +75,14 @@ function packageOf(module: string): { package?: Declaration["package"]; runtime?
     const config = configs.find((c) => typeof c.name === "string");
     if (!config) continue;
     const pkg = { name: config.name as string, version: config.version as string | undefined };
-    if (["copilotz", "@copilotz/copilotz"].includes(pkg.name)) {
+    if (["pairz", "@pairz/pairz"].includes(pkg.name)) {
       return { package: pkg, runtime: pkg.version };
     }
     const runtime = configs.map((c) => {
       const deps = { ...c.dependencies, ...c.peerDependencies } as Record<string, string>;
       const imports = Object.values(c.imports ?? {}) as string[];
-      return deps.copilotz ??
-        imports.map((spec) => spec.match(/^(?:npm:copilotz|jsr:@copilotz\/copilotz)@([^/]+)/)?.[1])
+      return deps.pairz ??
+        imports.map((spec) => spec.match(/^(?:npm:pairz|jsr:@pairz\/pairz)@([^/]+)/)?.[1])
           .find(Boolean);
     }).find(Boolean);
     return { package: pkg, ...(runtime ? { runtime } : {}) };
@@ -155,13 +155,13 @@ async function one(path: string, wanted: string | undefined, markdown: boolean) 
 }
 
 // ---------------------------------------------------------------------------
-// Every plugin Copilotz exports
+// Every plugin Pairz exports
 
 type Found = {
   plugin: Plugin;
   /** Its export: `boards`, or `directory.member` for one a function makes. */
   name: string;
-  /** The entry point it's exported from, as imported (`copilotz/plugins/work`). */
+  /** The entry point it's exported from, as imported (`pairz/plugins/work`). */
   module: string;
   entry: string;
   placed: Placed;
@@ -178,8 +178,8 @@ const packagesHere = () =>
     : [];
 
 /**
- * Every plugin in the entry points, by its layer: Copilotz's (`deno.json`'s `exports`, by
- * `package.json`'s name) and each product package's (`packages/<name>`, `@copilotz/<name>`).
+ * Every plugin in the entry points, by its layer: Pairz's (`deno.json`'s `exports`, by
+ * `package.json`'s name) and each product package's (`packages/<name>`, `@pairz/<name>`).
  */
 async function catalog(): Promise<{ found: Found[]; unplaced: string[] }> {
   const npm = readJson(join(ROOT, "package.json")).name as string;
@@ -259,11 +259,11 @@ async function docs(check: boolean) {
       `No layer says where these ship (scripts/describe/catalog.ts): ${unplaced.join(", ")}`,
     );
   }
-  // A package's plugin is exported by that package, and Copilotz's by Copilotz.
+  // A package's plugin is exported by that package, and Pairz's by Pairz.
   const astray = all.filter(({ placed, module }) =>
     placed.layer === "package"
       ? module !== placed.package && !module.startsWith(`${placed.package}/`)
-      : module.startsWith("@copilotz/")
+      : module.startsWith("@pairz/")
   ).map(({ name, module }) => `${name} (${module})`);
   if (astray.length) {
     throw new Error(
@@ -294,7 +294,7 @@ async function docs(check: boolean) {
       reads: own.reads,
       settings: own.settings.filter((s) => !required.has(s.kind)),
       layer: f.placed.layer,
-      // A package is released with Copilotz, at its version, and runs on that Copilotz.
+      // A package is released with Pairz, at its version, and runs on that Pairz.
       package: standard ? { name: npm, version } : { name: f.placed.package!, version },
       runtime: version,
     });
@@ -363,13 +363,13 @@ async function docs(check: boolean) {
 /** The index of every page, by layer. */
 function index(declarations: Declaration[]): string {
   const layers: [string, string][] = [
-    ["standard", "In `copilotz`"],
+    ["standard", "In `pairz`"],
     ["package", "In packages of their own"],
   ];
   const lines = [
     "---",
     'title: "Plugins"',
-    `description: "Every plugin Copilotz exports: what it keeps, who may call what, where it shows, what it needs."`,
+    `description: "Every plugin Pairz exports: what it keeps, who may call what, where it shows, what it needs."`,
     // The docs site lists it after docs/reference.md, and every plugin's page after it.
     'section: "Reference"',
     "order: 2",

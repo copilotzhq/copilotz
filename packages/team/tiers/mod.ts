@@ -66,7 +66,7 @@
  * })]
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import {
   capAction,
   chooseAction,

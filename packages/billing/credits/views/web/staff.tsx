@@ -20,8 +20,8 @@ import {
   Select,
   Tabs,
   Textarea,
-} from "copilotz/web";
-import { nameOf } from "copilotz/plugins/access/contract";
+} from "pairz/web";
+import { nameOf } from "pairz/plugins/access/contract";
 import {
   amountOf,
   type BillingState,

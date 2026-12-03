@@ -1,4 +1,4 @@
-/** Copilotz's pitch beside the sign-in form (`COPILOTZ_ABOUT`) in Brazilian Portuguese. */
+/** Pairz's pitch beside the sign-in form (`PAIRZ_ABOUT`) in Brazilian Portuguese. */
 import type { SignInAbout } from "../signin-words.ts";
 
 export const about: SignInAbout = {

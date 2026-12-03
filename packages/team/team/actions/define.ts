@@ -8,9 +8,9 @@
  * it reads only what the asker reads, and a turn gives its prompt the agent
  * it found (chat's turn).
  */
-import { defineAction } from "copilotz";
-import { type Agent, agentsOf } from "copilotz/plugins/agents/contract";
-import { ORG } from "copilotz/plugins/access/contract";
+import { defineAction } from "pairz";
+import { type Agent, agentsOf } from "pairz/plugins/agents/contract";
+import { ORG } from "pairz/plugins/access/contract";
 import type { AgentDoc } from "../collections/agent.ts";
 import { definitionOf } from "../shared/definition.ts";
 

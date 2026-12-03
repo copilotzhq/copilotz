@@ -4,7 +4,7 @@
  * is a record like any other, and changing a plan's list doesn't change what
  * an org agreed to. This, not a payment provider, says what an org has.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const waiver = {
   type: "object",

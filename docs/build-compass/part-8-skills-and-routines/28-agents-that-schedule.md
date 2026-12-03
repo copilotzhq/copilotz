@@ -28,8 +28,8 @@ model needs to read what it set up in words, with the id it needs to cancel it l
 ## The solution
 
 **Four tools**, chat's `tools` resource kind, as in Chapter 11: `schedule_routine`, `list_routines`
-and `cancel_routine`, and `name_chat` for a chat a run started. They are Copilotz's names and
-inputs, in `plugins/routines/resources/tools.ts`, and `mod.ts` adds them as a resource:
+and `cancel_routine`, and `name_chat` for a chat a run started. They are Pairz's names and inputs,
+in `plugins/routines/resources/tools.ts`, and `mod.ts` adds them as a resource:
 
 ```ts
 resources: {
@@ -54,8 +54,8 @@ const offer = (_agent: string, thread: Thread, ctx: ViewContext) => {
 };
 ```
 
-`personOf` is Copilotz's: the person an actor is, or works for, followed along `for`. An agent's
-turn runs as `{ kind: "agent", id: "north", for: { kind: "person", id: "ana" } }`, so it's `ana`.
+`personOf` is Pairz's: the person an actor is, or works for, followed along `for`. An agent's turn
+runs as `{ kind: "agent", id: "north", for: { kind: "person", id: "ana" } }`, so it's `ana`.
 
 ### As the person
 
@@ -257,10 +257,10 @@ worked out from the real clock, not the test's: the routine's own record, for a 
 there; `list_routines` lists it, a schedule with no time is refused in words, and `cancel_routine`
 deletes it by name. A second test runs a routine whose message asks its agent to call `name_chat`,
 and checks the run's new chat took the name. `tests/web.test.ts` draws `routine.step` with a link to
-the routine's page. And `tests/parity.test.ts` now runs the same conversation on Copilotz's routines
-and on yours, and compares what each tool said. One sentence is left out of the comparison:
-Copilotz's `schedule_routine` also says how to allow ahead of time what a run needs a yes for (a
-computer's command, say); Compass has no computers to ask one.
+the routine's page. And `tests/parity.test.ts` now runs the same conversation on Pairz's routines
+and on yours, and compares what each tool said. One sentence is left out of the comparison: Pairz's
+`schedule_routine` also says how to allow ahead of time what a run needs a yes for (a computer's
+command, say); Compass has no computers to ask one.
 
 ## Also in this chapter
 

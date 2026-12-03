@@ -28,7 +28,7 @@
  * plugins: [models, chat, ...access, boards]
  * ```
  */
-import { definePlugin, failure, type Plugin } from "copilotz";
+import { definePlugin, failure, type Plugin } from "pairz";
 import { createBoardAction } from "./actions/create-board.ts";
 import { createCardAction } from "./actions/create-card.ts";
 import { deleteBoardAction } from "./actions/delete-board.ts";

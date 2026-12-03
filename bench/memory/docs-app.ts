@@ -1,9 +1,9 @@
 /**
  * The docs app's shape, measured in a process of its own (budget.test.ts runs it, with the GC
- * exposed): copilotz.com's docs app, as the memory harness has it. One plugin of three read-only
+ * exposed): pairz.ai's docs app, as the memory harness has it. One plugin of three read-only
  * tools, offered over MCP (`mcp`, after `models`, `chat` and the access plugins it requires), on
  * the memory store, each plugin from its own entry point. Its pages come from a small source made
- * on the fly, so what's measured is Copilotz.
+ * on the fly, so what's measured is Pairz.
  *
  * It prints one line of JSON: RSS and heap used after a full GC once loaded, once started and
  * called once, after `WARM` calls and after `CALLS` (each MCP `tools/call` a new conversation),
@@ -166,8 +166,8 @@ const site: Plugin = definePlugin({
       docs: {
         in: "docs",
         client: "Assistant",
-        title: "Copilotz docs",
-        instructions: "The Copilotz documentation.",
+        title: "Pairz docs",
+        instructions: "The Pairz documentation.",
         origins: ["*"],
         tools: { search_docs: {}, read_doc: {}, agents_guide: {} },
         limits: {

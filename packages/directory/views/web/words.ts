@@ -3,7 +3,7 @@
  * org's page and staff's console keep the keys they had in the web shell (`shell.<key>`), so an
  * app's own words for them still hold; what an org is called where it shows is `directory.<key>`.
  */
-import { defineWords, type Phrase } from "copilotz/web/words";
+import { defineWords, type Phrase } from "pairz/web/words";
 
 const shell = {
   // Going home, and staff in an org (org.tsx, switcher.tsx)

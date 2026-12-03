@@ -78,7 +78,7 @@ test("gen assembles each host and gets the names of the composed app, including 
   verify(dir);
   writeFileSync(
     join(dir, "typo.ts"),
-    'import type { Runtime } from "copilotz";\ndeclare const r: Runtime;\nr.call("oder.ship");\n',
+    'import type { Runtime } from "pairz";\ndeclare const r: Runtime;\nr.call("oder.ship");\n',
   );
   assert.match(tsc(dir, true), /oder.ship/);
 });
@@ -198,7 +198,7 @@ test("init uses the linked local package offline and makes a working checked Typ
 
 test("the npm entry dispatches through a symlink on early Node 24 and stays inert on import", () => {
   const dir = app(false);
-  const entry = join(dir, "copilotz.ts");
+  const entry = join(dir, "pairz.ts");
   // Windows npm uses a command shim, while POSIX uses a file symlink.
   const bin = process.platform === "win32" ? cli : entry;
   if (bin === entry) symlinkSync(cli, entry, "file");
@@ -217,7 +217,7 @@ test("the npm entry dispatches through a symlink on early Node 24 and stays iner
   );
   assert.match(
     run(dir, "node", ["--import", pathToFileURL(hook).href, bin, "unknown"], true),
-    /Usage: copilotz/,
+    /Usage: pairz/,
   );
   const importer = join(dir, "import.mjs");
   writeFileSync(

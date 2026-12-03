@@ -3,7 +3,7 @@
  * any of its title, description, assignee (someone in the space), labels and
  * due date; `null` clears one. Moving it is `card.move`.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { invalid, readOnly, said } from "../shared/errors.ts";
 import {
   ASSIGNEE,

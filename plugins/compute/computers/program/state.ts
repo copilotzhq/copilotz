@@ -2,7 +2,7 @@
  * What the computer keeps between runs, in `computer.json` in its folder
  * (`~/.config/copilotz`, `$XDG_CONFIG_HOME/copilotz`, or on Windows
  * `%LOCALAPPDATA%\Copilotz`, this machine's own: it's this machine's
- * identity), readable only by its user (`COPILOTZ_COMPUTER_STATE` puts it
+ * identity), readable only by its user (`PAIRZ_COMPUTER_STATE` puts it
  * elsewhere): each app (or org) it's connected to, with its id and secret
  * there once enrolled and the folder its spaces go in; its name; and whether
  * agents may show browser windows. One machine serves many orgs, each as a
@@ -38,7 +38,7 @@ export type State = {
   windows?: Windows;
 };
 
-/** A `--windows` (or `COPILOTZ_BROWSER_WINDOWS`) value, checked; undefined stays undefined. */
+/** A `--windows` (or `PAIRZ_BROWSER_WINDOWS`) value, checked; undefined stays undefined. */
 export function windowsSetting(value: string | undefined, from: string): Windows | undefined {
   if (value === undefined || value === "allow" || value === "never") return value;
   throw new Error(`${from} is "allow" or "never", not "${value}"`);
@@ -52,7 +52,7 @@ export const ownFolder = (): string =>
 
 /** Where the state file is. */
 export const statePath = (): string =>
-  process.env.COPILOTZ_COMPUTER_STATE ?? join(ownFolder(), "computer.json");
+  process.env.PAIRZ_COMPUTER_STATE ?? join(ownFolder(), "computer.json");
 
 /** Where spaces' folders go unless told otherwise: `~/Copilotz` (`%USERPROFILE%\Copilotz`). */
 export const defaultRoot = (): string => join(homedir(), "Copilotz");

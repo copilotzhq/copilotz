@@ -8,9 +8,9 @@
  * and every new one; `done()` is called with its id.
  */
 import { type ReactNode, useId, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Button, message, Skeleton } from "copilotz/web";
-import type { Agent } from "copilotz/plugins/agents/contract";
+import type { ViewContext } from "pairz";
+import { Button, message, Skeleton } from "pairz/web";
+import type { Agent } from "pairz/plugins/agents/contract";
 import { AgentFields, type Draft } from "./agent-fields.tsx";
 import { Describe, KindField, type KindOption } from "./agent-describe.tsx";
 import { handleOf, type Options, usualTools } from "./agents.ts";

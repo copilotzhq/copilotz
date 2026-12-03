@@ -3,7 +3,7 @@
  * `instructionsLimit`, in characters), else `INSTRUCTIONS_LIMIT`. Every turn sends them, so a
  * limit bounds what one costs; an app whose agents say more raises it.
  */
-import { failure, type Resources } from "copilotz";
+import { failure, type Resources } from "pairz";
 
 /** The limit unless the app sets one: 100,000 characters. */
 export const INSTRUCTIONS_LIMIT = 100_000;

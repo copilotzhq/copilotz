@@ -11,7 +11,7 @@
  * console-codes.tsx): gift codes of credits, made, listed and taken back.
  */
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Avatar,
   Badge,
@@ -32,7 +32,7 @@ import {
   Tabs,
   Time,
   Title,
-} from "copilotz/web";
+} from "pairz/web";
 import {
   type ConsoleOrg,
   consoleOrgs,

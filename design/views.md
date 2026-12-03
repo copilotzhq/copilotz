@@ -1,7 +1,7 @@
 # Queries and Views
 
-Agreed 2026-10-27. Replaces the first "views" of Copilotz 1.0 (read functions), which become
-**queries**, and gives **View** the meaning it has in Copilotz 0.x and the apps on it: how a kind of
+Agreed 2026-10-27. Replaces the first "views" of Pairz 1.0 (read functions), which become
+**queries**, and gives **View** the meaning it has in Pairz 0.x and the apps on it: how a kind of
 data presents itself, to a person or to a model.
 
 ## Queries: named reads on collections
@@ -190,10 +190,9 @@ itself, plugins declare routes and say who a request is, and hosts only listen.
 
 - **The runtime is a fetch handler.** `runtime.fetch(request)` takes a web-standard `Request` and
   answers a `Response`, for every request the app gets. A host only calls it:
-  `Deno.serve(runtime.fetch)` on Deno; `listen(runtime.fetch)` from `copilotz/web/node` on Node and
-  Bun (it carries sockets); `export default { fetch: runtime.fetch }` on workerd (Cloudflare
-  Workers). Hosts know no plugin, and tests need no listener:
-  `await runtime.fetch(new Request(url, init))`.
+  `Deno.serve(runtime.fetch)` on Deno; `listen(runtime.fetch)` from `pairz/web/node` on Node and Bun
+  (it carries sockets); `export default { fetch: runtime.fetch }` on workerd (Cloudflare Workers).
+  Hosts know no plugin, and tests need no listener: `await runtime.fetch(new Request(url, init))`.
 - **Its own paths:** `POST /connect` (the page trades its cookie for a one-time ticket), `/oxian`
   (the socket, for browsers, remote executors and plugins' workers), `/api/` (the REST API) and
   `GET /health` when no route takes it. Under the app's base (`resources.page.base`, an org's
@@ -232,7 +231,7 @@ itself, plugins declare routes and say who a request is, and hosts only listen.
   sign-in is `/signin/dev`, from this machine only; identity's `POST /signout` ends the session,
   disconnects its browsers and clears the cookie. The page asks `GET /google` and `GET /signin/dev`
   which ways there are, and identity's `GET /me` whom it's showing.
-- **The page is a plugin too** (`webPage`, in `copilotz/web/server`): its routes read the `page`
+- **The page is a plugin too** (`webPage`, in `pairz/web/server`): its routes read the `page`
   resource (the bundled code, title, language, the app's own files, the base) and `theme`: the code
   under `/app/`, files under `/assets/`, the manifest and service worker, and `/*`, matched last,
   for a browser's GET navigations.
@@ -401,9 +400,9 @@ page; it's how the web does what the terminal's slash commands do.
 
 ## The design system
 
-Agreed 2026-10-28. The web host ships a design system that Copilotz's own front ends and other apps
-use, and an app rebrands as data. Its default identity is Copilotz's. Two levels of customisation,
-and no more:
+Agreed 2026-10-28. The web host ships a design system that Pairz's own front ends and other apps
+use, and an app rebrands as data. Its default identity is Pairz's. Two levels of customisation, and
+no more:
 
 - **The theme, for identity:** colours, radius, fonts, logo. Most apps need only this.
 - **Views, for structure:** a later plugin replaces any View (`message`, `home`), as ever. There is
@@ -440,8 +439,8 @@ resources: {
 - **Tokens patch; fonts and the logo are given whole.** A later theme's tokens patch an earlier
   one's one by one (a brand sets `primary` and keeps the rest), but `font` and `logo` are each the
   last one given, whole (`themeOf`): a theme that gives `font` names all its fonts (what it doesn't
-  name is the system's; headings, the text's) and never inherits Copilotz's stylesheet or preloads;
-  one that gives `logo` never shows its mark beside another brand's name. `null` gives none.
+  name is the system's; headings, the text's) and never inherits Pairz's stylesheet or preloads; one
+  that gives `logo` never shows its mark beside another brand's name. `null` gives none.
 - **The first paint is in it too:** given the same theme (the `theme` resource beside the page
   plugin, `theme: themeOf(plugins)`), the server puts its variables and the page's base in the
   page's head, so a dark screen is dark before the code loads; the host replaces that copy with its
@@ -463,19 +462,19 @@ resources: {
 - **A brand sets `primary`; the rest follows.** Defaults derive from tokens (every role's `-text`,
   `-soft` and `-border`, `ring`, `bubble`, the sidebar's are `var()`s and `color-mix()`es of them),
   so they follow a theme unless it sets them too: a theme recolours a status by setting the status
-  alone. One exception, Copilotz's own: on a light screen its focus `ring` is the logo's blue, not
-  its navy, so a brand sets `ring` too for a focus in its own colour (Harbor does).
+  alone. One exception, Pairz's own: on a light screen its focus `ring` is the logo's blue, not its
+  navy, so a brand sets `ring` too for a focus in its own colour (Harbor does).
 - **Radii scale with `radius`:** `--radius-xs` (½), `-sm` (⅔), `-md` (⅚), `-lg` (1), `-xl` (7⁄6),
   `-2xl` (1½), `-3xl` (2), and `--radius-full` for pills and circles. A theme with `radius: "0px"`
   is square throughout.
-- **Copilotz, by default** (`hosts/web/theme/default.ts`, from the 0.x brand tokens): on a light
+- **Pairz, by default** (`hosts/web/theme/default.ts`, from the 0.x brand tokens): on a light
   screen, a navy brand (`#131b2f`: buttons, your own messages as solid bubbles) on white and cool
   slate greys, with focus in the logo's blue (`#2f87f4`); on a dark one, a deep navy page
   (`#0c101d`) and a cyan brand (`#1bdada`, with navy text on it). Manrope for text, Space Grotesk
   for headings. Every text colour is at least 4.5:1 on what it sits on, light and dark (WCAG AA),
   and the focus ring 3:1. The 0.x brand's values were the reference: its navy, cyan, blue and dark
-  page as they were, its greys tuned so muted text keeps 5:1 on every surface, and Copilotz 1.0's
-  own status colours (its dark red, with white on it, was 4:1; the success green is darker than the
+  page as they were, its greys tuned so muted text keeps 5:1 on every surface, and Pairz 1.0's own
+  status colours (its dark red, with white on it, was 4:1; the success green is darker than the
   first one was, for white on it).
 - **The logo is data:** `logo: { mark, full, icon }`. `mark` is the symbol alone (the sidebar's
   corner, home, the page's icon); `full` the mark with the name, as drawn (signing in, the sidebar;
@@ -485,10 +484,10 @@ resources: {
   file on the app's own origin. A drawing is path data and colours only: a `fill` is a word
   (`currentColor`, the default), a hex or a colour function (`light-dark()`, `color-mix()`,
   `var()`…) over plain values, never `url()`, and anything else drops the picture (`pictureOf`):
-  nothing in a logo reaches the page but paths and colours, and drawing one fetches nothing.
-  Copilotz's are its real paths (`theme/copilotz.ts`): the navy "C" and name are `currentColor`, so
-  they're navy on a light page and near-white on a dark one, and the inner arc's cyan (`#19F9F0`)
-  and the dot's blue (`#3A8CFE`) are the brand's own in both (14:1 and 5.7:1 on the dark page).
+  nothing in a logo reaches the page but paths and colours, and drawing one fetches nothing. Pairz's
+  are its real paths (`theme/pairz.ts`): the navy "C" and name are `currentColor`, so they're navy
+  on a light page and near-white on a dark one, and the inner arc's cyan (`#19F9F0`) and the dot's
+  blue (`#3A8CFE`) are the brand's own in both (14:1 and 5.7:1 on the dark page).
 - **The page's icon is the mark:** the server draws it as an SVG file of its own
   (`/assets/copilotz/icon.svg`, centred in a square, `currentColor` in each scheme's `foreground`,
   so it's light on a dark tab), with the theme's PNG after it. A mark that's an image file is the
@@ -503,7 +502,7 @@ resources: {
 
 A theme's `font.url` is a stylesheet that loads its fonts, from one of three places:
 
-- **The host's own,** by default: Copilotz's Manrope (400 to 700) and Space Grotesk (500 to 700),
+- **The host's own,** by default: Pairz's Manrope (400 to 700) and Space Grotesk (500 to 700),
   `/assets/copilotz/fonts.css`, which the page plugin (`webPage`) serves with no configuration, so
   any app that uses it has them, and no visitor's browser asks Google. They're data in the host
   (`hosts/web/theme/files/`: base64 modules only the server imports), not files it reads, so the

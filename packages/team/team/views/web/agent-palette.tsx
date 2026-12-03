@@ -14,9 +14,9 @@
  *   space they pick.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import { Avatar, go, type PaletteControl, type PaletteGroup, type PaletteItem } from "copilotz/web";
-import type { Agent, Team } from "copilotz/plugins/agents/contract";
+import type { ViewContext } from "pairz";
+import { Avatar, go, type PaletteControl, type PaletteGroup, type PaletteItem } from "pairz/web";
+import type { Agent, Team } from "pairz/plugins/agents/contract";
 import { deleteStep, spaceStep } from "./agent-steps.tsx";
 import { agentPath, shownAs } from "./agents.ts";
 import { managed, manages, type Place, placeName, placePath } from "./places.ts";

@@ -5,14 +5,14 @@
  * it leaves every space it worked in.
  */
 import { assert, assertEquals } from "@std/assert";
-import { type Actor, createRuntime, definePlugin, type Runtime } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import models, { type LlmAdapter } from "copilotz/plugins/models";
-import { type Agent, chat, type Message } from "copilotz/plugins/agents";
+import { type Actor, createRuntime, definePlugin, type Runtime } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import models, { type LlmAdapter } from "pairz/plugins/models";
+import { type Agent, chat, type Message } from "pairz/plugins/agents";
 import { team } from "../team/mod.ts";
-import { access } from "copilotz/plugins/access";
+import { access } from "pairz/plugins/access";
 import { join } from "./join.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 const bob: Actor = { kind: "person", id: "bob" };

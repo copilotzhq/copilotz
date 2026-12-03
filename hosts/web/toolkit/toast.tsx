@@ -2,7 +2,7 @@
  * Toasts: a short message over the page for a few seconds, "Saved" after a
  * save, "Deleted 3 items" after a delete. `toast(message, tone)` from
  * anywhere (a handler, a plain function); `<Toasts />` where they show,
- * once per page (the Copilotz shell has one; an app without the shell puts
+ * once per page (the Pairz shell has one; an app without the shell puts
  * it in its own frame). Tones: `neutral`, `success`, `info`, `warning` and
  * `destructive`, which is said at once (an alert); the others are said
  * politely, when the screen reader is free.

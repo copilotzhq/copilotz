@@ -12,7 +12,7 @@ order: 3
 MCP: models outside the app (ChatGPT, Claude, any MCP client) call the app's tools.
 
 ```ts
-import { mcp } from "copilotz/plugins/interfaces";
+import { mcp } from "pairz/plugins/interfaces";
 ```
 
 ## What it keeps
@@ -78,7 +78,7 @@ It also reads `caller`, `org`, `tools` and `widgets`, resource kinds the app and
 The runtime doesn't start without [`chat`](chat.md), [`spaces`](spaces.md) and
 [`contacts`](contacts.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## What it does on its own
 

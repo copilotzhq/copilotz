@@ -1,6 +1,6 @@
 ---
 title: "Chapter 3: Compass in the browser"
-description: "Rebuild Copilotz's identity plugin for one person on their own machine (a collection, an Action, a who, a route and a rule), then serve Compass's web page in its own look."
+description: "Rebuild Pairz's identity plugin for one person on their own machine (a collection, an Action, a who, a route and a rule), then serve Compass's web page in its own look."
 section: Build Compass
 order: 30
 status: stable
@@ -19,19 +19,19 @@ open.
 
 ## The problem
 
-Copilotz's own `identity` plugin answers "who is this?" with sessions: a sign-in sets a cookie, and
+Pairz's own `identity` plugin answers "who is this?" with sessions: a sign-in sets a cookie, and
 identity's `who` reads it. That's right for an app many people share. Compass here is for one person
 on their own machine, so the honest answer is simpler: a request from this machine, to this machine,
 is you; anything else is nobody. You'll rebuild identity with that answer, keeping its contract, so
-Copilotz's web front ends work with yours in its place.
+Pairz's web front ends work with yours in its place.
 
 ## The solution
 
 ### Identity, for one person
 
-Copilotz's identity plugin, and the one you write, have the same contract: a `person` collection
-with a `profile` query, a `person.set` Action, a `who`, and the route `GET /me`. What yours leaves
-out is everything about sessions and sign-in.
+Pairz's identity plugin, and the one you write, have the same contract: a `person` collection with a
+`profile` query, a `person.set` Action, a `who`, and the route `GET /me`. What yours leaves out is
+everything about sessions and sign-in.
 
 ```text
 plugins/identity/
@@ -47,7 +47,7 @@ The collection is documents with a JSON Schema, plus a named query that reads th
 (`collections/person.ts`):
 
 ```ts
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const personSchema = {
   type: "object",
@@ -121,7 +121,7 @@ asked for is loopback, and no header says a proxy forwarded it. No header can ma
 another site served, whose name now points here, still asked for another host.
 
 ```ts
-import { clientAddress, loopback, loopbackAddress } from "copilotz";
+import { clientAddress, loopback, loopbackAddress } from "pairz";
 
 /** Headers a proxy adds to say whom it forwards for, or that it did. */
 const FORWARDING =
@@ -242,16 +242,16 @@ await terminal({
 
 ### The page
 
-The page is a plugin too. Copilotz's `webPage` serves the browser's code, the app's files and the
-page itself, from a `page` resource. `server.ts`:
+The page is a plugin too. Pairz's `webPage` serves the browser's code, the app's files and the page
+itself, from a `page` resource. `server.ts`:
 
 ```ts
 import process from "node:process";
-import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { webPage } from "copilotz/web/server";
-import { themeOf } from "copilotz/web/theme";
-import { bundle, listen } from "copilotz/web/node";
+import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { webPage } from "pairz/web/server";
+import { themeOf } from "pairz/web/theme";
+import { bundle, listen } from "pairz/web/node";
 import { plugins } from "./app.ts";
 import { compassTheme } from "./plugins/compass/theme.ts";
 import { you } from "./you.ts";
@@ -285,11 +285,11 @@ console.log(`Compass on ${server.url}`);
 `runtime.fetch` is a fetch handler: a `Request` in, a `Response` out. `listen` serves it on Node,
 sockets included; on Deno, `Deno.serve(runtime.fetch)` does the same. It listens on 127.0.0.1 only.
 
-The browser runs Copilotz's web host with the app's front ends (`browser.tsx` and `front.ts`):
+The browser runs Pairz's web host with the app's front ends (`browser.tsx` and `front.ts`):
 
 ```ts
 // browser.tsx
-import { web } from "copilotz/web";
+import { web } from "pairz/web";
 import { front } from "./front.ts";
 
 await web({ root: document.getElementById("app")!, plugins: front });
@@ -297,9 +297,9 @@ await web({ root: document.getElementById("app")!, plugins: front });
 
 ```ts
 // front.ts
-import type { Plugin } from "copilotz";
-import { webShell } from "copilotz/plugins/interfaces/web";
-import { chatWeb } from "copilotz/plugins/agents/web";
+import type { Plugin } from "pairz";
+import { webShell } from "pairz/plugins/interfaces/web";
+import { chatWeb } from "pairz/plugins/agents/web";
 import { compassWeb } from "./plugins/compass/web.tsx";
 import { compassTheme } from "./plugins/compass/theme.ts";
 
@@ -368,6 +368,6 @@ test("from another machine, or through a proxy, it's nobody", async () => {
 
 ## What you have now
 
-Your first rebuilt plugin: identity, the same contract as Copilotz's, for one person. Compass runs
-in the terminal and in the browser, in its own look, and only for you. Part 2 makes the plugins your
+Your first rebuilt plugin: identity, the same contract as Pairz's, for one person. Compass runs in
+the terminal and in the browser, in its own look, and only for you. Part 2 makes the plugins your
 own: what the agents know each turn, where everything is kept, and what happens when events happen.

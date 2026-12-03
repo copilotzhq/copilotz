@@ -12,7 +12,7 @@ order: 3
 Chat: threads where people and agents talk.
 
 ```ts
-import { chat } from "copilotz/plugins/agents";
+import { chat } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -122,7 +122,7 @@ It also reads `agentModel`, `agentSources`, `agents`, `contactSend`, `context`, 
 
 The runtime doesn't start without [`models`](models.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## What it does on its own
 

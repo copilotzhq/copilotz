@@ -5,7 +5,7 @@
  * (`person:ana`, `agent:north`), and new documents' ids: short, so agents
  * and links carry them easily.
  */
-import type { Actor } from "copilotz";
+import type { Actor } from "pairz";
 import { invalid } from "./errors.ts";
 
 export const LIMITS = {

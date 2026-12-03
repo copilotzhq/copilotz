@@ -7,7 +7,7 @@ order: 8
 
 # The web toolkit
 
-`copilotz/web` exports the pieces every web front end is made of: buttons and fields, tables, date
+`pairz/web` exports the pieces every web front end is made of: buttons and fields, tables, date
 pickers, dialogs, bars, toasts, and the layout pieces that place them. A screen composes them and
 writes no CSS. Its look is the app's theme: the theme's tokens set the colours, fonts and radii, and
 each piece's own tokens set its sizes and surfaces. `className` stays on most pieces as an escape
@@ -15,7 +15,7 @@ hatch for what no token reaches. A printed document (a receipt, an invoice) is t
 app's own CSS: its print layout.
 
 ```tsx
-import { Button, DataTable, Field, Input, Page, Stack, Toolbar } from "copilotz/web";
+import { Button, DataTable, Field, Input, Page, Stack, Toolbar } from "pairz/web";
 ```
 
 ## Theming without CSS
@@ -29,8 +29,8 @@ A theme is a `theme` resource (see
   They're written on `:root` before `light`'s, so a colour set in `light` wins on a clash.
 - **Each piece's own** (`button-height`, `table-stripe`, `dialog-head-background`…), in `tokens`
   when it's a size and in `light`/`dark` when it's a colour. Every one has a default, which is
-  Copilotz's look, so a theme sets only what it changes. [The tables below](#every-pieces-tokens)
-  list them all.
+  Pairz's look, so a theme sets only what it changes. [The tables below](#every-pieces-tokens) list
+  them all.
 
 ```ts
 definePlugin({
@@ -282,7 +282,7 @@ A delete, or anything that can't be undone, asks first. `useConfirm()` asks from
 when cancelled.
 
 ```tsx
-import { IconButton, useConfirm } from "copilotz/web";
+import { IconButton, useConfirm } from "pairz/web";
 
 /** A customer's Delete, in their row: asks, then deletes. */
 export function DeleteCustomer({ customer, remove }: {
@@ -361,7 +361,7 @@ a draft of what was edited, over the record as the View reads it, so a field nob
 shows its newest value. Save gives `onSave` a change of only what changed.
 
 ```tsx
-import { DatePicker, Field, Input, RecordDialog } from "copilotz/web";
+import { DatePicker, Field, Input, RecordDialog } from "pairz/web";
 
 <RecordDialog<Customer>
   title={customer ? customer.name : "New customer"}
@@ -620,7 +620,7 @@ explicit `exports` list selects built-ins. Use `exportChoices` to order a menu t
 names. Unknown names are omitted, with one render warning per table for newly encountered names.
 
 ```tsx
-import { DataTable, type TableExportFormat } from "copilotz/web";
+import { DataTable, type TableExportFormat } from "pairz/web";
 
 const products = [{ name: "Coffee", units: 12 }];
 const columns = [{ key: "name", title: "Product" }, { key: "units", title: "Units" }];
@@ -669,7 +669,7 @@ const formats = {
   their scalar types. `tableName` sets the SQL table independently of the file name. SQL quotes null
   and booleans by default. Use `values: "raw"` for `NULL`, `TRUE` and `FALSE`.
 - **In an Action.** Use `exportFile` for a built-in format with string and number cells. For custom
-  format names or raw cells use `exportTableFile` from `copilotz/web/export`. Give it a sheet with
+  format names or raw cells use `exportTableFile` from `pairz/web/export`. Give it a sheet with
   `{ headers, rows, footerRows }`, in column order, or use
   `tableSheet(chosenColumns, rows, totalsByKey, "raw")` to make one. A server-paged table can export
   the rows it has. For the whole list, the Action reads the matching rows as its caller.
@@ -678,7 +678,7 @@ Use `tableExportOptions` for the full set of file settings. When supplied, this 
 of `exportOptions`. With `values: "raw"`, XLSX stores strings as text cells and finite numbers as
 numeric cells. A single empty field with minimal CSV quoting is written as `""`.
 
-To save the same file from a browser button, import `downloadTableFile` from `copilotz/web`. This
+To save the same file from a browser button, import `downloadTableFile` from `pairz/web`. This
 button downloads the displayed rows and the supplied total as a semicolon-delimited CSV.
 
 ```tsx
@@ -689,7 +689,7 @@ import {
   type TableExportOptions,
   type TableExportSheet,
   tableSheet,
-} from "copilotz/web";
+} from "pairz/web";
 
 const totals: Record<string, ExportCell>[] = [{ name: "Total", units: 12 }];
 const stock: TableExportSheet = tableSheet(columns, products, totals, "raw");
@@ -724,12 +724,7 @@ landscape. A `[width, height]` pair uses points (72 per inch). The first page ho
 last row.
 
 ```ts
-import {
-  exportTableFile,
-  type PdfImage,
-  pdfImage,
-  type TablePdfOptions,
-} from "copilotz/web/export";
+import { exportTableFile, type PdfImage, pdfImage, type TablePdfOptions } from "pairz/web/export";
 
 export async function invoicePdf(logoBytes: Uint8Array) {
   const logo: PdfImage = await pdfImage(logoBytes);
@@ -974,7 +969,7 @@ import {
   formatPattern,
   parseDayTime,
   patternProblem,
-} from "copilotz/web";
+} from "pairz/web";
 
 parseDayTime("02/11/2026 14:30:05", "dd/MM/yyyy HH:mm:ss"); // "2026-11-02 14:30:05"
 parseDayTime("11/2/2026 2:30 PM", "M/d/yyyy h:mm a"); // "2026-11-02 14:30"
@@ -1018,7 +1013,7 @@ Each is a case an app avoids; nothing here guesses or saves a wrong day.
 
 ## Bars, tiles and toasts
 
-For an app without the Copilotz shell:
+For an app without the Pairz shell:
 
 - **`AppBar`**: the brand (words or a `Logo`; with `href`, home), the places
   (`items: { href, label, icon?, key? }`), and anything at its `end`. The `active` place (by `key`
@@ -1092,11 +1087,11 @@ on a server (an e-mailed invoice): pages of things placed in points from each pa
 rectangles and vector barcodes. Use `drawDocumentPdf` for images and automatically sized barcodes.
 Sizes are `a4`, `a4-landscape`, `letter`, `receipt` (80 mm wide, as tall as what's on it), or given.
 `textWidth` and `wrapText` measure with Helvetica's widths, to lay out flowing text. Text outside
-Windows-1252 prints as "?". `copilotz/web/export` has it, the table files and the barcodes' bars,
+Windows-1252 prints as "?". `pairz/web/export` has it, the table files and the barcodes' bars,
 without React.
 
 ```ts
-import { documentPdf } from "copilotz/web/export";
+import { documentPdf } from "pairz/web/export";
 const receipt = documentPdf([[
   { text: "Acme", x: 12, y: 12, width: 203, align: "center", font: "bold", size: 12 },
   { line: [12, 32, 215, 32] },
@@ -1122,7 +1117,7 @@ PDF soft mask. The dimensions of the prepared image are pixels. The position and
 are points.
 
 ```ts
-import { barcodePng, drawDocumentPdf, pdfImage } from "copilotz/web/export";
+import { barcodePng, drawDocumentPdf, pdfImage } from "pairz/web/export";
 
 export async function invoiceFiles(logoBytes: Uint8Array) {
   const logo = await pdfImage(logoBytes);
@@ -1143,14 +1138,7 @@ and `-.$/+%`. The encoders return alternating bar and space widths in modules. U
 when a renderer needs each bar's position and width.
 
 ```ts
-import {
-  barcodeBars,
-  type BarcodeOptions,
-  code39,
-  ean13,
-  ean8,
-  eanDigits,
-} from "copilotz/web/export";
+import { barcodeBars, type BarcodeOptions, code39, ean13, ean8, eanDigits } from "pairz/web/export";
 
 const product = eanDigits("590123412345", 13);
 const options: BarcodeOptions = { format: "ean13", quiet: true };
@@ -1162,7 +1150,7 @@ const shelf = code39("SHELF-2", { check: true }); // Include the Mod 43 check ch
 A product screen can print the complete EAN under its SVG:
 
 ```tsx
-import { ProductBarcode } from "copilotz/web";
+import { ProductBarcode } from "pairz/web";
 
 <ProductBarcode format="ean13" value="590123412345" width={300} height={60} caption />;
 ```
@@ -1179,10 +1167,10 @@ renderer. The blank quiet margins can extend beyond the page edges.
 
 A route that answers a page of its own (an import screen before anyone signs in, a password reset)
 makes it with the toolkit too: `routePage(runtime, { title, body, status, headers, lang })` from
-`copilotz/web/server` gives a `Response` whose head is the app page's (its theme, base, icons,
-colour and fonts) and whose body is React made on the server, with the app's words. No script runs
-on it, so its links and forms that post are what work. Its body is a `Page`, or a `Screen` when
-nothing titles it (a sign-in's card, [above](#laying-out-a-screen)).
+`pairz/web/server` gives a `Response` whose head is the app page's (its theme, base, icons, colour
+and fonts) and whose body is React made on the server, with the app's words. No script runs on it,
+so its links and forms that post are what work. Its body is a `Page`, or a `Screen` when nothing
+titles it (a sign-in's card, [above](#laying-out-a-screen)).
 
 ```tsx
 "/import": (request, { runtime }) => routePage(runtime, {
@@ -1194,7 +1182,7 @@ nothing titles it (a sign-in's card, [above](#laying-out-a-screen)).
 ## Every piece's tokens
 
 Each token is a CSS variable a theme sets without its `--`: sizes in `tokens`, colours in `light`
-and `dark`. The default is Copilotz's look; one that names another token follows it.
+and `dark`. The default is Pairz's look; one that names another token follows it.
 
 ### Spacing scale
 

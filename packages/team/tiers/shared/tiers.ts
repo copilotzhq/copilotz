@@ -18,9 +18,9 @@
  *   the person's own default for new chats, the space's, the org's, the
  *   plan's (`modelChoice`).
  */
-import type { Resources } from "copilotz";
-import type { ModelRef } from "copilotz/plugins/models/contract";
-import { agentsOf, defaults } from "copilotz/plugins/agents/contract";
+import type { Resources } from "pairz";
+import type { ModelRef } from "pairz/plugins/models/contract";
+import { agentsOf, defaults } from "pairz/plugins/agents/contract";
 
 /** A tier: a model chain for each kind of work, named by what it's good for. */
 export type Tier = {

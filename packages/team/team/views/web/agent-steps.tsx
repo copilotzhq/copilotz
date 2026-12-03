@@ -3,7 +3,7 @@
  * person manages (to add an agent there, or make one there), and deleting
  * an agent, a question that says what it means before it's done.
  */
-import { Avatar, type PaletteControl, type PaletteStep } from "copilotz/web";
+import { Avatar, type PaletteControl, type PaletteStep } from "pairz/web";
 import { type Place, placeName } from "./places.ts";
 import { say } from "./words.ts";
 

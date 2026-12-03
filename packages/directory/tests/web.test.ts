@@ -6,7 +6,7 @@
  * searched and filtered, with its gift codes.
  */
 import { assert, assertEquals } from "@std/assert";
-import { orgsChanged } from "copilotz/plugins/interfaces/contract";
+import { orgsChanged } from "pairz/plugins/interfaces/contract";
 import {
   asStaff,
   currentOrg,
@@ -24,7 +24,7 @@ import {
   sectionsOf,
   standingName,
 } from "../views/web/lists.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 const SECTIONS = {
   usage: { title: "Usage", view: "usage.org", order: 30 },

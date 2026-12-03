@@ -5,7 +5,7 @@
  *   person ("Ana prefers venues with a garden"), the agent itself, one
  *   thread, or everyone. Memories are documents with a vector field, so
  *   recall is semantic when there is an embedder, and always matches words.
- * - Agents have how to use memory in their stable system text, as Copilotz's
+ * - Agents have how to use memory in their stable system text, as Pairz's
  *   own instructions: look (recall, and back through the conversation)
  *   before saying they don't know or don't have something. As a conversation
  *   begins, they're told the core memories about whoever is in it (the person

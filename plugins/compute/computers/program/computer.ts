@@ -68,7 +68,7 @@ export type ComputerOptions = {
   program?: string | null;
   /** Whether agents may show a browser window on this screen ("never": always hidden). */
   windows?: Windows;
-  /** Where searches go (DuckDuckGo's HTML page unless set, or `COPILOTZ_SEARCH_URL`). */
+  /** Where searches go (DuckDuckGo's HTML page unless set, or `PAIRZ_SEARCH_URL`). */
   searchUrl?: string;
   shells?: ShellLimits;
   /** How long a job gets to stop after SIGTERM. */
@@ -128,7 +128,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const chromium = options.chromium === undefined ? await findChrome() : options.chromium;
   const shell = options.shell ?? await findShell();
   const program = options.program === undefined ? PROGRAM : options.program;
-  const searchUrl = options.searchUrl ?? process.env.COPILOTZ_SEARCH_URL;
+  const searchUrl = options.searchUrl ?? process.env.PAIRZ_SEARCH_URL;
   if (options.home) await mkdir(options.home, { recursive: true });
   const env = options.home ? homeEnv(options.home) : undefined;
 

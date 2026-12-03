@@ -13,9 +13,9 @@
  *   theme's `contract.ts` gathers its plugins' contracts, and nothing else.
  * - `hosts/`, the media the app is used through (a terminal): the runtime.
  * - `packages/`, the product plugins (see design/plugins.md): a package
- *   imports Copilotz by its public entry points alone (`copilotz`,
- *   `copilotz/web`, `copilotz/plugins/access/contract`…, as deno.json exports
- *   them) and other packages by their contracts (`@copilotz/<name>/contract`),
+ *   imports Pairz by its public entry points alone (`pairz`,
+ *   `pairz/web`, `pairz/plugins/access/contract`…, as deno.json exports
+ *   them) and other packages by their contracts (`@pairz/<name>/contract`),
  *   never a file outside itself; inside it, its plugins keep to the rule
  *   above. Nothing in the core (its tests included) imports a package.
  *
@@ -151,13 +151,13 @@ test("each layer imports only what it may: plugins reach each other through the 
   assertEquals(found, []);
 });
 
-/** The packages here, by folder (`packages/work`, published as `@copilotz/work`). */
+/** The packages here, by folder (`packages/work`, published as `@pairz/work`). */
 const packages = existsSync(PACKAGES)
   ? readdirSync(PACKAGES).filter((name) => existsSync(join(PACKAGES, name, "deno.json")))
   : [];
 
 test("the core imports no package, its tests neither", () => {
-  const named = /^(?:jsr:|npm:)?@copilotz\/(?!copilotz(?:[/@]|$))/;
+  const named = /^(?:jsr:|npm:)?@pairz\/(?!pairz(?:[/@]|$))/;
   const found = CORE.flatMap((dir) => files(join(ROOT, dir), true)).flatMap((path) => {
     const from = relative(ROOT, path);
     return specifiers(path).flatMap((spec) => {
@@ -168,13 +168,13 @@ test("the core imports no package, its tests neither", () => {
   assertEquals(found, []);
 });
 
-test("a package imports Copilotz by its entry points, other packages by their contracts", () => {
+test("a package imports Pairz by its entry points, other packages by their contracts", () => {
   const deno = JSON.parse(readFileSync(join(ROOT, "deno.json"), "utf8")) as {
     exports: Record<string, string>;
     imports: Record<string, string>;
   };
-  /** `copilotz` and `copilotz/<entry>`, as the core's deno.json exports them. */
-  const entries = new Set(Object.keys(deno.exports).map((key) => `copilotz${key.slice(1)}`));
+  /** `pairz` and `pairz/<entry>`, as the core's deno.json exports them. */
+  const entries = new Set(Object.keys(deno.exports).map((key) => `pairz${key.slice(1)}`));
   const mapped = (spec: string, map: Record<string, string> = {}) =>
     Object.keys(map).some((name) => spec === name || spec.startsWith(`${name}/`));
   const found = packages.flatMap((name) => {
@@ -183,24 +183,24 @@ test("a package imports Copilotz by its entry points, other packages by their co
       name: string;
       imports?: Record<string, string>;
     };
-    const problems = own.name === `@copilotz/${name}`
+    const problems = own.name === `@pairz/${name}`
       ? []
-      : [`packages/${name}/deno.json: named ${own.name}, not @copilotz/${name}`];
+      : [`packages/${name}/deno.json: named ${own.name}, not @pairz/${name}`];
     for (const path of files(home, true)) {
       const from = relative(ROOT, path);
       for (const spec of specifiers(path)) {
-        const other = /^@copilotz\/([^/]+)/.exec(spec)?.[1];
+        const other = /^@pairz\/([^/]+)/.exec(spec)?.[1];
         const why = spec.startsWith(".")
           ? within(relative(ROOT, home), from, relative(ROOT, normalize(join(dirname(path), spec))))
-          : spec === "copilotz" || spec.startsWith("copilotz/")
-          ? entries.has(spec) ? undefined : "not one of copilotz's entry points"
+          : spec === "pairz" || spec.startsWith("pairz/")
+          ? entries.has(spec) ? undefined : "not one of pairz's entry points"
           : other
-          ? other !== name && packages.includes(other) && spec === `@copilotz/${other}/contract`
+          ? other !== name && packages.includes(other) && spec === `@pairz/${other}/contract`
             ? undefined
-            : "another package's code: import its contract (@copilotz/<name>/contract)"
+            : "another package's code: import its contract (@pairz/<name>/contract)"
           : spec.startsWith("node:") || mapped(spec, deno.imports) || mapped(spec, own.imports)
           ? undefined
-          : "neither Copilotz nor in the import map";
+          : "neither Pairz nor in the import map";
         if (why) problems.push(`${from} → ${spec}: ${why}`);
       }
     }
@@ -212,7 +212,7 @@ test("a package imports Copilotz by its entry points, other packages by their co
 /** Inside a package: its own files, its plugins reaching each other by their contracts. */
 function within(home: string, from: string, to: string): string | undefined {
   if (!to.startsWith(home + sep)) {
-    return "a file outside the package: import copilotz's entry points";
+    return "a file outside the package: import pairz's entry points";
   }
   if (gathering(from)) {
     return basename(to) === "contract.ts"

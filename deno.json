@@ -1,5 +1,5 @@
 {
-  "name": "@copilotz/copilotz",
+  "name": "@pairz/pairz",
   "version": "1.0.0-rc.80",
   "exports": {
     ".": "./runtime/mod.ts",

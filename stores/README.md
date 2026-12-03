@@ -89,7 +89,7 @@ process opens its stores and let go when it stops.
 
 - **The next process waits,** and marks the lease wanted. The holder hears it as it renews (`asked`)
   and hands over: it stops listening (its sockets close; browsers reconnect, to the new process),
-  lets running work finish, and lets go. `serve` (`copilotz/web/node`) does all of it.
+  lets running work finish, and lets go. `serve` (`pairz/web/node`) does all of it.
 - **Only a deploy at least as new asks** (`revision`, a number each deploy raises: Cloud Run's
   `app-00015-8bs` is 15). The platform may restart the old revision's process while traffic moves;
   that one waits without asking for it back.
@@ -100,9 +100,9 @@ process opens its stores and let go when it stops.
 
 ## Blobs in GCS
 
-`gcsBlobs({ bucket, prefix?, token?, timeout?, fetch? })` (`copilotz/blobs/gcs`) keeps each blob as
-the object `<prefix>/<id>` in a Google Cloud Storage bucket, with its content type, through GCS's
-JSON API (fetch alone, no SDK).
+`gcsBlobs({ bucket, prefix?, token?, timeout?, fetch? })` (`pairz/blobs/gcs`) keeps each blob as the
+object `<prefix>/<id>` in a Google Cloud Storage bucket, with its content type, through GCS's JSON
+API (fetch alone, no SDK).
 
 - **Written once:** an upload asks GCS to create the object only if it isn't there
   (`ifGenerationMatch=0`). An id is its content's hash, so when GCS answers 412 the content is there
@@ -112,19 +112,19 @@ JSON API (fetch alone, no SDK).
   metadata server's token, kept until a minute before it expires, one request for a new one at a
   time however many wait. The account needs `storage.objects.create` and `storage.objects.get` on
   the bucket (Storage Object Creator and Viewer). Elsewhere, `token()` gives a token per request:
-  `googleToken()` from `copilotz/plugins/compute` reads Application Default Credentials.
+  `googleToken()` from `pairz/plugins/compute` reads Application Default Credentials.
 - **When it breaks:** each try may take `timeout` ms (default 30 s); the network, a timeout, 429 or
   a 5xx is tried twice more, about 200 then 400 ms apart. Other 4xx fail at once.
 - **Prefix:** one bucket can hold many runtimes' blobs (`prefix: "org_1/blobs"`). Content dedupes
   within a prefix: give each org its own to keep them apart, as the Postgres store does.
 
 ```ts
-import { gcsBlobs } from "copilotz/blobs/gcs";
+import { gcsBlobs } from "pairz/blobs/gcs";
 
 const runtime = await createRuntime({
   store,
   plugins,
-  blobs: gcsBlobs({ bucket: "acme-copilotz", prefix: `orgs/${org}/blobs` }),
+  blobs: gcsBlobs({ bucket: "acme-pairz", prefix: `orgs/${org}/blobs` }),
 });
 ```
 

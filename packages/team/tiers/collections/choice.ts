@@ -20,7 +20,7 @@
  *   tier's model runs on), in their order, each with whether they have it
  *   and the first model, in tier order, it runs (what a test of it tries).
  */
-import { defineCollection, forbidden, people, type ReadContext } from "copilotz";
+import { defineCollection, forbidden, people, type ReadContext } from "pairz";
 import { harnessesShown } from "../shared/plans.ts";
 import { agentAt, shownAt } from "../shared/shown.ts";
 

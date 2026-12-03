@@ -1,6 +1,6 @@
 /**
  * What boards' tests run on: the memory store and, given
- * `COPILOTZ_TEST_POSTGRES_URL`, PostgreSQL (each test its own temporary
+ * `PAIRZ_TEST_POSTGRES_URL`, PostgreSQL (each test its own temporary
  * schema); a runtime with chat, spaces and boards, two of the app's agents
  * in every new space (North, South) and one that isn't (West), on a
  * scripted model: "tool <name> <json>" calls that tool with that input,
@@ -14,18 +14,18 @@ import {
   definePlugin,
   type Runtime,
   type Store,
-} from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { postgresStore } from "copilotz/stores/postgres";
-import { models } from "copilotz/plugins/models";
-import type { LlmAdapter, LlmMessage } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { env, temporary } from "copilotz/testing";
+} from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { postgresStore } from "pairz/stores/postgres";
+import { models } from "pairz/plugins/models";
+import type { LlmAdapter, LlmMessage } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { env, temporary } from "pairz/testing";
 import { boards } from "../mod.ts";
 import type { Board, Card } from "../contract.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 
 export const stores: Record<string, () => Store | Promise<Store>> = {
   memory: memoryStore,

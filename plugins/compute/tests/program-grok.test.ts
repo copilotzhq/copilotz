@@ -93,7 +93,7 @@ function agentOf(peer: Peer, cwd = tempDir()): Agent {
         params ?? {
           cwd,
           mcpServers: [],
-          _meta: { copilotz: { instructions: "You are Ada.", model: "grok-4.7" } },
+          _meta: { pairz: { instructions: "You are Ada.", model: "grok-4.7" } },
         },
       );
       return answer.sessionId;
@@ -127,8 +127,8 @@ posix(
       assertEquals(answer.stopReason, "end_turn");
       assertEquals(agent.said(), "hello there");
       assertEquals(agent.thought(), "Thinking");
-      // What it used, as Copilotz counts it: every input token, the cache's among them.
-      assertEquals(answer._meta?.copilotz?.usage, { input: 140, output: 7, cached: 40 });
+      // What it used, as Pairz counts it: every input token, the cache's among them.
+      assertEquals(answer._meta?.pairz?.usage, { input: 140, output: 7, cached: 40 });
       const run = g.logged().filter((l) => l.args).at(-1);
       const flag = (name: string) => run.args[run.args.indexOf(name) + 1];
       assertEquals(run.args.slice(0, 3), ["-p", "-s", session]);
@@ -166,7 +166,7 @@ posix("The agent's tool is the session's MCP server alone, held until it's answe
     const session = await agent.newSession({
       cwd,
       mcpServers: [endpoint.server],
-      _meta: { copilotz: { instructions: "You are Ada.", model: "grok-4.7" } },
+      _meta: { pairz: { instructions: "You are Ada.", model: "grok-4.7" } },
     });
     let answered = false;
     const answer = agent.prompt(session, 'call lookup {"q":"mascot"}').finally(() =>
@@ -218,7 +218,7 @@ posix("A session goes on in a later process; one Grok doesn't have is stale", as
     const params = {
       cwd,
       mcpServers: [],
-      _meta: { copilotz: { instructions: "You are Ada.", model: "grok-4.7" } },
+      _meta: { pairz: { instructions: "You are Ada.", model: "grok-4.7" } },
     };
     await again.peer.request("session/load", { ...params, sessionId: session });
     await again.prompt(session, "recall");

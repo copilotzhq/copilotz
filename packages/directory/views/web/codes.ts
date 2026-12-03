@@ -2,7 +2,7 @@
  * Gift codes in staff's console, as words: where each stands, and what a person
  * types turned into what's asked for. Pure.
  */
-import { formatDate, formatNumber } from "copilotz/web/words";
+import { formatDate, formatNumber } from "pairz/web/words";
 import type { GiftCode } from "./orgs.ts";
 import { say } from "./words.ts";
 

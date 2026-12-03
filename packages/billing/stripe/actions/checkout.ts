@@ -11,8 +11,8 @@
  * What was bought lands by the webhook, not here: a person can close the page,
  * and only the webhook is signed.
  */
-import { type Context, defineAction, failure, forbidden, inPerson, invalid } from "copilotz";
-import { runsOrg } from "copilotz/plugins/access/contract";
+import { type Context, defineAction, failure, forbidden, inPerson, invalid } from "pairz";
+import { runsOrg } from "pairz/plugins/access/contract";
 import {
   billableSeats,
   orgKind,

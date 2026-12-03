@@ -1,6 +1,6 @@
 ---
 title: "Chapter 32: Parity"
-description: "What every rebuilt plugin's parity test does, in one small helper: the same scenario on Copilotz's plugin and on yours, with ids and times taken out; and the parity test identity was missing, with testWho saying who each request is."
+description: "What every rebuilt plugin's parity test does, in one small helper: the same scenario on Pairz's plugin and on yours, with ids and times taken out; and the parity test identity was missing, with testWho saying who each request is."
 section: Build Compass
 order: 320
 status: stable
@@ -12,19 +12,19 @@ status: stable
 
 ## The pain
 
-"Same contract as Copilotz's" is a promise every rebuilt plugin makes, and a parity test is how it
+"Same contract as Pairz's" is a promise every rebuilt plugin makes, and a parity test is how it
 keeps it. But each one keeps it its own way: spaces' builds the reference stack with an inline
 `map`, boards' has its own `normalize` for ids and times. And identity, the first plugin you
-rebuilt, has no parity test at all. Nothing says `/me` answers what Copilotz's does.
+rebuilt, has no parity test at all. Nothing says `/me` answers what Pairz's does.
 
 ## The problem
 
-A parity test runs one scenario twice, on Copilotz's plugin and on yours, and asserts both saw the
+A parity test runs one scenario twice, on Pairz's plugin and on yours, and asserts both saw the
 same. Two things always differ between the runs and have to come out first: the **ids** each run
 made (a board's, a card's) and **clock times**. Everything else must match. Some differences are on
-purpose, too: Copilotz's identity proves who a request is with a session cookie, and yours with
-"this machine, to this machine". A parity test compares what's kept and leaves out what was dropped
-on purpose.
+purpose, too: Pairz's identity proves who a request is with a session cookie, and yours with "this
+machine, to this machine". A parity test compares what's kept and leaves out what was dropped on
+purpose.
 
 ## The solution
 
@@ -33,8 +33,8 @@ on purpose.
 `tests/parity.ts`:
 
 ```ts
-/** The same plugins, with Copilotz's own in place of Compass's of the same name. */
-export const withCopilotz = (stack: Plugin[], ...theirs: Plugin[]): Plugin[] =>
+/** The same plugins, with Pairz's own in place of Compass's of the same name. */
+export const withPairz = (stack: Plugin[], ...theirs: Plugin[]): Plugin[] =>
   stack.map((plugin) => theirs.find((their) => their.name === plugin.name) ?? plugin);
 
 /** A time as plugins keep it: `2026-11-08T10:35:56.041Z`. */
@@ -58,8 +58,8 @@ export function stable(value: unknown, ids = new Map<string, string>()): unknown
 }
 ```
 
-`withCopilotz` works because plugins are found by name: Copilotz's `spaces` takes the place of yours
-in the same list, and every other plugin calls it exactly as before. That swap is the claim being
+`withPairz` works because plugins are found by name: Pairz's `spaces` takes the place of yours in
+the same list, and every other plugin calls it exactly as before. That swap is the claim being
 tested.
 
 `stable` turns a time into `<time>` instead of dropping it, so a field one plugin sets and the other
@@ -70,7 +70,7 @@ Spaces' parity test now builds its reference with the first:
 
 ```ts
 const local = plugins({ you: { person: "ana", name: "Ana" } });
-const reference = withCopilotz(local, copilotzIdentity, copilotzSpaces);
+const reference = withPairz(local, pairzIdentity, pairzSpaces);
 ```
 
 And boards' compares through the second, in place of its own `normalize`:
@@ -84,13 +84,13 @@ return stable(results, ids);
 
 ### Identity's
 
-What identity keeps of Copilotz's: the `person` collection, `person.set`, the `person.profile`
-query, and `GET /me`. How a request proves who it is was left out on purpose, so the test needs a
-way to say who a request is that works the same on both. That's `testWho`, from `copilotz/testing`:
-a plugin whose `who` believes the `x-test-actor` header (an actor, as JSON). The runtime asks each
-plugin's `who` in order and takes the first that answers. With `testWho` last, neither identity
-recognizes the test's requests (no session cookie there, no loopback address here), so `testWho`
-answers for both.
+What identity keeps of Pairz's: the `person` collection, `person.set`, the `person.profile` query,
+and `GET /me`. How a request proves who it is was left out on purpose, so the test needs a way to
+say who a request is that works the same on both. That's `testWho`, from `pairz/testing`: a plugin
+whose `who` believes the `x-test-actor` header (an actor, as JSON). The runtime asks each plugin's
+`who` in order and takes the first that answers. With `testWho` last, neither identity recognizes
+the test's requests (no session cookie there, no loopback address here), so `testWho` answers for
+both.
 
 `plugins/identity/tests/parity.test.ts`:
 
@@ -145,9 +145,9 @@ async function scenario(stack: Plugin[]) {
   }
 }
 
-test("our identity and Copilotz's keep a person, their profile and /me alike", async () => {
+test("our identity and Pairz's keep a person, their profile and /me alike", async () => {
   const ours = plugins({ you: { person: "ana", name: "Ana" } });
-  const expected = await scenario(withCopilotz(ours, copilotzIdentity, copilotzSpaces));
+  const expected = await scenario(withPairz(ours, pairzIdentity, pairzSpaces));
   assert.deepEqual((expected as { me: unknown }).me, {
     status: 200,
     body: { person: "ana", name: "Ana", email: "ana@example.com" },
@@ -156,13 +156,13 @@ test("our identity and Copilotz's keep a person, their profile and /me alike", a
 });
 ```
 
-The reference swaps spaces too, as spaces' own parity test does: Copilotz's identity guards only
-people and their credentials, and leaves who reaches the rest to its spaces' rules, so the two come
+The reference swaps spaces too, as spaces' own parity test does: Pairz's identity guards only people
+and their credentials, and leaves who reaches the rest to its spaces' rules, so the two come
 together. (Yours has one rule for everything: it's all yours.) The scenario covers what a page and a
 host do with identity: keep a person twice (the first time is `new`), read their profile (an email
 comes back trimmed and lowercased), ask `/me` as Ana, as nobody (401) and with the wrong method
 (405), read her document through the REST API, and try to write it there, which both refuse with
-`forbidden`. One check runs on Copilotz's answer alone, so the scenario can't pass by being empty on
+`forbidden`. One check runs on Pairz's answer alone, so the scenario can't pass by being empty on
 both.
 
 ## Run it
@@ -171,9 +171,9 @@ The three parity tests this chapter touches:
 
 ```text
 $ node --disable-warning=ExperimentalWarning --test --test-concurrency=1 plugins/{boards,identity,spaces}/tests/parity.test.ts
-✔ kept Actions, document fields, ordering and tool answers match Copilotz's boards (590.15775ms)
-✔ our identity and Copilotz's keep a person, their profile and /me alike (64.226041ms)
-✔ our spaces and Copilotz's spaces keep the same single-person contract (356.155959ms)
+✔ kept Actions, document fields, ordering and tool answers match Pairz's boards (590.15775ms)
+✔ our identity and Pairz's keep a person, their profile and /me alike (64.226041ms)
+✔ our spaces and Pairz's spaces keep the same single-person contract (356.155959ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -190,7 +190,7 @@ And when they differ: take `.toLowerCase()` out of `person.set`'s email in
 `plugins/identity/actions/person.ts`, and the diff shows every place it shows:
 
 ```text
-✖ our identity and Copilotz's keep a person, their profile and /me alike (57.323042ms)
+✖ our identity and Pairz's keep a person, their profile and /me alike (57.323042ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   …
@@ -221,5 +221,5 @@ its own `normalize` dropped `at` and `updated` and made `archived` `true`; `stab
 ## What you have now
 
 Two kinds of tests, and what each is for. The app's (Chapter 31) say Compass works the way a person
-uses it. The parity tests say each plugin you rebuilt answers the way Copilotz's does, so the day
+uses it. The parity tests say each plugin you rebuilt answers the way Pairz's does, so the day
 Compass has many people, you can swap one for the other.

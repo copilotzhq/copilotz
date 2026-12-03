@@ -9,7 +9,7 @@ import { type PostgresPool, postgresPool, postgresStore } from "../sql/postgres/
 import { env, test } from "../../testing/mod.ts";
 import { schemaName } from "./pooled.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const databases: Record<string, string> = {
   pglite: ":memory:",
   ...(POSTGRES ? { postgres: POSTGRES } : {}),

@@ -1,10 +1,10 @@
 /** Gift codes in the directory: shown once, kept hashed, claimed by one org, typed any way. */
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { createRuntime } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
+import { createRuntime } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
 import { directory } from "../mod.ts";
-import { identity } from "copilotz/plugins/access";
-import { test } from "copilotz/testing";
+import { identity } from "pairz/plugins/access";
+import { test } from "pairz/testing";
 
 async function setup(fn: (rt: Awaited<ReturnType<typeof createRuntime>>) => Promise<void>) {
   const rt = await createRuntime({ store: memoryStore(), plugins: [identity, directory] });

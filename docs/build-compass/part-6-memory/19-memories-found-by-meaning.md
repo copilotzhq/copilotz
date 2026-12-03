@@ -1,6 +1,6 @@
 ---
 title: "Chapter 19: Memories found by meaning"
-description: "Rebuild the store half of Copilotz's memory plugin: statements about a person, an agent, a conversation or everyone, kept with an embedding, found by meaning and by words, and updated instead of repeated."
+description: "Rebuild the store half of Pairz's memory plugin: statements about a person, an agent, a conversation or everyone, kept with an embedding, found by meaning and by words, and updated instead of repeated."
 section: Build Compass
 order: 190
 status: stable
@@ -22,8 +22,8 @@ What an agent learns has to outlive the conversation, and come back when it matt
 that hard. Finding: tomorrow you won't ask "what is my dog's name?" in the words you used today, so
 looking memories up by their words alone misses most of them. And repeating: an agent that keeps
 everything it hears ends up with "Ana prefers short answers" ten times, slightly different each
-time. Copilotz's answer is the `memory` plugin; you rebuild its contract, starting with what a
-memory is and how one is found.
+time. Pairz's answer is the `memory` plugin; you rebuild its contract, starting with what a memory
+is and how one is found.
 
 ## The solution
 
@@ -32,7 +32,7 @@ memory is and how one is found.
 A memory is one self-contained statement, `about` someone or something: a person (`person:ana`), an
 agent (`agent:north`), one conversation (`thread:<id>`), or `everyone`. `core` marks what to always
 have in mind. It lives `in` the space it was learned in. The collection (`collections/memory.ts`)
-keeps Copilotz's fields, and one more thing: a vector field.
+keeps Pairz's fields, and one more thing: a vector field.
 
 ```ts
 const memorySchema = {
@@ -183,10 +183,10 @@ if (existing) {
 
 ### The queries, and the plugin
 
-The collection's three queries keep Copilotz's names: `list` (everything remembered, newest first,
-for you to read: `allow: people`), `core` (the core memories a conversation reads), and `relevant`
-(the most relevant to a text, at least `RELEVANT`, 0.3, alike). `relevant` never fails a turn: if
-the embedder is down, it logs and finds nothing.
+The collection's three queries keep Pairz's names: `list` (everything remembered, newest first, for
+you to read: `allow: people`), `core` (the core memories a conversation reads), and `relevant` (the
+most relevant to a text, at least `RELEVANT`, 0.3, alike). `relevant` never fails a turn: if the
+embedder is down, it logs and finds nothing.
 
 ```ts
 export const memory: Plugin = definePlugin({
@@ -236,8 +236,8 @@ $ node --disable-warning=ExperimentalWarning --test plugins/memory/tests/memory.
 (`Updated …; it said: "…"`), and finds one memory with its `was`. Then it keeps four memories, two
 about Ana, one about Bob and one about everyone, and asks `memory.relevant` for "What's the name of
 Ana's dog?" in a conversation with Ana: her dog comes first, Bob's never, and the core memory stays
-out (that's `memory.core`'s). `tests/start.ts` is the runtime the memory tests share: Copilotz's
-chat, Compass's identity and spaces, and the `hash/words` embedder.
+out (that's `memory.core`'s). `tests/start.ts` is the runtime the memory tests share: Pairz's chat,
+Compass's identity and spaces, and the `hash/words` embedder.
 
 ## Also in this chapter
 

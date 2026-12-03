@@ -6,7 +6,7 @@
  * little while, and gone when they leave.
  */
 import { type ReactNode, useEffect, useRef } from "react";
-import { Icon, Tooltip } from "copilotz/web";
+import { Icon, Tooltip } from "pairz/web";
 import type { Presence } from "../../contract.ts";
 import { BEAT_MS, STALE_MS } from "../../shared/presence.ts";
 import { type Call, Face, type Shown } from "./people.tsx";

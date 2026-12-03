@@ -12,7 +12,7 @@
  * word on where they're going while it does. Beside the form, what the app
  * is, in its own words: its logo (the theme's), its name (the page's title),
  * and the panel its `signInPage` resource gives (`about`: a headline and a
- * few points; Copilotz's when it says nothing; none, the form alone). Every
+ * few points; Pairz's when it says nothing; none, the form alone). Every
  * word the page shows is the app's too (`signInPage.words`: see
  * signin-words.ts). Drawn with the toolkit, in the app's theme; on a phone,
  * one column.
@@ -50,7 +50,7 @@ declare const google: {
 /**
  * The sign-in page's layout: its own CSS, as a front end's is. Behind it, a
  * fine grid that fades out from the middle, under a glow of the focus
- * colour: Copilotz's, in any theme's colours. What the app is sits beside
+ * colour: Pairz's, in any theme's colours. What the app is sits beside
  * the form, and over it on a phone.
  */
 const STYLE = `
@@ -143,13 +143,13 @@ const STYLE = `
 const NAME = /^[a-z0-9._-]{1,40}$|^[a-z0-9._+-]{1,64}@[a-z0-9.-]{1,64}$/;
 
 /** The app's name: the title the page came with. */
-const app = globalThis.document?.title || "Copilotz";
+const app = globalThis.document?.title || "Pairz";
 
-/** Copilotz's words and pitch: what a page shows when its app says nothing. */
-const COPILOTZ = signInPageOf([]);
+/** Pairz's words and pitch: what a page shows when its app says nothing. */
+const PAIRZ = signInPageOf([]);
 
 export function SignIn(
-  { signIn, invite, page = COPILOTZ }: {
+  { signIn, invite, page = PAIRZ }: {
     signIn: Ways;
     invite?: string;
     /** What the page says: the app's words, and its panel (`signInPageOf(plugins)`). */

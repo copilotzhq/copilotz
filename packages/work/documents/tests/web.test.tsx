@@ -8,8 +8,8 @@
 import assert from "node:assert/strict";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ViewContext } from "copilotz";
-import { test } from "copilotz/testing";
+import type { ViewContext } from "pairz";
+import { test } from "pairz/testing";
 import type { Presence } from "../contract.ts";
 import { diffParts } from "../views/web/changes.tsx";
 import { shownAs } from "../views/web/people.tsx";

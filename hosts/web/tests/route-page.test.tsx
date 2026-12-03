@@ -49,7 +49,7 @@ test("the head has the theme and the toolkit's styles; the body, what it shows",
   assertStringIncludes(body, 'aria-label="Tirar EAN13"');
 });
 
-test("its title is escaped, and with no theme it's Copilotz's", () => {
+test("its title is escaped, and with no theme it's Pairz's", () => {
   const page = routePageHtml({} as Resources, { title: '<script>"x"&', body: <p>Oi</p> });
   assertStringIncludes(page, "<title>&lt;script>&quot;x&quot;&amp;</title>");
   assert(!page.includes("<script>"));

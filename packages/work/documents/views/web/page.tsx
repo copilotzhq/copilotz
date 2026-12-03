@@ -18,7 +18,7 @@
  *   from its menu.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Badge,
   Button,
@@ -41,7 +41,7 @@ import {
   Time,
   Title,
   Tooltip,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Document, Presence } from "../../contract.ts";
 import { merge, mergeField } from "../../shared/merge.ts";
 import { documentsTab, kb, UNTITLED } from "../../shared/text.ts";

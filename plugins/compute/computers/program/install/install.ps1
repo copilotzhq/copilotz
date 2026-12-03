@@ -1,4 +1,4 @@
-# Installs the Copilotz computer program on Windows, and connects this machine to an app. In
+# Installs the Pairz computer program on Windows, and connects this machine to an app. In
 # PowerShell (Windows PowerShell 5.1 or PowerShell 7):
 #
 #   & ([scriptblock]::Create((irm https://app.example.com/computer/download/install.ps1))) https://app.example.com -Code K7Q-4MZ
@@ -39,7 +39,7 @@ if (-not $binary) { throw "The release at $base has no $file" }
 $dir = Join-Path $env:LOCALAPPDATA 'Copilotz\bin'
 $exe = Join-Path $dir 'computer.exe'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Write-Host "Copilotz computer $($manifest.version) for Windows (x64)"
+Write-Host "Pairz computer $($manifest.version) for Windows (x64)"
 
 $sha = { param($path) (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() }
 if ((Test-Path -LiteralPath $exe) -and ((& $sha $exe) -eq $binary.sha256)) {

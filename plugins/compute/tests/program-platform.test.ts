@@ -89,7 +89,7 @@ test("Chrome, Chromium or Edge, where Windows installs them, for one person or a
   const chrome = join(local, "Google", "Chrome", "Application", "chrome.exe");
   touch(chrome);
   assertEquals(await findChrome(env, "win32"), chrome);
-  assertEquals(await findChrome({ ...env, COPILOTZ_CHROMIUM: edge }, "win32"), edge);
+  assertEquals(await findChrome({ ...env, PAIRZ_CHROMIUM: edge }, "win32"), edge);
 });
 
 test("kept running at login: a launchd agent, a systemd user unit, a scheduled task", () => {
@@ -97,8 +97,8 @@ test("kept running at login: a launchd agent, a systemd user unit, a scheduled t
     PATH: "/opt/tools/bin:/usr/bin",
     LANG: "en_US.UTF-8",
     SECRET: "no",
-    COPILOTZ_CHROMIUM: "/opt/chrome",
-    COPILOTZ_OTHER: "no",
+    PAIRZ_CHROMIUM: "/opt/chrome",
+    PAIRZ_OTHER: "no",
   };
   const mac = serviceOf({
     program: "/Users/ana/.copilotz/bin/computer",
@@ -113,9 +113,9 @@ test("kept running at login: a launchd agent, a systemd user unit, a scheduled t
     "<string>/Users/ana/.copilotz/bin/computer</string><string>run</string>",
   );
   assertStringIncludes(plist, "<key>PATH</key><string>/opt/tools/bin:/usr/bin</string>");
-  assertStringIncludes(plist, "<key>COPILOTZ_CHROMIUM</key><string>/opt/chrome</string>");
+  assertStringIncludes(plist, "<key>PAIRZ_CHROMIUM</key><string>/opt/chrome</string>");
   assert(
-    !plist.includes("SECRET") && !plist.includes("COPILOTZ_OTHER"),
+    !plist.includes("SECRET") && !plist.includes("PAIRZ_OTHER"),
     "only what it needs of the environment goes with it",
   );
   assertStringIncludes(plist, "<key>SuccessfulExit</key><false/>");

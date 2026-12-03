@@ -158,9 +158,9 @@ function codeOf(error: unknown): string {
   return "failed";
 }
 
-/** A prompt's token use, as an adapter says it (`_meta.copilotz`) or ACP does (`usage`). */
+/** A prompt's token use, as an adapter says it (`_meta.pairz`) or ACP does (`usage`). */
 function usageOf(answer: PromptResponse & { usage?: Record<string, number> }): Usage | undefined {
-  const ours = answer?._meta?.copilotz?.usage;
+  const ours = answer?._meta?.pairz?.usage;
   if (ours) return ours;
   const acp = answer?.usage;
   if (!acp) return undefined;
@@ -313,7 +313,7 @@ export function createSessions(options: SessionsOptions): Sessions {
       const params = {
         cwd,
         mcpServers: [endpoint.server],
-        _meta: { copilotz: { instructions: input.instructions, model: input.model } },
+        _meta: { pairz: { instructions: input.instructions, model: input.model } },
       };
       let answer: { sessionId?: string; models?: unknown } | null;
       if (load) {

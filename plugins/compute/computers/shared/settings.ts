@@ -8,7 +8,7 @@
  * environment; see collections/env-var.ts).
  *
  * `previews`: what jobs serve, at `https://<id>-preview.<domain>/` (see
- * resources/previews.ts): the user-content domain (`copilotz.app`, never the
+ * resources/previews.ts): the user-content domain (`pairz.dev`, never the
  * app's own: content there could set cookies the app trusts), the secret
  * the links that let people in are signed with (`key`), and the app's
  * address where people sign in (`app`; its `url` when that's `http(s)`).

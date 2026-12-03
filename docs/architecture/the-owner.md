@@ -175,8 +175,8 @@ Trusted code can act as someone other than its actor, and it's always on the rec
 - **`ctx.as(person)`** acts as that person. A webhook mapping a phone number to its person does
   this.
 - **`ctx.as()`** acts as the system, which no rule restricts.
-- **`ctx.as(grant("hand-over"))`** acts as the system for one named reason. Copilotz's own grants
-  are `chat.hand-over`, `chat.hand-back` and `web.budget`.
+- **`ctx.as(grant("hand-over"))`** acts as the system for one named reason. Pairz's own grants are
+  `chat.hand-over`, `chat.hand-back` and `web.budget`.
 
 Each of these records `via`, the actor whose work it was, and stays where that work is unless it
 says otherwise. An unrecorded Action a query or a View calls acts as someone else the same way,

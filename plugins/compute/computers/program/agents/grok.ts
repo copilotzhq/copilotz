@@ -221,7 +221,7 @@ export const grok: Adapter = (options) => {
       return {
         stopReason: stopOf(reason),
         _meta: {
-          copilotz: {
+          pairz: {
             usage: {
               input,
               output: usage?.output_tokens ?? 0,
@@ -245,9 +245,9 @@ export const grok: Adapter = (options) => {
 
   /** A session's params, checked, in a folder of its own. */
   const sessionOf = async (params: NewSessionParams, id: string, saved: boolean) => {
-    const meta = params?._meta?.copilotz;
+    const meta = params?._meta?.pairz;
     if (typeof meta?.instructions !== "string" || typeof meta.model !== "string") {
-      throw rpcError("_meta.copilotz needs the instructions and model", undefined, -32602);
+      throw rpcError("_meta.pairz needs the instructions and model", undefined, -32602);
     }
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw agentError("failed", `Grok Build has no session ${id}`);
     const cwd = join(params.cwd, id);

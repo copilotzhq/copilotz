@@ -1,6 +1,6 @@
 ---
 title: "Chapter 37: Watching it run"
-description: "Copilotz measures itself: the runtime's jobs and commits, and every model call by OpenTelemetry's GenAI conventions. Give it a meter, read the numbers at /metrics as Prometheus text or in the terminal, and send them to an OpenTelemetry collector."
+description: "Pairz measures itself: the runtime's jobs and commits, and every model call by OpenTelemetry's GenAI conventions. Give it a meter, read the numbers at /metrics as Prometheus text or in the terminal, and send them to an OpenTelemetry collector."
 section: Build Compass
 order: 370
 status: stable
@@ -25,8 +25,8 @@ everything here, they're yours: nobody else should read them.
 
 ## The solution
 
-Copilotz already measures itself, in OpenTelemetry's model: counters, histograms and gauges. There's
-no plugin to add: each plugin instruments itself through `ctx.metrics`. What it records:
+Pairz already measures itself, in OpenTelemetry's model: counters, histograms and gauges. There's no
+plugin to add: each plugin instruments itself through `ctx.metrics`. What it records:
 
 - the runtime: `copilotz.job.duration` (jobs run on executors, by kind, name and outcome, in ms),
   `copilotz.op.duration`, `copilotz.op.roundtrip`, `copilotz.commit.duration`, `copilotz.events`,
@@ -44,7 +44,7 @@ it, and a command in the terminal.
 
 ```ts
 import process from "node:process";
-import { createMetrics, otlp } from "copilotz/exporters";
+import { createMetrics, otlp } from "pairz/exporters";
 
 export function openMeter(env: Record<string, string | undefined> = process.env) {
   const endpoint = env.OTEL_EXPORTER_OTLP_ENDPOINT;
@@ -92,9 +92,9 @@ meter after the runtime when you stop it.
 
 ### Reading it: `/metrics`
 
-Prometheus pulls: a scraper asks an address for the numbers, as text. Copilotz's `exposition(meter)`
-is that answer, a fetch handler; Compass serves it from a small plugin of its own,
-`plugins/metrics`. A plugin that needs the meter is made from it, as a function (`mod.ts`):
+Prometheus pulls: a scraper asks an address for the numbers, as text. Pairz's `exposition(meter)` is
+that answer, a fetch handler; Compass serves it from a small plugin of its own, `plugins/metrics`. A
+plugin that needs the meter is made from it, as a function (`mod.ts`):
 
 ```ts
 export function metrics(meter: Meter): Plugin {
@@ -159,9 +159,9 @@ export function commandsFor(meter: Meter): Commands {
 
 `text` is what `exposition` answers with, as a function: the same lines, without HTTP.
 
-Copilotz has no plugin of its own for this (each plugin instruments itself, and the host says where
+Pairz has no plugin of its own for this (each plugin instruments itself, and the host says where
 measurements go), so unlike the plugins you rebuilt, this one has no parity test: there's nothing of
-Copilotz's to compare it with.
+Pairz's to compare it with.
 
 ## Run it
 
@@ -231,7 +231,7 @@ reads the numbers both ways. Through `runtime.fetch` (no port), a request from `
   after the runtime when you stop it.
 - `terminal.ts`: its doc comment names `/metrics`.
 - `tests/store.test.ts`: the PostgreSQL test returns early when PGlite isn't installed, instead of
-  failing (Chapter 36's `{ skip }` is an option `copilotz/testing`'s `test` doesn't take).
+  failing (Chapter 36's `{ skip }` is an option `pairz/testing`'s `test` doesn't take).
 
 `git diff lesson-12.1 lesson-12.2` shows every change.
 
@@ -239,5 +239,5 @@ reads the numbers both ways. Through `runtime.fetch` (no port), a request from `
 
 Compass you can watch: how long each job, commit and model call takes, and how many, at `/metrics`
 or in the terminal, and in any OpenTelemetry backend you point it at. None of it was written into
-Compass's plugins: Copilotz measures itself, and the host only says where the numbers go. Next, your
+Compass's plugins: Pairz measures itself, and the host only says where the numbers go. Next, your
 agents get a computer of their own to work on.

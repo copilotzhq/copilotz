@@ -30,7 +30,7 @@ back. Rewriting a whole document to fix a line is slow, and it's how other peopl
 
 ### Five tools
 
-Chat's `tools` resource kind, with Copilotz's names and inputs (`resources/tools.ts`):
+Chat's `tools` resource kind, with Pairz's names and inputs (`resources/tools.ts`):
 
 ```ts
 export const tools: Record<string, Tool> = {
@@ -55,7 +55,7 @@ wherever the conversation is in a space.
 
 ### One transaction, no conflicts
 
-The board's tools call its Actions. Documents' tools, like Copilotz's own, write through the same
+The board's tools call its Actions. Documents' tools, like Pairz's own, write through the same
 `commit` your Actions use, in a transaction of their own (`shared/tool-context.ts`):
 
 ```ts
@@ -88,9 +88,9 @@ between: an agent never starts from an old version, and never needs a `base` or 
 version it writes says what the agent did (`kind`: `write`, `append` or `edit`) and who:
 `author(ctx)` is `agent:north`, `for` the person it works for, from the actor chat runs the tool as.
 `named` finds the document in this space only, by its id or its title (exactly, else the one title
-that has it). Copilotz's looks up an id anywhere the rules let the agent read; with one person,
-every space is readable, so here the conversation's space is the limit, as it is for the board's
-tools. Anything that goes wrong comes back as words for the model, not a failed turn.
+that has it). Pairz's looks up an id anywhere the rules let the agent read; with one person, every
+space is readable, so here the conversation's space is the limit, as it is for the board's tools.
+Anything that goes wrong comes back as words for the model, not a failed turn.
 
 `edit_document` is the smallest change, and the one the charter asks for:
 
@@ -133,7 +133,7 @@ toolViews: {
 ```
 
 `document.step` (`views/web/step.tsx`) shows the answer's first line, with the document it names as
-a link to its page. Copilotz's draws a card with what changed and an Open button; one line is enough
+a link to its page. Pairz's draws a card with what changed and an Open button; one line is enough
 here.
 
 ### Telling North
@@ -168,8 +168,8 @@ model: `write_document`'s own description says the same.
 
 ## Run it
 
-Offline, without a key, North answers with Copilotz's fake model, which calls a tool when your
-message names it ("list documents" for `list_documents`) and answers with what the tool said:
+Offline, without a key, North answers with Pairz's fake model, which calls a tool when your message
+names it ("list documents" for `list_documents`) and answers with what the tool said:
 
 ```sh
 printf '/doc new Launch plan: Record the trailer, then review the course page.\nNorth, list documents\n' | COMPASS_ME=ana COMPASS_DATA=.data/l44.sqlite OPENAI_API_KEY= node --disable-warning=ExperimentalWarning terminal.ts
@@ -207,10 +207,10 @@ lists it; every version is by `agent:north`, for `person:ana`, and all five tool
 your save from version 1 merges with North's changes. Another test checks that a document in another
 space, named by its title or by its id, isn't found from this conversation, and isn't changed.
 
-`tests/parity.test.ts` runs the same scenario on Copilotz's documents (on Copilotz's identity and
-spaces) and on yours: creates, saves that merge, clashes on lines and on titles, invalid versions,
-renames, restores, presence, the `list`, `recent` and `history` queries, seventeen tool calls, and
-deletes; it compares every answer, error and document, with ids and clock times set aside.
+`tests/parity.test.ts` runs the same scenario on Pairz's documents (on Pairz's identity and spaces)
+and on yours: creates, saves that merge, clashes on lines and on titles, invalid versions, renames,
+restores, presence, the `list`, `recent` and `history` queries, seventeen tool calls, and deletes;
+it compares every answer, error and document, with ids and clock times set aside.
 
 ## Also in this chapter
 

@@ -1,5 +1,5 @@
 /**
- * The bars at the top of an app that doesn't use the Copilotz shell.
+ * The bars at the top of an app that doesn't use the Pairz shell.
  *
  * `AppBar` is its navigation: the brand (words or a `Logo`, a link home
  * with `href`), the app's places (`items`: each a link with its `label` and

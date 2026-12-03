@@ -4,7 +4,7 @@
  * elsewhere under `/assets/`): the default theme's typefaces and their
  * stylesheet (Manrope and Space Grotesk, from Google Fonts, under the SIL
  * Open Font License 1.1: `OFL-*.txt`), Temml's font for math in messages
- * (MIT, as Temml is), Copilotz's PNG icon, and the page's SVG icon, drawn
+ * (MIT, as Temml is), Pairz's PNG icon, and the page's SVG icon, drawn
  * from the app's own theme's mark (`icon.ts`), with the installed app's PNG
  * icons drawn from it too (192 and 512 px, and a maskable one: `png.ts`).
  *

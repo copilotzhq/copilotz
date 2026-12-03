@@ -7,8 +7,8 @@
  * with it. (Ported from the orgs host's tests.)
  */
 import { assertEquals, assertRejects } from "@std/assert";
-import { defineAction, definePlugin, type Runtime } from "copilotz";
-import { test } from "copilotz/testing";
+import { defineAction, definePlugin, type Runtime } from "pairz";
+import { test } from "pairz/testing";
 import { served } from "./orgs-served.ts";
 
 type Hosts = {

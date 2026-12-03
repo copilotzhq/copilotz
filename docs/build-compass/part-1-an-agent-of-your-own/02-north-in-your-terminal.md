@@ -1,6 +1,6 @@
 ---
 title: "Chapter 2: North, in your terminal"
-description: "Move North into a plugin of your own, laid out by primitive; give the team a charter as a View in North's prompt; talk to North in Copilotz's terminal and see exactly what it's sent."
+description: "Move North into a plugin of your own, laid out by primitive; give the team a charter as a View in North's prompt; talk to North in Pairz's terminal and see exactly what it's sent."
 section: Build Compass
 order: 20
 status: stable
@@ -27,7 +27,7 @@ instructions. And you need to see the exact prompt, the way the model gets it.
 
 ### A plugin of your own
 
-Compass's own code is a plugin, `compass`, laid out the way Copilotz's plugins are: one folder, one
+Compass's own code is a plugin, `compass`, laid out the way Pairz's plugins are: one folder, one
 file per declaration, by primitive.
 
 ```text
@@ -46,7 +46,7 @@ import from it. Plugins never import each other's code; they talk through the ru
 North is a resource of chat's `agents` kind (`resources/agents.ts`):
 
 ```ts
-import type { Agent } from "copilotz/plugins/agents";
+import type { Agent } from "pairz/plugins/agents";
 
 /** The team's agents, by name. */
 export const TEAM = ["north"];
@@ -84,7 +84,7 @@ export const charterView = (): string => CHARTER;
 
 ```ts
 // plugins/compass/mod.ts
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { north, TEAM } from "./resources/agents.ts";
 import { charterView } from "./views/charter.ts";
 
@@ -120,9 +120,9 @@ resources. Nothing in it reads the environment: whoever runs the app (the termin
 test) passes the settings in.
 
 ```ts
-import { definePlugin, type Plugin } from "copilotz";
-import { models } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
+import { definePlugin, type Plugin } from "pairz";
+import { models } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
 import { compass } from "./plugins/compass/mod.ts";
 
 export type Settings = {
@@ -155,20 +155,20 @@ provider or an effort the model doesn't take stops `createRuntime`, not North's 
 
 ### The terminal
 
-Copilotz has a terminal host: a command line over a runtime, drawn with Ink. What it shows comes
-from plugins: the terminal's data (`terminalPlugin`), its shell (`terminalShell`, the root View) and
-each feature's terminal front end (`chatTerminal`: conversations, and commands such as `/prompt`).
-Create `terminal.ts`:
+Pairz has a terminal host: a command line over a runtime, drawn with Ink. What it shows comes from
+plugins: the terminal's data (`terminalPlugin`), its shell (`terminalShell`, the root View) and each
+feature's terminal front end (`chatTerminal`: conversations, and commands such as `/prompt`). Create
+`terminal.ts`:
 
 ```ts
 import process from "node:process";
 import { userInfo } from "node:os";
-import { createRuntime } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { chatTerminal } from "copilotz/plugins/agents/terminal";
-import { terminalPlugin } from "copilotz/plugins/interfaces";
-import { terminalShell } from "copilotz/plugins/interfaces/terminal";
-import { terminal } from "copilotz/terminal";
+import { createRuntime } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { chatTerminal } from "pairz/plugins/agents/terminal";
+import { terminalPlugin } from "pairz/plugins/interfaces";
+import { terminalShell } from "pairz/plugins/interfaces/terminal";
+import { terminal } from "pairz/terminal";
 import { plugins } from "./app.ts";
 
 // Who you are here: your user name on this machine.
@@ -245,8 +245,8 @@ A test runs the app with no key and reads North's prompt (`plugins/compass/tests
 ```ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRuntime } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
+import { createRuntime } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
 import { plugins } from "../../../app.ts";
 
 test("North answers a new chat, with the charter in its prompt's system part", async () => {

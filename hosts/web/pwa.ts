@@ -68,7 +68,7 @@ export function precacheOf(theme: Theme | undefined): string[] {
 }
 
 /** The app's web app manifest: its name, colours and icons, from the theme. */
-export function manifestOf(theme: Theme | undefined, title = "Copilotz") {
+export function manifestOf(theme: Theme | undefined, title = "Pairz") {
   const mark = theme ? pictureOf(theme.logo?.mark) : undefined;
   const png = theme ? ownPath(theme.logo?.icon) : undefined;
   const background = plainColour(theme?.light?.background) ?? "#ffffff";
@@ -140,7 +140,7 @@ function offlinePage(theme: Theme | undefined, title: string) {
  * loads), the code's directory, and the offline page.
  */
 export function workerOf(
-  { version, code, entry, precache, theme, title = "Copilotz" }: {
+  { version, code, entry, precache, theme, title = "Pairz" }: {
     version: string;
     /** Where the code is served (`/app/`). */
     code: string;

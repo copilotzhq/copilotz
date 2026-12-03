@@ -24,7 +24,7 @@ import { chat, type Message, type Prompt } from "../chat/mod.ts";
 import { type Memory, memory, memoryExtraction } from "../memory/mod.ts";
 import { env, tempFile, temporary, test } from "../../../testing/mod.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const stores: Record<string, () => Store | Promise<Store>> = {
   memory: memoryStore,
   sqlite: () => sqliteStore({ path: tempFile(".sqlite") }),

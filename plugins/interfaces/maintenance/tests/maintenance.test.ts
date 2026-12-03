@@ -28,7 +28,7 @@ import { sameKey, weak } from "../resources/routes.ts";
 
 const KEY = "mk_Zq8vT2xLp9WcR4nY7bH3kJ6dF1sA5gE0uM";
 const NEXT = "mk_7Hw2Qe9Rt4Yu1Io8Pa3Sd6Fg0Jk5Lz2Xc";
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const ROLES = POSTGRES
   ? await maintainer(POSTGRES).then(async (m) => (await m?.drop(), !!m))
   : false;

@@ -9,8 +9,8 @@
  * here, as the same person and the same standing, stays. Then `{ org }`, or
  * a redirect to the page they asked for (`to`).
  */
-import type { Actor, Route } from "copilotz";
-import { SESSION } from "copilotz/plugins/access/contract";
+import type { Actor, Route } from "pairz";
+import { SESSION } from "pairz/plugins/access/contract";
 import { json } from "../shared/http.ts";
 import { readHandoff } from "../shared/state.ts";
 

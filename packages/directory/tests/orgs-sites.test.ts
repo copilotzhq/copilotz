@@ -8,13 +8,13 @@
  * lobby lets no visitor in. (Ported from the orgs host's tests.)
  */
 import { assert, assertEquals, assertMatch } from "@std/assert";
-import { type Actor, contactsPool, createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import models from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { webLines } from "copilotz/plugins/interfaces";
-import { setClientAddress } from "copilotz";
-import { test } from "copilotz/testing";
+import { type Actor, contactsPool, createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import models from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { webLines } from "pairz/plugins/interfaces";
+import { setClientAddress } from "pairz";
+import { test } from "pairz/testing";
 import { BASE, browser, served } from "./orgs-served.ts";
 
 /** A request as a browser on the page sends it, its socket from `address`. */

@@ -270,7 +270,7 @@ const notes = definePlugin({
   },
 });
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const stores: Record<string, () => Store | Promise<Store>> = {
   memory: memoryStore,
   sqlite: () => sqliteStore({ path: tempFile(".sqlite") }),
@@ -570,7 +570,7 @@ test("an executor lost mid-call is recorded by the owner, and the call can be re
   const executor = () => {
     const child = spawn(fileURLToPath(new URL("./fixtures/executor.ts", import.meta.url)), {
       args: [port],
-      env: { COPILOTZ_EXECUTOR_KEY: key },
+      env: { PAIRZ_EXECUTOR_KEY: key },
     });
     children.push(child);
     return child;

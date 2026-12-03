@@ -1,22 +1,22 @@
-# @copilotz/work
+# @pairz/work
 
 Kanban boards and shared Markdown documents, in a space, for people and agents: two plugins for
-[Copilotz](https://github.com/copilotzhq/copilotz), beside its `chat` and `spaces`.
+[Pairz](https://github.com/copilotzhq/copilotz), beside its `chat` and `spaces`.
 
 ```sh
-npm install @copilotz/work copilotz          # Node 24+, Bun
-deno add jsr:@copilotz/work jsr:@copilotz/copilotz
+npm install @pairz/work pairz          # Node 24+, Bun
+deno add jsr:@pairz/work jsr:@pairz/pairz
 ```
 
-It goes with Copilotz at the same version (they're released together): `@copilotz/work@x.y.z` with
-`copilotz@x.y.z`.
+It goes with Pairz at the same version (they're released together): `@pairz/work@x.y.z` with
+`pairz@x.y.z`.
 
 ```ts
-import { createRuntime } from "copilotz";
-import { models } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { boards, documents } from "@copilotz/work";
+import { createRuntime } from "pairz";
+import { models } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { boards, documents } from "@pairz/work";
 
 const runtime = await createRuntime({
   store,
@@ -26,16 +26,16 @@ const runtime = await createRuntime({
 
 ```ts
 // In the browser, beside the web shell's front ends:
-import { boardsWeb, documentsWeb } from "@copilotz/work/web";
+import { boardsWeb, documentsWeb } from "@pairz/work/web";
 
 await web({ plugins: [webShell, chatWeb, spacesWeb, boardsWeb, documentsWeb], root });
 ```
 
-| Import                    | What it has                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| `@copilotz/work`          | `boards` (kanban), `documents` (shared Markdown with versions and merges)            |
-| `@copilotz/work/web`      | `boardsWeb`, `documentsWeb`: a space's Board and Documents tabs, their pages         |
-| `@copilotz/work/contract` | their shapes (`Board`, `Card`, `Document`…) and addresses, for plugins built on them |
+| Import                 | What it has                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `@pairz/work`          | `boards` (kanban), `documents` (shared Markdown with versions and merges)            |
+| `@pairz/work/web`      | `boardsWeb`, `documentsWeb`: a space's Board and Documents tabs, their pages         |
+| `@pairz/work/contract` | their shapes (`Board`, `Card`, `Document`…) and addresses, for plugins built on them |
 
 Both live in spaces (read where the space is read, changed where it's written), change only through
 their Actions, and give agents tools wherever a conversation is in a space.
@@ -51,7 +51,7 @@ their Actions, and give agents tools wherever a conversation is in a space.
   `documentVersion` and `documentPresence`; its tools, `list_documents`, `read_document`,
   `write_document`, `append_document` and `edit_document`.
 
-Through 1.0.0-rc.32 these were `copilotz/plugins/work` and `copilotz/plugins/work/web`. Their names
+Through 1.0.0-rc.32 these were `pairz/plugins/work` and `pairz/plugins/work/web`. Their names
 (collections, Actions, events, Views, resources) are the same, so an app's data stays as it is: only
 its imports change. See
 [design/plugins.md](https://github.com/copilotzhq/copilotz/blob/main/design/plugins.md).

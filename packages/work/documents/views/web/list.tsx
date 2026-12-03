@@ -10,7 +10,7 @@
  * opens there to read (kind `document.read`), with Edit opening its page.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Button,
   Chip,
@@ -29,7 +29,7 @@ import {
   type PaletteStep,
   Skeleton,
   Time,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Document, Listed, Presence } from "../../contract.ts";
 import { documentPath, kb, TITLE } from "../../shared/text.ts";
 import { DeleteDialog } from "./page.tsx";

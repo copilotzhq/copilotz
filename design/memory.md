@@ -1,9 +1,9 @@
 # Memory and chat history
 
-Built 2026-10-27/28. Two references: the last Copilotz's memory plugin (checkpoints with a
-"continuity" summary, notes with scopes, `remember`/`search`), and Taelin's optchat ("the chat
-itself is the memory": a binary tree of one-line summaries, a view, `zoom`). They answer different
-questions, so Copilotz has both:
+Built 2026-10-27/28. Two references: the last Pairz's memory plugin (checkpoints with a "continuity"
+summary, notes with scopes, `remember`/`search`), and Taelin's optchat ("the chat itself is the
+memory": a binary tree of one-line summaries, a view, `zoom`). They answer different questions, so
+Pairz has both:
 
 |            | Chat history (`history` plugin)                          | Memory (`memory` plugin)                                                       |
 | ---------- | -------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -56,4 +56,4 @@ After optchat, adapted to many threads, many agents and forks:
   a new conversation, and the turn context surfaced the dog's name before any tool call; the
   extractor kept three facts, skipped small talk, and turned a correction into an update.
 - **Later.** Memory consolidation (merging related memories into one), importance and decay, memory
-  per tenant/user identity once Copilotz has identities, and an HNSW index for large stores.
+  per tenant/user identity once Pairz has identities, and an HNSW index for large stores.

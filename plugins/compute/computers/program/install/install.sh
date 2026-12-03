@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the Copilotz computer program on macOS or Linux, and connects this machine to an app:
+# Installs the Pairz computer program on macOS or Linux, and connects this machine to an app:
 #
 #   curl -fsSL https://app.example.com/computer/download/install.sh | sh -s -- https://app.example.com --code K7Q-4MZ
 #
@@ -65,7 +65,7 @@ expected=$(printf '%s\n' "$flat" | grep "\"file\":\"$file\"" |
   sed -n 's/.*"sha256":"\([0-9a-f]\{64\}\)".*/\1/p' | head -n 1)
 [ -n "$expected" ] || fail "the release at $base has no $file"
 
-say "Copilotz computer $version for $system ($arch)"
+say "Pairz computer $version for $system ($arch)"
 if [ -f "$bin" ] && [ "$(sha "$bin")" = "$expected" ]; then
   say "  already installed: ~/.copilotz/bin/computer"
 else
@@ -93,7 +93,7 @@ case ":$PATH:" in
     esac
     if ! grep -qs '.copilotz/bin' "$rc"; then
       mkdir -p "$(dirname "$rc")"
-      printf '\n# Copilotz computer\n%s\n' "$line" >>"$rc"
+      printf '\n# Pairz computer\n%s\n' "$line" >>"$rc"
       say "  added ~/.copilotz/bin to your PATH in ${rc#"$HOME"/}"
     fi
     # This terminal read it before it was there: new ones have `computer`, this one once it reads it.

@@ -29,7 +29,7 @@ import {
   storeLogin,
 } from "../../stores/tests/maintainer.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 /** Whether the test database's role can make a maintenance role of its own (CREATEROLE). */
 const ROLES = POSTGRES
   ? await maintainer(POSTGRES).then(async (m) => (await m?.drop(), !!m))

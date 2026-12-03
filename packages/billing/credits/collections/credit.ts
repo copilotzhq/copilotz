@@ -4,7 +4,7 @@
  * something (a period, a code, a payment) can't land twice. A negative amount
  * takes credits away.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 export const creditSchema = {
   type: "object",

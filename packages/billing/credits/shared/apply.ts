@@ -8,7 +8,7 @@
  * one is its own, what's older than what it knows changes nothing (`at`), and
  * one that ended (`ended`) never comes back.
  */
-import { type Context, invalid } from "copilotz";
+import { type Context, invalid } from "pairz";
 import type { Credit } from "../collections/credit.ts";
 import type { Payment } from "../collections/payment.ts";
 import type { Plan } from "../collections/plan.ts";

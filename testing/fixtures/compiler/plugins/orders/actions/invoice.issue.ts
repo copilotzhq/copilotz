@@ -1,4 +1,4 @@
-import { defineAction } from "copilotz";
+import { defineAction } from "pairz";
 import type { Invoice } from "../contract.ts";
 
 export default defineAction({

@@ -21,7 +21,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Avatar,
   Badge,
@@ -40,7 +40,7 @@ import {
   RailItem,
   Spinner,
   Time,
-} from "copilotz/web";
+} from "pairz/web";
 import {
   answerOrgInvite,
   arrived,
@@ -61,7 +61,7 @@ import {
   runs,
   type Standing,
   useStanding,
-} from "copilotz/plugins/interfaces/contract";
+} from "pairz/plugins/interfaces/contract";
 import { standingName } from "./lists.ts";
 import { STYLE } from "./style.ts";
 import { say } from "./words.ts";

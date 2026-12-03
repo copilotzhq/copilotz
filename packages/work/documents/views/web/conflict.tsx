@@ -8,7 +8,7 @@
  * on the way: until it's saved, it's still your draft.
  */
 import { type ReactNode, useMemo, useState } from "react";
-import { Badge, Button, Card, CodeBlock, Icon, Notice, Tabs, Textarea, Time } from "copilotz/web";
+import { Badge, Button, Card, CodeBlock, Icon, Notice, Tabs, Textarea, Time } from "pairz/web";
 import { type Chunk, merge, mergeField, type Pick, textOf } from "../../shared/merge.ts";
 import { Diff } from "./changes.tsx";
 import { Face, type Shown } from "./people.tsx";

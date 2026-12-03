@@ -9,6 +9,6 @@ const executor = createExecutor({
     type: "websocket",
     config: { url: `ws://127.0.0.1:${args()[0]}/executors`, allowInsecureLoopback: true },
   },
-  key: env("COPILOTZ_EXECUTOR_KEY"),
+  key: env("PAIRZ_EXECUTOR_KEY"),
 });
 await executor.ready;

@@ -12,7 +12,7 @@ order: 3
 Usage: what was used, what it cost, and what to charge for it, as a ledger.
 
 ```ts
-import { usage } from "copilotz/plugins/billing";
+import { usage } from "pairz/plugins/billing";
 ```
 
 ## What it keeps
@@ -72,7 +72,7 @@ plugins fill.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## What it does on its own
 

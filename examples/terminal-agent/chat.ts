@@ -56,7 +56,7 @@ const backing = postgres
   ? await postgresStore({
     url: postgres,
     schema: "copilotz",
-    trace: Deno.env.get("COPILOTZ_TRACE_SQL")
+    trace: Deno.env.get("PAIRZ_TRACE_SQL")
       ? (sql) => console.error(`  sql: ${sql.slice(0, 90)}`)
       : undefined,
   })
@@ -203,7 +203,7 @@ await terminal({
   // `/as bob`: the same terminal, typed by someone else, in their own space.
   become: person,
   screen: args.screen,
-  banner: `Copilotz terminal agents · ${Deno.env.get("OPENAI_API_KEY") ? "OpenAI" : "fake model"}` +
+  banner: `Pairz terminal agents · ${Deno.env.get("OPENAI_API_KEY") ? "OpenAI" : "fake model"}` +
     ` · ${postgres ? "PostgreSQL" : sqlite ? `SQLite ${sqlite}` : "in memory"} · rtt ${rtt} ms · ` +
     (listen ? `computers and executors connect on :${listen}` : "in-process") +
     `\nyou are ${me} · agents: ${

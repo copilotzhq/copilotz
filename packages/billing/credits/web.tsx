@@ -8,7 +8,7 @@
  * draws. As a team org starts (chat's `welcome`), choosing its plan
  * (`billing.setup`).
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { composerNoteView } from "./views/web/composer.tsx";
 import { orgBillingView } from "./views/web/org.tsx";
 import { billingSetupView } from "./views/web/setup.tsx";

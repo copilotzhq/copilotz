@@ -3,7 +3,7 @@
  * faked (`createRuntime({ fetch })`): making an account with a code, signing
  * in (refused until the address is confirmed, a new code sent), a new
  * password by a code, invitations by link from trusted code, and people
- * moving in with the hashes another app kept (an app moving from Copilotz 0.x, verified exactly
+ * moving in with the hashes another app kept (an app moving from Pairz 0.x, verified exactly
  * as stored, made stronger at their first sign-in). Every refusal says the
  * same for an address nobody has; codes are spent by wrong tries and time;
  * a stranger can't choose someone's password by signing up first; messages,
@@ -587,7 +587,7 @@ test("someone invited who signs up or resets instead is the same person", async 
   }
 });
 
-/** Hashes as Copilotz 0.x apps kept them (computed apart, with Python's hashlib): PBKDF2-SHA256, 100,000, hex. */
+/** Hashes as Pairz 0.x apps kept them (computed apart, with Python's hashlib): PBKDF2-SHA256, 100,000, hex. */
 const LEGACY = {
   plain: {
     password: "senha-forte-123",

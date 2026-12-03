@@ -13,7 +13,7 @@ Usage's web front end: where the app serves many orgs, the org page's Usage sect
 `orgSettings`).
 
 ```ts
-import { usageWeb } from "copilotz/plugins/billing/web";
+import { usageWeb } from "pairz/plugins/billing/web";
 ```
 
 ## What it keeps
@@ -39,7 +39,7 @@ Nothing to set: it works as it comes.
 
 The runtime doesn't start without [`web-shell`](web-shell.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

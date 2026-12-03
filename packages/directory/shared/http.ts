@@ -9,7 +9,7 @@
  *   gives identity's `session`, see member.ts). Today's names, so nobody
  *   signs in again.
  */
-import { clientAddress, type Runtime, type Runtimes, setClientAddress } from "copilotz";
+import { clientAddress, type Runtime, type Runtimes, setClientAddress } from "pairz";
 import { settingsOf } from "./settings.ts";
 
 /** The directory's session: identity's, which the directory's runtime names `dir`. */

@@ -6,7 +6,7 @@
  * among those someone knows; what a new one starts with (the app's usual
  * agent's tools, an emoji to pick); and names in a sentence.
  */
-import { type Agent, SEND } from "copilotz/plugins/agents/contract";
+import { type Agent, SEND } from "pairz/plugins/agents/contract";
 import { say } from "./words.ts";
 
 /** What `agent.options` answers: what an agent can be made with. */

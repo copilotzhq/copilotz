@@ -25,7 +25,7 @@
  * (see routes/orgs.ts and routes/console.ts).
  */
 import { useSyncExternalStore } from "react";
-import { onOrgsChanged } from "copilotz/plugins/interfaces/contract";
+import { onOrgsChanged } from "pairz/plugins/interfaces/contract";
 import { sayOrg } from "./words.ts";
 
 export type Org = { id: string; name: string; kind: "personal" | "team"; suspended?: true };

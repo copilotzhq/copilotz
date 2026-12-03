@@ -106,7 +106,7 @@ if (args.executor) {
   const executor = createExecutor({
     plugins,
     transport: { type: "websocket", config: { url, allowInsecureLoopback: true } },
-    key: Deno.env.get("COPILOTZ_EXECUTOR_KEY"),
+    key: Deno.env.get("PAIRZ_EXECUTOR_KEY"),
   });
   await executor.ready;
   await new Promise(() => {});
@@ -127,7 +127,7 @@ async function start(store: Parameters<typeof createRuntime>[0]["store"]) {
   const port = new URL(String(listener.url)).port;
   const child = new Deno.Command(Deno.execPath(), {
     args: ["run", "-A", new URL(import.meta.url).pathname, `--executor=${port}`],
-    env: { COPILOTZ_EXECUTOR_KEY: key },
+    env: { PAIRZ_EXECUTOR_KEY: key },
     stdout: "inherit",
     stderr: "inherit",
   }).spawn();

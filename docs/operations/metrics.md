@@ -19,8 +19,8 @@ The host makes the meter and passes it to `createRuntime({ metrics })`, and to r
 Plugin code records with `ctx.metrics`.
 
 ```ts
-import { createRuntime } from "copilotz";
-import { createMetrics, otlp } from "copilotz/exporters";
+import { createRuntime } from "pairz";
+import { createMetrics, otlp } from "pairz/exporters";
 
 const meter = createMetrics({
   resource: { "service.name": "my-app" },
@@ -31,7 +31,7 @@ const runtime = await createRuntime({ store, plugins, metrics: meter });
 
 ## Where they go
 
-Exporters come from `copilotz/exporters`:
+Exporters come from `pairz/exporters`:
 
 - `otlp({ url })` sends OTLP/HTTP JSON to a collector.
 - `exposition(meter)` answers Prometheus text. Serve it at `/metrics` as a plugin's route:
@@ -67,7 +67,7 @@ op, rolls back as `idle`.
 `copilotz.elevated.ops` is new in 1.0.0-rc.32. It counts the ops code makes past whom it acts for:
 `ctx.as()` counts as `grant: "system"`, and `ctx.as(grant("chat.hand-over"))` as
 `grant: "chat.hand-over"`. A Processor that runs as its own grant (`as`) counts under that grant.
-Copilotz's own grants are `chat.hand-over`, `chat.hand-back` and `web.budget`. A grant you didn't
+Pairz's own grants are `chat.hand-over`, `chat.hand-back` and `web.budget`. A grant you didn't
 expect, or one growing fast, is worth a look.
 
 Model calls, by OpenTelemetry's GenAI conventions:

@@ -1,6 +1,6 @@
 /**
  * For testing that a front end shows no English of its own once the app gives its words
- * (`copilotz/testing/words`): every known key says `«key»`, a front end is drawn with that table,
+ * (`pairz/testing/words`): every known key says `«key»`, a front end is drawn with that table,
  * and whatever English it defines that still shows is a word it forgot to take from the table.
  * And a front end's words as a list (`wordsList`), for its WORDS.md.
  */

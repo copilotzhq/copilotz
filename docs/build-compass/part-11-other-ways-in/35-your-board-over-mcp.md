@@ -1,6 +1,6 @@
 ---
 title: "Chapter 35: Your board over MCP"
-description: "An assistant on your machine (Claude Code, any MCP client) calls the board's tools, the same ones North uses: Compass's own mcp plugin, with Copilotz's contract, for one person, each call written in a chat of yours."
+description: "An assistant on your machine (Claude Code, any MCP client) calls the board's tools, the same ones North uses: Compass's own mcp plugin, with Pairz's contract, for one person, each call written in a chat of yours."
 section: Build Compass
 order: 350
 status: stable
@@ -25,16 +25,15 @@ of yours: nobody else, and no web page, may call them.
 
 ## The solution
 
-Copilotz has an `mcp` plugin. It **can't run on Compass's plugins**, and the reason is who calls:
-it's built for apps whose MCP servers are open to anyone (ChatGPT's users), so each conversation is
-a **contact**, a stranger in a chat of its own. It requires Copilotz's `contacts` plugin, and the
-`links` resource's secret, which makes the contacts' ids. Its first call makes the contact and its
-chat with `space.keep` (a space the app declares), and contacts shares the chat with the contact
-through `member.set`. Compass's spaces, for one person, have neither Action. Add `contacts`, a
-secret, and the `tool:<name>` View Copilotz's mcp wants for each tool it offers, and on Compass it
-answers `initialize` and `tools/list`, then fails its first `tools/call`
-(`Unknown action "space.keep"`, an internal error to the caller). Nor should we add them: in
-Compass, the caller is you.
+Pairz has an `mcp` plugin. It **can't run on Compass's plugins**, and the reason is who calls: it's
+built for apps whose MCP servers are open to anyone (ChatGPT's users), so each conversation is a
+**contact**, a stranger in a chat of its own. It requires Pairz's `contacts` plugin, and the `links`
+resource's secret, which makes the contacts' ids. Its first call makes the contact and its chat with
+`space.keep` (a space the app declares), and contacts shares the chat with the contact through
+`member.set`. Compass's spaces, for one person, have neither Action. Add `contacts`, a secret, and
+the `tool:<name>` View Pairz's mcp wants for each tool it offers, and on Compass it answers
+`initialize` and `tools/list`, then fails its first `tools/call` (`Unknown action "space.keep"`, an
+internal error to the caller). Nor should we add them: in Compass, the caller is you.
 
 So, as with every plugin besides the agentic core, Compass rebuilds it: **`plugins/mcp`, the same
 contract, for you.** A server the app declares in the `mcp` resource (its space, the tools it
@@ -170,9 +169,9 @@ await ctx.as().db.collection("message").insertOne({
 - **The step** is written as an agent's is, so the server's chat, "Claude", shows every call, what
   it was given and what it said.
 
-Left out of Copilotz's, as `mod.ts` says: contacts and their HMAC ids, limits, receipts for calls
-sent again, slow calls, the app's front and allowed origins, widgets, MCP 2026-07-28's requests
-without a handshake, batches, and a `tool:<name>` View for every tool offered.
+Left out of Pairz's, as `mod.ts` says: contacts and their HMAC ids, limits, receipts for calls sent
+again, slow calls, the app's front and allowed origins, widgets, MCP 2026-07-28's requests without a
+handshake, batches, and a `tool:<name>` View for every tool offered.
 
 ## Run it
 
@@ -227,7 +226,7 @@ and the two steps in the server's chat; a card that isn't there comes back as th
 unknown tool as -32602, an unknown method as -32601; another address is a 401, a page a 403, a `GET`
 a 405.
 
-`tests/parity.test.ts` runs one conversation on Copilotz's mcp (on Copilotz's identity, spaces and
+`tests/parity.test.ts` runs one conversation on Pairz's mcp (on Pairz's identity, spaces and
 contacts, where the caller is a contact) and on Compass's (where it's you), with three tools of its
 own (one that answers, one that refuses in public, one that fails inside), and compares everything:
 `initialize`, `tools/list`, each call's answer, the protocol's errors, and the steps written.
@@ -236,7 +235,7 @@ own (one that answers, one that refuses in public, one that fails inside), and c
 ✔ initialize, tools/list and tools/call: the board's tools, as you
 ✔ a refusal says why; an unknown tool or method is JSON-RPC's error
 ✔ only you, from this machine: another address, or a page, is refused
-✔ Copilotz's mcp and Compass's answer the same conversation the same
+✔ Pairz's mcp and Compass's answer the same conversation the same
 ```
 
 ## Also in this chapter

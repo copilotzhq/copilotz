@@ -4,7 +4,7 @@
  * sees the same one and writing it commits nothing; a new owner starts
  * without it and works it out again. Each use takes its price off it.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 export const roomSchema = {
   type: "object",

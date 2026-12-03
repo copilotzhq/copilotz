@@ -29,7 +29,7 @@
  * await web({ plugins: [webShell, chatWeb, spacesWeb, directoryWeb], root });
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { consoleView } from "./views/web/console.tsx";
 import { orgView } from "./views/web/org.tsx";
 import {

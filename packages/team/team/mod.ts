@@ -22,7 +22,7 @@
  * plugins: [models, chat, ...access, team, app]
  * ```
  */
-import { definePlugin, failure, type Plugin } from "copilotz";
+import { definePlugin, failure, type Plugin } from "pairz";
 import {
   createAgentAction,
   deleteAgentAction,

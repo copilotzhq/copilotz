@@ -12,7 +12,7 @@ order: 3
 Skills: know-how an agent reads only when it needs it.
 
 ```ts
-import { skills } from "copilotz/plugins/agents";
+import { skills } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -72,7 +72,7 @@ Nothing to set. It reads `skills`, resource kinds the app and other plugins fill
 
 The runtime doesn't start without [`chat`](chat.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

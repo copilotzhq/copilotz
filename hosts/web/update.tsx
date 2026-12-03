@@ -28,7 +28,7 @@ const STYLE = `
 `;
 
 /** The app's name: the title the page came with. */
-const app = globalThis.document?.title || "Copilotz";
+const app = globalThis.document?.title || "Pairz";
 
 export function UpdateReady(): ReactNode {
   const ready = useUpdate();

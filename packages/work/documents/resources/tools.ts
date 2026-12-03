@@ -8,14 +8,14 @@
  * to the agent (and the person it works for). Answers are short, and link
  * the document (`[Title](/document/<id>)`), so agents link it too.
  */
-import { namesFor } from "copilotz/plugins/access/contract";
+import { namesFor } from "pairz/plugins/access/contract";
 import {
   type Thread,
   type Tool,
   tool,
   type ToolContext,
   workIn,
-} from "copilotz/plugins/agents/contract";
+} from "pairz/plugins/agents/contract";
 import type { Document } from "../collections/document.ts";
 import { type DocumentVersion, versionId } from "../collections/document-version.ts";
 import { excerptOf, forOf, kb, keyOf, LIMIT, TITLE } from "../shared/text.ts";

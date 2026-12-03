@@ -7,9 +7,9 @@
  * in the agent's own words.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import type { ShownCall, Thread } from "copilotz/plugins/agents/contract";
-import { Button, Icon, Spinner } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import type { ShownCall, Thread } from "pairz/plugins/agents/contract";
+import { Button, Icon, Spinner } from "pairz/web";
 import type { Document } from "../../contract.ts";
 import { documentPath } from "../../shared/text.ts";
 import { Counts } from "./changes.tsx";

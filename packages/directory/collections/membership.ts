@@ -3,7 +3,7 @@
  * them in. Their role is the org's to keep (its `*` memberships), not here.
  * `entered` is when they last went in, so signing in returns them there.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const membershipSchema = {
   type: "object",

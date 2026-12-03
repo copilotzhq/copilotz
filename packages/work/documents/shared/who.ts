@@ -1,10 +1,10 @@
 /**
  * Who changed a document, as words say them: from a key (`person:ana`,
- * `agent:north`), a person by their name (their profile's, from Copilotz's
+ * `agent:north`), a person by their name (their profile's, from Pairz's
  * `namesIn`/`namesFor`; else an email's first part), an agent by what it's
  * shown as when that's known ("North"), else by what it's called.
  */
-import { nameOf as shownName } from "copilotz/plugins/access/contract";
+import { nameOf as shownName } from "pairz/plugins/access/contract";
 
 export type Who = { kind: string; id: string };
 

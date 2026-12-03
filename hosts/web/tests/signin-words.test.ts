@@ -1,19 +1,19 @@
 /**
  * What the sign-in page says is the app's: its `signInPage` words patch
- * Copilotz's English one by one, a later plugin's over an earlier one's; its
- * panel (`about`) is given whole, so no Copilotz pitch stays beside an app's
+ * Pairz's English one by one, a later plugin's over an earlier one's; its
+ * panel (`about`) is given whole, so no Pairz pitch stays beside an app's
  * own, and `null` leaves the form alone. Blanks are filled where they show.
  */
 import { assertEquals } from "@std/assert";
 import { definePlugin } from "../../../runtime/mod.ts";
 import { test } from "../../../testing/mod.ts";
-import { COPILOTZ_ABOUT, fill, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
+import { fill, PAIRZ_ABOUT, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
 
-test("an app that says nothing signs people in in Copilotz's words, beside its pitch", () => {
-  assertEquals(signInPageOf([]), { words: SIGN_IN_WORDS, about: COPILOTZ_ABOUT });
+test("an app that says nothing signs people in in Pairz's words, beside its pitch", () => {
+  assertEquals(signInPageOf([]), { words: SIGN_IN_WORDS, about: PAIRZ_ABOUT });
   assertEquals(
     signInPageOf([definePlugin({ name: "other", resources: {} })]).about,
-    COPILOTZ_ABOUT,
+    PAIRZ_ABOUT,
   );
 });
 
@@ -34,10 +34,10 @@ test("an app's words patch the English one by one; a later plugin's win", () => 
   assertEquals([words.signIn, words.email, words.password], ["Entrar", "Seu e-mail", "Password"]);
   assertEquals("nonsense" in words, false);
   // Words alone leave the panel as it was.
-  assertEquals(about, COPILOTZ_ABOUT);
+  assertEquals(about, PAIRZ_ABOUT);
 });
 
-test("an app's panel is its own, whole: nothing of Copilotz's pitch stays; null, none", () => {
+test("an app's panel is its own, whole: nothing of Pairz's pitch stays; null, none", () => {
   const own = definePlugin({
     name: "brand",
     resources: { signInPage: { about: { headline: "Seu conteúdo, com estratégia." } } },

@@ -12,16 +12,16 @@ import {
   definePlugin,
   type Plugin,
   type Store,
-} from "copilotz";
-import { postgresPool, postgresStore } from "copilotz/stores/postgres";
-import { sqliteStore } from "copilotz/stores/sqlite";
-import models, { type LlmAdapter } from "copilotz/plugins/models";
-import { chat, type Message } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { usage, type UsageRecord } from "copilotz/plugins/billing";
+} from "pairz";
+import { postgresPool, postgresStore } from "pairz/stores/postgres";
+import { sqliteStore } from "pairz/stores/sqlite";
+import models, { type LlmAdapter } from "pairz/plugins/models";
+import { chat, type Message } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { usage, type UsageRecord } from "pairz/plugins/billing";
 import { credits } from "../mod.ts";
 import { walk } from "../credits/shared/walk.ts";
-import { env, tempFile, test } from "copilotz/testing";
+import { env, tempFile, test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 const bob: Actor = { kind: "person", id: "bob" };
@@ -485,7 +485,7 @@ test("with limits off, nothing starts, nobody's stopped, and only staff see anyt
   }, { enforce: false });
 });
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 
 test({
   name: "on PostgreSQL too: a plan, its waivers lifted, and what's left",

@@ -16,14 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  Button,
-  type MenuItem,
-  message,
-  Notice,
-  openPalette,
-  type PaletteStep,
-} from "copilotz/web";
+import { Button, type MenuItem, message, Notice, openPalette, type PaletteStep } from "pairz/web";
 import type { Board, Card, Column, Place } from "../../contract.ts";
 import { todayOf } from "../../shared/dates.ts";
 import { byOrder, indexOf, orderAt } from "../../shared/order.ts";

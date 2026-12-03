@@ -13,7 +13,7 @@ Contacts on the web: their names, wherever a page shows who wrote (spaces' `name
 browser): "Ana", not "someone".
 
 ```ts
-import { contactsWeb } from "copilotz/plugins/access/web";
+import { contactsWeb } from "pairz/plugins/access/web";
 ```
 
 ## What it keeps
@@ -38,7 +38,7 @@ Nothing to set: it works as it comes.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

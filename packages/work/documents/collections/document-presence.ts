@@ -6,7 +6,7 @@
  * open page says it's still there every little while (`at`); one that
  * stops saying so is gone a minute later, even if it never said goodbye.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 export { BEAT_MS, presenceId, STALE_MS } from "../shared/presence.ts";
 

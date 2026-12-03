@@ -1,7 +1,7 @@
 # Orgs, the directory, and running many of them
 
-Agreed 2026-10-29/30. How an app on Copilotz serves many organisations: what an org is, where its
-data lives, how people sign in and move between orgs, who administers what, and how it runs.
+Agreed 2026-10-29/30. How an app on Pairz serves many organisations: what an org is, where its data
+lives, how people sign in and move between orgs, who administers what, and how it runs.
 
 ## An org is a tenant
 
@@ -58,7 +58,7 @@ A small runtime of its own, holding only what routing needs:
 People inside an org are known by their verified email, the same in every org, so the directory's
 membership and the org's own people line up without a mapping.
 
-Since 2026-11-09 the directory is a product package, `@copilotz/directory` (see
+Since 2026-11-09 the directory is a product package, `@pairz/directory` (see
 [plugins.md](plugins.md)): an app serving one org has none of it. Its front end (`directoryWeb`)
 fills the web shell's `orgs` slot (the switcher, going between orgs, staff's line) and draws the
 org's page (`/org`) and the platform console (`/console`); the roles in an org, below, stay the
@@ -85,7 +85,7 @@ spaces plugin's, in every org's runtime.
 
 ## One address: the directory's routes
 
-Built 2026-11-06, in place of the orgs host (`copilotz/orgs`, gone). The directory is an ordinary
+Built 2026-11-06, in place of the orgs host (`pairz/orgs`, gone). The directory is an ordinary
 runtime whose `fetch` is the whole app's (`Deno.serve(dir.fetch)`, or `listen(dir.fetch)` on Node).
 Its plugin's routes answer what's the directory's, and hand everything else, untouched (its path,
 its body, its socket), to the org's own `runtime.fetch`, which answers it by the org's own `who`:
@@ -243,4 +243,4 @@ install commands that carry the enrollment code:
 - it starts at login and updates itself, checking each download's hash;
 - signed and notarized downloads need the signing accounts, before the broad release;
 - the Linux build is also what an app's hosted computers run (Compass's cloud computers: its pool
-  mode, `copilotz/plugins/compute/program`).
+  mode, `pairz/plugins/compute/program`).

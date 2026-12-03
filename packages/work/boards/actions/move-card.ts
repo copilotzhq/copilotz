@@ -6,7 +6,7 @@
  * orders; when there's no room left between them, the column is numbered
  * again. The board and the column are read in the same commit as the move.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import type { Board, Card, Place } from "../contract.ts";
 import { invalid, notFound, readOnly, said } from "../shared/errors.ts";
 import { keyOf, POSITION } from "../shared/fields.ts";

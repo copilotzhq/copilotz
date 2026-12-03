@@ -10,9 +10,9 @@ export function regenerate(root: string, cli: string): void {
     ? [
       "run",
       "-A",
-      ...(existsSync(join(root, "node_modules/copilotz")) ? ["--node-modules-dir=manual"] : []),
+      ...(existsSync(join(root, "node_modules/pairz")) ? ["--node-modules-dir=manual"] : []),
       cli.replace(
-        /^https:\/\/jsr\.io\/(@copilotz\/copilotz)\/([^/]+)\/cli\/(?:mod|bin)\.ts$/,
+        /^https:\/\/jsr\.io\/(@pairz\/pairz)\/([^/]+)\/cli\/(?:mod|bin)\.ts$/,
         "jsr:$1@$2/gen",
       ),
     ]

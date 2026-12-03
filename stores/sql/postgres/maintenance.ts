@@ -69,7 +69,7 @@ export async function connect(
   trace?: (sql: string) => void,
 ): Promise<Session & { end(): Promise<void> }> {
   const pg = await (driver ??= import(PG).then((m) => (m.default ?? m) as Driver));
-  const client = new pg.Client({ connectionString: url, application_name: "copilotz maintenance" });
+  const client = new pg.Client({ connectionString: url, application_name: "pairz maintenance" });
   // A connection the server drops fails the query running on it: nothing else to say.
   client.on("error", () => {});
   await client.connect();

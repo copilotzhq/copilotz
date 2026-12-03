@@ -8,7 +8,7 @@
  *   its target changes); refused when it's another org's;
  * - `host.release` `{ org, host }`: it's no longer the org's (if it was).
  */
-import { defineAction, forbidden } from "copilotz";
+import { defineAction, forbidden } from "pairz";
 import type { OrgHost } from "../collections/org-host.ts";
 
 /** A host, as claims keep it: lowercase letters, digits, dots and hyphens, and a port maybe. */

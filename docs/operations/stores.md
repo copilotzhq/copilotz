@@ -18,12 +18,12 @@ conformance suite, `stores/tests/`, holds all three to it.
 [stores/README.md](../../stores/README.md) describes each one. It lists exactly which parts of the
 MongoDB collection API they support, and how.
 
-| Import                     | What it has                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `copilotz/stores/memory`   | `memoryStore()`: in memory, the reference                                                                    |
-| `copilotz/stores/sqlite`   | `sqliteStore({ path })`: `node:sqlite` or `bun:sqlite`, one file                                             |
-| `copilotz/stores/postgres` | `postgresStore({ url, schema, tenant })` (a server, or PGlite in the process), `postgresPool`, `copyTenant`… |
-| `copilotz/stores/latency`  | `withLatency(store, ms)`: a store with round trips, to measure                                               |
+| Import                  | What it has                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `pairz/stores/memory`   | `memoryStore()`: in memory, the reference                                                                    |
+| `pairz/stores/sqlite`   | `sqliteStore({ path })`: `node:sqlite` or `bun:sqlite`, one file                                             |
+| `pairz/stores/postgres` | `postgresStore({ url, schema, tenant })` (a server, or PGlite in the process), `postgresPool`, `copyTenant`… |
+| `pairz/stores/latency`  | `withLatency(store, ms)`: a store with round trips, to measure                                               |
 
 ## SQLite
 
@@ -49,7 +49,7 @@ container needs.
 ## PostgreSQL
 
 The PostgreSQL store runs on Ominipg: a server for a `postgres://` URL, or PGlite in the process.
-PGlite needs `@electric-sql/pglite` installed beside Copilotz.
+PGlite needs `@electric-sql/pglite` installed beside Pairz.
 
 A PostgreSQL store holds one tenant, an org. Many tenants share a schema, and the store itself keeps
 each apart. An org's rows copy elsewhere unchanged with `copyTenant`.
@@ -114,7 +114,7 @@ SELECT seq, at, type, actor ->> 'id' AS who, cause FROM events
 The same, from code that holds the store, a thousand events at a time:
 
 ```ts
-import type { Event, Store } from "copilotz";
+import type { Event, Store } from "pairz";
 
 /** Every event of one document, in order: who did what, when, and in which call. */
 export async function historyOf(store: Store, collection: string, id: string): Promise<Event[]> {
@@ -215,16 +215,16 @@ A blob is a large value, kept once.
 They live in the store's own `blobs` table by default. `createRuntime({ blobs })` puts them
 elsewhere:
 
-| Import                 | What it has                                                                                               |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| `copilotz/blobs/files` | `fileBlobs({ dir })`: blobs as files                                                                      |
-| `copilotz/blobs/http`  | `httpBlobs({ url, headers })`: blobs in a bucket (S3, GCS, R2…)                                           |
-| `copilotz/blobs/gcs`   | `gcsBlobs({ bucket, prefix })`: blobs in a Google Cloud Storage bucket, as the instance's service account |
+| Import              | What it has                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `pairz/blobs/files` | `fileBlobs({ dir })`: blobs as files                                                                      |
+| `pairz/blobs/http`  | `httpBlobs({ url, headers })`: blobs in a bucket (S3, GCS, R2…)                                           |
+| `pairz/blobs/gcs`   | `gcsBlobs({ bucket, prefix })`: blobs in a Google Cloud Storage bucket, as the instance's service account |
 
 ```ts
-import { createRuntime } from "copilotz";
-import { fileBlobs } from "copilotz/blobs/files";
-import { sqliteStore } from "copilotz/stores/sqlite";
+import { createRuntime } from "pairz";
+import { fileBlobs } from "pairz/blobs/files";
+import { sqliteStore } from "pairz/stores/sqlite";
 import { plugins } from "./app.ts";
 
 const runtime = await createRuntime({

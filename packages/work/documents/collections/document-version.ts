@@ -12,7 +12,7 @@
  * Its query `history` (`{ document }`) lists them newest first, without
  * their text: what a document's History shows.
  */
-import { defineCollection, type Infer, people } from "copilotz";
+import { defineCollection, type Infer, people } from "pairz";
 
 import type { Without } from "../shared/text.ts";
 

@@ -24,7 +24,7 @@ import { env, tempFile, temporary, test, TEST_ACTOR, testWho } from "../../testi
 import { updateCheck } from "../updates.ts";
 import { compile } from "../registry.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const stores: Record<string, () => Store | Promise<Store>> = {
   memory: () => memoryStore(),
   sqlite: () => sqliteStore({ path: tempFile(".sqlite") }),

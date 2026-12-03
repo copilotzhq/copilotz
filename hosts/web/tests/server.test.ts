@@ -8,7 +8,7 @@
  * only what's for anyone. Given the app's theme, the page carries it for its
  * first paint, with its icons, its colour and its fonts (fetched, not waited
  * on). The app's own files are served under /assets/ only, by exact path,
- * typed and cached; the host's own (Copilotz's fonts and icons) under
+ * typed and cached; the host's own (Pairz's fonts and icons) under
  * /assets/copilotz/, with no configuration, and nothing from Google.
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
@@ -250,7 +250,7 @@ test("given the app's theme, the page carries it for its first paint", async () 
   });
 });
 
-test("Copilotz by default: its icons, its colour and its fonts, from the host, none from Google", async () => {
+test("Pairz by default: its icons, its colour and its fonts, from the host, none from Google", async () => {
   await setup(async (serve) => {
     const html = await (await serve(new Request("http://localhost:8790/"))).text();
     assertMatch(

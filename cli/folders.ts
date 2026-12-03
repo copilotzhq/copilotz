@@ -111,7 +111,7 @@ export function modules(
 ): Map<string, string> {
   const files = new Map<string, string>();
   for (const host of ["mod", "web", "terminal"] as const) {
-    const imports = ['import { definePlugin } from "copilotz";'];
+    const imports = ['import { definePlugin } from "pairz";'];
     const props = [
       `  name: ${JSON.stringify(host === "mod" ? folder.name : folder.name + "-" + host)},`,
     ];
@@ -177,9 +177,9 @@ export function modules(
     }
     const types: string[] = [];
     if (documents.length) {
-      imports.push('import type { DocumentOf } from "copilotz";');
+      imports.push('import type { DocumentOf } from "pairz";');
       types.push(
-        'declare module "copilotz" {',
+        'declare module "pairz" {',
         "  interface AppDocuments {",
         `    ${JSON.stringify(folder.name)}: {`,
         ...documents,

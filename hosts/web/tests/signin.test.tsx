@@ -1,16 +1,16 @@
 /**
  * The sign-in page in an app's own words and pitch (React, as the page draws
- * it): with every word given, none of Copilotz's English shows, nor its
+ * it): with every word given, none of Pairz's English shows, nor its
  * pitch; the app's headline and points do, its name from the page's title.
  * With no panel, the form stands alone. An app that says nothing shows
- * Copilotz's, as before.
+ * Pairz's, as before.
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
 import { definePlugin } from "../../../runtime/mod.ts";
 import { test } from "../../../testing/mod.ts";
 import { SignIn, type Ways } from "../signin.tsx";
-import { COPILOTZ_ABOUT, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
+import { PAIRZ_ABOUT, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
 
 /** What a page shows, as text. */
 const text = (node: React.ReactNode) =>
@@ -26,7 +26,7 @@ const attributes = (node: React.ReactNode) =>
 
 const ALL: Ways = { email: { signUp: true }, dev: true };
 
-test("an app's own words and pitch: nothing of Copilotz's English or pitch shows", () => {
+test("an app's own words and pitch: nothing of Pairz's English or pitch shows", () => {
   // Every word, marked as the app's.
   const words = Object.fromEntries(Object.keys(SIGN_IN_WORDS).map((key) => [key, `«${key}»`]));
   const app = definePlugin({
@@ -61,12 +61,12 @@ test("an app's own words and pitch: nothing of Copilotz's English or pitch shows
       /Seus projetos,|sempre em dia\.|Agentes que ajudam|Respostas em segundos\./g,
       "",
     )
-      .replace(/Copilotz|000000/g, "").replace(/[\s.,…]/g, "");
+      .replace(/Pairz|000000/g, "").replace(/[\s.,…]/g, "");
     assertEquals(left, "", `${JSON.stringify(ways)}: ${shown}`);
   }
 });
 
-test("an app's words in pt-BR, its pitch gone or its own; one that says nothing, Copilotz's", () => {
+test("an app's words in pt-BR, its pitch gone or its own; one that says nothing, Pairz's", () => {
   const ptBR = definePlugin({
     name: "example",
     resources: {
@@ -85,14 +85,14 @@ test("an app's words in pt-BR, its pitch gone or its own; one that says nothing,
   for (const said of ["Entrar", "E-mail", "Senha", "Esqueceu a senha?"]) {
     assertStringIncludes(alone, said);
   }
-  for (const point of COPILOTZ_ABOUT.points!) assertEquals(alone.includes(point.title), false);
-  assertEquals(alone.includes(COPILOTZ_ABOUT.headline), false);
+  for (const point of PAIRZ_ABOUT.points!) assertEquals(alone.includes(point.title), false);
+  assertEquals(alone.includes(PAIRZ_ABOUT.headline), false);
   // Words it didn't give stay English.
   assertStringIncludes(alone, SIGN_IN_WORDS.createAccount);
 
-  const copilotz = text(<SignIn signIn={{ email: { signUp: true } }} />);
-  assertStringIncludes(copilotz, `${COPILOTZ_ABOUT.headline} ${COPILOTZ_ABOUT.quiet}`);
-  for (const point of COPILOTZ_ABOUT.points!) assert(copilotz.includes(point.title));
+  const pairz = text(<SignIn signIn={{ email: { signUp: true } }} />);
+  assertStringIncludes(pairz, `${PAIRZ_ABOUT.headline} ${PAIRZ_ABOUT.quiet}`);
+  for (const point of PAIRZ_ABOUT.points!) assert(pairz.includes(point.title));
 });
 
 test("a username and a password: the form alone, or a click away under email's; a code by email when offered", () => {

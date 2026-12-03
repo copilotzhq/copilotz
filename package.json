@@ -1,5 +1,5 @@
 {
-  "name": "copilotz",
+  "name": "pairz",
   "version": "1.0.0-rc.80",
   "private": true,
   "type": "module",
@@ -100,7 +100,7 @@
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "copilotz": "file:.",
+    "pairz": "file:.",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
     "typescript": "6.0.3"

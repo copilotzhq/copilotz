@@ -12,7 +12,7 @@ order: 3
 Connected accounts: a person connects an outside account once, and agents working for them use it.
 
 ```ts
-import { accounts } from "copilotz/plugins/access";
+import { accounts } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -83,7 +83,7 @@ It also reads `accountProviders` and `org`, resource kinds the app and other plu
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## What it does on its own
 

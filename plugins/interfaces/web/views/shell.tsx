@@ -24,7 +24,7 @@ import { Frame } from "./frame.tsx";
 import { say } from "./words.ts";
 
 /** The app's name, which its logo says: the title the page came with. */
-const app = globalThis.document?.title || "Copilotz";
+const app = globalThis.document?.title || "Pairz";
 
 /**
  * A sidebar entry: the View that fills it, and a title over it (a plain link needs none); and

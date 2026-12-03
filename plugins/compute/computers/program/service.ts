@@ -5,7 +5,7 @@
  * each running `computer run` and starting it again if it fails. What it
  * needs of the environment it's installed from goes with it: the PATH (so
  * agents' commands find the person's tools), the language, and the
- * program's own `COPILOTZ_*` settings. Installing again replaces it, and
+ * program's own `PAIRZ_*` settings. Installing again replaces it, and
  * starts it again (as the binary is now); uninstalling what isn't there is
  * fine.
  */
@@ -54,10 +54,10 @@ const CARRIED = [
   "PATH",
   "LANG",
   "LC_ALL",
-  "COPILOTZ_COMPUTER_STATE",
-  "COPILOTZ_CHROMIUM",
-  "COPILOTZ_BROWSER_WINDOWS",
-  "COPILOTZ_SEARCH_URL",
+  "PAIRZ_COMPUTER_STATE",
+  "PAIRZ_CHROMIUM",
+  "PAIRZ_BROWSER_WINDOWS",
+  "PAIRZ_SEARCH_URL",
 ];
 const carried = (env: Record<string, string | undefined>) =>
   CARRIED.flatMap((key) => env[key] === undefined ? [] : [[key, env[key]!] as const]);
@@ -147,7 +147,7 @@ ${
         '$user = "$env:USERDOMAIN\\$env:USERNAME"',
         ...stopping,
         `Register-ScheduledTask -TaskName ${psQuote(TASK)} -Force ` +
-        "-Description 'Lets an app''s agents work on this computer (Copilotz).' " +
+        "-Description 'Lets an app''s agents work on this computer (Pairz).' " +
         "-Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument " +
         `${psQuote(`-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command "${run}"`)}) ` +
         "-Trigger (New-ScheduledTaskTrigger -AtLogOn -User $user) " +
@@ -177,7 +177,7 @@ ${
     files: [{
       path: unit,
       content: `[Unit]
-Description=Copilotz computer: lets an app's agents work on this computer
+Description=Pairz computer: lets an app's agents work on this computer
 
 [Service]
 ExecStart=${unitQuote(program)} run

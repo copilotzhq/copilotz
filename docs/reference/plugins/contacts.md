@@ -13,7 +13,7 @@ Contacts: people outside the org who talk to its agents, such as a WhatsApp cust
 business's number.
 
 ```ts
-import { contacts } from "copilotz/plugins/access";
+import { contacts } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -65,7 +65,7 @@ Nothing to set: it works as it comes.
 
 The runtime doesn't start without [`spaces`](spaces.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

@@ -6,7 +6,7 @@
  * a board's cards by column, with moves still on their way shown where
  * they're going.
  */
-import { nameOf } from "copilotz/plugins/access/contract";
+import { nameOf } from "pairz/plugins/access/contract";
 import type { Board, Card, Column } from "../../contract.ts";
 import { fold, stageOf } from "../../shared/columns.ts";
 import { daysUntil } from "../../shared/dates.ts";
@@ -72,7 +72,7 @@ export type Team = {
   agents: Record<string, { name?: string; icon?: string; description?: string }>;
 };
 
-/** Names by person id, as their profiles say them (Copilotz's `namesIn`). */
+/** Names by person id, as their profiles say them (Pairz's `namesIn`). */
 export type Names = Record<string, string>;
 
 /**

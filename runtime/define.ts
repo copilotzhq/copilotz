@@ -819,7 +819,7 @@ type CollectionOptions<T> = Omit<CollectionDef, "schema" | "queries"> & {
 export function defineCollection<const S extends JSONSchema>(
   def: CollectionOptions<WithId<Infer<S>>> & { schema: S },
 ): CollectionOptions<WithId<Infer<S>>> & { schema: S };
-/** Declare a document type for copilotz gen to turn into the collection's schema. */
+/** Declare a document type for pairz gen to turn into the collection's schema. */
 export function defineCollection<T extends object>(
   def: CollectionOptions<T> & { schema?: JSONSchema },
 ): CollectionOptions<T> & { schema: JSONSchema };
@@ -836,7 +836,7 @@ type ActionOptions<I, R> = Omit<ActionDef, "input" | "run" | "allow"> & {
 export function defineAction<const S extends JSONSchema, R = unknown>(
   def: ActionOptions<Infer<S>, R> & { input: S },
 ): ActionDef;
-/** Omit input for a parameterless Action, or type run's second parameter for copilotz gen. */
+/** Omit input for a parameterless Action, or type run's second parameter for pairz gen. */
 export function defineAction<I = Record<string, never>, R = unknown>(
   def: ActionOptions<I, R> & { input?: never },
 ): ActionDef;

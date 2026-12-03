@@ -57,7 +57,7 @@ export const guideView = (_thread: Thread, ctx: ViewContext) =>
 `ctx.viewer` is the agent the prompt is for; `applies` checks the `memory` resource's `agents` (all
 agents, unless it names some). A View that returns `undefined` adds nothing.
 
-Copilotz's own memory goes further: its guide is the plugin's own fixed words, so it declares the
+Pairz's own memory goes further: its guide is the plugin's own fixed words, so it declares the
 context as instructions (`{ place: "system", instructions: true }`), sent as they are rather than as
 information, and it also tells agents to look (recall, and back through the conversation) before
 saying they don't know or don't have something.
@@ -138,8 +138,8 @@ export const recallView = (thread: Thread, ctx: ViewContext) => {
 };
 ```
 
-Copilotz's own `recall` context searches a little wider: the latest message, the two before it and
-the conversation's title, each memory scored by the closest (so "see above" still finds what the
+Pairz's own `recall` context searches a little wider: the latest message, the two before it and the
+conversation's title, each memory scored by the closest (so "see above" still finds what the
 question above was about); in its person's own Personal space, everywhere they can read; and each
 memory says when and where it was learned, which `recall`'s `source` opens.
 

@@ -87,7 +87,7 @@ test("what a job serves, and its preview's address", () => {
   assertEquals(serves({ running: true, ports: [8080] }), true);
   assertEquals(serves({ running: false, port: 8080 }), false);
   assertEquals(serves({ running: true }), false);
-  assertEquals(shown("https://abc-preview.copilotz.app/"), "abc-preview.copilotz.app");
+  assertEquals(shown("https://abc-preview.pairz.dev/"), "abc-preview.pairz.dev");
   const p = (over: Partial<Preview>): Preview => ({
     _id: "p",
     computer: "c1",
@@ -137,8 +137,8 @@ test("an agent's ask to publish, in words", () => {
   assertEquals(publishOf("publish Site on port 8080"), { name: "Site", port: 8080 });
   assertEquals(asked(ask), { verb: "publish", wants: "wants to publish", what: "My Shop" });
   assertEquals(sentence(ask), "assistant wants to publish My Shop");
-  const at = { ...ask, preview: "https://my-shop.copilotz.app" };
-  assertEquals(addressOf(at), "https://my-shop.copilotz.app");
+  const at = { ...ask, preview: "https://my-shop.pairz.app" };
+  assertEquals(addressOf(at), "https://my-shop.pairz.app");
   assertEquals(addressOf({ work: "writes", preview: "https://x.app" }), undefined);
-  assertEquals(sentence(at), "assistant wants to publish My Shop at https://my-shop.copilotz.app");
+  assertEquals(sentence(at), "assistant wants to publish My Shop at https://my-shop.pairz.app");
 });

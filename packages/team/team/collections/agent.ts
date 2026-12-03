@@ -21,10 +21,10 @@
  * - `team`: the org's team, for its page: the app's agents (as the org has
  *   them: as they are, changed, or taken off), then the org's own.
  */
-import { defineCollection, type Infer, people } from "copilotz";
-import { type Agent, agentsOf, defaults, SEND, type Tool } from "copilotz/plugins/agents/contract";
+import { defineCollection, type Infer, people } from "pairz";
+import { type Agent, agentsOf, defaults, SEND, type Tool } from "pairz/plugins/agents/contract";
 import { definitionOf } from "../shared/definition.ts";
-import { ORG } from "copilotz/plugins/access/contract";
+import { ORG } from "pairz/plugins/access/contract";
 
 const agentSchema = {
   type: "object",

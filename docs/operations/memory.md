@@ -12,13 +12,13 @@ writes. Most of it is fixed once the app starts. Under load, V8's young generati
 it, and so does whatever the store keeps in the process.
 
 In a container of 512 MiB or less, 5 things keep it small. The numbers on this page come from the
-docs app's shape: copilotz.com's docs as an MCP server, with 3 read-only tools, on the memory store.
-It was measured on a Mac on 2026-11-12, in MiB of RSS after a full garbage collection unless a table
+docs app's shape: pairz.ai's docs as an MCP server, with 3 read-only tools, on the memory store. It
+was measured on a Mac on 2026-11-12, in MiB of RSS after a full garbage collection unless a table
 says otherwise.
 
 ## Deno 2.9 or later
 
-Copilotz needs Deno 2.9 or later. The SQLite store refuses an older Deno, whose `node:sqlite` lacks
+Pairz needs Deno 2.9 or later. The SQLite store refuses an older Deno, whose `node:sqlite` lacks
 what the store uses. A newer Deno also holds less for the same app:
 
 |                               | Deno 2.5.4 | Deno 2.9.2 | Node 24 |
@@ -62,17 +62,17 @@ higher on Node 24. [Stores](stores.md) has the rest about SQLite.
 
 ## Each plugin from its own entry point
 
-A theme's entry point (`copilotz/plugins/interfaces`) loads every plugin in it. Each plugin of
+A theme's entry point (`pairz/plugins/interfaces`) loads every plugin in it. Each plugin of
 `agents`, `access` and `interfaces` is also an entry point of its own, which loads that plugin
 alone. The docs app's plugins, imported one by one:
 
 ```ts
-import { models } from "copilotz/plugins/models";
-import { chat, tool } from "copilotz/plugins/agents/chat";
-import { spaces } from "copilotz/plugins/access/spaces";
-import { identity } from "copilotz/plugins/access/identity";
-import { contacts } from "copilotz/plugins/access/contacts";
-import { mcp } from "copilotz/plugins/interfaces/mcp";
+import { models } from "pairz/plugins/models";
+import { chat, tool } from "pairz/plugins/agents/chat";
+import { spaces } from "pairz/plugins/access/spaces";
+import { identity } from "pairz/plugins/access/identity";
+import { contacts } from "pairz/plugins/access/contacts";
+import { mcp } from "pairz/plugins/interfaces/mcp";
 ```
 
 | Started, after one call | Deno 2.5.4 | Deno 2.9.2 | Node 24 |

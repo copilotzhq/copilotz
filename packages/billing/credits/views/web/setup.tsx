@@ -7,8 +7,8 @@
  * set up, it says who adds credits.
  */
 import { type ReactNode, useEffect, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { message, Notice, Skeleton } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { message, Notice, Skeleton } from "pairz/web";
 import type { BillingState } from "./numbers.ts";
 import { PlanOffers } from "./plan.tsx";
 import { STYLE } from "./style.ts";

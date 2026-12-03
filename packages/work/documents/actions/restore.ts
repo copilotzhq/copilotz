@@ -2,7 +2,7 @@
  * `document.restore`: an old version brought back, as a new one (its title
  * and text over what's there now; the versions between stay in History).
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { type DocumentVersion, versionId } from "../collections/document-version.ts";
 import { keyOf } from "../shared/text.ts";
 import { commit, fail, load, plainly } from "../shared/write.ts";

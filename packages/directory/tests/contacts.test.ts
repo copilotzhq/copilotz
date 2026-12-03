@@ -3,7 +3,7 @@
  * the directory's, nor of what each org's runtime gets of it.
  */
 import { assertEquals } from "@std/assert";
-import { openTo, test } from "copilotz/testing";
+import { openTo, test } from "pairz/testing";
 import { directory } from "../mod.ts";
 
 test("no Action, query or event of the directory's is open to a contact", () => {

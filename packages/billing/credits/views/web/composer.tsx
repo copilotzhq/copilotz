@@ -9,9 +9,9 @@
  * when agents finish working (`hints.working`), which is when it changes.
  */
 import { type ReactNode, useEffect, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Button, IconButton, Notice } from "copilotz/web";
-import { useStanding } from "copilotz/plugins/interfaces/contract";
+import type { ViewContext } from "pairz";
+import { Button, IconButton, Notice } from "pairz/web";
+import { useStanding } from "pairz/plugins/interfaces/contract";
 import { type Notice as Said, noticeKey, noticeSaid } from "./numbers.ts";
 import { STYLE } from "./style.ts";
 

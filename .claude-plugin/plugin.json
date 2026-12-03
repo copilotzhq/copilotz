@@ -1,22 +1,22 @@
 {
-  "name": "copilotz",
+  "name": "pairz",
   "version": "1.0.0-rc.80",
-  "displayName": "Copilotz",
-  "description": "Build apps on Copilotz, the TypeScript runtime for apps that people and AI use alike: the copilotz skill (setup, the offline test loop, the rules).",
+  "displayName": "Pairz",
+  "description": "Build apps on Pairz, the TypeScript runtime for apps that people and AI use alike: the pairz skill (setup, the offline test loop, the rules).",
   "author": {
-    "name": "Copilotz",
-    "url": "https://copilotz.com"
+    "name": "Pairz",
+    "url": "https://pairz.ai"
   },
-  "homepage": "https://copilotz.com",
+  "homepage": "https://pairz.ai",
   "repository": "https://github.com/copilotzhq/copilotz",
   "license": "MIT",
   "keywords": [
-    "copilotz",
+    "pairz",
     "typescript",
     "agents",
     "mcp",
     "runtime",
     "skills"
   ],
-  "privacyPolicyUrl": "https://copilotz.com/privacy"
+  "privacyPolicyUrl": "https://pairz.ai/privacy"
 }

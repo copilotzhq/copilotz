@@ -16,7 +16,7 @@ the app gets. A host knows no plugin:
 
 ```ts
 Deno.serve({ port: 8080 }, runtime.fetch); // Deno
-const server = await listen(runtime.fetch, { port: 8080 }); // Node and Bun: copilotz/web/node
+const server = await listen(runtime.fetch, { port: 8080 }); // Node and Bun: pairz/web/node
 export default { fetch: runtime.fetch }; // workerd (Cloudflare Workers)
 ```
 
@@ -42,7 +42,7 @@ A route is a plain function on a plugin, keyed by a URL pattern. Routes deal wit
 do the work, given plain data:
 
 ```ts
-import { defineAction, definePlugin, type Route } from "copilotz";
+import { defineAction, definePlugin, type Route } from "pairz";
 
 const ping: Route = async (request, { runtime }) => {
   if (request.method !== "POST") return new Response("Only POST", { status: 405 });
@@ -154,12 +154,12 @@ The server composes the app's plugins with the page plugin, and listens:
 ```ts
 // server.ts
 import process from "node:process";
-import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { devSignIn } from "copilotz/plugins/access";
-import { webPage } from "copilotz/web/server";
-import { themeOf } from "copilotz/web/theme";
-import { bundle, listen } from "copilotz/web/node";
+import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { devSignIn } from "pairz/plugins/access";
+import { webPage } from "pairz/web/server";
+import { themeOf } from "pairz/web/theme";
+import { bundle, listen } from "pairz/web/node";
 import { plugins } from "./app.ts"; // models, chat, access, … and the app's own
 
 // This machine alone, unless HOST says (0.0.0.0: everyone's).
@@ -176,7 +176,7 @@ const runtime = await createRuntime({
       resources: {
         // The browser's code, bundled once, on the page's first request.
         page: { title: "Notes", code: () => bundle(new URL("./browser.tsx", import.meta.url)) },
-        theme: themeOf([]), // Copilotz's look; a brand passes its theme plugins
+        theme: themeOf([]), // Pairz's look; a brand passes its theme plugins
       },
     }),
   ],
@@ -194,11 +194,11 @@ The browser's code runs the web host with the front ends it shows:
 
 ```tsx
 // browser.tsx
-import { web } from "copilotz/web";
-import { webShell } from "copilotz/plugins/interfaces/web";
-import { chatWeb, memoryWeb } from "copilotz/plugins/agents/web";
-import { teamWeb } from "@copilotz/team/web";
-import { spacesWeb } from "copilotz/plugins/access/web";
+import { web } from "pairz/web";
+import { webShell } from "pairz/plugins/interfaces/web";
+import { chatWeb, memoryWeb } from "pairz/plugins/agents/web";
+import { teamWeb } from "@pairz/team/web";
+import { spacesWeb } from "pairz/plugins/access/web";
 
 await web({
   root: document.getElementById("app")!,
@@ -209,7 +209,7 @@ await web({
 });
 ```
 
-On Node, `bundle` needs `esbuild` installed beside Copilotz, and the front ends' types need
+On Node, `bundle` needs `esbuild` installed beside Pairz, and the front ends' types need
 `@types/react`.
 
 The page plugin serves 4 kinds of things:
@@ -313,7 +313,7 @@ attachments: [{ filename: "logo.png", content: logoBase64, id: "logo" }],
 
 Accounts by username are trusted code's. An admin's screen calls `password.set` through an Action of
 the app's that says who may, and a migration brings people with the hashes another app kept
-(bcrypt's `$2a$`, `$2b$` and `$2y$` too: hashed again Copilotz's way at the first sign-in).
+(bcrypt's `$2a$`, `$2b$` and `$2y$` too: hashed again Pairz's way at the first sign-in).
 `email.import` takes them as well:
 
 ```ts
@@ -349,17 +349,17 @@ The sign-in page is the app's, in every word. Beside the form it shows the app's
 `logo`), its name (the page's title) and its own pitch.
 
 Both come from the `signInPage` resource of the browser's plugins, the ones `web({ plugins })` runs.
-It merges over Copilotz's, as the theme does:
+It merges over Pairz's, as the theme does:
 
-- `words` patch one by one, by key. `SIGN_IN_WORDS`, from `copilotz/web`, lists them all, with their
+- `words` patch one by one, by key. `SIGN_IN_WORDS`, from `pairz/web`, lists them all, with their
   blanks such as `{email}` and `{seconds}`.
-- `about` is a headline, its quieter end and a few points. It's given whole, so no Copilotz pitch
-  stays beside the app's own. `null` leaves the form alone.
+- `about` is a headline, its quieter end and a few points. It's given whole, so no Pairz pitch stays
+  beside the app's own. `null` leaves the form alone.
 
-An app that says nothing shows Copilotz's words and pitch. Refusals are said in these words, by
-their code, never in the server's. In Brazilian Portuguese, they're all said already: `ptBR`, from
-`copilotz/web/pt-br`, first among the page's plugins, gives every word of the sign-in page,
-Copilotz's pitch, and every word of the front ends (hosts/web/WORDS.md).
+An app that says nothing shows Pairz's words and pitch. Refusals are said in these words, by their
+code, never in the server's. In Brazilian Portuguese, they're all said already: `ptBR`, from
+`pairz/web/pt-br`, first among the page's plugins, gives every word of the sign-in page, Pairz's
+pitch, and every word of the front ends (hosts/web/WORDS.md).
 
 What the app's own data says, the server sends as the app declared it: its tiers' descriptions, its
 kinds of work, its agents' descriptions. Front ends show it through `sayText`, so the app gives it
@@ -412,7 +412,7 @@ const brand = definePlugin({
     },
   },
 });
-// ptBR (from copilotz/web/pt-br) first: the brand, after it, has the last word.
+// ptBR (from pairz/web/pt-br) first: the brand, after it, has the last word.
 await web({ root, plugins: [ptBR, webShell, chatWeb, spacesWeb, brand] });
 // server: page: { title: "Exemplo", lang: "pt-BR", code }, theme: themeOf([brand]),
 //         emailSignIn: { app: "Exemplo", messages: { verify: { subject: "{code} é o seu código" } } }
@@ -430,8 +430,8 @@ message is from with `ctx.as`.
 
 ```ts
 import process from "node:process";
-import { createRuntime } from "copilotz";
-import { listen } from "copilotz/web/node";
+import { createRuntime } from "pairz";
+import { listen } from "pairz/web/node";
 
 const runtime = await createRuntime({ store, plugins });
 const server = await listen(runtime.fetch, { hostname: "0.0.0.0", port: 8080 });
@@ -476,7 +476,7 @@ Tests need no listener:
 await runtime.fetch(new Request("http://localhost/hooks/ping", init));
 ```
 
-To connect a client in the process as someone, add `testWho` from `copilotz/testing` to the plugins,
+To connect a client in the process as someone, add `testWho` from `pairz/testing` to the plugins,
 and take its tickets from `/connect` with `ticketFor(runtime, actor)`.
 
 ## Related

@@ -1,5 +1,5 @@
 /**
- * Against real provider APIs, when their keys are set (COPILOTZ_LIVE=1, and
+ * Against real provider APIs, when their keys are set (PAIRZ_LIVE=1, and
  * OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY). Each adapter answers
  * a tool call with some reasoning effort, then uses the tool's result.
  */
@@ -10,7 +10,7 @@ import { embed } from "../shared/embed.ts";
 import { transcribe } from "../shared/transcribe.ts";
 import { env, test } from "../../../testing/mod.ts";
 
-const live = env("COPILOTZ_LIVE") === "1";
+const live = env("PAIRZ_LIVE") === "1";
 const key = (name: string) => env(name);
 const reach = {
   resources: {
@@ -49,19 +49,19 @@ const tools = [{
 const models: [string, string, ModelRef][] = [
   // OpenAI takes tools with reasoning on Chat Completions only at effort "none".
   ["openai-compatible", "OPENAI_API_KEY", {
-    model: `openai-chat/${key("COPILOTZ_OPENAI_COMPLETIONS_MODEL") ?? "gpt-5.4-mini"}`,
+    model: `openai-chat/${key("PAIRZ_OPENAI_COMPLETIONS_MODEL") ?? "gpt-5.4-mini"}`,
     effort: "none",
   }],
   ["openai", "OPENAI_API_KEY", {
-    model: `openai/${key("COPILOTZ_OPENAI_MODEL") ?? "gpt-6.1-sol"}`,
+    model: `openai/${key("PAIRZ_OPENAI_MODEL") ?? "gpt-6.1-sol"}`,
     effort: "low",
   }],
   ["anthropic", "ANTHROPIC_API_KEY", {
-    model: `anthropic/${key("COPILOTZ_ANTHROPIC_MODEL") ?? "claude-sonnet-5-5"}`,
+    model: `anthropic/${key("PAIRZ_ANTHROPIC_MODEL") ?? "claude-sonnet-5-5"}`,
     effort: "low",
   }],
   ["gemini", "GEMINI_API_KEY", {
-    model: `google/${key("COPILOTZ_GEMINI_MODEL") ?? "gemini-3-flash"}`,
+    model: `google/${key("PAIRZ_GEMINI_MODEL") ?? "gemini-3-flash"}`,
     effort: "low",
   }],
 ];

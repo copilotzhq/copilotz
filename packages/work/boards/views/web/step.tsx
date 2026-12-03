@@ -8,9 +8,9 @@
  * changed then, whatever the board says now.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import type { ShownCall } from "copilotz/plugins/agents/contract";
-import { Icon, Spinner } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import type { ShownCall } from "pairz/plugins/agents/contract";
+import { Icon, Spinner } from "pairz/web";
 import { boardPath } from "../../contract.ts";
 import { heard } from "../../shared/said.ts";
 import { Glyph } from "./glyphs.tsx";

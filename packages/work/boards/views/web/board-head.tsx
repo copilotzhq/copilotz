@@ -15,7 +15,7 @@ import {
   type MenuItem,
   message,
   Textarea,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Board } from "../../contract.ts";
 import { boardPath, boardsTab } from "../../contract.ts";
 import { MOD, Sheet } from "./card-sheet.tsx";

@@ -12,7 +12,7 @@ order: 3
 Computers' web front end, for the browser.
 
 ```ts
-import { computersWeb } from "copilotz/plugins/compute/web";
+import { computersWeb } from "pairz/plugins/compute/web";
 ```
 
 ## What it keeps
@@ -46,7 +46,7 @@ resource kinds the app and other plugins fill.
 The runtime doesn't start without [`computers`](computers.md) and [`web-shell`](web-shell.md): add
 them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

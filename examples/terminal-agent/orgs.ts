@@ -32,7 +32,7 @@ import {
   postgresStore,
 } from "../../stores/sql/postgres/mod.ts";
 import { devSignIn, googleSignIn, identity } from "../../plugins/access/mod.ts";
-import { directory, type Operations, type OrgInfo } from "@copilotz/directory";
+import { directory, type Operations, type OrgInfo } from "@pairz/directory";
 import { type Code, webPage } from "../../hosts/web/server.ts";
 import { themeOf } from "../../hosts/web/theme/css.ts";
 import { plugins } from "./app.ts";
@@ -82,7 +82,7 @@ const page = [
   definePlugin({
     name: "page",
     resources: {
-      page: { title: "Copilotz", code: () => bundled ??= bundle() },
+      page: { title: "Pairz", code: () => bundled ??= bundle() },
       theme: themeOf([]),
     },
   }),

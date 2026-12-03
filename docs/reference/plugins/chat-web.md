@@ -14,7 +14,7 @@ writing right now, a message and its files, where you type, and at the top of th
 one.
 
 ```ts
-import { chatWeb } from "copilotz/plugins/agents/web";
+import { chatWeb } from "pairz/plugins/agents/web";
 ```
 
 ## What it keeps
@@ -46,7 +46,7 @@ and other plugins fill.
 
 The runtime doesn't start without [`chat`](chat.md) and [`web-shell`](web-shell.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

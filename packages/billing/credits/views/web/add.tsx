@@ -8,7 +8,7 @@
  * there, with what was typed kept.
  */
 import { type FormEvent, type ReactNode, useEffect, useId, useState } from "react";
-import { Button, Card, Field, Icon, Input, Notice } from "copilotz/web";
+import { Button, Card, Field, Icon, Input, Notice } from "pairz/web";
 import {
   balanceAfter,
   beforeOf,

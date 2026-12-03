@@ -8,18 +8,18 @@
  * the agent's.
  */
 import assert from "node:assert/strict";
-import { type Actor, createRuntime, defineAction, definePlugin, type Store } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { postgresStore } from "copilotz/stores/postgres";
-import { models } from "copilotz/plugins/models";
-import type { LlmAdapter, LlmMessage } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { env, temporary, test } from "copilotz/testing";
+import { type Actor, createRuntime, defineAction, definePlugin, type Store } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { postgresStore } from "pairz/stores/postgres";
+import { models } from "pairz/plugins/models";
+import type { LlmAdapter, LlmMessage } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { env, temporary, test } from "pairz/testing";
 import { type Document, documents, type Listed, type Presence, type Saved } from "../mod.ts";
 import { nameOf } from "../shared/who.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const stores: Record<string, () => Store | Promise<Store>> = {
   memory: memoryStore,
   ...(POSTGRES

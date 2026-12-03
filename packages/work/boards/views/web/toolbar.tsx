@@ -5,7 +5,7 @@
  * card". Filters are the viewer's own: they change nothing for anyone else.
  */
 import type { ReactNode } from "react";
-import { Badge, Button, IconButton, Input } from "copilotz/web";
+import { Badge, Button, IconButton, Input } from "pairz/web";
 import type { Card } from "../../contract.ts";
 import { Glyph } from "./glyphs.tsx";
 import { Face, ManyPicker } from "./pickers.tsx";

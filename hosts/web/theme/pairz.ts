@@ -1,5 +1,5 @@
 /**
- * Copilotz's logo, the web host's default (`DEFAULT_THEME.logo`): its real
+ * Pairz's logo, the web host's default (`DEFAULT_THEME.logo`): its real
  * paths, from the brand's `copilotz-logo.svg`, to a tenth of a unit. The
  * navy of the "C" and of the name is `currentColor`, so they take the
  * text's colour where they sit (navy on light, near-white on dark); the
@@ -39,7 +39,7 @@ const MARK = [
   },
 ];
 
-/** The name, "Copilotz", letter by letter (the i and its dot apart). */
+/** The name, "Pairz", letter by letter (the i and its dot apart). */
 const NAME = [
   {
     fill: INK,
@@ -77,7 +77,7 @@ const NAME = [
 ];
 
 /** The mark alone, centred in a square. */
-export const COPILOTZ_MARK: Drawing = { viewBox: "100 184 400 400", paths: MARK };
+export const PAIRZ_MARK: Drawing = { viewBox: "100 184 400 400", paths: MARK };
 
 /** The mark with the name beside it, as high as the mark alone. */
-export const COPILOTZ_FULL: Drawing = { viewBox: "124 184 1093 400", paths: [...MARK, ...NAME] };
+export const PAIRZ_FULL: Drawing = { viewBox: "124 184 1093 400", paths: [...MARK, ...NAME] };

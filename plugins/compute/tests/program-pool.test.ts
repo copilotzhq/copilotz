@@ -415,8 +415,8 @@ test({
           env: {
             ...process.env,
             HOME: home,
-            COPILOTZ_COMPUTER_STATE: join(home, "computer.json"),
-            COPILOTZ_POOL_TOKEN: "local:vm-cli.t0ken",
+            PAIRZ_COMPUTER_STATE: join(home, "computer.json"),
+            PAIRZ_POOL_TOKEN: "local:vm-cli.t0ken",
           },
           stdio: "ignore",
         },
@@ -461,8 +461,8 @@ test({
 });
 
 // The disk as a device (`/dev/…`) is mounted, which needs Linux and root, and a spare block device
-// to format (`COPILOTZ_TEST_DEVICE`: a loop device, say): a folder stands in for it elsewhere.
-const DEVICE = env("COPILOTZ_TEST_DEVICE");
+// to format (`PAIRZ_TEST_DEVICE`: a loop device, say): a folder stands in for it elsewhere.
+const DEVICE = env("PAIRZ_TEST_DEVICE");
 
 test({
   name:

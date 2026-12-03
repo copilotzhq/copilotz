@@ -32,7 +32,7 @@
  * plugins: [models, chat, ...access, documents]
  * ```
  */
-import { definePlugin, failure, type Plugin } from "copilotz";
+import { definePlugin, failure, type Plugin } from "pairz";
 import { createAction } from "./actions/create.ts";
 import { deleteAction } from "./actions/delete.ts";
 import { presenceAction } from "./actions/presence.ts";

@@ -96,7 +96,7 @@ function serving() {
                 ["connection", "keep-alive"],
                 ["transfer-encoding", "chunked"],
                 ["set-cookie", "a=1; Path=/"],
-                ["set-cookie", "b=2; Domain=copilotz.app; Path=/"],
+                ["set-cookie", "b=2; Domain=pairz.dev; Path=/"],
               ],
             }) + "\n",
           ));

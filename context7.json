@@ -1,6 +1,6 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
-  "projectTitle": "Copilotz",
+  "projectTitle": "Pairz",
   "description": "TypeScript runtime for apps that people and AI agents use alike. Plugins declare collections, Actions, Views and access rules once, and the same Actions serve a web page, a terminal, the app's own agents and MCP clients such as ChatGPT and Claude, with every write on one record. Runs on Node 24+, Deno and Bun.",
   "excludeFolders": [
     ".github",

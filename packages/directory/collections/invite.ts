@@ -3,7 +3,7 @@
  * email accepts one (or declines it). Nobody learns whether an email has an
  * account: an invitation waits either way.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const inviteSchema = {
   type: "object",

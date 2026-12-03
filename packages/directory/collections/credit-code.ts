@@ -4,7 +4,7 @@
  * code's hash is kept (`_id`), and the code is shown once. A purchase made
  * outside the app can wait the same way.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const creditCodeSchema = {
   type: "object",

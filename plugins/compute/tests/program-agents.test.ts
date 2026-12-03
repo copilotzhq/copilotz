@@ -550,7 +550,7 @@ posix(
     const dir = tempDir();
     const person = join(tempDir(), "home");
     const log = join(dir, "fake.log");
-    // The person's own sign-ins, in their own config: never Copilotz's to touch.
+    // The person's own sign-ins, in their own config: never Pairz's to touch.
     for (const own of [".claude", ".codex"]) {
       mkdirSync(join(person, own), { recursive: true });
       writeFileSync(join(person, own, "fake-auth.json"), '{"type":"chatgpt","email":"ana@x"}');

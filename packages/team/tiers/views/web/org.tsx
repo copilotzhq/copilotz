@@ -18,7 +18,7 @@
  * watched read (`modelChoice.offered`), so a change shows at once.
  */
 import { type ReactNode, useEffect, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Badge,
   Button,
@@ -35,8 +35,8 @@ import {
   Notice,
   Select,
   Skeleton,
-} from "copilotz/web";
-import { runs } from "copilotz/plugins/interfaces/contract";
+} from "pairz/web";
+import { runs } from "pairz/plugins/interfaces/contract";
 import type { ModelPick } from "../../../team/contract.ts";
 import type { ModelShown, Shown, TierShown } from "../../contract.ts";
 import { say } from "./say.ts";

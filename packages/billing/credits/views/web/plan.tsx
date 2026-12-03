@@ -11,7 +11,7 @@
  * own page (card, invoices, cancelling).
  */
 import type { ReactNode } from "react";
-import { Badge, Button, Card, Icon, Notice } from "copilotz/web";
+import { Badge, Button, Card, Icon, Notice } from "pairz/web";
 import { leavingFor, useBackFromLeaving } from "./add.tsx";
 import {
   type BillingState,

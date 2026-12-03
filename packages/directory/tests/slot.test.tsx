@@ -8,9 +8,9 @@
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ViewContext } from "copilotz";
-import type { OrgsSlot } from "copilotz/plugins/interfaces/contract";
-import { test } from "copilotz/testing";
+import type { ViewContext } from "pairz";
+import type { OrgsSlot } from "pairz/plugins/interfaces/contract";
+import { test } from "pairz/testing";
 import { directoryWeb, type Orgs, refreshOrgs } from "../web.tsx";
 import {
   overlayView,

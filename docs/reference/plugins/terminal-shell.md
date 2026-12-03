@@ -13,7 +13,7 @@ The terminal's front end, for the process that draws: the `shell` View (what's o
 where you type), where you type's prompt, and the View any kind without its own falls back to.
 
 ```ts
-import { terminalShell } from "copilotz/plugins/interfaces/terminal";
+import { terminalShell } from "pairz/plugins/interfaces/terminal";
 ```
 
 ## What it keeps
@@ -38,7 +38,7 @@ Nothing to set. It reads `notices`, resource kinds the app and other plugins fil
 
 The runtime doesn't start without [`terminal`](terminal.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.66`.
 
 ## Listing
 

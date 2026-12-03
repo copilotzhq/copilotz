@@ -12,7 +12,7 @@ order: 3
 Tiers: how hard an app's agents think, chosen by budget rather than model by model.
 
 ```ts
-import { tiers } from "@copilotz/team";
+import { tiers } from "@pairz/team";
 ```
 
 ## What it keeps
@@ -68,8 +68,8 @@ plugins fill.
 
 The runtime doesn't start without [`chat`](chat.md) and [`spaces`](spaces.md): add them too.
 
-It ships in a package of its own, `@copilotz/team@1.0.0-rc.66`, for `copilotz` `1.0.0-rc.66`:
-install it beside `copilotz`.
+It ships in a package of its own, `@pairz/team@1.0.0-rc.66`, for `pairz` `1.0.0-rc.66`: install it
+beside `pairz`.
 
 ## Listing
 

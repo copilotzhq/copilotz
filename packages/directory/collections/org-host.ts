@@ -1,11 +1,11 @@
 /**
- * Hosts orgs claimed (`abc123-preview.copilotz.app`, an app's own): the
+ * Hosts orgs claimed (`abc123-preview.pairz.dev`, an app's own): the
  * directory hands a request to one to that org's routes by host (see
  * routes/forward.ts), and the app's front sends it straight to `target`
  * when there's one (an app running elsewhere: its Cloud Run URL). A host is
  * one org's at a time.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const orgHostSchema = {
   type: "object",

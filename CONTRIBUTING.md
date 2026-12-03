@@ -231,7 +231,9 @@ The tag runs `.github/workflows/publish.yml`. It checks that the tag names the v
 run there passed, waiting while it runs; it runs no tests of its own. It makes the tag's GitHub
 release with the computer program: built on a Mac, or the last release's binaries when the program
 hasn't changed. Then it publishes to JSR (`@pairz/pairz`) and to npm (`pairz`), both through
-GitHub's OIDC, with no token.
+GitHub's OIDC, with no token. Last, on each registry, the names the packages had before the rename:
+re-exports of the new ones at the same version, built by `scripts/npm/shims.ts` (its `--smoke`
+installs them in an app that only says the old names, and runs it).
 
 A version with a pre-release part, such as `-rc.32`, goes to npm's `next` tag, so
 `npm install pairz` keeps the last stable one.

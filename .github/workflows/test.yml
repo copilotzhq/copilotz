@@ -66,6 +66,7 @@ jobs:
           npm test
           npm run build
           node scripts/npm/smoke.ts
+          node scripts/npm/shims.ts --smoke
       - run: bun test --timeout 60000
         if: matrix.runtime == 'bun'
 

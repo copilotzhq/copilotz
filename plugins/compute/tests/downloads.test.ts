@@ -101,7 +101,7 @@ test("a release folder is served at /computer/download/: its files only, binarie
   });
 });
 
-test("a release at a URL is read once, as the app starts; a folder that isn't one is refused", async () => {
+test("a release at a URL is read once, as the app starts (one it can't read, said); a folder that isn't one is refused", async () => {
   const server = await serve((request) =>
     new URL(request.url).pathname === "/v1/manifest.json"
       ? Response.json(manifest)
@@ -111,7 +111,17 @@ test("a release at a URL is read once, as the app starts; a folder that isn't on
     const plugin = await computerDownloads({ url: `${server.url}/v1` });
     assertEquals(plugin.resources?.downloads, { base: `${server.url}/v1/`, manifest });
     assertEquals(plugin.routes, undefined);
-    await assertRejects(() => computerDownloads({ url: `${server.url}/v2/` }), Error, "404");
+    // One it can't read doesn't stop the app: it says so, and offers nothing.
+    const warn = console.warn;
+    const said: string[] = [];
+    console.warn = (line: string) => void said.push(line);
+    try {
+      const none = await computerDownloads({ url: `${server.url}/v2/` });
+      assertEquals(none.resources?.downloads, undefined);
+      assertStringIncludes(said.join("\n"), "HTTP 404");
+    } finally {
+      console.warn = warn;
+    }
   } finally {
     await server.close();
   }

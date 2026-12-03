@@ -10,7 +10,9 @@
  * program, built again only when it changed); or a release folder of its
  * own, served from its origin at `/computer/download/` (a route of the
  * plugin: only the release's files, as they are); or one at a URL (a
- * bucket, another release). It reads the manifest once, as it starts.
+ * bucket, another release). It reads the manifest once, as it starts; one
+ * at a URL it can't read is said, and the app starts with nothing to offer
+ * (a folder that isn't a release fails it).
  *
  * ```ts
  * plugins: [...plugins, await computerDownloads()]
@@ -104,11 +106,21 @@ export async function computerDownloads(
 ): Promise<Plugin> {
   if ("url" in from) {
     const base = from.url.endsWith("/") ? from.url : `${from.url}/`;
-    const response = await fetch(new URL("manifest.json", base));
-    if (!response.ok) {
-      throw new Error(`computerDownloads: couldn't read ${base}manifest.json (${response.status})`);
+    let manifest: Manifest;
+    try {
+      const response = await fetch(new URL("manifest.json", base));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      manifest = checked(await response.json(), `${base}manifest.json`);
+    } catch (error) {
+      // The app starts all the same: its computers run, with no download or update to offer
+      // until it starts again and reads it.
+      console.warn(
+        `computerDownloads: couldn't read ${base}manifest.json (${
+          (error as Error).message
+        }): no computer program to offer until the app starts again`,
+      );
+      return definePlugin({ name: "computer-downloads", requires: ["computers"] });
     }
-    const manifest = checked(await response.json(), `${base}manifest.json`);
     return definePlugin({
       name: "computer-downloads",
       requires: ["computers"],

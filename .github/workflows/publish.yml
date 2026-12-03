@@ -49,6 +49,14 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
     steps:
+      # The packages name this repository (their downloads, their repository): from anywhere
+      # else, they'd point at nothing.
+      - name: The repository is pairzhq/pairz
+        run: |
+          if [ "$GITHUB_REPOSITORY" != "pairzhq/pairz" ]; then
+            echo "::error::this is $GITHUB_REPOSITORY: Pairz publishes from pairzhq/pairz only (the packages' download and repository URLs name it)"
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - id: version
         run: |

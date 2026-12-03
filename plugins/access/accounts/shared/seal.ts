@@ -21,7 +21,11 @@ export type Tokens = {
 const encoder = new TextEncoder();
 const keys = new Map<string, Promise<CryptoKey>>();
 
-async function derive(secret: string): Promise<CryptoKey> {
+/** What the key is stretched with: now, and before 1.0 (opened with, never sealed with again). */
+const INFO = "accounts v1";
+const INFO_BEFORE = "copilotz accounts v1"; // legacy name: what tokens were sealed with before 1.0
+
+async function derive(secret: string, info: string): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey("raw", encoder.encode(secret), "HKDF", false, [
     "deriveKey",
   ]);
@@ -30,7 +34,7 @@ async function derive(secret: string): Promise<CryptoKey> {
       name: "HKDF",
       hash: "SHA-256",
       salt: new Uint8Array(32),
-      info: encoder.encode("accounts v1"),
+      info: encoder.encode(info),
     },
     base,
     { name: "AES-GCM", length: 256 },
@@ -39,9 +43,10 @@ async function derive(secret: string): Promise<CryptoKey> {
   );
 }
 
-const keyOf = (secret: string) => {
-  if (!keys.has(secret)) keys.set(secret, derive(secret));
-  return keys.get(secret)!;
+const keyOf = (secret: string, info = INFO) => {
+  const id = `${info}\n${secret}`;
+  if (!keys.has(id)) keys.set(id, derive(secret, info));
+  return keys.get(id)!;
 };
 
 /** Tokens as they're kept: sealed (`v1.<iv>.<sealed>`) with a key, as they are without. */
@@ -72,14 +77,18 @@ export async function unseal(
   if (!secret) {
     throw unavailable("This account's tokens are sealed, and the app has no key for them");
   }
-  try {
-    const opened = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: fromBase64url(iv), additionalData: encoder.encode(account) },
-      await keyOf(secret),
-      fromBase64url(sealed),
-    );
-    return JSON.parse(new TextDecoder().decode(opened)) as Tokens;
-  } catch {
-    throw unavailable("This account's tokens can't be opened with the app's key");
+  // Sealed as now, or as before 1.0: the next write seals them as now.
+  for (const info of [INFO, INFO_BEFORE]) {
+    try {
+      const opened = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: fromBase64url(iv), additionalData: encoder.encode(account) },
+        await keyOf(secret, info),
+        fromBase64url(sealed),
+      );
+      return JSON.parse(new TextDecoder().decode(opened)) as Tokens;
+    } catch {
+      // Another key: the next, or none.
+    }
   }
+  throw unavailable("This account's tokens can't be opened with the app's key");
 }

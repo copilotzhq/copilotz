@@ -1,12 +1,12 @@
 /**
  * `mcp.conversation` `{ conversations }`: which of a conversation's ids,
  * one under each of the app's secrets (its own first, then the one before
- * it, `links.previous`), is the one there: the first whose contact or chat
- * is, or was and is over (erased, or its people took the contact out); -1
- * when none is (a new conversation, made under the app's own secret). The
- * MCP route asks it while the app has a secret before its own, so a
- * conversation made before the secret changed goes on as itself. Nobody
- * outside may.
+ * it, `links.previous`, then each as its keys were derived before 1.0), is
+ * the one there: the first whose contact or chat is, or was and is over
+ * (erased, or its people took the contact out); -1 when none is (a new
+ * conversation, made under the app's own secret). The MCP route asks it, so
+ * a conversation made before the secret changed (or before 1.0) goes on as
+ * itself. Nobody outside may.
  */
 import { defineAction } from "../../../../runtime/mod.ts";
 
@@ -20,7 +20,7 @@ export const conversationAction = defineAction({
     properties: {
       conversations: {
         type: "array",
-        maxItems: 2,
+        maxItems: 4,
         items: {
           type: "object",
           properties: { contact: id, thread: id },

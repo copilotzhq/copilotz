@@ -19,7 +19,7 @@
  *   the preview are gone back to (`to`).
  */
 import type { Actor, Route, RouteContext, Runtime } from "../../../../runtime/mod.ts";
-import { personOf } from "../../../../runtime/mod.ts";
+import { FRONTS, personOf } from "../../../../runtime/mod.ts";
 import { previewUrl, schemeOf } from "../actions/preview.ts";
 import type { Preview } from "../collections/preview.ts";
 import { type PreviewsSettings, settingsOf } from "../shared/settings.ts";
@@ -53,7 +53,8 @@ const HOP = new Set([
   "transfer-encoding",
   "upgrade",
   "host",
-  "x-pairz-front",
+  // The front's secret, under either of its headers (the runtime's site.ts).
+  ...FRONTS,
 ]);
 
 const encoder = new TextEncoder();

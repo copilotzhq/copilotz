@@ -68,7 +68,15 @@ export {
 export { clientAddress, loopbackAddress, setClientAddress } from "./address.ts";
 export { bodyOf, jsonOf } from "./body.ts";
 export { cookieSafe, type CookieSettings } from "./cookies.ts";
-export { hostMatches, type HostsSettings, loopback, nearby, ownHost, vouched } from "./site.ts";
+export {
+  FRONTS,
+  hostMatches,
+  type HostsSettings,
+  loopback,
+  nearby,
+  ownHost,
+  vouched,
+} from "./site.ts";
 export { keyOf, linksOf, type LinksSettings, secretsOf, signLink, verifyLink } from "./links.ts";
 export {
   type Caller,

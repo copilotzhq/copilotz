@@ -19,6 +19,7 @@
  *
  * Nothing here is kept: what limits count is the plugin's to keep.
  */
+import { frontOf } from "./site.ts";
 
 /**
  * Where a caller's address is, when the app's front says it: the header
@@ -55,9 +56,6 @@ export type CallerSettings = { header: string; front?: string; hops?: number };
 export const callerOf = (ctx: { resources: Record<string, unknown> }): CallerSettings | undefined =>
   ctx.resources.caller as CallerSettings | undefined;
 
-/** The header the app's front carries its secret in (as site.ts reads it). */
-const FRONT = "x-pairz-front";
-
 /** Headers that hold a list of addresses, each proxy appending its own: they need `hops`. */
 const LISTS = ["x-forwarded-for"];
 
@@ -87,7 +85,7 @@ export function callerFrom(
 ): Caller | undefined {
   if (!caller) return undefined;
   if (caller.front !== undefined) {
-    const said = request.headers.get(FRONT);
+    const said = frontOf(request);
     if (said === null || !same(said, caller.front)) return "refused";
   }
   const list = (request.headers.get(caller.header) ?? "").split(",").map((part) => part.trim())

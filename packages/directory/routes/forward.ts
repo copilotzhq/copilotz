@@ -26,7 +26,15 @@
  */
 import { failure, type Route, type Runtime, vouched } from "pairz";
 import { enter, landing, personIn, profileOf, report } from "../shared/enter.ts";
-import { CURRENT, json, navigating, orgCookie, orgsOf, RESOLVE } from "../shared/http.ts";
+import {
+  CURRENT,
+  json,
+  navigating,
+  orgCookie,
+  orgsOf,
+  RESOLVE,
+  RESOLVE_BEFORE,
+} from "../shared/http.ts";
 import { settingsOf } from "../shared/settings.ts";
 import { claimOf, infoOf } from "../shared/state.ts";
 
@@ -104,7 +112,9 @@ export const resolveRoute: Route = async (request, { runtime }) => {
 export const claimedRoute: Route = async (request, ctx) => {
   const { runtime } = ctx;
   const url = new URL(request.url);
-  if (url.pathname === RESOLVE) return await resolveRoute(request, ctx);
+  if (url.pathname === RESOLVE || url.pathname === RESOLVE_BEFORE) {
+    return await resolveRoute(request, ctx);
+  }
   const resources = runtime.describe().resources;
   const claim = await claimOf(runtime, resources, url.host);
   const info = claim ? await infoOf(runtime, resources, claim.org) : null;

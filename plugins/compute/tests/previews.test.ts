@@ -309,6 +309,7 @@ test("an agent previews its job; a member gets in through the app, and it stream
         connection: "keep-alive, x-private",
         "x-private": "hop",
         "x-pairz-front": FRONT.secret,
+        "x-copilotz-front": FRONT.secret, // legacy name: a front's header before 1.0
       },
     });
     assertEquals(page.status, 200);
@@ -328,7 +329,9 @@ test("an agent previews its job; a member gets in through the app, and it stream
     assertEquals(echoed.headers.cookie, "theirs=1");
     assertEquals(echoed.headers["x-forwarded-host"], host);
     assertEquals(echoed.headers["x-forwarded-proto"], "https");
-    for (const gone of ["host", "connection", "x-private", "x-pairz-front"]) {
+    // The front's secret goes under either of its headers: never to the computer's server.
+    const fronts = ["x-pairz-front", "x-copilotz-front"]; // legacy name: the one before 1.0
+    for (const gone of ["host", "connection", "x-private", ...fronts]) {
       assertEquals(echoed.headers[gone], undefined, gone);
     }
 

@@ -507,6 +507,9 @@ test("the front's host is believed only with its secret, and the app's base is s
       await url("/x", { ...forwarded, "x-pairz-front": secret }),
       "http://acme.example.com/x",
     );
+    // Under the header it had before 1.0 too, through 1.x.
+    const before = { ...forwarded, "x-copilotz-front": secret }; // legacy name: the front's then
+    assertEquals(await url("/x", before), "http://acme.example.com/x");
     assertEquals(await url("/x", forwarded), "http://10.0.0.5:8080/x");
     assertEquals(
       await url("/x", { ...forwarded, "x-pairz-front": "wrong" }),

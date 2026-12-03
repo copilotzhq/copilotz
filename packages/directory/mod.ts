@@ -53,7 +53,7 @@ import { answerInviteRoute, enterOrgRoute, orgsRoute } from "./routes/orgs.ts";
 import { signOutRoute } from "./routes/signout.ts";
 import { codesRoute, consoleOrgsRoute, operateRoute, revokeCodeRoute } from "./routes/console.ts";
 import { addressedRoute, claimedRoute, currentRoute, resolveRoute } from "./routes/forward.ts";
-import { RESOLVE } from "./shared/http.ts";
+import { RESOLVE, RESOLVE_BEFORE } from "./shared/http.ts";
 import { member } from "./shared/member.ts";
 import {
   createOrgAction,
@@ -134,6 +134,7 @@ const plugin: Plugin = definePlugin({
     "/console/codes": codesRoute,
     "/console/codes/revoke": revokeCodeRoute,
     [RESOLVE]: resolveRoute,
+    [RESOLVE_BEFORE]: resolveRoute,
     "/o/:org": addressedRoute,
     "/o/:org/*": addressedRoute,
     "/*": currentRoute,

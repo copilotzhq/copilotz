@@ -107,6 +107,12 @@ test("orgs: a claimed host is its org's routes; unknown hosts 404; the front res
     const vouched = { "x-pairz-front": FRONT };
     assertEquals(await (await resolve("shop.sites.test", vouched)).json(), { org: acme });
     assertEquals((await resolve("nobody.sites.test", vouched)).status, 404);
+    // Where, and with what, a front asked before 1.0: answered too through 1.x.
+    const before = await get(
+      "http://app.run.test/__copilotz/hosts/resolve?host=shop.sites.test", // legacy name
+      { "x-copilotz-front": FRONT }, // legacy name: the front's header before 1.0
+    );
+    assertEquals(await before.json(), { org: acme });
     const asked = await get(
       "http://elsewhere.test/__pairz/hosts/resolve?host=shop.sites.test",
       vouched,

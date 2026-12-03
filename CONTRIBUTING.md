@@ -14,6 +14,7 @@ npm install && npm test                       # the same on Node 24 (the TypeScr
 bun test --timeout 60000                      # and on Bun
 npm run build                                 # the npm package, in dist/npm/
 node scripts/npm/smoke.ts                     # …packed, installed in a new project, and used
+node scripts/npm/shims.ts --smoke             # the old names' packages, in an app made before
 deno publish --dry-run                        # the JSR package
 ```
 

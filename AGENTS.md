@@ -1035,6 +1035,7 @@ deno task check && deno task test     # types, the suite (PAIRZ_TEST_POSTGRES_UR
 npm install && npm test               # the suite on Node 24 (bun test --timeout 60000 on Bun)
 deno fmt --check                      # the format CI checks
 npm run build && node scripts/npm/smoke.ts && deno publish --dry-run    # the packages
+node scripts/npm/shims.ts --smoke     # the packages under their old names, in an app made before
 ```
 
 - The runtime imports nothing outside it. A plugin imports the runtime, the hosts' toolkits, its own

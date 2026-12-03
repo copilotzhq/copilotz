@@ -116,7 +116,8 @@ const RENAME: Rule[] = [
   // Stored: neutral names, so a later rename leaves the data alone.
   {
     name: "db-lease",
-    why: "the lease's table: copilotz_lease → runtime_lease (moved on first start, by hand)",
+    why:
+      "the lease's table: copilotz_lease → runtime_lease (moved under the lease, a view left: stores/sql/postgres/legacy.ts)",
     pattern: /copilotz_lease\b/g,
     to: "runtime_lease",
   },
@@ -141,7 +142,8 @@ const RENAME: Rule[] = [
   },
   {
     name: "db-schema",
-    why: 'the default PostgreSQL schema: "copilotz" → "app" (moved on first start, by hand)',
+    why:
+      'the default PostgreSQL schema: "copilotz" → "app" for a new database (a store in copilotz is used there)',
     pattern:
       /(?<=schema(?:\s*\?\?\s*|:\s*|\s+|\s*=\s*)"|\(default ")copilotz(?=")|(?<=ON |, )copilotz(?=\.(?:events|meta|nodes|edges|vectors|blobs)\b)|(?<=`)copilotz(?=` unless `schema`|` schema\b|` with the store's schema)|(?<=SCHEMA |search_path TO )copilotz\b/g,
     to: "app",
@@ -181,7 +183,7 @@ const RENAME: Rule[] = [
   {
     name: "computer-folders",
     why:
-      "its folders: ~/.computer/bin, ~/.config/computer, %LOCALAPPDATA%\\Computer, ~/Library/Logs/Computer, ~/Computer/<org>, <root>/.computer (moved on its next start, by hand)",
+      "its folders: ~/.computer/bin, ~/.config/computer, %LOCALAPPDATA%\\Computer, ~/Library/Logs/Computer, ~/Computer/<org>, <root>/.computer (an install before 1.0 moves its state, program and service; its folders stay: program/legacy*.ts)",
     pattern:
       /(?<=~[/\\])\.copilotz\b|(?<=(?:\.config|XDG_CONFIG_HOME)\/|"\.config"\), ")copilotz\b/g,
     to: (match) => match === ".copilotz" ? ".computer" : "computer",

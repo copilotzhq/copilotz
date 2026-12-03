@@ -224,7 +224,7 @@ export async function postgresStore(options: {
   const pool = options.pool ?? await postgresPool({ url: options.url!, writes: 5, reads: 5 });
   let schema: string;
   try {
-    // The default, `app`; a store left in the one before 1.0 is moved there first (legacy.ts).
+    // The default, `app`; or where a release before 1.0 left the store, used there (legacy.ts).
     schema = options.schema ?? await defaultSchema(pool);
   } catch (error) {
     if (own) await pool.close();

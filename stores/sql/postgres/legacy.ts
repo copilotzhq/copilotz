@@ -1,7 +1,7 @@
 /**
- * What a database kept under the names it had before 1.0 (Copilotz's),
- * moved off once, on the first start of a process of 1.0 or later. Remove in
- * 2.0.
+ * What a database kept under the names it had before 1.0 (Copilotz's): moved
+ * off once where that's safe, on the first start of a process of 1.0 or
+ * later, else used where it is. Remove in 2.0.
  *
  * - **The lease's table**, `copilotz_lease`, becomes `runtime_lease`. A
  *   deploy runs the older process while the newer one starts, and the older
@@ -13,10 +13,11 @@
  *   rollback) reads and writes the same row through it, waits for the
  *   holder, and never takes a lease of its own beside it. With both tables
  *   there, the old one goes (once held) and the view takes its name.
- * - **The default schema**, `copilotz`, becomes `app`, renamed whole (its
- *   tables, views, sequences and grants go with it) once, under the layout's
- *   lock: a process opens its stores after taking the lease, so the older one
- *   has stopped writing. A schema named in options is never renamed.
+ * - **The default schema** is `app`. A store a release before 1.0 left in
+ *   `copilotz`, the default then, is used where it is (a store may open
+ *   before the lease is taken, beside an older process still writing:
+ *   renaming it under that one is the owner's to do, the app stopped). A
+ *   schema named in options is only ever that one.
  *
  * (scripts/rename-to-pairz.ts leaves this file as it is: it names the old
  * names on purpose.)
@@ -88,10 +89,8 @@ export async function moveLeaseTable(
 let warned = false;
 
 /**
- * The default schema, `app`, on `pool`: a store before 1.0 left in
- * `copilotz` (the default then) is renamed to it first. With a store in both,
- * `app`'s is used (and it says so); with an `app` that isn't a store's, it
- * fails, naming the way out.
+ * The default schema on `pool`: `app`, but where only `copilotz` (the default
+ * before 1.0) holds a store, that one, said once.
  */
 export function defaultSchema(pool: PostgresPool): Promise<string> {
   const schemas = remembered(pool);
@@ -106,45 +105,24 @@ export function defaultSchema(pool: PostgresPool): Promise<string> {
 }
 
 async function adopt(pool: PostgresPool): Promise<string> {
-  const db = pool.writes;
-  const state = async (session: Session) =>
-    (await session.query(
-      "SELECT to_regclass($1) IS NOT NULL AS before, to_regnamespace($2) IS NOT NULL AS taken, " +
-        "to_regclass($3) IS NOT NULL AS made",
-      [`${ident(OLD_SCHEMA)}.meta`, DEFAULT_SCHEMA, `${ident(DEFAULT_SCHEMA)}.meta`],
-    )).rows[0] as { before: boolean; taken: boolean; made: boolean };
-  const found = await state(db);
-  if (!found.before) return DEFAULT_SCHEMA;
-  if (found.made) {
-    if (!warned) {
-      warned = true;
-      console.warn(
-        `Schema "${OLD_SCHEMA}" holds a store from before 1.0 (its default schema then), and ` +
+  const { rows: [found] } = await pool.writes.query(
+    "SELECT to_regclass($1) IS NOT NULL AS before, to_regclass($2) IS NOT NULL AS made",
+    [`${ident(OLD_SCHEMA)}.meta`, `${ident(DEFAULT_SCHEMA)}.meta`],
+  );
+  const { before, made } = found as { before: boolean; made: boolean };
+  if (!before) return DEFAULT_SCHEMA;
+  if (!warned) {
+    warned = true;
+    console.warn(
+      made
+        ? `Schema "${OLD_SCHEMA}" holds a store from before 1.0 (its default schema then), and ` +
           `"${DEFAULT_SCHEMA}" holds one too: "${DEFAULT_SCHEMA}" is used. To use the other, ` +
-          `name it: postgresStore({ schema: "${OLD_SCHEMA}" }).`,
-      );
-    }
-    return DEFAULT_SCHEMA;
-  }
-  const refused = (why: string) =>
-    new Error(
-      `This store is in schema "${OLD_SCHEMA}", the default before 1.0, and it couldn't be ` +
-        `renamed to "${DEFAULT_SCHEMA}", the default now: ${why}. Name the schema ` +
-        `(postgresStore({ schema: "${OLD_SCHEMA}" })), or rename it as its owner ` +
-        `(ALTER SCHEMA ${OLD_SCHEMA} RENAME TO ${DEFAULT_SCHEMA}).`,
+          `name it: postgresStore({ schema: "${OLD_SCHEMA}" }).`
+        : `This store is in schema "${OLD_SCHEMA}", the default before 1.0, and it's used ` +
+          `there. To have it in "${DEFAULT_SCHEMA}", the default now: stop the app, then ` +
+          `ALTER SCHEMA ${OLD_SCHEMA} RENAME TO ${DEFAULT_SCHEMA}. Or name it: ` +
+          `postgresStore({ schema: "${OLD_SCHEMA}" }).`,
     );
-  if (found.taken) throw refused(`schema "${DEFAULT_SCHEMA}" exists, and isn't a store's`);
-  try {
-    await db.transaction(async (tx: Session) => {
-      // The layout's lock on the schema it becomes: a process making it waits, then finds it.
-      await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`runtime:${DEFAULT_SCHEMA}`]);
-      const now = await state(tx);
-      if (now.before && !now.taken) {
-        await tx.query(`ALTER SCHEMA ${ident(OLD_SCHEMA)} RENAME TO ${ident(DEFAULT_SCHEMA)}`);
-      }
-    });
-  } catch (error) {
-    throw refused((error as Error).message);
   }
-  return DEFAULT_SCHEMA;
+  return made ? DEFAULT_SCHEMA : OLD_SCHEMA;
 }

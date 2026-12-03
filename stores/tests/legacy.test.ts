@@ -5,10 +5,10 @@
  * table only once it holds it, and leaves a view under the old name, through
  * which an older process started later waits instead of taking a lease of
  * its own; with both tables there, the old one goes. The default schema: a
- * store in `copilotz` is renamed to `app`, and one beside an `app` that isn't
- * a store's fails, naming the way out.
+ * store in `copilotz` (the default then) is used where it is, never renamed;
+ * a new database's is `app`.
  */
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { lease, type PostgresPool, postgresPool, postgresStore } from "../sql/postgres/mod.ts";
 import { env, test } from "../../testing/mod.ts";
 
@@ -186,7 +186,7 @@ async function withDefaults(url: string, run: (pool: PostgresPool) => Promise<vo
 }
 
 for (const [db, url] of Object.entries(databases)) {
-  test(`legacy (${db}): a store in the default schema before 1.0 moves to app, whole`, () =>
+  test(`legacy (${db}): a store in the default schema before 1.0 is used where it is, untouched`, () =>
     withDefaults(url, async (pool) => {
       const before = await postgresStore({ pool, schema: "copilotz" });
       const { epoch } = await before.open();
@@ -202,23 +202,37 @@ for (const [db, url] of Object.entries(databases)) {
       assertEquals(await store.findOne("notes", { _id: "n1" }), { _id: "n1", text: "kept" });
       assertEquals((await store.events(0)).map((event) => event.type), ["note.made"]);
       const { rows: [found] } = await pool.writes.query(
-        "SELECT to_regnamespace('copilotz') IS NULL AS gone, to_regclass('app.meta') IS NOT NULL AS moved",
+        "SELECT to_regnamespace('app') IS NULL AS none, to_regclass('copilotz.meta') IS NOT NULL AS kept",
       );
-      assertEquals(found, { gone: true, moved: true });
+      assertEquals(found, { none: true, kept: true });
       await store.close();
     }));
 }
 
-test("legacy (pglite): beside an app schema that isn't a store's, it fails, naming the way out", () =>
+test("legacy (pglite): a new database's default is app; beside one that isn't a store's, copilotz's store is used", () =>
   withDefaults(":memory:", async (pool) => {
-    const before = await postgresStore({ pool, schema: "copilotz" });
-    await before.open();
-    await before.close();
-    await pool.writes.query("CREATE SCHEMA app");
-    await pool.writes.query("CREATE TABLE app.mine (id int)");
-    await assertRejects(
-      () => postgresStore({ pool }),
-      Error,
-      'Name the schema (postgresStore({ schema: "copilotz" }))',
+    const fresh = await postgresStore({ pool });
+    await fresh.open();
+    await fresh.close();
+    const { rows: [made] } = await pool.writes.query(
+      "SELECT to_regclass('app.meta') IS NOT NULL AS made",
     );
-  }));
+    assertEquals(made, { made: true });
+  }).then(() =>
+    withDefaults(":memory:", async (pool) => {
+      const before = await postgresStore({ pool, schema: "copilotz" });
+      await before.open();
+      await before.close();
+      await pool.writes.query("CREATE SCHEMA app");
+      await pool.writes.query("CREATE TABLE app.mine (id int)");
+      const store = await postgresStore({ pool });
+      await store.open();
+      await store.close();
+      const { rows } = await pool.writes.query("SELECT 1 FROM app.mine");
+      assertEquals(rows, []);
+      const { rows: [kept] } = await pool.writes.query(
+        "SELECT to_regclass('app.meta') IS NULL AS untouched",
+      );
+      assertEquals(kept, { untouched: true });
+    })
+  ));

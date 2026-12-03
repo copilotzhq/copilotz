@@ -6,7 +6,9 @@
  * the panel beside the form (a headline, its quieter end, and a few points),
  * is given whole: an app that gives one never shows Pairz's pitch beside
  * its own, and `null` leaves the form alone. The logo over it is the
- * theme's (`theme.logo`), and the name the page's title.
+ * theme's (`theme.logo`), and the name the page's title. Its `legal`, the
+ * app's terms of service and privacy policy (URLs), are linked under the
+ * ways in; without them, nothing shows.
  *
  * ```ts
  * definePlugin({
@@ -15,6 +17,7 @@
  *     signInPage: {
  *       about: { headline: "Seu conteúdo,", quiet: "com estratégia.", points: [{ icon: "sparkles", title: "…" }] },
  *       words: { signIn: "Entrar", email: "E-mail", password: "Senha" },
+ *       legal: { terms: "https://example.com/terms", privacy: "https://example.com/privacy" },
  *     },
  *   },
  * })
@@ -134,6 +137,12 @@ export const SIGN_IN_WORDS = {
   tooMany: "Too many tries for now. Wait a few minutes, then try again.",
   notSent: "We couldn't send the email. Try again in a moment.",
   byInvitation: "Accounts here are made by invitation.",
+  // The app's legal pages, under the ways in (when its `legal` names them).
+  legal: "By continuing, you agree to the {terms} and {privacy}.",
+  legalTerms: "By continuing, you agree to the {terms}.",
+  legalPrivacy: "By continuing, you agree to the {privacy}.",
+  terms: "Terms of service",
+  privacy: "Privacy policy",
 };
 
 export type SignInWords = typeof SIGN_IN_WORDS;
@@ -144,12 +153,21 @@ export type SignInPoint = { icon?: IconName; title: string; text?: string };
 /** The panel beside the form: a headline, its quieter end, and the points under it. */
 export type SignInAbout = { headline: string; quiet?: string; points?: SignInPoint[] };
 
+/** The app's legal pages, by URL (`https://…`, or a path on the app). */
+export type SignInLegal = { terms?: string; privacy?: string };
+
 /** The `signInPage` resource: what an app's sign-in page says. */
 export type SignInPage = {
   /** Phrases, by key (see `SIGN_IN_WORDS`): those given replace the English ones. */
   words?: Partial<SignInWords>;
   /** The panel beside the form, whole; `null`: none, the form alone. */
   about?: SignInAbout | null;
+  /**
+   * Its terms of service and privacy policy, linked under the ways in
+   * ("By continuing, you agree to the …"), as Google's sign-in review asks;
+   * without them, nothing shows.
+   */
+  legal?: SignInLegal | null;
 };
 
 /** Pairz's pitch: what an app that says nothing shows. */
@@ -183,8 +201,16 @@ const defaults = definePlugin({
   resources: { signInPage: { words: SIGN_IN_WORDS, about: PAIRZ_ABOUT } },
 });
 
-/** What the sign-in page says: every word, and the panel beside the form (or none). */
-export type SignInSaid = { words: SignInWords; about: SignInAbout | null };
+/** What the sign-in page says: every word, the panel beside the form (or none), its legal pages. */
+export type SignInSaid = {
+  words: SignInWords;
+  about: SignInAbout | null;
+  legal?: SignInLegal | null;
+};
+
+/** A link a page may carry: http(s), or a path on the app (never `javascript:` and the like). */
+const linkable = (url: unknown): url is string =>
+  typeof url === "string" && (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url));
 
 /**
  * The app's sign-in page: the English words with the plugins' `signInPage`
@@ -203,7 +229,18 @@ export function signInPageOf(plugins: Plugins): SignInSaid {
   const last = given.findLast((page) =>
     page !== null && typeof page === "object" && "about" in page
   );
-  return { words, about: last?.about ?? null };
+  const legal = given.findLast((page) =>
+    page !== null && typeof page === "object" && "legal" in page
+  )?.legal;
+  const links = {
+    ...(linkable(legal?.terms) ? { terms: legal.terms } : {}),
+    ...(linkable(legal?.privacy) ? { privacy: legal.privacy } : {}),
+  };
+  return {
+    words,
+    about: last?.about ?? null,
+    ...(links.terms || links.privacy ? { legal: links } : {}),
+  };
 }
 
 /** A phrase with its blanks filled (`{email}` …); a blank nothing fills stays as it is. */

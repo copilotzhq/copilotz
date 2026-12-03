@@ -14,8 +14,9 @@
  * and the panel its `signInPage` resource gives (`about`: a headline and a
  * few points; Pairz's when it says nothing; none, the form alone). Every
  * word the page shows is the app's too (`signInPage.words`: see
- * signin-words.ts). Drawn with the toolkit, in the app's theme; on a phone,
- * one column.
+ * signin-words.ts), and its terms and privacy policy, when it names them
+ * (`signInPage.legal`), are linked under the ways in. Drawn with the
+ * toolkit, in the app's theme; on a phone, one column.
  */
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "./toolkit/button.tsx";
@@ -118,6 +119,12 @@ const STYLE = `
 .pairz-signin-dev > .pairz-button { font-size: 13.5px; }
 .pairz-signin-note { display: flex; gap: 8px; align-items: flex-start; margin: 22px 0 0; padding-top: 16px;
   border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted-foreground); }
+.pairz-signin-legal { margin: 20px 0 0; text-align: center; font-size: 12.5px; line-height: 1.5;
+  color: var(--muted-foreground); text-wrap: pretty; }
+.pairz-signin-legal a { color: var(--foreground); text-decoration: underline; text-underline-offset: 2px;
+  text-decoration-color: color-mix(in oklab, var(--foreground) 35%, transparent); border-radius: var(--radius-sm); }
+.pairz-signin-legal a:hover { text-decoration-color: currentColor; }
+.pairz-signin-legal a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .pairz-signin-going { display: grid; justify-items: center; gap: 10px; padding: 26px 0 10px; text-align: center; }
 .pairz-signin-going p { margin: 0; color: var(--muted-foreground); }
 .pairz-signin-going b { display: block; color: var(--foreground); font-family: var(--font-display); font-size: 20px;
@@ -156,7 +163,7 @@ export function SignIn(
     page?: SignInSaid;
   },
 ): ReactNode {
-  const { words, about } = page;
+  const { words, about, legal } = page;
   const config = {
     google: signIn.google ?? null,
     email: signIn.email ?? null,
@@ -296,6 +303,28 @@ export function SignIn(
     )
     : null;
 
+  /** The app's terms and privacy policy, linked under the ways in (in a tab of their own). */
+  const link = (href: string, said: string) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">{said}</a>
+  );
+  const legalLine = legal && (legal.terms || legal.privacy)
+    ? (
+      <p className="pairz-signin-legal">
+        {say(
+          legal.terms && legal.privacy
+            ? words.legal
+            : legal.terms
+            ? words.legalTerms
+            : words.legalPrivacy,
+          {
+            ...(legal.terms ? { terms: link(legal.terms, words.terms) } : {}),
+            ...(legal.privacy ? { privacy: link(legal.privacy, words.privacy) } : {}),
+          },
+        )}
+      </p>
+    )
+    : null;
+
   return (
     <div className="pairz-signin-page">
       <main className={about ? "pairz-signin" : "pairz-signin pairz-signin-alone"}>
@@ -428,6 +457,7 @@ export function SignIn(
                 {devNote}
               </>
             )}
+          {going === undefined ? legalLine : null}
         </Card>
       </main>
     </div>

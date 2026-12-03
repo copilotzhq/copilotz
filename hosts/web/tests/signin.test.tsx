@@ -11,6 +11,7 @@ import { definePlugin } from "../../../runtime/mod.ts";
 import { test } from "../../../testing/mod.ts";
 import { SignIn, type Ways } from "../signin.tsx";
 import { PAIRZ_ABOUT, SIGN_IN_WORDS, signInPageOf } from "../signin-words.ts";
+import { signIn as SIGN_IN_PT_BR } from "../pt-br/sign-in.ts";
 
 /** What a page shows, as text. */
 const text = (node: React.ReactNode) =>
@@ -111,4 +112,51 @@ test("a username and a password: the form alone, or a click away under email's; 
   const plain = text(<SignIn signIn={{ email: { signUp: true } }} />);
   assertEquals(plain.includes(SIGN_IN_WORDS.codeInstead), false);
   assertEquals(plain.includes(SIGN_IN_WORDS.identifierInstead), false);
+});
+
+test("the app's terms and privacy policy, linked under the ways in; none named, nothing shows", () => {
+  // As read: a link's text runs on into the words after it.
+  const said = (node: React.ReactNode) => text(node).replace(/ ([.,])/g, "$1");
+  const legal = definePlugin({
+    name: "legal",
+    resources: {
+      signInPage: {
+        legal: { terms: "https://example.com/terms", privacy: "https://example.com/privacy" },
+      },
+    },
+  });
+  for (
+    const ways of [ALL, { dev: true as const }, { google: { clientId: "id" } }, {
+      password: true as const,
+    }]
+  ) {
+    const html = renderToStaticMarkup(<SignIn signIn={ways} page={signInPageOf([legal])} />);
+    assertStringIncludes(
+      said(<SignIn signIn={ways} page={signInPageOf([legal])} />),
+      "By continuing, you agree to the Terms of service and Privacy policy.",
+    );
+    assertStringIncludes(
+      html,
+      '<a href="https://example.com/terms" target="_blank" rel="noopener noreferrer">Terms of service</a>',
+    );
+    assertStringIncludes(html, 'href="https://example.com/privacy"');
+    assert(!said(<SignIn signIn={ways} />).includes("By continuing"), "none named, nothing shows");
+  }
+  const one = definePlugin({
+    name: "one",
+    resources: { signInPage: { legal: { privacy: "/privacy" } } },
+  });
+  assertStringIncludes(
+    said(<SignIn signIn={ALL} page={signInPageOf([one])} />),
+    "By continuing, you agree to the Privacy policy.",
+  );
+  // In the app's language: pt-BR's words, or its own.
+  const ptBR = definePlugin({
+    name: "pt",
+    resources: { signInPage: { words: SIGN_IN_PT_BR } },
+  });
+  assertStringIncludes(
+    said(<SignIn signIn={ALL} page={signInPageOf([ptBR, legal])} />),
+    "Ao continuar, você concorda com os Termos de uso e a Política de privacidade.",
+  );
 });

@@ -55,3 +55,22 @@ test("blanks are filled where they show; one nothing fills stays", () => {
   );
   assertEquals(fill("Para {email}", {}), "Para {email}");
 });
+
+test("an app's legal pages: the last plugin's that names them, http(s) or the app's own paths only", () => {
+  const page = (legal: unknown) =>
+    definePlugin({ name: "legal", resources: { signInPage: { legal } } });
+  assertEquals(signInPageOf([]).legal, undefined);
+  assertEquals(
+    signInPageOf([page({ terms: "https://example.com/terms", privacy: "/privacy" })]).legal,
+    { terms: "https://example.com/terms", privacy: "/privacy" },
+  );
+  // A link that isn't a page's (script, another scheme, another host by `//`) is no link.
+  assertEquals(
+    signInPageOf([page({ terms: "javascript:alert(1)", privacy: "//evil.example/p" })]).legal,
+    undefined,
+  );
+  assertEquals(
+    signInPageOf([page({ terms: "https://a.example/t" }), page(null)]).legal,
+    undefined,
+  );
+});

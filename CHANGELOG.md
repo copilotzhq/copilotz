@@ -1,5 +1,13 @@
 ## Unreleased
 
+### Added
+
+- **The sign-in page links the app's terms and privacy policy.** `signInPage.legal`
+  `{ terms?, privacy? }` (URLs) puts a line under the ways in, "By continuing, you agree to the
+  Terms of service and Privacy policy", each a link (in a tab of its own), as Google's review of an
+  app's OAuth sign-in asks. Its words are the app's (`legal`, `legalTerms`, `legalPrivacy`, `terms`,
+  `privacy`; in pt-BR in `ptBR`). Without it, nothing shows.
+
 ### Changed
 
 - **Copilotz is now Pairz.** The package is `pairz` on npm and `@pairz/pairz` on JSR, the product

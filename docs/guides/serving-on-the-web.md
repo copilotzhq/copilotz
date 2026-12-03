@@ -355,6 +355,11 @@ It merges over Pairz's, as the theme does:
   blanks such as `{email}` and `{seconds}`.
 - `about` is a headline, its quieter end and a few points. It's given whole, so no Pairz pitch stays
   beside the app's own. `null` leaves the form alone.
+- `legal` names the app's terms of service and privacy policy, `{ terms, privacy }` (URLs:
+  `https://…` or a path on the app). The page links them under the ways in, in a tab of their own:
+  "By continuing, you agree to the Terms of service and Privacy policy." Google's review of an app's
+  OAuth sign-in asks for them there. Without it, nothing shows. Its words are `legal`, `legalTerms`
+  and `legalPrivacy` (for one alone), `terms` and `privacy`.
 
 An app that says nothing shows Pairz's words and pitch. Refusals are said in these words, by their
 code, never in the server's. In Brazilian Portuguese, they're all said already: `ptBR`, from
@@ -403,6 +408,10 @@ const brand = definePlugin({
         headline: "Seus projetos,",
         quiet: "sempre em dia.",
         points: [{ icon: "sparkles", title: "Agentes que ajudam", text: "Respostas em segundos." }],
+      },
+      legal: {
+        terms: "https://exemplo.com.br/termos",
+        privacy: "https://exemplo.com.br/privacidade",
       },
       words: {
         signIn: "Acessar",

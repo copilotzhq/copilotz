@@ -97,4 +97,9 @@ export const signIn: SignInWords = {
   tooMany: "Muitas tentativas por agora. Espere alguns minutos e tente de novo.",
   notSent: "Não foi possível enviar o e-mail. Tente de novo daqui a pouco.",
   byInvitation: "As contas aqui são criadas por convite.",
+  legal: "Ao continuar, você concorda com os {terms} e a {privacy}.",
+  legalTerms: "Ao continuar, você concorda com os {terms}.",
+  legalPrivacy: "Ao continuar, você concorda com a {privacy}.",
+  terms: "Termos de uso",
+  privacy: "Política de privacidade",
 };

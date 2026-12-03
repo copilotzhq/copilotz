@@ -1,41 +1,37 @@
 /**
- * The computer program moving off the names it had before 1.0 (Copilotz's),
- * on its first start as 1.0 or later: an update starts it again as the new
- * version, where the old one was, and it goes on as the same computer, with
- * no new code.
+ * The computer program moving what's safe to move off the names it had
+ * before 1.0 (Copilotz's), on its first start as 1.0 or later (an update
+ * starts it again as the new version, where the old one was). It goes on as
+ * the same computer, with no new code:
  *
- * - **Its state** (its id and secret at each app), from `~/.config/copilotz`
+ * - **its state** (its id and secret at each app), from `~/.config/copilotz`
  *   (`%LOCALAPPDATA%\Copilotz` on Windows) to `~/.config/computer`
- *   (`%LOCALAPPDATA%\Computer`), unless `PAIRZ_COMPUTER_STATE` puts it
- *   elsewhere.
- * - **The folder spaces go in**, `~/Copilotz`, to `~/Computer`, when that's
- *   free (else everything stays where it is: the state names each app's
- *   folder whole), and each app's folder in the state with it.
- * - **In each app's folder**, and a cloud computer's disk, `.copilotz` (its
- *   engines, browsers' profiles, jobs, uploads) to `.computer`
- *   (`moveDotFolder`, as a computer starts).
- * - **The program**, from `~/.copilotz/bin` (`%LOCALAPPDATA%\Copilotz\bin`)
- *   to `~/.computer/bin` (`…\Computer\bin`), with the PATH its installer
- *   set.
- * - **What keeps it running**: the service under the old names
- *   (`com.copilotz.computer`, `copilotz-computer.service`, the task
- *   `Copilotz computer`) goes once the one under the new names is installed
- *   and started. When this process is the old service's, removing it ends
- *   this process: the new one, started already, finishes what's left.
- * - **macOS's logs**, `~/Library/Logs/Copilotz`, to `…/Computer`.
+ *   (`%LOCALAPPDATA%\Computer`), unless `PAIRZ_COMPUTER_STATE` keeps it
+ *   elsewhere; if it can't be moved, it's used where it is;
+ * - **the program**, from `~/.copilotz/bin` (`…\Copilotz\bin`) to
+ *   `~/.computer/bin` (`…\Computer\bin`), with the PATH its installer set;
+ * - **what keeps it running**, as it runs (`run`): the service under the new
+ *   names (`local.computer`, `computer.service`, the task `Computer`) is
+ *   installed, then the one under the old names (`com.copilotz.computer`,
+ *   `copilotz-computer.service`, `Copilotz computer`) goes. When this process
+ *   is the old service's, that ends it, and the new one, started already,
+ *   does what's left. `computer install` removes the old one once the new one
+ *   is installed (`removeServiceBefore`).
  *
- * Each step is skipped once done, so a start cut short is finished by the
- * next. Remove in 2.0.
+ * The spaces' folders, and each one's own folder, stay where they are
+ * (legacy-paths.ts). A step that fails is said, and the next start tries it
+ * again; the program runs either way. Remove in 2.0.
  *
  * (scripts/rename-to-pairz.ts leaves this file as it is: it names the old
  * names on purpose.)
  */
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, sep } from "node:path";
+import { dirname, join } from "node:path";
 import process from "node:process";
 import { envVar } from "../../../../runtime/legacy-env.ts";
+import { binBefore, folderBefore, type Where } from "./legacy-paths.ts";
 import {
   installedPath,
   installService,
@@ -45,11 +41,10 @@ import {
   serviceOf,
   uninstallService,
 } from "./service.ts";
-import { defaultRoot, ownFolder, type Place, updateState } from "./state.ts";
+import { ownFolder, type Place } from "./state.ts";
 import { copyProgram } from "./update.ts";
 
-/** The names it had. */
-const BEFORE = "copilotz";
+/** What its service was called before 1.0. */
 const SERVICE_BEFORE: ServiceNames = {
   label: "com.copilotz.computer",
   unit: "copilotz-computer.service",
@@ -57,34 +52,7 @@ const SERVICE_BEFORE: ServiceNames = {
   logs: "Copilotz",
 };
 
-type Where = Required<Place>;
-
-const folderBefore = ({ home, platform, env }: Where) =>
-  platform === "win32"
-    ? join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "Copilotz")
-    : join(env.XDG_CONFIG_HOME || join(home, ".config"), BEFORE);
-/** Where the program was kept: its folder, and it. */
-const programBefore = (where: Where) => {
-  const folder = where.platform === "win32" ? folderBefore(where) : join(where.home, `.${BEFORE}`);
-  return {
-    folder,
-    program: join(folder, "bin", where.platform === "win32" ? "computer.exe" : "computer"),
-  };
-};
-
 const exists = (path: string) => stat(path).then(() => true, () => false);
-
-/** Renames `from` to `to` when `from` is there and `to` isn't; whether it did. */
-async function moved(from: string, to: string): Promise<boolean> {
-  if (!await exists(from) || await exists(to)) return false;
-  await mkdir(dirname(to), { recursive: true });
-  return await rename(from, to).then(() => true, () => false);
-}
-
-/** Moves a computer's `.copilotz`, under its folder (or its disk), to `.computer`. */
-export async function moveDotFolder(root: string): Promise<void> {
-  await moved(join(root, `.${BEFORE}`), join(root, ".computer"));
-}
 
 /** How services are installed and removed: the platform's, unless a test's. */
 export type Services = {
@@ -100,120 +68,130 @@ const run = ([command, ...args]: string[]) =>
     execFile(command, args, { windowsHide: true }, (error) => error ? reject(error) : resolve())
   );
 
+const PLATFORM: Services = {
+  installed: serviceInstalled,
+  install: installService,
+  uninstall: uninstallService,
+  run,
+};
+
 export type Moving = Place & {
-  /** The program running, built (undefined from source: it can't install itself). */
+  /** The program running, built (undefined from source: it can't put itself in place). */
   program?: string;
-  /** Whether to move what keeps it running too (`run` and `install` do). */
+  /** Whether to move what keeps it running too: `run` does. */
   service?: boolean;
   log?: (line: string) => void;
   services?: Services;
 };
 
-/** Moves what an older program left under the names before 1.0 (see above). */
-export async function moveFromBefore(options: Moving = {}): Promise<void> {
-  const where: Where = {
-    home: options.home ?? homedir(),
-    platform: options.platform ?? process.platform,
-    env: options.env ?? process.env,
-  };
-  const { home, platform, env } = where;
-  const say = options.log ?? (() => {});
-  const services: Services = options.services ?? {
-    installed: serviceInstalled,
-    install: installService,
-    uninstall: uninstallService,
-    run,
-  };
+const whereOf = (options: Place): Where => ({
+  home: options.home ?? homedir(),
+  platform: options.platform ?? process.platform,
+  env: options.env ?? process.env,
+});
 
-  // Its state, where it's kept by default.
-  const statePath = envVar("PAIRZ_COMPUTER_STATE", env, { quiet: true }) ??
-    join(ownFolder(where), "computer.json");
-  const stateBefore = join(folderBefore(where), "computer.json");
-  if (!envVar("PAIRZ_COMPUTER_STATE", env, { quiet: true })) {
-    await mkdir(dirname(statePath), { recursive: true, mode: 0o700 });
-    if (await moved(stateBefore, statePath)) say(`moved its state to ${statePath}`);
-  }
-
-  // The folder spaces go in, and each app's folder in the state with it.
-  const rootBefore = join(home, "Copilotz");
-  const root = defaultRoot(home);
-  if (await moved(rootBefore, root)) {
-    say(`moved ${rootBefore} to ${root}`);
-    if (await exists(statePath)) {
-      await updateState(statePath, (state) => ({
-        ...state!,
-        connections: state!.connections.map((c) =>
-          c.root === rootBefore || c.root.startsWith(rootBefore + sep)
-            ? { ...c, root: root + c.root.slice(rootBefore.length) }
-            : c
-        ),
-      }));
-    }
-  }
-
-  if (platform === "darwin") {
-    await moved(
-      join(home, "Library", "Logs", SERVICE_BEFORE.logs),
-      join(home, "Library", "Logs", "Computer"),
-    );
-  }
-
-  // The program and what keeps it running.
-  const before = programBefore(where);
-  const program = installedPath(where);
-  const oldService = serviceOf({
-    program: before.program,
-    platform,
-    env,
-    home,
+/** The service under the old names, planned. */
+const oldService = (where: Where) =>
+  serviceOf({
+    program: join(binBefore(where), where.platform === "win32" ? "computer.exe" : "computer"),
+    ...where,
     names: SERVICE_BEFORE,
   });
-  const kept = await exists(before.program);
-  // A scheduled task has no file to find: one may be there while its program is.
-  const serviced = platform === "win32" ? kept : await services.installed(oldService);
-  if (kept || serviced) {
-    if (!await exists(program)) {
-      // Run from source, it can't put itself there: the next start of the program will.
-      if (!options.program) return;
-      await copyProgram(options.program, program);
-      say(`moved the program to ${program}`);
+
+/** Whether the old service may be there: its file (a scheduled task has none: its program). */
+const oldServiceThere = async (where: Where, services: Services) =>
+  where.platform === "win32"
+    ? await exists(binBefore(where))
+    : await services.installed(oldService(where));
+
+/** Moves what's safe to move (see above); never fails: a step that does is said, and tried again. */
+export async function moveFromBefore(options: Moving = {}): Promise<void> {
+  const where = whereOf(options);
+  const say = options.log ?? (() => {});
+  const services = options.services ?? PLATFORM;
+  const step = async (what: string, work: () => Promise<void>) => {
+    try {
+      await work();
+    } catch (error) {
+      say(
+        `couldn't move ${what} off its name before 1.0 (the next start tries again): ${
+          (error as Error).message
+        }`,
+      );
     }
-    await pathMoved(where, before.folder, dirname(program), services);
-    if (serviced) {
-      // The service moves as it runs (or is installed again), not under another command.
-      if (!options.service) return;
-      const service = serviceOf({ program, platform, env, home });
-      // This process is the new service's when it runs the program where it's kept now.
-      if (
-        options.program !== program &&
-        (platform === "win32" || !await services.installed(service))
-      ) {
-        // Started now, it waits for this process to let go of the state, if it holds it.
-        await services.install(service);
-      }
+  };
+
+  // Its state, unless it's kept elsewhere.
+  await step("its state", async () => {
+    if (envVar("PAIRZ_COMPUTER_STATE", where.env, { quiet: true })) return;
+    const from = join(folderBefore(where), "computer.json");
+    const to = join(ownFolder(where), "computer.json");
+    if (!await exists(from) || await exists(to)) return;
+    await mkdir(dirname(to), { recursive: true, mode: 0o700 });
+    await rename(from, to);
+    say(`moved its state to ${to}`);
+    // Its old folder goes if nothing else is in it (on Windows, the program is, for now).
+    await rmdir(dirname(from)).catch(() => {});
+  });
+
+  const before = binBefore(where);
+  if (!await exists(before)) return;
+  const program = installedPath(where);
+
+  // The program, with the PATH its installer set.
+  await step("the program", async () => {
+    if (await exists(program)) return;
+    // Run from source, it can't put itself there: the program will, when it next starts.
+    if (!options.program) return;
+    await copyProgram(options.program, program);
+    say(`moved the program to ${program}`);
+  });
+  if (!await exists(program)) return;
+  await step("its PATH", () => pathMoved(where, before, dirname(program), services));
+
+  // What keeps it running, as it runs.
+  if (!options.service) return;
+  await step("its service", async () => {
+    if (await oldServiceThere(where, services)) {
+      const service = serviceOf({ program, ...where });
+      // On Windows this process may be the new task's: registering it again would stop it.
+      const fresh = where.platform === "win32"
+        ? options.program !== program
+        : !await services.installed(service);
+      // Started now, it waits for this process to let go of the state, if it holds it.
+      if (fresh) await services.install(service);
       say("moved what keeps it running: the old service goes");
-      // When this process is the old service's, this ends it.
-      await services.uninstall(oldService);
     }
-    // The old folder goes, its state out of it (on Windows both were there).
-    if (!await exists(stateBefore)) {
-      await rm(before.folder, { recursive: true, force: true }).catch(() => {});
-    }
-  }
-  if (!await exists(stateBefore)) {
-    await rm(dirname(stateBefore), { recursive: true, force: true }).catch(() => {});
-  }
+    await removeServiceBefore({ ...where, services });
+  });
+}
+
+/**
+ * Removes the service under the old names, and the program it ran (once the
+ * one under the new names is installed: `computer install` calls it after).
+ * When this process is the old service's, this ends it.
+ */
+export async function removeServiceBefore(
+  options: Place & { services?: Services } = {},
+): Promise<void> {
+  const where = whereOf(options);
+  const services = options.services ?? PLATFORM;
+  if (await oldServiceThere(where, services)) await services.uninstall(oldService(where));
+  const before = binBefore(where);
+  await rm(before, { recursive: true, force: true }).catch(() => {});
+  // Its folder goes if nothing else is in it (on Windows, a state kept there stays).
+  await rmdir(dirname(before)).catch(() => {});
 }
 
 /** The PATH its installer set, to the program's folder now: a line in a shell's rc, or Windows'. */
-async function pathMoved(where: Where, folderBefore: string, bin: string, services: Services) {
+async function pathMoved(where: Where, binBefore: string, bin: string, services: Services) {
   const { home, platform } = where;
   if (platform === "win32") {
     const quote = (text: string) => `'${text.replaceAll("'", "''")}'`;
     const script = `$p = [Environment]::GetEnvironmentVariable('Path', 'User'); ` +
-      `if ($p) { $n = ($p -split ';' | ForEach-Object { if ($_ -eq ${
-        quote(join(folderBefore, "bin"))
-      }) { ${quote(bin)} } else { $_ } }) -join ';'; ` +
+      `if ($p) { $n = ($p -split ';' | ForEach-Object { if ($_ -eq ${quote(binBefore)}) { ${
+        quote(bin)
+      } } else { $_ } }) -join ';'; ` +
       `if ($n -ne $p) { [Environment]::SetEnvironmentVariable('Path', $n, 'User') } }`;
     await services.run([
       "powershell.exe",
@@ -222,17 +200,16 @@ async function pathMoved(where: Where, folderBefore: string, bin: string, servic
       "-NonInteractive",
       "-Command",
       script,
-    ])
-      .catch(() => {});
+    ]);
     return;
   }
   for (const rc of [".zshrc", ".bashrc", ".bash_profile", ".profile", ".config/fish/config.fish"]) {
     const path = join(home, rc);
     const text = await readFile(path, "utf8").catch(() => undefined);
-    if (!text?.includes(`$HOME/.${BEFORE}/bin`)) continue;
+    if (!text?.includes("$HOME/.copilotz/bin")) continue;
     await writeFile(
       path,
-      text.replaceAll(`$HOME/.${BEFORE}/bin`, "$HOME/.computer/bin")
+      text.replaceAll("$HOME/.copilotz/bin", "$HOME/.computer/bin")
         .replaceAll("# Copilotz computer", "# Pairz computer"),
     );
   }

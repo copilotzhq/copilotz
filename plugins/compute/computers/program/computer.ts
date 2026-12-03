@@ -20,7 +20,7 @@ import { mkdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { type Enrolled, type Info, WORK } from "../shared/workloads.ts";
 import { createBrowsers, findChrome, type Windows } from "./browser/mod.ts";
-import { moveDotFolder } from "./legacy.ts";
+import { ownDir } from "./legacy-paths.ts";
 import { newer, type Offer, UPDATE } from "./release.ts";
 import {
   connectionOf,
@@ -125,8 +125,6 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const log = options.log ?? ((line: string) => console.log(line));
   const url = reachable(socketUrl(options.url));
   await mkdir(options.root, { recursive: true });
-  // Its own folder there, as a program before 1.0 named it, moves (legacy.ts).
-  await moveDotFolder(options.root);
   const root = await realpath(options.root);
   const chromium = options.chromium === undefined ? await findChrome() : options.chromium;
   const shell = options.shell ?? await findShell();
@@ -139,7 +137,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const shells = createShells(spaces, shell, options.shells, env);
   const jobs = createJobs(spaces, shell, {
     stopGraceMs: options.jobStopGraceMs,
-    kept: join(root, ".computer", "jobs.json"),
+    kept: join(ownDir(root), "jobs.json"),
     log,
     env,
   });

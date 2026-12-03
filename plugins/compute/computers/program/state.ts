@@ -9,11 +9,13 @@
  * computer of its own there, its spaces under a folder of its own.
  */
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { plainName } from "../shared/folder.ts";
+import { folderBefore } from "./legacy-paths.ts";
 import type { Windows } from "./browser/chrome.ts";
 import { alive } from "./workloads/processes.ts";
 import { envVar } from "../../../../runtime/legacy-env.ts";
@@ -60,9 +62,18 @@ export const ownFolder = (
     ? join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "Computer")
     : join(env.XDG_CONFIG_HOME || join(home, ".config"), "computer");
 
-/** Where the state file is. */
-export const statePath = (): string =>
-  envVar("PAIRZ_COMPUTER_STATE") ?? join(ownFolder(), "computer.json");
+/**
+ * Where the state file is: where a program before 1.0 kept it, while it's
+ * there and the new one isn't (it couldn't be moved: legacy.ts).
+ */
+export function statePath(): string {
+  const set = envVar("PAIRZ_COMPUTER_STATE");
+  if (set) return set;
+  const path = join(ownFolder(), "computer.json");
+  const where = { home: homedir(), platform: process.platform, env: process.env };
+  const before = join(folderBefore(where), "computer.json");
+  return !existsSync(path) && existsSync(before) ? before : path;
+}
 
 /** Where spaces' folders go unless told otherwise: `~/Computer` (`%USERPROFILE%\Computer`). */
 export const defaultRoot = (home: string = homedir()): string => join(home, "Computer");

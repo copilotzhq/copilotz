@@ -38,7 +38,7 @@ import process from "node:process";
 import { POOL, type PoolAssign, type PoolRelease } from "../shared/pool.ts";
 import type { Running } from "../shared/update.ts";
 import { type Computer, type ComputerOptions, startComputer } from "./computer.ts";
-import { moveDotFolder } from "./legacy.ts";
+import { ownDir } from "./legacy-paths.ts";
 import { newer } from "./release.ts";
 import { connectionOf, loadState, reachable, sameApp, socketUrl, updateState } from "./state.ts";
 import { checkOffer, PROGRAM, updateProgram } from "./update.ts";
@@ -202,9 +202,7 @@ export async function startPool(options: PoolOptions): Promise<Pool> {
       await mkdir(input.device, { recursive: true });
       root = await realpath(input.device);
     }
-    // Its own folder on the disk, as a program before 1.0 named it, moves (legacy.ts).
-    await moveDotFolder(root);
-    const statePath = join(root, ".computer", "computer.json");
+    const statePath = join(ownDir(root), "computer.json");
     const spaces = join(root, "spaces");
     // Where it connects: the app's address for it (its org's, in an app of many), else the pool's.
     const app = input.app ?? options.app;

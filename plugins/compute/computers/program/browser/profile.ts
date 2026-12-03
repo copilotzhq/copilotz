@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DevTools } from "./cdp.ts";
+import { ownDir } from "../legacy-paths.ts";
 
 /**
  * `who` as one plain folder name: lowercase letters, digits and dashes, then
@@ -25,7 +26,7 @@ export function profileName(who: string): string {
 
 /** Where who's profile in a space's folder is, under the computer's root. */
 export const profilePath = (root: string, folder: string, who: string): string =>
-  join(root, ".computer", "browser", folder, profileName(who));
+  join(ownDir(root), "browser", folder, profileName(who));
 
 /** Session cookies kept between one Chrome on the profile and the next (readable only by its user). */
 const KEPT = "session-cookies.json";

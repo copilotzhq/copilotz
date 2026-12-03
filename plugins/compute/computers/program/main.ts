@@ -62,7 +62,7 @@ import {
   windowsSetting,
   withConnection,
 } from "./state.ts";
-import { moveFromBefore } from "./legacy.ts";
+import { moveFromBefore, removeServiceBefore } from "./legacy.ts";
 import { copyProgram, PROGRAM, tidyAside } from "./update.ts";
 import { VERSION } from "./version.ts";
 import { exitCode, WINDOWS } from "./workloads/processes.ts";
@@ -250,6 +250,10 @@ async function install() {
   }
   const service = serviceOf({ program });
   await installService(service);
+  // Installed, it replaces one under the names before 1.0, if there's one (legacy.ts).
+  await removeServiceBefore().catch((error) =>
+    console.log(`the service from before 1.0 stays for now: ${(error as Error).message}`)
+  );
   console.log(
     `It runs in the background now, and starts when you log in (${service.kind}).\n` +
       `  what it says: ${tilde(service.logs)}\n` +
@@ -292,12 +296,12 @@ async function main(argv: string[]) {
     if (values.log) appendFileSync(values.log, `${timed}\n`);
   };
 
-  // What a program before 1.0 left under the old names moves, once (legacy.ts): its service as it
-  // runs (or is installed again).
+  // What a program before 1.0 left under the old names moves where that's safe (legacy.ts): its
+  // service as it runs. Never fails: a step that does is said, and tried again next time.
   if (command !== "pool") {
     await moveFromBefore({
       ...(PROGRAM ? { program: PROGRAM } : {}),
-      service: command === "run" || command === "install",
+      service: command === "run",
       log,
     });
   }

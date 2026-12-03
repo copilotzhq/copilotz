@@ -1,6 +1,7 @@
 /**
  * The engines this computer can run: plans' CLIs, each found where it
- * installs, run in a home of its own (`<root>/.computer/engines/<name>/`),
+ * installs, run in a home of its own (`<root>/.computer/engines/<name>/`, or
+ * where a program before 1.0 made it: see legacy-paths.ts),
  * so its sign-in, settings and sessions are apart from the person's own use
  * of it, with an environment that has no provider's key (a plan's
  * subscription pays, never a key the person keeps for something else).
@@ -58,6 +59,7 @@ import { grok } from "./grok.ts";
 import { agentError, spawnPeer } from "./rpc.ts";
 import type { Engine, Peer, Ran } from "./types.ts";
 import { writeWhole } from "./write.ts";
+import { ownDir } from "../legacy-paths.ts";
 
 /**
  * Never in an engine's environment: providers' credentials, and what would
@@ -299,7 +301,7 @@ export function createEngines(options: EnginesOptions): Engines {
   };
 
   /** An engine's own home on this computer. */
-  const homeOf = (name: string) => join(options.root, ".computer", "engines", name);
+  const homeOf = (name: string) => join(ownDir(options.root), "engines", name);
 
   const engineOf = (name: unknown): Engine => {
     if (typeof name !== "string" || !Object.hasOwn(ENGINES, name)) {
@@ -591,7 +593,7 @@ export function createEngines(options: EnginesOptions): Engines {
       const found = await find(engine.name).catch(() => undefined);
       const ran = found ? await run(found, engine.logout) : undefined;
       if (ran?.code !== 0) {
-        await rm(join(options.root, ".computer", "engines", engine.name), {
+        await rm(homeOf(engine.name), {
           recursive: true,
           force: true,
         });

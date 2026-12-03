@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { modules } from "../folders.ts";
-import { packageName } from "../legacy.ts";
+import { appLayout, packageName } from "../legacy.ts";
 import { tempDir, test } from "../../testing/mod.ts";
 
 const app = (files: Record<string, unknown>) => {
@@ -44,4 +44,22 @@ test("an old app's generated plugins import copilotz, as they did", () => {
   assert.match(mod, /^import \{ definePlugin \} from "copilotz";/);
   const [fresh] = [...modules(folder, join(dir, "out"), new Map()).values()];
   assert.match(fresh, /^import \{ definePlugin \} from "pairz";/);
+});
+
+test("an old app's assembly goes where it maps #copilotz/*, its names in copilotz-env.d.ts", () => {
+  assert.deepEqual(
+    appLayout(app({ "package.json": { imports: { "#copilotz/*": "./.copilotz/build/*" } } })),
+    { build: ".copilotz/build", alias: "#copilotz", names: "copilotz-env.d.ts" },
+  );
+  assert.deepEqual(
+    appLayout(app({ "deno.json": { imports: { "#copilotz/plugins/orders/*": "./x/*" } } })),
+    { build: ".copilotz/build", alias: "#copilotz", names: "copilotz-env.d.ts" },
+  );
+  for (const files of [{}, { "package.json": { imports: { "#pairz/*": "./.pairz/build/*" } } }]) {
+    assert.deepEqual(appLayout(app(files)), {
+      build: ".pairz/build",
+      alias: "#pairz",
+      names: "pairz-env.d.ts",
+    });
+  }
 });

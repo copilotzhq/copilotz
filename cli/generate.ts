@@ -16,7 +16,7 @@ import { merge } from "../runtime/registry.ts";
 import type { Plugin, Plugins } from "../runtime/define.ts";
 import { schemasFromTypes } from "./input-schema.ts";
 import { folders, modules } from "./folders.ts";
-import { packageName } from "./legacy.ts";
+import { appLayout, packageName } from "./legacy.ts";
 
 function ensureDirectory(dir: string) {
   mkdirSync(dir, { recursive: true });
@@ -116,7 +116,8 @@ async function buildApp(
   selected: ReturnType<typeof folders>,
   schemas: Awaited<ReturnType<typeof schemasFor>>,
 ) {
-  const build = join(root, ".pairz", "build");
+  const layout = appLayout(root);
+  const build = join(root, layout.build);
   const files = new Map<string, string>();
   const front: string[] = [];
   for (const folder of selected) {
@@ -140,7 +141,7 @@ async function buildApp(
   // Link every assembly through the app's loader. A missing default export in a host
   // entry or a plugin outside app.ts is a filename error too.
   for (const file of files.keys()) await import(pathToFileURL(file).href);
-  update(join(root, "pairz-env.d.ts"), await names(root, front), check);
+  update(join(root, layout.names), await names(root, front), check);
 }
 
 /** Moves the selected assembly into source control and keeps existing package imports working. */
@@ -155,7 +156,7 @@ export async function eject(root: string, name?: string): Promise<void> {
   const pkg = JSON.parse(readFileSync(file, "utf8"));
   const files = new Map<string, string>();
   for (const folder of selected) {
-    const key = `#pairz/plugins/${folder.name}/*`;
+    const key = `${appLayout(root).alias}/plugins/${folder.name}/*`;
     const target = `./plugins/${folder.name}/*`;
     pkg.imports ??= {};
     if (key in pkg.imports && pkg.imports[key] !== target) {

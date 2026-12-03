@@ -378,12 +378,13 @@ console.log(\`  \${[${
     step("its types");
     run("npx", ["tsc", "-p", "."], dir);
 
-    step("copilotz gen in an app made before the rename writes copilotz, as it did");
+    step("copilotz gen in an app made before the rename writes copilotz, where it did");
     const starter = join(dir, "starter");
     mkdirSync(starter);
     symlinkSync(join(dir, "node_modules"), join(starter, "node_modules"), "junction");
     run("npx", ["--no-install", "copilotz", "init", "starter"], dir);
-    // The new app, as one made before: it says copilotz where it says pairz.
+    // The new app, as one made before: it says copilotz where it says pairz, imports #copilotz/*
+    // from .copilotz/build, and has its names in copilotz-env.d.ts.
     const files = (at: string): string[] =>
       readdirSync(at, { withFileTypes: true }).flatMap((e) =>
         e.name === "node_modules" || e.name.startsWith(".")
@@ -394,10 +395,14 @@ console.log(\`  \${[${
       );
     for (const file of files(starter)) {
       const text = readFileSync(file, "utf8");
-      writeFileSync(file, text.replace(/(["'])pairz(?=["'/])/g, "$1copilotz"));
+      writeFileSync(
+        file,
+        text.replace(/(["'])pairz(?=["'/])/g, "$1copilotz").replace(/#pairz\b/g, "#copilotz")
+          .replace(/\.pairz\//g, ".copilotz/").replace(/pairz-env\.d\.ts/g, "copilotz-env.d.ts"),
+      );
     }
-    rmSync(join(starter, "copilotz-env.d.ts"), { force: true });
-    rmSync(join(starter, ".copilotz", "build"), { recursive: true, force: true });
+    rmSync(join(starter, "pairz-env.d.ts"), { force: true });
+    rmSync(join(starter, ".pairz"), { recursive: true, force: true });
     run("npx", ["--no-install", "copilotz", "gen"], starter);
     const env = readFileSync(join(starter, "copilotz-env.d.ts"), "utf8");
     const mod = readFileSync(

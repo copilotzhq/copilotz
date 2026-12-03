@@ -1,7 +1,7 @@
 /**
  * What the computer keeps between runs, in `computer.json` in its folder
- * (`~/.config/copilotz`, `$XDG_CONFIG_HOME/copilotz`, or on Windows
- * `%LOCALAPPDATA%\Copilotz`, this machine's own: it's this machine's
+ * (`~/.config/computer`, `$XDG_CONFIG_HOME/computer`, or on Windows
+ * `%LOCALAPPDATA%\Computer`, this machine's own: it's this machine's
  * identity), readable only by its user (`PAIRZ_COMPUTER_STATE` puts it
  * elsewhere): each app (or org) it's connected to, with its id and secret
  * there once enrolled and the folder its spaces go in; its name; and whether
@@ -48,15 +48,15 @@ export function windowsSetting(value: string | undefined, from: string): Windows
 /** The program's own folder for this person (see above). */
 export const ownFolder = (): string =>
   process.platform === "win32"
-    ? join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Copilotz")
-    : join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "copilotz");
+    ? join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Computer")
+    : join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "computer");
 
 /** Where the state file is. */
 export const statePath = (): string =>
   envVar("PAIRZ_COMPUTER_STATE") ?? join(ownFolder(), "computer.json");
 
-/** Where spaces' folders go unless told otherwise: `~/Copilotz` (`%USERPROFILE%\Copilotz`). */
-export const defaultRoot = (): string => join(homedir(), "Copilotz");
+/** Where spaces' folders go unless told otherwise: `~/Computer` (`%USERPROFILE%\Computer`). */
+export const defaultRoot = (): string => join(homedir(), "Computer");
 
 /** The state kept at `path`, or undefined when there's none. */
 export async function loadState(path = statePath()): Promise<State | undefined> {

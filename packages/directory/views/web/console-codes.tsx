@@ -89,7 +89,7 @@ export function GiftCodes({ orgs, ready }: { orgs: ConsoleOrg[]; ready: boolean 
   const orgName = (id: string) => orgs.find((o) => o.id === id)?.name ?? id;
   return (
     <div className="codes">
-      <style href="console-codes" precedence="copilotz">{STYLE}</style>
+      <style href="console-codes" precedence="pairz">{STYLE}</style>
       <div className="codes-tools">
         <p>
           {codes ? say("codesCount", { count: codes.length }) : " "}

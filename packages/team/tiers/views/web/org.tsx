@@ -68,7 +68,7 @@ export const tiersOrgView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
   const org = ctx.hints.org as { name?: string; kind?: string } | undefined;
   return (
     <>
-      <style href="tiers-web" precedence="copilotz">{STYLE}</style>
+      <style href="tiers-web" precedence="pairz">{STYLE}</style>
       {shown
         ? (
           <OrgAgents

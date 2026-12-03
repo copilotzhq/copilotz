@@ -30,7 +30,7 @@ const away = (key: string) => {
 
 export const composerNoteView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => (
   <>
-    <style href="billing-web" precedence="copilotz">{STYLE}</style>
+    <style href="billing-web" precedence="pairz">{STYLE}</style>
     <Note call={ctx.call} working={ctx.hints.working === true} />
   </>
 );

@@ -47,7 +47,7 @@ export const notificationsView = (_: unknown, ctx: ViewContext<ReactNode>): Reac
   return (
     <Page title={say("title")} description={say("about")} icon="bell" density={density}>
       <Title text={say("title")} />
-      <style href="push-web" precedence="copilotz">{STYLE}</style>
+      <style href="push-web" precedence="pairz">{STYLE}</style>
       <Notifications devices={devices} call={ctx.call} />
     </Page>
   );

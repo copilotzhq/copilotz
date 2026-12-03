@@ -175,7 +175,7 @@ test("serve: a lost lease stops it, and it says 1", () =>
       stopped: (code) => stopped.push(code),
     });
     await pool.writes.query(
-      "UPDATE copilotz_lease SET holder = 'another', until = now() + interval '1 minute'",
+      "UPDATE runtime_lease SET holder = 'another', until = now() + interval '1 minute'",
     );
     await until(() => stopped.length > 0, "it stops");
     assertEquals(stopped, [1]);

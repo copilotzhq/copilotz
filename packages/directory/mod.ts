@@ -20,7 +20,7 @@
  *   first when a page needs it to; for someone signed in nowhere, the
  *   lobby (`directory.lobby`: the sign-in page);
  * - a host an org claimed (with the app's own named, `hosts`): that
- *   org's routes by host alone; `GET /__copilotz/hosts/resolve` says whose
+ *   org's routes by host alone; `GET /__pairz/hosts/resolve` says whose
  *   a host is, for the app's front.
  *
  * Its own: `GET /orgs`, `POST /orgs`, `POST /orgs/enter`, `POST

@@ -36,7 +36,7 @@ type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 /** Your plans, the View (`computer.plans`). */
 export const plansView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => {
   const data = plansData(ctx);
-  const style = <style href="computers-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="computers-web" precedence="pairz">{STYLE}</style>;
   if (!data) {
     return (
       <section className="plans" aria-busy="true" aria-label={say("plansTitle")}>

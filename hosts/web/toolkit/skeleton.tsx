@@ -14,10 +14,10 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "skeleton",
   `
-.copilotz-skeleton { display: block; border-radius: var(--radius-md);
+.pairz-skeleton { display: block; border-radius: var(--radius-md);
   background: linear-gradient(90deg, var(--muted), var(--accent), var(--muted)); background-size: 200% 100%;
-  animation: copilotz-shimmer 1.4s infinite linear; }
-@keyframes copilotz-shimmer { to { background-position: -200% 0; } }
+  animation: pairz-shimmer 1.4s infinite linear; }
+@keyframes pairz-shimmer { to { background-position: -200% 0; } }
 `,
 );
 
@@ -35,7 +35,7 @@ export function Skeleton(
     <>
       {SHEET}
       <Tag
-        className={cx("copilotz-skeleton", className)}
+        className={cx("pairz-skeleton", className)}
         style={{ height, width, borderRadius: `var(--radius-${radius})` }}
         aria-hidden="true"
       />

@@ -19,10 +19,10 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "formula",
   `${FORMULA_STYLE}
-.copilotz-formula-display { display: block; margin: 0 0 .9em; padding: 2px 0; overflow-x: auto; overflow-y: hidden; }
-.copilotz-formula math { font-size: 1.06em; }
-.copilotz-formula-display math { font-size: 1.1em; }
-.copilotz-formula-source { font: .86em/1.4 var(--font-mono); font-variant-ligatures: none;
+.pairz-formula-display { display: block; margin: 0 0 .9em; padding: 2px 0; overflow-x: auto; overflow-y: hidden; }
+.pairz-formula math { font-size: 1.06em; }
+.pairz-formula-display math { font-size: 1.1em; }
+.pairz-formula-source { font: .86em/1.4 var(--font-mono); font-variant-ligatures: none;
   color: var(--muted-foreground); white-space: pre-wrap; }
 `,
 );
@@ -47,12 +47,12 @@ export function Formula(
   );
   // A span either way, so a formula on its own line may sit in a paragraph.
   return (
-    <span className={cx(display ? "copilotz-formula-display" : "copilotz-formula", className)}>
+    <span className={cx(display ? "pairz-formula-display" : "pairz-formula", className)}>
       {SHEET}
       {"mathml" in drawn
         ? <span dangerouslySetInnerHTML={{ __html: drawn.mathml }} />
         : (
-          <code className="copilotz-formula-source" title={drawn.error}>
+          <code className="pairz-formula-source" title={drawn.error}>
             {display ? tex : `$${tex}$`}
           </code>
         )}

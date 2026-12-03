@@ -406,7 +406,7 @@ test("sqlite: a read's process takes nothing of the app's environment", async ()
     ?.env;
   const before = env?.NODE_OPTIONS;
   // Were it passed on, a Node process couldn't start.
-  if (env) env.NODE_OPTIONS = "--require=/nowhere/copilotz-missing.cjs";
+  if (env) env.NODE_OPTIONS = "--require=/nowhere/pairz-missing.cjs";
   try {
     const rows = await store.inspect("SELECT 1 AS one");
     assertEquals([rows[0].one, rows.inline], [1, undefined]);

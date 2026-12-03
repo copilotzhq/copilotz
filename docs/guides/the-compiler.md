@@ -204,29 +204,27 @@ schemas into the plugin's own `mod.ts`. After ejection, maintain those schemas t
 
 ## Load a plugin
 
-The compiler writes `mod.ts`, `web.ts` and `terminal.ts` into `.copilotz/build/plugins/<name>/`.
-Keep `.copilotz/build/` in `.gitignore`. In an existing app, add the package import to
-`package.json`:
+The compiler writes `mod.ts`, `web.ts` and `terminal.ts` into `.pairz/build/plugins/<name>/`. Keep
+`.pairz/build/` in `.gitignore`. In an existing app, add the package import to `package.json`:
 
 ```json
-{ "imports": { "#copilotz/*": "./.copilotz/build/*" } }
+{ "imports": { "#pairz/*": "./.pairz/build/*" } }
 ```
 
 The app still sets the order in `app.ts`:
 
 ```ts
-import orders from "#copilotz/plugins/orders/mod.ts";
+import orders from "#pairz/plugins/orders/mod.ts";
 
 export function plugins() {
   return [orders];
 }
 ```
 
-The browser imports `#copilotz/plugins/orders/web.ts`, the terminal
-`#copilotz/plugins/orders/terminal.ts`. Each loads only that host's declarations. The compiler
-itself loads the declaration modules and calls `plugins()` with no settings. Put browser work in the
-View or its handlers. Node loads the app's `tsx.ts` loader when present. Bun and Deno load TSX
-directly.
+The browser imports `#pairz/plugins/orders/web.ts`, the terminal
+`#pairz/plugins/orders/terminal.ts`. Each loads only that host's declarations. The compiler itself
+loads the declaration modules and calls `plugins()` with no settings. Put browser work in the View
+or its handlers. Node loads the app's `tsx.ts` loader when present. Bun and Deno load TSX directly.
 
 Run `npx pairz gen` in an npm app. On Deno the entry is
 `deno run -A jsr:@pairz/pairz@1.0.0-rc.64/gen`. Pass `--check`, `--watch`, `--eject` or `init [dir]`
@@ -235,7 +233,7 @@ after the entry. A JSR app maps `pairz` to the same JSR version in `deno.json`; 
 
 ## Typed names
 
-Commit `copilotz-env.d.ts` at the root. It augments `AppNames` in `pairz` with the Actions,
+Commit `pairz-env.d.ts` at the root. It augments `AppNames` in `pairz` with the Actions,
 collections, queries and Views in the merged registry, including those of installed plugins.
 Generated host Views also complete in the editor. A TypeScript app includes the file in its project.
 For `deno check`, include it in `compilerOptions.types` in `deno.json`.
@@ -266,7 +264,7 @@ checkout the build directory is absent. In CI, install dependencies, then run:
 
 ```sh
 npm run build
-git diff --exit-code -- copilotz-env.d.ts
+git diff --exit-code -- pairz-env.d.ts
 npm run check
 ```
 
@@ -277,5 +275,5 @@ generated plugins in `app.ts`. Its declarations still contribute typed names if 
 
 To take over the orders plugin, run `npx pairz gen --eject orders`. It writes the three entry points
 in `plugins/orders/` with local imports and gives that plugin a specific mapping in `package.json`.
-Existing `#copilotz` imports keep working. Commit these files and the regenerated names. `--eject`
-with no plugin takes over all generated plugins.
+Existing `#pairz` imports keep working. Commit these files and the regenerated names. `--eject` with
+no plugin takes over all generated plugins.

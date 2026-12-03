@@ -66,7 +66,7 @@ export const skillView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
     ? ctx.db.collection("skill").query<{ path: string; text: string }[]>("files", { skill: id })
       .value
     : undefined;
-  const style = <style href="skills-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="skills-web" precedence="pairz">{STYLE}</style>;
   if (main === undefined || shownFile === undefined || !places) {
     return (
       <Page title={<Skeleton width={220} height={30} />} icon="tool">

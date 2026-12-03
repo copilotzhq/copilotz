@@ -12,7 +12,7 @@
  * for nothing. Built (not run from source), it also takes newer versions
  * the app offers (`UPDATE`): it updates itself (update.ts) and stops, to be
  * started again as it. Starting, it starts again the jobs it keeps (their
- * list is `.copilotz/jobs.json` under its root: see jobs.ts).
+ * list is `.computer/jobs.json` under its root: see jobs.ts).
  */
 import { createWorker, type Worker } from "@oxian/oxian-js";
 import { randomUUID } from "node:crypto";
@@ -136,7 +136,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const shells = createShells(spaces, shell, options.shells, env);
   const jobs = createJobs(spaces, shell, {
     stopGraceMs: options.jobStopGraceMs,
-    kept: join(root, ".copilotz", "jobs.json"),
+    kept: join(root, ".computer", "jobs.json"),
     log,
     env,
   });

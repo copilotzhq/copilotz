@@ -11,7 +11,7 @@ import { sheet } from "./sheet.tsx";
 
 const SHEET = sheet(
   "time",
-  `.copilotz-time { color: var(--muted-foreground); font-size: 12px; white-space: nowrap;
+  `.pairz-time { color: var(--muted-foreground); font-size: 12px; white-space: nowrap;
   font-variant-numeric: tabular-nums; }`,
 );
 
@@ -45,7 +45,7 @@ export function Time(
     <>
       {SHEET}
       <time
-        className={`copilotz-time${className ? ` ${className}` : ""}`}
+        className={`pairz-time${className ? ` ${className}` : ""}`}
         dateTime={date.toISOString()}
         title={formatDateTime(date)}
       >

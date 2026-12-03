@@ -1,4 +1,4 @@
-/** Registry names for this app. `pairz gen` augments this interface in copilotz-env.d.ts. */
+/** Registry names for this app. `pairz gen` augments this interface in pairz-env.d.ts. */
 export interface AppNames {}
 /** Document types by plugin and collection, contributed by generated assemblies. */
 export interface AppDocuments {}

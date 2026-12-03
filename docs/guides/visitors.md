@@ -101,7 +101,7 @@ prices. It needs the usage plugin. Past it, visitors wait for the next day.
 
 Pricing a visitor's use is the site's own bookkeeping, not something the visitor may do. So the site
 charges it under a named grant, `web.budget`, on the record and counted in
-[`copilotz.elevated.ops`](../operations/metrics.md).
+[`pairz.elevated.ops`](../operations/metrics.md).
 
 A site may also have a `challenge`: an Action of the app's that checks what the page answered coming
 in, such as a CAPTCHA's token, before a newcomer is let in:

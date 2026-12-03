@@ -65,7 +65,7 @@ const button = (words: string) =>
   [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === words)!;
 const alert = () => document.querySelector('[role="alert"]')?.textContent ?? null;
 const notes = () =>
-  [...document.querySelectorAll(".copilotz-field-error")].map((note) => note.textContent);
+  [...document.querySelectorAll(".pairz-field-error")].map((note) => note.textContent);
 const submit = () => act(async () => document.querySelector("form")!.requestSubmit());
 const click = (element: HTMLElement) => act(async () => element.click());
 const settle = (resolve: () => void) => act(async () => resolve());
@@ -845,13 +845,13 @@ test("C4: a delete's words and focus; a plain question's; an alertdialog; in Por
       "Her visits stay.",
     );
     assert.match(asking.textContent!, /3 visits/);
-    assert.match(button("Delete").className, /copilotz-button-destructive/);
+    assert.match(button("Delete").className, /pairz-button-destructive/);
     assert.ok(document.activeElement === button("Cancel"), "focus on button(Cancel)");
 
     await render(
       <ConfirmDialog key="2" title="Send the invoice?" onConfirm={() => {}} onClose={() => {}} />,
     );
-    assert.match(button("Confirm").className, /copilotz-button-primary/);
+    assert.match(button("Confirm").className, /pairz-button-primary/);
     assert.ok(document.activeElement === button("Confirm"), "focus on button(Confirm)");
     assert.equal(dialog()!.getAttribute("aria-describedby"), null);
 

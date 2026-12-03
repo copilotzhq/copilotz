@@ -4,7 +4,7 @@
  * back into the real ones. When the fetch is turned away (or the page has no
  * results), the same search goes through the browser, if there is one.
  *
- * The fetch says what it is (`copilotz-computer/<version>`), over HTTP/1.1
+ * The fetch says what it is (`pairz-computer/<version>`), over HTTP/1.1
  * with `node:http(s)`. DuckDuckGo turned away every search Deno's `fetch`
  * sent, whatever user agent it gave (its HTTP/2 and TLS give it away),
  * while the same POST over `node:https` came back with results under Deno,
@@ -27,7 +27,7 @@ export type BrowserSearch = (
 ) => Promise<{ results: SearchResult[]; blocked: boolean }>;
 
 /** Who the fetch says it is: itself, not a browser it isn't. */
-export const AGENT = `copilotz-computer/${VERSION}`;
+export const AGENT = `pairz-computer/${VERSION}`;
 
 /** The most of a page it reads. */
 const MOST = 2 * 1024 * 1024;

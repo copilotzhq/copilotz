@@ -20,7 +20,7 @@ import { STYLE } from "./style.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
-const style = <style href="boards-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="boards-web" precedence="pairz">{STYLE}</style>;
 
 export const boardPageView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const id = item._id ?? "";
@@ -268,7 +268,7 @@ function BoardScreen(
         />
       }
       leading={
-        <span className="copilotz-page-icon">
+        <span className="pairz-page-icon">
           <Glyph name="board" size={20} />
         </span>
       }

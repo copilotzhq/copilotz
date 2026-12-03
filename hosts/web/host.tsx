@@ -86,7 +86,7 @@ let follow: ((path: string, replace?: boolean) => void) | undefined;
 
 /** Once the host's own look is in the page, the server's first-paint copy goes. */
 function Painted(): null {
-  useLayoutEffect(() => document.getElementById("copilotz-first-paint")?.remove(), []);
+  useLayoutEffect(() => document.getElementById("pairz-first-paint")?.remove(), []);
   return null;
 }
 
@@ -108,7 +108,7 @@ export async function signOut(): Promise<void> {
 }
 
 const config = () =>
-  JSON.parse(document.getElementById("copilotz-config")?.textContent ?? "{}") as {
+  JSON.parse(document.getElementById("pairz-config")?.textContent ?? "{}") as {
     /** Where the app is under its host, when not the root (an org's, `/o/<org>`). */
     base?: string;
   };
@@ -183,13 +183,13 @@ export async function web(options: WebOptions): Promise<Client | undefined> {
   }
   if (fonts) {
     if (fromGoogle(fonts)) preconnect("https://fonts.gstatic.com", { crossOrigin: "anonymous" });
-    preinit(fonts, { as: "style", precedence: "copilotz-fonts" });
+    preinit(fonts, { as: "style", precedence: "pairz-fonts" });
   }
   const draw = (root: ReactNode, going = false) =>
     react.render(
       <ThemeContext value={theme}>
-        <style href="copilotz-theme" precedence="copilotz">{css}</style>
-        <style href="copilotz-base" precedence="copilotz">{BASE}</style>
+        <style href="pairz-theme" precedence="pairz">{css}</style>
+        <style href="pairz-base" precedence="pairz">{BASE}</style>
         <Painted />
         {root}
         {going ? <Going /> : null}

@@ -31,7 +31,7 @@ export const agentOrgView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
   const kinds = Array.isArray(ctx.hints.kinds) ? ctx.hints.kinds as KindOption[] : undefined;
   return (
     <>
-      <style href="team-web" precedence="copilotz">{STYLE}</style>
+      <style href="team-web" precedence="pairz">{STYLE}</style>
       {known && options
         ? <OrgAgent known={known} options={options} kinds={kinds} call={ctx.call} done={done} />
         : <Skeleton height={320} radius="lg" />}

@@ -1,8 +1,8 @@
 # @pairz/team
 
 Agents people make, and the models an org's agents think with, for
-[Pairz](https://github.com/copilotzhq/copilotz): two plugins beside its `chat`, whose agents are the
-app's own, in its code.
+[Pairz](https://github.com/pairzhq/pairz): two plugins beside its `chat`, whose agents are the app's
+own, in its code.
 
 ```sh
 npm install @pairz/team pairz          # Node 24+, Bun
@@ -44,9 +44,9 @@ import { teamWeb, tiersWeb } from "@pairz/team/web";
   (`tiers.harnesses`).
 
 Its front end's words are `team.<key>`: see
-[WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/packages/team/WORDS.md).
+[WORDS.md](https://github.com/pairzhq/pairz/blob/main/packages/team/WORDS.md).
 
 Through 1.0.0-rc.32 these were `team` and `tiers` in `pairz/plugins/agents`, and `teamWeb` and
 `tiersWeb` in `pairz/plugins/agents/web`. Their names (collections, Actions, events, Views,
 resources) are the same, so an app's data stays as it is: only its imports change. See
-[design/plugins.md](https://github.com/copilotzhq/copilotz/blob/main/design/plugins.md).
+[design/plugins.md](https://github.com/pairzhq/pairz/blob/main/design/plugins.md).

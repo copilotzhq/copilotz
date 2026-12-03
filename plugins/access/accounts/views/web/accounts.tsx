@@ -38,7 +38,7 @@ export const accountsView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
   const accounts = ctx.db.collection<Account>("account").find({}).value;
   const query = (ctx.hints.query ?? {}) as Record<string, string>;
   const density = ctx.hints.mode === "panel" ? "panel" : "full";
-  const style = <style href="accounts-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="accounts-web" precedence="pairz">{STYLE}</style>;
   const TITLE = say("title");
   const ABOUT = say("about");
   if (!providers || !accounts) {

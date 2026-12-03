@@ -468,7 +468,7 @@ function NewFile({ create, done }: { create(name: string): void; done(): void })
         if (name.trim() && !bad) create(name.trim());
       }}
     >
-      <label className="copilotz-sr" htmlFor={id}>{say("newFileName")}</label>
+      <label className="pairz-sr" htmlFor={id}>{say("newFileName")}</label>
       <Input
         id={id}
         size="sm"

@@ -40,15 +40,15 @@ export type ServiceOptions = {
   home?: string;
 };
 
-/** Where the program is kept for its person: `~/.copilotz/bin`, or `%LOCALAPPDATA%\Copilotz\bin`. */
+/** Where the program is kept for its person: `~/.computer/bin`, or `%LOCALAPPDATA%\Computer\bin`. */
 export const installedPath = (platform: string = process.platform): string =>
   platform === "win32"
     ? join(ownFolder(), "bin", "computer.exe")
-    : join(homedir(), ".copilotz", "bin", "computer");
+    : join(homedir(), ".computer", "bin", "computer");
 
-const LABEL = "com.copilotz.computer";
-const UNIT = "copilotz-computer.service";
-const TASK = "Copilotz computer";
+const LABEL = "local.computer";
+const UNIT = "computer.service";
+const TASK = "Computer";
 
 /**
  * What of the environment goes with it: the PATH, the language, the program's own settings (each
@@ -95,7 +95,7 @@ export function serviceOf(options: ServiceOptions): Service {
   if (platform === "darwin") {
     // Its own system's paths, wherever it's planned (tests plan every system's).
     const plist = posix.join(home, "Library", "LaunchAgents", `${LABEL}.plist`);
-    const log = posix.join(home, "Library", "Logs", "Copilotz", "computer.log");
+    const log = posix.join(home, "Library", "Logs", "Computer", "computer.log");
     // Its person's session (planned elsewhere, as tests do, there's no uid: 0 stands in).
     const domain = `gui/${process.getuid?.() ?? 0}`;
     return {

@@ -32,7 +32,7 @@ export const skillStepView = (call: ShownCall, ctx: ViewContext<ReactNode>): Rea
     : <b className="skill-handle">{name}</b>;
   return (
     <span className="skill-step">
-      <style href="skills-web" precedence="copilotz">{STYLE}</style>
+      <style href="skills-web" precedence="pairz">{STYLE}</style>
       {running ? <Spinner size={14} /> : <Icon name="tool" size={14} />}
       {failed ? <span>{call.output}</span> : file
         ? (

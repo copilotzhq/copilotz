@@ -71,8 +71,8 @@ export function VoiceGallery(): ReactNode {
   const nothing = () => {};
   return (
     <>
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
-      <style href="gallery-voice" precedence="copilotz">{LOCAL}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
+      <style href="gallery-voice" precedence="pairz">{LOCAL}</style>
 
       <div className="gallery-voice">
         {(["card", "muted", "bubble"] as const).map((variant) => (

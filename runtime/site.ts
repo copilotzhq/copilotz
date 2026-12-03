@@ -4,7 +4,7 @@
  *
  * - **The front.** An app behind a front of its own (a Cloudflare worker)
  *   reaches the runtime at an internal address. The front vouches for a
- *   request with its secret (`x-copilotz-front`), the same secret it gives
+ *   request with its secret (`x-pairz-front`), the same secret it gives
  *   callers' addresses with (`resources.caller.front`, see caller.ts); then
  *   the host it forwards (`x-forwarded-host`) is the request's. Without the
  *   secret, forwarded headers are anyone's, and ignored. Routes see the
@@ -32,7 +32,7 @@
 import { loopbackAddress } from "./address.ts";
 
 /** The header the app's front carries its secret in. */
-export const FRONT = "x-copilotz-front";
+export const FRONT = "x-pairz-front";
 
 /** Whether two strings are the same, taking as long whatever their first difference. */
 const same = (a: string, b: string) => {

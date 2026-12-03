@@ -318,12 +318,12 @@ Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot building an app with P
 the agent reads when it needs them.
 
 ```sh
-npx skills add copilotzhq/copilotz                                # the skill, for any agent
-/plugin install pairz --marketplace copilotzhq/copilotz        # Claude Code, as a plugin
-codex plugin marketplace add copilotzhq/copilotz                  # Codex, then:
+npx skills add pairzhq/pairz                                # the skill, for any agent
+/plugin install pairz --marketplace pairzhq/pairz        # Claude Code, as a plugin
+codex plugin marketplace add pairzhq/pairz                  # Codex, then:
 codex plugin add pairz@pairz
-copilot plugin install copilotzhq/copilotz                        # GitHub Copilot CLI
-gemini extensions install https://github.com/copilotzhq/copilotz  # Gemini CLI
+copilot plugin install pairzhq/pairz                        # GitHub Copilot CLI
+gemini extensions install https://github.com/pairzhq/pairz  # Gemini CLI
 ```
 
 The docs over MCP (`search_docs`, `read_doc`, `agents_guide`) are coming; the plugins will add them
@@ -332,10 +332,9 @@ Cursor Marketplace; until then, use `npx skills add`.
 
 ## Status
 
-Pairz 1.0 is in release candidates:
-[the newest](https://github.com/copilotzhq/copilotz/releases/latest) is on npm's `next` tag
-(`npm install pairz@next`) and on JSR. It's a new runtime, and it doesn't read 0.x data. Pairz 0.x
-lives on the [`v0`](https://github.com/copilotzhq/copilotz/tree/v0) branch, and
+Pairz 1.0 is in release candidates: [the newest](https://github.com/pairzhq/pairz/releases/latest)
+is on npm's `next` tag (`npm install pairz@next`) and on JSR. It's a new runtime, and it doesn't
+read 0.x data. Pairz 0.x lives on the [`v0`](https://github.com/pairzhq/pairz/tree/v0) branch, and
 [CHANGELOG.md](CHANGELOG.md) says what each release changed, and how to upgrade.
 
 To work on Pairz itself, see [CONTRIBUTING.md](CONTRIBUTING.md).

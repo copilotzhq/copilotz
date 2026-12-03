@@ -6,7 +6,7 @@
  * then who'll see it there), archive or restore it (given `archive`), or
  * start another chat there. On a phone, a way to start another (the
  * sidebar is tucked away there). Its end keeps clear of what
- * the shell puts at the page's top right (`--copilotz-inset-end`: the side
+ * the shell puts at the page's top right (`--pairz-inset-end`: the side
  * panel's button).
  */
 import type { ReactNode } from "react";

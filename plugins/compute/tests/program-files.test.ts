@@ -153,7 +153,7 @@ test("paths that leave the space's folder are refused", async () => {
     const linked = await work<FilesRead>(WORK.filesRead, { scope: scope(), path: "inside-link" });
     assertEquals(linked.content, "mine");
     // A folder that isn't one plain name is refused too.
-    for (const folder of ["..", ".copilotz", "a/b"]) {
+    for (const folder of ["..", ".computer", "a/b"]) {
       const answer = await work<Failed>(WORK.filesList, { scope: { ...scope(), folder } });
       assertEquals(answer.error.code, "invalid", folder);
     }
@@ -267,11 +267,11 @@ test("a file too large for one request comes in parts, in order, and is in place
     assertEquals(await part(0, 1_000_000), { received: 1_000_000 });
     // Nothing in the folder until the last part: the parts are kept apart.
     assert(!existsSync(join(root, "alpha", "in", "parts.bin")));
-    assertEquals(readdirSync(join(root, ".copilotz", "uploads")), [`alpha.${id}`]);
+    assertEquals(readdirSync(join(root, ".computer", "uploads")), [`alpha.${id}`]);
     assertEquals(await part(1_000_000, 2_000_000), { received: 2_000_000 });
     assertEquals(await part(2_000_000, bytes.length), { path: "in/parts.bin", size: bytes.length });
     assertEquals(sha(readFileSync(join(root, "alpha", "in", "parts.bin"))), sha(bytes));
-    assertEquals(readdirSync(join(root, ".copilotz", "uploads")), []);
+    assertEquals(readdirSync(join(root, ".computer", "uploads")), []);
 
     // A part out of order: the upload lost its way, and starts again; what it had goes.
     const other = { id: "upload-0002", total: 10 };
@@ -284,7 +284,7 @@ test("a file too large for one request comes in parts, in order, and is in place
       nine.subarray(0, 2),
     ]);
     assertEquals(skipped.error?.code, "invalid");
-    assertEquals(readdirSync(join(root, ".copilotz", "uploads")), []);
+    assertEquals(readdirSync(join(root, ".computer", "uploads")), []);
 
     // A file that came while its parts did is kept, unless replaced: asked again at the last.
     const late = { id: "upload-0003", total: 4 };
@@ -299,7 +299,7 @@ test("a file too large for one request comes in parts, in order, and is in place
     assertEquals(readFileSync(join(root, "alpha", "late.txt"), "utf8"), "came first");
 
     // Parts nobody finished go after a day, when the next upload starts.
-    const stale = join(root, ".copilotz", "uploads", "alpha.upload-old");
+    const stale = join(root, ".computer", "uploads", "alpha.upload-old");
     writeFileSync(stale, "abandoned");
     const old = new Date(Date.now() - 25 * 60 * 60_000);
     utimesSync(stale, old, old);

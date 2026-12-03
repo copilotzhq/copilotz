@@ -144,8 +144,8 @@ type Source =
 
 const SHEET = sheet(
   "icon",
-  `.copilotz-icon { flex: none; display: inline-block; vertical-align: middle; }
-img.copilotz-icon { object-fit: contain; }`,
+  `.pairz-icon { flex: none; display: inline-block; vertical-align: middle; }
+img.pairz-icon { object-fit: contain; }`,
 );
 
 export function Icon(
@@ -163,7 +163,7 @@ export function Icon(
       <>
         {SHEET}
         <img
-          className={cx("copilotz-icon", className)}
+          className={cx("pairz-icon", className)}
           src={src}
           width={size}
           height={size}
@@ -178,7 +178,7 @@ export function Icon(
       <>
         {SHEET}
         <svg
-          className={cx("copilotz-icon", className)}
+          className={cx("pairz-icon", className)}
           width={size}
           height={size}
           viewBox={drawing.viewBox}
@@ -197,7 +197,7 @@ export function Icon(
     <>
       {SHEET}
       <svg
-        className={cx("copilotz-icon", className)}
+        className={cx("pairz-icon", className)}
         width={size}
         height={size}
         viewBox="0 0 24 24"

@@ -49,7 +49,7 @@ import {
 import { hereNow, named, Present } from "./presence.tsx";
 import { STYLE } from "./style.ts";
 
-const style = <style href="documents-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="documents-web" precedence="pairz">{STYLE}</style>;
 
 /** Past this many, a search shows. */
 const SEARCHED = 6;

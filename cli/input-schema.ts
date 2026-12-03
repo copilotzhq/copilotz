@@ -306,7 +306,7 @@ function converter(r: Reader, input: ts.TypeNode, document: boolean) {
       // A literal with fragment references is a schema resource of its own. A relative id
       // preserves its base directory and keeps two embedded copies independently addressable.
       if (kept && node !== input && !kept.$id && hasLocalRef(kept)) {
-        schema = { ...kept, $id: `./copilotz-embedded-${++embedded}` };
+        schema = { ...kept, $id: `./pairz-embedded-${++embedded}` };
       }
       if (
         document && path === "schema" && schema.properties &&

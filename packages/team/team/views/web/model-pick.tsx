@@ -34,7 +34,7 @@ export const modelPickView = (
   ctx: ViewContext<ReactNode>,
 ): ReactNode => (
   <>
-    <style href="team-web" precedence="copilotz">{STYLE}</style>
+    <style href="team-web" precedence="pairz">{STYLE}</style>
     <Pick value={item.value ?? ""} pick={ctx.hints as ModelPick} call={ctx.call} />
   </>
 );

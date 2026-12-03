@@ -53,7 +53,7 @@ export const routinesView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const team = ctx.db.collection("thread").query<Team>("agents", { in: space }).value;
   const places = ctx.db.collection("space").query<Place[]>("reached", {}).value;
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="routines-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="routines-web" precedence="pairz">{STYLE}</style>;
   if (!routines || !team || !places) {
     return (
       <div className="routines" aria-busy="true">

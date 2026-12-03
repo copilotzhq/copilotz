@@ -66,7 +66,7 @@ export const documentStepView = (call: ShownCall, ctx: ViewContext<ReactNode>): 
   const space = thread?.in;
   const id = output.match(/\/document\/([\w-]+)/)?.[1];
   const doc = id ? ctx.db.collection<Document>("document").findOne({ _id: id }).value : undefined;
-  const style = <style href="documents-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="documents-web" precedence="pairz">{STYLE}</style>;
   const named = str(call.input?.title) || str(call.input?.document);
   const link = (title: string) =>
     id

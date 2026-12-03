@@ -27,7 +27,7 @@ import { DOWNLOADS, type Manifest } from "../program/release.ts";
 import { VERSION } from "../program/version.ts";
 
 /** Where Pairz's releases are: each one's computer program, at `v<version>/`. */
-export const RELEASES = "https://github.com/copilotzhq/copilotz/releases/download/";
+export const RELEASES = "https://github.com/pairzhq/pairz/releases/download/";
 
 /** This Pairz's release of the computer program (the default `computerDownloads`). */
 export const releaseOf = (version = VERSION): string => `${RELEASES}v${version}/`;

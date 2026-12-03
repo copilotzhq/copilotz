@@ -65,7 +65,7 @@ test("a step's note is words, or an element drawn under the field", () => {
     const drawn = renderToStaticMarkup(<Palette sources={[]} hints={{}} />);
     assertStringIncludes(
       drawn,
-      '<div class="copilotz-palette-note"><span class="who">Everyone in Launch will see it.</span></div>',
+      '<div class="pairz-palette-note"><span class="who">Everyone in Launch will see it.</span></div>',
     );
     openPalette({
       title: "Archive Launch?",
@@ -75,7 +75,7 @@ test("a step's note is words, or an element drawn under the field", () => {
     });
     assertStringIncludes(
       renderToStaticMarkup(<Palette sources={[]} hints={{}} />),
-      '<div class="copilotz-palette-note">Its chats stay.</div>',
+      '<div class="pairz-palette-note">Its chats stay.</div>',
     );
   } finally {
     closePalette();

@@ -60,73 +60,73 @@ import {
 const SHEET = sheet(
   "palette",
   `
-.copilotz-palette { width: min(640px, calc(100vw - 32px)); max-width: none;
+.pairz-palette { width: min(640px, calc(100vw - 32px)); max-width: none;
   max-height: min(560px, calc(100dvh - 20vh)); margin: 12vh auto auto; padding: 0;
   border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--popover);
   color: var(--popover-foreground); box-shadow: var(--shadow-lg); overflow: hidden; }
-.copilotz-palette[open] { display: flex; flex-direction: column; animation: copilotz-palette .16s cubic-bezier(.2, .8, .2, 1); }
-.copilotz-palette::backdrop { background: rgb(8 8 14 / .4); }
-.copilotz-palette[open]::backdrop { animation: copilotz-palette-backdrop .16s ease-out; }
-@keyframes copilotz-palette { from { opacity: 0; transform: translateY(-8px) scale(.985); } }
-@keyframes copilotz-palette-backdrop { from { opacity: 0; } }
-.copilotz-palette-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 56px;
+.pairz-palette[open] { display: flex; flex-direction: column; animation: pairz-palette .16s cubic-bezier(.2, .8, .2, 1); }
+.pairz-palette::backdrop { background: rgb(8 8 14 / .4); }
+.pairz-palette[open]::backdrop { animation: pairz-palette-backdrop .16s ease-out; }
+@keyframes pairz-palette { from { opacity: 0; transform: translateY(-8px) scale(.985); } }
+@keyframes pairz-palette-backdrop { from { opacity: 0; } }
+.pairz-palette-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 56px;
   padding: 0 12px 0 16px; border-bottom: 1px solid var(--border); }
-.copilotz-palette-head > .copilotz-icon { color: var(--muted-foreground); }
-.copilotz-palette-head > .copilotz-icon-button { margin-left: -6px; }
-.copilotz-palette-step { flex: 0 1 auto; max-width: 48%; overflow: hidden; padding: 4px 10px;
+.pairz-palette-head > .pairz-icon { color: var(--muted-foreground); }
+.pairz-palette-head > .pairz-icon-button { margin-left: -6px; }
+.pairz-palette-step { flex: 0 1 auto; max-width: 48%; overflow: hidden; padding: 4px 10px;
   border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary-text);
   font-size: 13px; font-weight: 620; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-palette-question { max-width: none; padding: 0; background: transparent; color: var(--foreground);
+.pairz-palette-question { max-width: none; padding: 0; background: transparent; color: var(--foreground);
   font-size: 15.5px; font-weight: 650; }
-.copilotz-palette-gap { flex: 1; min-height: 54px; }
-.copilotz-palette-list:focus-visible { outline: 0; }
-.copilotz-palette-field { flex: 1; min-width: 0; height: 54px; margin: 0; padding: 0; border: 0; outline: 0;
+.pairz-palette-gap { flex: 1; min-height: 54px; }
+.pairz-palette-list:focus-visible { outline: 0; }
+.pairz-palette-field { flex: 1; min-width: 0; height: 54px; margin: 0; padding: 0; border: 0; outline: 0;
   background: transparent; color: var(--foreground); font-size: 16px; }
-.copilotz-palette-field::placeholder { color: var(--muted-foreground); opacity: .9; }
-.copilotz-palette-field::-webkit-search-cancel-button { display: none; }
-.copilotz-palette-note { flex: none; margin: 0; padding: 10px 18px 2px; color: var(--muted-foreground); font-size: 13px;
+.pairz-palette-field::placeholder { color: var(--muted-foreground); opacity: .9; }
+.pairz-palette-field::-webkit-search-cancel-button { display: none; }
+.pairz-palette-note { flex: none; margin: 0; padding: 10px 18px 2px; color: var(--muted-foreground); font-size: 13px;
   line-height: 1.5; }
-.copilotz-palette-error { flex: none; margin: 10px 12px 0; }
-.copilotz-palette-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+.pairz-palette-error { flex: none; margin: 10px 12px 0; }
+.pairz-palette-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
   scroll-padding: 6px; scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
-.copilotz-palette-group + .copilotz-palette-group { margin-top: 6px; }
-.copilotz-palette-heading { padding: 8px 10px 5px; color: var(--muted-foreground); font-family: var(--font-display);
+.pairz-palette-group + .pairz-palette-group { margin-top: 6px; }
+.pairz-palette-heading { padding: 8px 10px 5px; color: var(--muted-foreground); font-family: var(--font-display);
   font-size: 11.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
-.copilotz-palette-row { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 6px 10px;
+.pairz-palette-row { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 6px 10px;
   border-radius: var(--radius-md); cursor: pointer; user-select: none; }
-.copilotz-palette-row[aria-selected=true] { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-palette-row[aria-disabled=true] { opacity: .5; cursor: default; }
-.copilotz-palette-lead { flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+.pairz-palette-row[aria-selected=true] { background: var(--accent); color: var(--accent-foreground); }
+.pairz-palette-row[aria-disabled=true] { opacity: .5; cursor: default; }
+.pairz-palette-lead { flex: none; display: grid; place-items: center; width: 28px; height: 28px;
   border-radius: var(--radius-sm); background: var(--muted); color: var(--secondary-foreground);
   transition: background-color .12s; }
-.copilotz-palette-lead:has(> .copilotz-avatar) { background: transparent; }
-.copilotz-palette-row[aria-selected=true] .copilotz-palette-lead:not(:has(> .copilotz-avatar)) {
+.pairz-palette-lead:has(> .pairz-avatar) { background: transparent; }
+.pairz-palette-row[aria-selected=true] .pairz-palette-lead:not(:has(> .pairz-avatar)) {
   background: var(--background); color: var(--foreground); }
-.copilotz-palette-row[data-tone=destructive] :is(.copilotz-palette-label, .copilotz-palette-lead) { color: var(--destructive-text); }
-.copilotz-palette-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
-.copilotz-palette-label { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 14.5px; text-overflow: ellipsis;
+.pairz-palette-row[data-tone=destructive] :is(.pairz-palette-label, .pairz-palette-lead) { color: var(--destructive-text); }
+.pairz-palette-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.pairz-palette-label { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 14.5px; text-overflow: ellipsis;
   white-space: nowrap; }
-.copilotz-palette-description { flex: 0 10000 auto; min-width: 0; overflow: hidden; color: var(--muted-foreground);
+.pairz-palette-description { flex: 0 10000 auto; min-width: 0; overflow: hidden; color: var(--muted-foreground);
   font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-palette-hit { color: var(--foreground); font-weight: 700; }
-.copilotz-palette-end { flex: none; display: flex; align-items: center; min-width: 20px; justify-content: flex-end;
+.pairz-palette-hit { color: var(--foreground); font-weight: 700; }
+.pairz-palette-end { flex: none; display: flex; align-items: center; min-width: 20px; justify-content: flex-end;
   color: var(--muted-foreground); }
-.copilotz-palette-empty { margin: 0; padding: 30px 16px; color: var(--muted-foreground); text-align: center; }
-.copilotz-palette-loading { display: grid; gap: 8px; padding: 8px 4px; }
-.copilotz-palette-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 9px 16px;
+.pairz-palette-empty { margin: 0; padding: 30px 16px; color: var(--muted-foreground); text-align: center; }
+.pairz-palette-loading { display: grid; gap: 8px; padding: 8px 4px; }
+.pairz-palette-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 9px 16px;
   border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 40%, var(--popover));
   color: var(--muted-foreground); font-size: 12px; }
-.copilotz-palette-foot > span { display: inline-flex; align-items: center; gap: 5px; }
-.copilotz-palette-cancel { display: none; }
+.pairz-palette-foot > span { display: inline-flex; align-items: center; gap: 5px; }
+.pairz-palette-cancel { display: none; }
 @media (pointer: coarse) {
-  .copilotz-palette-foot, .copilotz-palette-enter, .copilotz-palette-esc { display: none; }
-  .copilotz-palette-cancel { display: inline-flex; }
-  .copilotz-palette-row { min-height: 48px; }
+  .pairz-palette-foot, .pairz-palette-enter, .pairz-palette-esc { display: none; }
+  .pairz-palette-cancel { display: inline-flex; }
+  .pairz-palette-row { min-height: 48px; }
 }
 @media (max-width: 640px) {
-  .copilotz-palette { width: calc(100vw - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-top));
+  .pairz-palette { width: calc(100vw - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-top));
     margin-top: calc(8px + env(safe-area-inset-top)); border-radius: var(--radius-xl); }
-  .copilotz-palette-step { max-width: 40%; }
+  .pairz-palette-step { max-width: 40%; }
 }
 `,
 );
@@ -308,30 +308,30 @@ export function Palette(
       {SHEET}
       <dialog
         ref={ref}
-        className="copilotz-palette"
+        className="pairz-palette"
         aria-label={title ?? say("commandPalette")}
         closedby="any"
         {...events}
         onKeyDown={keys}
       >
-        <div className="copilotz-palette-head">
+        <div className="pairz-palette-head">
           {entries.length > 1
             ? <IconButton icon="chevron-left" label={say("back")} size="sm" onClick={back} />
             : <Icon name="search" size={18} />}
           {title
             ? (
               <span
-                className={`copilotz-palette-step${asking ? " copilotz-palette-question" : ""}`}
+                className={`pairz-palette-step${asking ? " pairz-palette-question" : ""}`}
                 title={title}
               >
                 {title}
               </span>
             )
             : null}
-          {asking ? <span className="copilotz-palette-gap" /> : (
+          {asking ? <span className="pairz-palette-gap" /> : (
             <input
               ref={field}
-              className="copilotz-palette-field"
+              className="pairz-palette-field"
               type="search"
               role="combobox"
               aria-expanded="true"
@@ -349,22 +349,22 @@ export function Palette(
               onChange={(event) => typed(event.target.value)}
             />
           )}
-          <span className="copilotz-palette-esc" aria-hidden="true">
+          <span className="pairz-palette-esc" aria-hidden="true">
             <Kbd>esc</Kbd>
           </span>
           <Button
             size="sm"
             variant="ghost"
-            className="copilotz-palette-cancel"
+            className="pairz-palette-cancel"
             onClick={closePalette}
           >
             {say("cancel")}
           </Button>
         </div>
-        {step?.note ? <div className="copilotz-palette-note">{step.note}</div> : null}
+        {step?.note ? <div className="pairz-palette-note">{step.note}</div> : null}
         {error
           ? (
-            <Notice tone="destructive" role="alert" className="copilotz-palette-error">
+            <Notice tone="destructive" role="alert" className="pairz-palette-error">
               {error}
             </Notice>
           )
@@ -374,7 +374,7 @@ export function Palette(
           id={`${id}-list`}
           role="listbox"
           aria-label={title ?? say("commands")}
-          className="copilotz-palette-list"
+          className="pairz-palette-list"
           // A question's choices take the keys themselves.
           tabIndex={asking ? 0 : -1}
           aria-activedescendant={asking && current ? optionId(current) : undefined}
@@ -384,12 +384,12 @@ export function Palette(
             <div
               key={group.title || g}
               role="group"
-              className="copilotz-palette-group"
+              className="pairz-palette-group"
               aria-labelledby={group.title ? `${id}-g${g}` : undefined}
             >
               {group.title
                 ? (
-                  <div id={`${id}-g${g}`} className="copilotz-palette-heading">
+                  <div id={`${id}-g${g}`} className="pairz-palette-heading">
                     {group.title}
                   </div>
                 )
@@ -408,24 +408,22 @@ export function Palette(
               ))}
             </div>
           ))}
-          {count || quiet
-            ? null
-            : loading
+          {count || quiet ? null : loading
             ? (
-              <div className="copilotz-palette-loading" aria-busy="true">
+              <div className="pairz-palette-loading" aria-busy="true">
                 {[0, 1, 2].map((i) => <Skeleton key={i} height={34} width={`${88 - i * 14}%`} />)}
               </div>
             )
             : (
-              <p className="copilotz-palette-empty">
+              <p className="pairz-palette-empty">
                 {search.trim() ? say("nothingFound", { search: search.trim() }) : say("nothingYet")}
               </p>
             )}
         </div>
-        <p className="copilotz-sr" role="status">
+        <p className="pairz-sr" role="status">
           {search.trim() && !loading ? count ? say("results", { count }) : say("noResults") : ""}
         </p>
-        <footer className="copilotz-palette-foot" aria-hidden="true">
+        <footer className="pairz-palette-foot" aria-hidden="true">
           <span>
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd> {say("toMove")}

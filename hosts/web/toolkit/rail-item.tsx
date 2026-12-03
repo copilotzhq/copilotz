@@ -46,28 +46,28 @@ export type RailItemProps =
 const SHEET = sheet(
   "rail-item",
   `
-.copilotz-rail-item { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px;
+.pairz-rail-item { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px;
   padding: 0; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent;
   color: var(--sidebar-foreground); cursor: pointer; text-decoration: none;
   transition: background-color .12s, color .12s; }
-.copilotz-rail-item > .copilotz-icon { color: var(--muted-foreground); transition: color .12s; }
-.copilotz-rail-item:hover, .copilotz-rail-item[aria-expanded=true] { background: var(--sidebar-accent);
+.pairz-rail-item > .pairz-icon { color: var(--muted-foreground); transition: color .12s; }
+.pairz-rail-item:hover, .pairz-rail-item[aria-expanded=true] { background: var(--sidebar-accent);
   color: var(--sidebar-accent-foreground); }
-.copilotz-rail-item:hover > .copilotz-icon { color: inherit; }
-.copilotz-rail-item[aria-current=page] { border-color: var(--border); background: var(--card);
+.pairz-rail-item:hover > .pairz-icon { color: inherit; }
+.pairz-rail-item[aria-current=page] { border-color: var(--border); background: var(--card);
   color: var(--card-foreground); box-shadow: var(--shadow-sm); }
-.copilotz-rail-item[aria-current=location] { background: var(--primary-soft); }
-.copilotz-rail-item[aria-current] > .copilotz-icon { color: var(--primary-text); }
-.copilotz-rail-item[data-tone=warning] > .copilotz-icon { color: var(--warning-text); }
-.copilotz-rail-badge { position: absolute; top: -2px; right: -3px; display: grid; place-items: center; min-width: 17px;
+.pairz-rail-item[aria-current=location] { background: var(--primary-soft); }
+.pairz-rail-item[aria-current] > .pairz-icon { color: var(--primary-text); }
+.pairz-rail-item[data-tone=warning] > .pairz-icon { color: var(--warning-text); }
+.pairz-rail-badge { position: absolute; top: -2px; right: -3px; display: grid; place-items: center; min-width: 17px;
   height: 17px; padding: 0 4px; border-radius: var(--radius-full); background: var(--primary);
   color: var(--primary-foreground); outline: 2px solid var(--sidebar); font: 700 10px/1 var(--font-sans);
   font-variant-numeric: tabular-nums; pointer-events: none; }
-.copilotz-rail-item[data-tone=warning] .copilotz-rail-badge { background: var(--warning);
+.pairz-rail-item[data-tone=warning] .pairz-rail-badge { background: var(--warning);
   color: var(--warning-foreground); }
 /* Touch screens: targets a finger finds */
 @media (pointer: coarse) {
-  .copilotz-rail-item { width: 44px; height: 44px; }
+  .pairz-rail-item { width: 44px; height: 44px; }
 }
 `,
 );
@@ -88,11 +88,11 @@ export function RailItem(props: RailItemProps): ReactNode {
   const inside = (
     <>
       {icon ? iconOf(icon, 18) : leading}
-      {badge ? <span className="copilotz-rail-badge" aria-hidden="true">{badge}</span> : null}
+      {badge ? <span className="pairz-rail-badge" aria-hidden="true">{badge}</span> : null}
     </>
   );
   const common = {
-    className: cx("copilotz-rail-item", className),
+    className: cx("pairz-rail-item", className),
     "aria-label": label,
     "aria-current": current,
     "data-tone": tone,

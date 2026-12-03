@@ -33,7 +33,7 @@ export const tiersSetupView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNo
     : undefined;
   return (
     <>
-      <style href="tiers-web" precedence="copilotz">{STYLE}</style>
+      <style href="tiers-web" precedence="pairz">{STYLE}</style>
       {shown
         ? <SetupTiers shown={shown} may={given} call={ctx.call} />
         : (

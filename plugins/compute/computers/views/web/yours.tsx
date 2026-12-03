@@ -20,7 +20,7 @@ export const yoursView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode =>
   const data = plansData(ctx);
   return (
     <>
-      <style href="computers-web" precedence="copilotz">{STYLE}</style>
+      <style href="computers-web" precedence="pairz">{STYLE}</style>
       {data ? <Yours {...data} /> : <Skeleton height={60} radius="xl" />}
     </>
   );

@@ -215,7 +215,7 @@ function Gallery(): ReactNode {
       description="Every piece of the web host's toolkit, in this app's theme."
       width="lg"
     >
-      <style href="gallery" precedence="copilotz">{STYLE}</style>
+      <style href="gallery" precedence="pairz">{STYLE}</style>
       <Title text="Design system" />
       <section className="gallery-section" data-gallery="logo">
         <h2 className="gallery-title">Logo and type</h2>

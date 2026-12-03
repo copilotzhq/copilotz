@@ -51,7 +51,7 @@ export const STYLE = `
 .usage-staff-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 2px 0 0;
   padding: 7px 10px; border: 1px solid var(--warning-border); border-radius: var(--radius-md);
   background: var(--warning-soft); color: var(--warning-text); font-size: 13px; font-variant-numeric: tabular-nums; }
-.usage-staff-line .copilotz-badge { gap: 4px; margin-right: 10px; }
+.usage-staff-line .pairz-badge { gap: 4px; margin-right: 10px; }
 .usage-staff-line b { font-weight: 650; }
 
 /* What the page is kept to */
@@ -153,7 +153,7 @@ export const STYLE = `
 .usage-item-main { display: grid; grid-template-columns: 52px 28px minmax(0, 1fr) auto 28px; align-items: center;
   gap: 10px; padding: 9px 12px 9px 16px; }
 .usage-item-when { color: var(--muted-foreground); font-size: 12px; }
-.usage-item-main > .usage-face, .usage-item-main > .copilotz-avatar { width: 28px; height: 28px; }
+.usage-item-main > .usage-face, .usage-item-main > .pairz-avatar { width: 28px; height: 28px; }
 .usage-item-text { display: grid; gap: 1px; min-width: 0; }
 .usage-item-title { overflow: hidden; color: var(--foreground); font-size: 13.5px; font-weight: 560;
   text-overflow: ellipsis; white-space: nowrap; }
@@ -171,7 +171,7 @@ export const STYLE = `
 .usage-more-items { margin: 0 0 10px 8px; }
 .usage-unpriced { display: flex; align-items: flex-start; gap: 7px; margin: 0 2px; color: var(--muted-foreground);
   font-size: 12.5px; line-height: 1.5; }
-.usage-unpriced .copilotz-icon { margin-top: 2px; }
+.usage-unpriced .pairz-icon { margin-top: 2px; }
 
 @container usage (max-width: 560px) {
   .usage-filters { flex-wrap: nowrap; }
@@ -187,10 +187,10 @@ export const STYLE = `
   .usage-staff-line .usage-dot::before { content: "·"; }
   .usage-item-details { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
   .usage-billing { margin-left: 0; padding-left: 0; flex-basis: 100%; }
-  .usage-by-head .copilotz-tabs { width: 100%; }
+  .usage-by-head .pairz-tabs { width: 100%; }
   .usage-item-main { grid-template-columns: 28px minmax(0, 1fr) auto 28px; gap: 4px 10px; padding: 10px 6px 10px 12px; }
   .usage-item-when { grid-column: 2; grid-row: 2; }
-  .usage-item-main > :is(.usage-face, .copilotz-avatar) { grid-row: 1 / span 2; align-self: start; }
+  .usage-item-main > :is(.usage-face, .pairz-avatar) { grid-row: 1 / span 2; align-self: start; }
   .usage-item-text { grid-column: 2; grid-row: 1; }
   .usage-item-main > .usage-price { grid-column: 3; grid-row: 1 / span 2; align-self: start; }
   .usage-item-main > :last-child { grid-column: 4; grid-row: 1 / span 2; align-self: start; }

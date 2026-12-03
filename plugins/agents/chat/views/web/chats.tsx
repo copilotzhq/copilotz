@@ -46,7 +46,7 @@ export const chatsView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
     ...(space ? { in: space } : {}),
   }).value;
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="chat-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="chat-web" precedence="pairz">{STYLE}</style>;
   if (threads === undefined) {
     return (
       <div className="chats" aria-busy="true">
@@ -169,7 +169,7 @@ function namedView(
   const found = ctx.db.collection<Space>("space").findOne({ _id: space }).value;
   const compact = ctx.hints.mode === "panel";
   const query = (ctx.hints.query ?? {}) as Record<string, unknown>;
-  const style = <style href="chat-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="chat-web" precedence="pairz">{STYLE}</style>;
   if (named === undefined) {
     return (
       <div className="chats" aria-busy="true">

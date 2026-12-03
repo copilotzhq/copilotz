@@ -1,7 +1,7 @@
 /**
  * install.sh, as a person runs it on macOS or Linux: it downloads this
  * machine's binary from the app's release, checks its SHA-256 against the
- * manifest, puts it in ~/.copilotz/bin (and that on the PATH, once), then
+ * manifest, puts it in ~/.computer/bin (and that on the PATH, once), then
  * runs `computer install <app> --code <code>`; a binary that doesn't check
  * is never installed. In a home of its own; the "binary" is a script that
  * notes how it was run.
@@ -71,10 +71,10 @@ test({
       assertEquals(first.code, 0, first.said);
       assertStringIncludes(first.said, "Pairz computer 1.2.3");
       assertStringIncludes(first.said, "checked: its SHA-256 is the release's");
-      const bin = join(home, ".copilotz", "bin", "computer");
+      const bin = join(home, ".computer", "bin", "computer");
       assertEquals(readFileSync(bin, "utf8"), program);
       assertEquals(readFileSync(join(home, "ran"), "utf8"), `install ${url} --code K7Q-4MZ\n`);
-      assertStringIncludes(readFileSync(join(home, ".zshrc"), "utf8"), ".copilotz/bin:$PATH");
+      assertStringIncludes(readFileSync(join(home, ".zshrc"), "utf8"), ".computer/bin:$PATH");
       // This terminal read its .zshrc before: it's told how to get `computer` here, last.
       assert(first.said.trimEnd().endsWith("In this one, run first: . ~/.zshrc"), first.said);
       // Again: it's there already, and the PATH line isn't added twice.
@@ -82,7 +82,7 @@ test({
       assertEquals(again.code, 0, again.said);
       assertStringIncludes(again.said, "already installed");
       assertStringIncludes(again.said, "In this one, run first: . ~/.zshrc");
-      assertEquals(readFileSync(join(home, ".zshrc"), "utf8").split(".copilotz/bin").length, 2);
+      assertEquals(readFileSync(join(home, ".zshrc"), "utf8").split(".computer/bin").length, 2);
     }),
 });
 
@@ -95,7 +95,7 @@ test({
       const tampered = await install(home, [url, "--code", "K7Q-4MZ"]);
       assert(tampered.code !== 0);
       assertStringIncludes(tampered.said, "SHA-256 isn't the release's: not installed");
-      assert(!existsSync(join(home, ".copilotz", "bin", "computer")), "nothing installed");
+      assert(!existsSync(join(home, ".computer", "bin", "computer")), "nothing installed");
       assert(!existsSync(join(home, "ran")), "nothing ran");
     }, program + "# changed\n"),
 });

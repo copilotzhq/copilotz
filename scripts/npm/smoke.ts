@@ -237,7 +237,7 @@ const ominipgFrom = (() => {
   }
 })();
 
-const dir = mkdtempSync(join(tmpdir(), "copilotz-npm-"));
+const dir = mkdtempSync(join(tmpdir(), "pairz-npm-"));
 try {
   /** A built package, packed into the project's folder: its tarball's name. */
   const pack = (from: string, m: Manifest) => {
@@ -255,7 +255,7 @@ try {
     join(dir, "package.json"),
     JSON.stringify(
       {
-        name: "copilotz-npm-smoke",
+        name: "pairz-npm-smoke",
         private: true,
         type: "module",
         dependencies: { [manifest.name]: `file:./${tarball}`, ...products },

@@ -163,7 +163,7 @@ test({
         name: "box",
       });
       assertEquals(first, { ok: true });
-      const statePath = join(disk, ".copilotz", "computer.json");
+      const statePath = join(disk, ".computer", "computer.json");
       await until(
         async () => !!connectionOf(await loadState(statePath), app.url)?.secret,
         "enrolled",
@@ -193,7 +193,7 @@ test({
 
       assertEquals(await app.release("vm-1", "c2"), { ok: true });
       await until(async () => !(await answers(app, "c2")), "it disconnected");
-      const list = JSON.parse(readFileSync(join(disk, "spaces", ".copilotz", "jobs.json"), "utf8"));
+      const list = JSON.parse(readFileSync(join(disk, "spaces", ".computer", "jobs.json"), "utf8"));
       assertEquals(list, [{
         folder: "alpha",
         who: "agent:a",
@@ -217,7 +217,7 @@ test({
       // Stopped by whose it is, it's no longer kept.
       await app.work<Job>("c2", WORK.jobsStop, { scope, id: jobs[0].id });
       assertEquals(
-        JSON.parse(readFileSync(join(disk, "spaces", ".copilotz", "jobs.json"), "utf8")),
+        JSON.parse(readFileSync(join(disk, "spaces", ".computer", "jobs.json"), "utf8")),
         [],
       );
       assertEquals(await app.release("vm-1", "c2"), { ok: true });
@@ -283,7 +283,7 @@ test({
       // Released, and woken on another VM: still there.
       await until(
         async () =>
-          !!connectionOf(await loadState(join(disk, ".copilotz", "computer.json")), app.url)
+          !!connectionOf(await loadState(join(disk, ".computer", "computer.json")), app.url)
             ?.secret,
         "enrolled",
       );
@@ -320,7 +320,7 @@ test({
       assertEquals(first, { ok: true });
       await until(
         async () =>
-          !!connectionOf(await loadState(join(disk, ".copilotz", "computer.json")), app.url)
+          !!connectionOf(await loadState(join(disk, ".computer", "computer.json")), app.url)
             ?.secret,
         "enrolled",
       );
@@ -481,7 +481,7 @@ test({
       });
       assertEquals(first, { ok: true });
       assert(mounted(), "it's mounted");
-      const statePath = join(mount, ".copilotz", "computer.json");
+      const statePath = join(mount, ".computer", "computer.json");
       await until(
         async () => !!connectionOf(await loadState(statePath), app.url)?.secret,
         "enrolled",

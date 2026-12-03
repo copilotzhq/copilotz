@@ -172,7 +172,7 @@ export function createSession(
       // Downloads go only where the download action puts them.
       await client.send("Browser.setDownloadBehavior", { behavior: "deny" }, signal);
       await restoreSessionCookies(client, session.profile, signal);
-      session.staging ||= await mkdtemp(join(tmpdir(), "copilotz-browser-"));
+      session.staging ||= await mkdtemp(join(tmpdir(), "pairz-browser-"));
     } catch (error) {
       await started.close();
       throw error;

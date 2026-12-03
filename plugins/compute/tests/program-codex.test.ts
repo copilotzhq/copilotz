@@ -277,7 +277,7 @@ posix("Codex starts with none of its own tools, its models without theirs", asyn
         'forced_login_method="chatgpt"',
       ]
     ) assert(set.includes(setting), `${setting} in ${set.join(" ")}`);
-    const catalog = join(codex.home, "copilotz-models.json");
+    const catalog = join(codex.home, "pairz-models.json");
     assert(set.includes(`model_catalog_json=${JSON.stringify(catalog)}`));
     const model = JSON.parse(readFileSync(catalog, "utf8")).models[0];
     assertEquals(model.slug, "fake-model");
@@ -546,7 +546,7 @@ posix("A later process takes a session up again; one Codex doesn't have fails", 
     const resumed = codex.logged().find((l) => l.thread === "resume");
     assertEquals(resumed.id, session);
     assertEquals(resumed.params.baseInstructions, "You are Ada.");
-    assertEquals(resumed.params.config.mcp_servers.copilotz.url, endpoint.server.url);
+    assertEquals(resumed.params.config.mcp_servers.pairz.url, endpoint.server.url);
     await second.prompt(session, "turns");
     assertEquals(second.said(), "turns 2");
     const missing = await failure(
@@ -577,7 +577,7 @@ posix("Codex is signed in only with ChatGPT, as the engines say", async () => {
   const codex = fake(null);
   const root = tempDir();
   const engines = createEngines({ root, commands: { codex: codex.command }, log: () => {} });
-  const home = join(root, ".copilotz", "engines", "codex");
+  const home = join(root, ".computer", "engines", "codex");
   const status = async () => (await engines.status(["codex"]))[0];
   try {
     assertEquals(await status(), {

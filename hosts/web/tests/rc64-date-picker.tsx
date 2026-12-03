@@ -104,54 +104,54 @@ export function rangePresets(
 const SHEET = sheet(
   "date-picker",
   `
-.copilotz-date-field { display: inline-flex; align-items: center; gap: 8px; min-width: var(--date-picker-width, 0);
+.pairz-date-field { display: inline-flex; align-items: center; gap: 8px; min-width: var(--date-picker-width, 0);
   height: var(--date-picker-height, 40px); margin: 0; padding: var(--date-picker-padding, 0 12px);
   border: var(--date-picker-border-width, 1px) solid var(--date-picker-border, var(--input));
   border-radius: var(--date-picker-radius, var(--radius-lg)); background: var(--date-picker-background, var(--card));
   color: var(--date-picker-foreground, var(--foreground)); font-size: var(--date-picker-font-size, 14.5px);
   line-height: 1.2; text-align: left; white-space: nowrap; cursor: pointer;
   transition: border-color .15s, box-shadow .15s; }
-.copilotz-date-field-icon { flex: none; color: var(--muted-foreground); }
-.copilotz-date-field-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+.pairz-date-field-icon { flex: none; color: var(--muted-foreground); }
+.pairz-date-field-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   font-variant-numeric: tabular-nums; }
-.copilotz-date-field-placeholder { color: var(--muted-foreground); }
-.copilotz-date-field:focus-visible, .copilotz-date-field[aria-expanded=true] { outline: none;
+.pairz-date-field-placeholder { color: var(--muted-foreground); }
+.pairz-date-field:focus-visible, .pairz-date-field[aria-expanded=true] { outline: none;
   border-color: var(--date-picker-focus-border, var(--ring));
   box-shadow: var(--date-picker-focus-shadow, 0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent)); }
-.copilotz-date-field:disabled { opacity: .55; cursor: default; }
-.copilotz-date-popover.copilotz-popover { width: auto; padding: var(--date-picker-panel-padding, 12px);
+.pairz-date-field:disabled { opacity: .55; cursor: default; }
+.pairz-date-popover.pairz-popover { width: auto; padding: var(--date-picker-panel-padding, 12px);
   font-size: var(--date-picker-panel-font-size, 13px); }
-.copilotz-date-range { display: flex; align-items: flex-start; gap: var(--date-picker-panel-gap, 16px); }
-.copilotz-date-presets { display: grid; align-content: start; gap: var(--date-picker-preset-gap, 2px);
+.pairz-date-range { display: flex; align-items: flex-start; gap: var(--date-picker-panel-gap, 16px); }
+.pairz-date-presets { display: grid; align-content: start; gap: var(--date-picker-preset-gap, 2px);
   width: var(--date-picker-presets-width, 180px); margin: 0; padding: 0; list-style: none; }
-.copilotz-date-preset { display: flex; align-items: center; width: 100%; min-height: var(--date-picker-preset-height, 32px);
+.pairz-date-preset { display: flex; align-items: center; width: 100%; min-height: var(--date-picker-preset-height, 32px);
   margin: 0; padding: var(--date-picker-preset-padding, 0 10px); border: 0;
   border-radius: var(--date-picker-preset-radius, var(--radius-md)); background: transparent; color: inherit;
   font: inherit; font-size: var(--date-picker-preset-font-size, 13.5px); text-align: left; cursor: pointer; }
-.copilotz-date-preset:hover { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-date-preset[aria-pressed=true], .copilotz-date-preset[aria-pressed=true]:hover {
+.pairz-date-preset:hover { background: var(--accent); color: var(--accent-foreground); }
+.pairz-date-preset[aria-pressed=true], .pairz-date-preset[aria-pressed=true]:hover {
   background: var(--date-picker-preset-active-background, var(--primary-soft));
   color: var(--date-picker-preset-active-foreground, var(--primary-text)); font-weight: 600; }
-.copilotz-date-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+.pairz-date-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
   position: sticky; bottom: calc(-1 * var(--date-picker-panel-padding, 12px)); z-index: 1;
   margin: var(--date-picker-foot-gap, 12px) 0 calc(-1 * var(--date-picker-panel-padding, 12px));
   padding: var(--date-picker-foot-gap, 12px) 0 var(--date-picker-panel-padding, 12px);
   border-top: 1px solid var(--border); background: var(--popover); }
-.copilotz-date-months { display: grid; gap: var(--date-picker-fields-gap, 10px); min-width: 0; }
-.copilotz-date-ends { display: flex; flex-wrap: wrap; align-items: center; gap: var(--date-picker-fields-gap, 10px); }
-.copilotz-date-end { display: inline-flex; align-items: center; gap: var(--date-picker-fields-gap, 10px); }
-.copilotz-date-end-label { color: var(--muted-foreground); font-weight: 560; }
-.copilotz-date-end-input.copilotz-input { width: var(--date-picker-end-width, 9.5em); }
-.copilotz-date-end-input.copilotz-input > input { font-variant-numeric: tabular-nums; }
-.copilotz-date-foot-text { margin-inline-end: auto; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.pairz-date-months { display: grid; gap: var(--date-picker-fields-gap, 10px); min-width: 0; }
+.pairz-date-ends { display: flex; flex-wrap: wrap; align-items: center; gap: var(--date-picker-fields-gap, 10px); }
+.pairz-date-end { display: inline-flex; align-items: center; gap: var(--date-picker-fields-gap, 10px); }
+.pairz-date-end-label { color: var(--muted-foreground); font-weight: 560; }
+.pairz-date-end-input.pairz-input { width: var(--date-picker-end-width, 9.5em); }
+.pairz-date-end-input.pairz-input > input { font-variant-numeric: tabular-nums; }
+.pairz-date-foot-text { margin-inline-end: auto; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 /* Phones: the presets over the months, which stack */
 @media (max-width: 640px) {
-  .copilotz-date-range { flex-direction: column; }
-  .copilotz-date-presets { width: 100%; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .pairz-date-range { flex-direction: column; }
+  .pairz-date-presets { width: 100%; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 }
 @media (pointer: coarse) {
-  .copilotz-date-field { height: var(--date-picker-height-touch, 44px); }
-  .copilotz-date-preset { min-height: var(--date-picker-preset-height-touch, 40px); }
+  .pairz-date-field { height: var(--date-picker-height-touch, 44px); }
+  .pairz-date-preset { min-height: var(--date-picker-preset-height-touch, 40px); }
 }
 `,
 );
@@ -159,7 +159,7 @@ const SHEET = sheet(
 /** A calendar, drawn as the toolkit's line icons are. */
 const GLYPH = (
   <svg
-    className="copilotz-icon copilotz-date-field-icon"
+    className="pairz-icon pairz-date-field-icon"
     width={16}
     height={16}
     viewBox="0 0 24 24"
@@ -193,7 +193,7 @@ function Field(
       {...trigger}
       id={id}
       disabled={disabled}
-      className={cx("copilotz-date-field", className)}
+      className={cx("pairz-date-field", className)}
       aria-label={text ? `${label}: ${text}` : label}
       onClick={() => {
         if (!trigger["aria-expanded"]) onOpen();
@@ -204,7 +204,7 @@ function Field(
       }}
     >
       {GLYPH}
-      <span className={cx("copilotz-date-field-text", !text && "copilotz-date-field-placeholder")}>
+      <span className={cx("pairz-date-field-text", !text && "pairz-date-field-placeholder")}>
         {text || placeholder}
       </span>
     </button>
@@ -254,11 +254,11 @@ function DayField(
   }, [day, written]);
   return (
     <>
-      <label htmlFor={id} className="copilotz-date-end-label">{label}</label>
+      <label htmlFor={id} className="pairz-date-end-label">{label}</label>
       <Input
         id={id}
         size="sm"
-        className="copilotz-date-end-input"
+        className="pairz-date-end-input"
         type="text"
         inputMode="numeric"
         autoComplete="off"
@@ -417,7 +417,7 @@ export function DateRangePicker(
       <Popover
         label={label}
         align="start"
-        className="copilotz-date-popover"
+        className="pairz-date-popover"
         trigger={(trigger) => (
           <Field
             trigger={trigger}
@@ -433,15 +433,15 @@ export function DateRangePicker(
       >
         {(close) => (
           <div ref={panel}>
-            <div className="copilotz-date-range">
+            <div className="pairz-date-range">
               {list.length
                 ? (
-                  <ul className="copilotz-date-presets">
+                  <ul className="pairz-date-presets">
                     {list.map((preset) => (
                       <li key={preset.key ?? preset.label}>
                         <button
                           type="button"
-                          className="copilotz-date-preset"
+                          className="pairz-date-preset"
                           data-popover-item=""
                           aria-pressed={preset === active}
                           onClick={() => {
@@ -459,12 +459,12 @@ export function DateRangePicker(
                     <li>
                       <button
                         type="button"
-                        className="copilotz-date-preset"
+                        className="pairz-date-preset"
                         data-popover-item=""
                         aria-pressed={!active}
                         onClick={() =>
                           panel.current?.querySelector<HTMLElement>(
-                            ".copilotz-calendar-day[tabindex='0']",
+                            ".pairz-calendar-day[tabindex='0']",
                           )?.focus()}
                       >
                         {say("customRange")}
@@ -473,9 +473,9 @@ export function DateRangePicker(
                   </ul>
                 )
                 : null}
-              <div className="copilotz-date-months">
-                <div className="copilotz-date-ends">
-                  <span className="copilotz-date-end">
+              <div className="pairz-date-months">
+                <div className="pairz-date-ends">
+                  <span className="pairz-date-end">
                     <DayField
                       label={say("rangeFrom")}
                       day={draft.start}
@@ -494,7 +494,7 @@ export function DateRangePicker(
                       )
                       : null}
                   </span>
-                  <span className="copilotz-date-end">
+                  <span className="pairz-date-end">
                     <DayField
                       label={say("rangeTo")}
                       day={draft.end}
@@ -529,8 +529,8 @@ export function DateRangePicker(
                 />
               </div>
             </div>
-            <div className="copilotz-date-foot">
-              <span className="copilotz-date-foot-text" aria-live="polite">{shown}</span>
+            <div className="pairz-date-foot">
+              <span className="pairz-date-foot-text" aria-live="polite">{shown}</span>
               <Button size="sm" onClick={close}>{say("cancel")}</Button>
               <Button
                 size="sm"
@@ -580,7 +580,7 @@ export function DatePicker(
       <Popover
         label={label}
         align="start"
-        className="copilotz-date-popover"
+        className="pairz-date-popover"
         trigger={(trigger) => (
           <Field
             trigger={trigger}

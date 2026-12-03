@@ -14,7 +14,7 @@ import { setup, until } from "./program-setup.ts";
 
 const scope: Scope = { space: "s", folder: "alpha", who: "agent:a" };
 const kept = (root: string) =>
-  JSON.parse(readFileSync(join(root, ".copilotz", "jobs.json"), "utf8")) as unknown[];
+  JSON.parse(readFileSync(join(root, ".computer", "jobs.json"), "utf8")) as unknown[];
 
 // bash's `sleep` and `exit`; PowerShell's jobs are program-powershell.test.ts's.
 test({

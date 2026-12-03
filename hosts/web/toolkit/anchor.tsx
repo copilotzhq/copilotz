@@ -7,7 +7,7 @@
  * over what it belongs to. Not by CSS anchor positioning: Safari's can loop on its style (a
  * tooltip or menu whose anchor goes or hides as a page changes keeps it
  * re-resolving, and the page hangs). Render `ANCHORED` with the popover,
- * which carries `copilotz-anchored`.
+ * which carries `pairz-anchored`.
  */
 import { sheet } from "./sheet.tsx";
 
@@ -22,7 +22,7 @@ export type Placement = {
 
 export const ANCHORED = sheet(
   "anchored",
-  `.copilotz-anchored { position: fixed; inset: auto; margin: 0; }`,
+  `.pairz-anchored { position: fixed; inset: auto; margin: 0; }`,
 );
 
 /** Places `popover` beside `target` until the returned function is called. */

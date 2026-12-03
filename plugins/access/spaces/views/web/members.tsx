@@ -52,7 +52,7 @@ export const membersView = (item: { _id?: string }, ctx: ViewContext<ReactNode>)
   const members = ctx.db.collection<Member>("member").find({ space: id }).value;
   const requests = ctx.db.collection<Request>("request").find({ space: id }, { sort: { at: 1 } })
     .value ?? [];
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   const compact = ctx.hints.mode === "panel";
   if (spaces === undefined || members === undefined) {
     return (

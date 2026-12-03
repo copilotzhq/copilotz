@@ -72,7 +72,7 @@ export const documentView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const name = namesIn(ctx, doc.in, [doc.savedBy]);
   return (
     <Page title={doc.title} width="lg" back={{ href: documentsTab(doc.in), label: "Documents" }}>
-      <style href="compass-documents" precedence="copilotz">{STYLE}</style>
+      <style href="compass-documents" precedence="pairz">{STYLE}</style>
       <Title text={doc.title} />
       <Editor key={doc._id} doc={doc} here={here} savedBy={name(doc.savedBy)} call={ctx.call} />
       <h2>History</h2>

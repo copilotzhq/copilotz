@@ -260,9 +260,9 @@ north for ana, note.clear: forbidden
 **Going beyond is a named grant.** Trusted code that must do what its actor couldn't acts as the
 system, for one reason: `ctx.as(grant("availability"))`. What it does is recorded as the grant,
 `via` whose work it was and `in` where. A Processor that acts on its own, for nobody, declares its
-grant ([`as`](#processors)), with no `via`. The owner counts a grant's ops in
-`copilotz.elevated.ops`, by grant. A model never holds one: your code decides what leaves it.
-Pairz's own are `chat.hand-over`, `chat.hand-back` and `web.budget`.
+grant ([`as`](#processors)), with no `via`. The owner counts a grant's ops in `pairz.elevated.ops`,
+by grant. A model never holds one: your code decides what leaves it. Pairz's own are
+`chat.hand-over`, `chat.hand-back` and `web.budget`.
 
 ```ts
 run: async (input, ctx) => await ctx.as(grant("availability")).call("slots.all", { in: ctx.in }),
@@ -486,8 +486,8 @@ export default defineAction({
 - **Processors are apart.** Two Processors handling one event never share a call's record or a
   timer. A Processor's name is part of its calls' ids, and its position is kept by name: renamed, a
   Processor replays the log from the start, and its nested calls run again for every event it
-  replays. To rename one, let it catch up first (its lag 0, `copilotz.processor.lag`), then deploy
-  the new name with `start: "now"`.
+  replays. To rename one, let it catch up first (its lag 0, `pairz.processor.lag`), then deploy the
+  new name with `start: "now"`.
 - **`ctx.branch(key)`** keeps identical calls of concurrent work apart (each of a step's tool
   calls), when they may start in another order.
 - **Names.** `:` and `/` join a caller's parts, and no name is checked for them: a Processor named
@@ -935,7 +935,7 @@ schedules: {
   `action.failed` stays on record for Processors to answer.
 - **The clock is a port:** `createRuntime({ clock })`. `manualClock(start)` moves only when a test
   says so (`advance`, `set`). A host whose clock only rings, like a Durable Object's alarm, calls
-  `runtime.wake()`. `copilotz.timer.lateness` measures how late occurrences were called.
+  `runtime.wake()`. `pairz.timer.lateness` measures how late occurrences were called.
 
 ## Models and providers
 
@@ -1033,8 +1033,8 @@ product labels. [Exporting a table](guides/the-web-toolkit.md#exporting-a-table)
   from the first paint. `tokens` are the same on light and dark screens (sizes, radii); `light` and
   `dark` are each screen's colours. Besides the theme's own (`primary`, `border`…), each toolkit
   piece has tokens for its sizes and surfaces (`button-height`, `table-stripe`), with Pairz's values
-  as defaults. The default fonts are served under `/assets/copilotz/`. A theme's own come from
-  Google Fonts or from the app's `page.assets`.
+  as defaults. The default fonts are served under `/assets/pairz/`. A theme's own come from Google
+  Fonts or from the app's `page.assets`.
 - **The toolkit:** front ends compose the host's pieces (`Button`, `DataTable`, `DateRangePicker`,
   `Dialog`, `Stack`, `Grid`…) and write no CSS: the theme is their look. An app's own components,
   made of them, live in `lib/`. A route's own page uses them too (`routePage` from
@@ -1042,9 +1042,9 @@ product labels. [Exporting a table](guides/the-web-toolkit.md#exporting-a-table)
   [The web toolkit](guides/the-web-toolkit.md) shows every piece and lists every token.
 - **Words:** every word the web front ends show is English by key (`chat.send`), and an app changes
   any with a `words` resource. The keys and their English are in
-  [WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/hosts/web/WORDS.md). Blanks are
-  `{name}`. Plurals are an object by the language's plural categories, chosen by `{count}`. Dates,
-  numbers and currency follow the page's language, `page: { lang: "pt-BR" }`.
+  [WORDS.md](https://github.com/pairzhq/pairz/blob/main/hosts/web/WORDS.md). Blanks are `{name}`.
+  Plurals are an object by the language's plural categories, chosen by `{count}`. Dates, numbers and
+  currency follow the page's language, `page: { lang: "pt-BR" }`.
 - **Brazilian Portuguese** comes in the box: `ptBR` from `pairz/web/pt-br`, first among the page's
   plugins (`web({ plugins: [ptBR, webShell, …] })`), says every one of those words and the sign-in
   page's. The app's own plugins after it still have the last word.

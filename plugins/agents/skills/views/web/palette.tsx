@@ -153,7 +153,7 @@ export const skillPaletteView = (
 export const newSkillView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const space = item._id ?? (typeof ctx.hints.in === "string" ? ctx.hints.in : "");
   const places = ctx.db.collection("space").query<Place[]>("reached", {}).value;
-  const style = <style href="skills-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="skills-web" precedence="pairz">{STYLE}</style>;
   if (!places) return <Skeleton height={320} radius="xl" />;
   return (
     <>

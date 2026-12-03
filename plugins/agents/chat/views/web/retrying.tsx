@@ -23,7 +23,7 @@ export function Retrying({ retry }: { retry: NonNullable<Live["retry"]> }): Reac
   const left = Math.max(1, Math.ceil((due - now) / 1000));
   return (
     <p className="live-retry">
-      <span className="copilotz-sr" role="status">{say("connectionLostSr")}</span>
+      <span className="pairz-sr" role="status">{say("connectionLostSr")}</span>
       {waiting
         ? <Icon name="refresh" size={13} className="live-retry-icon" />
         : <Spinner size={12} className="live-retry-icon" />}

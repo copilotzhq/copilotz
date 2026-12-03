@@ -299,7 +299,7 @@ posix(
       });
       await g.engines.logout({ engine: "grok" });
       assertEquals((await status()).signedIn, false);
-      assertMatch(g.home, /\.copilotz\/engines\/grok$/);
+      assertMatch(g.home, /\.computer\/engines\/grok$/);
     } finally {
       await g.engines.stop();
     }

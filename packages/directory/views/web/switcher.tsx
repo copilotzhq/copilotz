@@ -69,7 +69,7 @@ import { say } from "./words.ts";
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
 /** The directory front end's styles, with whatever of it is drawn. */
-export const style = <style href="directory-web" precedence="copilotz">{STYLE}</style>;
+export const style = <style href="directory-web" precedence="pairz">{STYLE}</style>;
 
 /**
  * The switcher (`orgs.switcher`, the `orgs` slot's): where you are among your orgs, at the top
@@ -123,8 +123,8 @@ function Overlay(): ReactNode {
       {style}
       {ready && asStaff(orgs.value)
         ? (
-          <div className="copilotz-staff-line" role="note">
-            <span className="copilotz-sr">{say("staffLine")}</span>
+          <div className="pairz-staff-line" role="note">
+            <span className="pairz-sr">{say("staffLine")}</span>
           </div>
         )
         : null}
@@ -238,14 +238,14 @@ export function OrgSwitcher(
     <Popover
       label={say("yourOrgs")}
       width={312}
-      className="copilotz-orgs"
+      className="pairz-orgs"
       {...(rail ? { side: "end" as const, align: "start" as const } : {})}
       trigger={(props) =>
         rail
           ? (
             <RailItem
               {...props}
-              className="copilotz-org-rail"
+              className="pairz-org-rail"
               data-staff={staff || undefined}
               leading={face}
               // Staff hear first that they're in as staff; anyone else, what waits for them.
@@ -258,14 +258,14 @@ export function OrgSwitcher(
             <button
               type="button"
               {...props}
-              className="copilotz-org"
+              className="pairz-org"
               data-staff={staff || undefined}
               title={title}
             >
               {face}
-              <span className="copilotz-org-text">
-                <span className="copilotz-org-name">{name}</span>
-                <span className="copilotz-org-sub">
+              <span className="pairz-org-text">
+                <span className="pairz-org-name">{name}</span>
+                <span className="pairz-org-sub">
                   {staff ? <Icon name="shield" size={12} /> : null}
                   {subline(here, standing, staff)}
                 </span>
@@ -273,25 +273,25 @@ export function OrgSwitcher(
               {waiting
                 ? (
                   <span
-                    className="copilotz-org-dot"
+                    className="pairz-org-dot"
                     aria-label={say("invitationsCount", { count: waiting })}
                   >
                     {waiting}
                   </span>
                 )
                 : null}
-              <Icon name="selector" size={15} className="copilotz-org-chevron" />
+              <Icon name="selector" size={15} className="pairz-org-chevron" />
             </button>
           )}
     >
       {(close) => (
-        <div className="copilotz-orgs-box">
-          <p className="copilotz-orgs-who">
+        <div className="pairz-orgs-box">
+          <p className="pairz-orgs-who">
             {say.nodes("signedInAs", { who: <b>{orgs.email ?? orgs.person}</b> })}
           </p>
           {staff && here
             ? (
-              <div className="copilotz-orgs-staff">
+              <div className="pairz-orgs-staff">
                 <Icon name="shield" size={15} />
                 <span>
                   {say.nodes("inAsStaff", { name: <b>{here.name}</b> })}
@@ -300,7 +300,7 @@ export function OrgSwitcher(
                       <button
                         type="button"
                         data-popover-item
-                        className="copilotz-orgs-staff-back"
+                        className="pairz-orgs-staff-back"
                         onClick={() => switchTo(here, false)}
                       >
                         {say("continueAs", { role: standingName(standing) })}
@@ -312,7 +312,7 @@ export function OrgSwitcher(
             )
             : null}
           {failed ? <Notice tone="destructive" role="alert">{failed}</Notice> : null}
-          <ul className="copilotz-orgs-list" aria-label={say("organizations")}>
+          <ul className="pairz-orgs-list" aria-label={say("organizations")}>
             {mine.map((org) => (
               <li key={org.id}>
                 <OrgRow
@@ -326,8 +326,8 @@ export function OrgSwitcher(
           </ul>
           {waiting
             ? (
-              <section className="copilotz-orgs-invites" aria-labelledby="copilotz-orgs-invites">
-                <h3 id="copilotz-orgs-invites">
+              <section className="pairz-orgs-invites" aria-labelledby="pairz-orgs-invites">
+                <h3 id="pairz-orgs-invites">
                   {say("invitations")} <Badge tone="primary">{waiting}</Badge>
                 </h3>
                 <ul>
@@ -340,17 +340,17 @@ export function OrgSwitcher(
               </section>
             )
             : null}
-          <div className="copilotz-orgs-actions">
+          <div className="pairz-orgs-actions">
             <button
               type="button"
               data-popover-item
-              className="copilotz-orgs-action"
+              className="pairz-orgs-action"
               onClick={() => {
                 close();
                 onNew();
               }}
             >
-              <span className="copilotz-orgs-icon copilotz-orgs-icon-new">
+              <span className="pairz-orgs-icon pairz-orgs-icon-new">
                 <Icon name="plus" size={15} />
               </span>
               {say("newOrgMore")}
@@ -359,11 +359,11 @@ export function OrgSwitcher(
               ? (
                 <a
                   data-popover-item
-                  className="copilotz-orgs-action"
+                  className="pairz-orgs-action"
                   href="/org"
                   onClick={close}
                 >
-                  <span className="copilotz-orgs-icon">
+                  <span className="pairz-orgs-icon">
                     <Icon name="settings" size={15} />
                   </span>
                   {runs(standing) ? say("orgSettings") : say("aboutOrg")}
@@ -375,10 +375,10 @@ export function OrgSwitcher(
                 <button
                   type="button"
                   data-popover-item
-                  className="copilotz-orgs-action"
+                  className="pairz-orgs-action"
                   onClick={() => switchTo(here, true)}
                 >
-                  <span className="copilotz-orgs-icon">
+                  <span className="pairz-orgs-icon">
                     <Icon name="shield" size={15} />
                   </span>
                   {say("enterAsStaff")}
@@ -389,11 +389,11 @@ export function OrgSwitcher(
               ? (
                 <a
                   data-popover-item
-                  className="copilotz-orgs-action"
+                  className="pairz-orgs-action"
                   href="/console"
                   onClick={close}
                 >
-                  <span className="copilotz-orgs-icon">
+                  <span className="pairz-orgs-icon">
                     <Icon name="server" size={15} />
                   </span>
                   {say("allOrgsConsole")}
@@ -422,7 +422,7 @@ function OrgRow(
     <button
       type="button"
       data-popover-item
-      className="copilotz-orgs-row"
+      className="pairz-orgs-row"
       aria-current={current || undefined}
       aria-disabled={suspended || undefined}
       title={suspended ? say("suspendedTitle", { name: org.name }) : undefined}
@@ -436,16 +436,16 @@ function OrgRow(
       }}
     >
       <OrgFace org={org} person={person} size={28} />
-      <span className="copilotz-orgs-row-text">
-        <span className="copilotz-orgs-row-name">{orgName(org)}</span>
+      <span className="pairz-orgs-row-text">
+        <span className="pairz-orgs-row-name">{orgName(org)}</span>
         {error
-          ? <span className="copilotz-orgs-row-error">{error}</span>
+          ? <span className="pairz-orgs-row-error">{error}</span>
           : org.kind === "personal"
-          ? <span className="copilotz-orgs-row-sub">{say("yourOwn")}</span>
+          ? <span className="pairz-orgs-row-sub">{say("yourOwn")}</span>
           : null}
       </span>
       {suspended ? <Badge tone="warning">{say("suspended")}</Badge> : null}
-      {current ? <Icon name="check" size={16} className="copilotz-orgs-check" /> : null}
+      {current ? <Icon name="check" size={16} className="pairz-orgs-check" /> : null}
     </button>
   );
 }
@@ -466,18 +466,18 @@ function InviteRow({ invite, close }: { invite: OrgInvite; close(): void }): Rea
     });
   };
   return (
-    <div className="copilotz-orgs-invite">
+    <div className="pairz-orgs-invite">
       <Avatar name={invite.name} kind="org" size={28} tint={invite.org} />
-      <div className="copilotz-orgs-invite-text">
-        <p className="copilotz-orgs-invite-name">{invite.name}</p>
-        <p className="copilotz-orgs-invite-meta">
+      <div className="pairz-orgs-invite-text">
+        <p className="pairz-orgs-invite-name">{invite.name}</p>
+        <p className="pairz-orgs-invite-meta">
           {error ?? say.nodes(invite.from ? "invitedFromAsAt" : "invitedAsAt", {
             from: invite.from ?? "",
             role: orgRoleName(invite.role).toLocaleLowerCase(lang()),
             time: <Time at={invite.at} />,
           })}
         </p>
-        <div className="copilotz-orgs-invite-answers">
+        <div className="pairz-orgs-invite-answers">
           <Button
             size="sm"
             variant="primary"
@@ -554,8 +554,8 @@ export function NewOrg({ open, onClose }: { open: boolean; onClose(): void }): R
         </>
       }
     >
-      <form onSubmit={create} className="copilotz-new-org">
-        <div className="copilotz-new-org-preview" aria-hidden="true">
+      <form onSubmit={create} className="pairz-new-org">
+        <div className="pairz-new-org-preview" aria-hidden="true">
           <Avatar name={typed || "?"} kind="org" size={44} />
         </div>
         <Field
@@ -605,16 +605,16 @@ export function Switching(): ReactNode {
         ? (
           <dialog
             ref={layer}
-            className="copilotz-switching"
+            className="pairz-switching"
             aria-live="assertive"
             aria-label={say("goingInto", { name: orgName(to) })}
             // It ends when the page starts over, not on Escape.
             onCancel={(event) => event.preventDefault()}
           >
-            <div className="copilotz-switching-box">
+            <div className="pairz-switching-box">
               {to.kind === "personal"
                 ? (
-                  <span className="copilotz-switching-personal">
+                  <span className="pairz-switching-personal">
                     <Icon name="person" size={26} />
                   </span>
                 )
@@ -626,10 +626,10 @@ export function Switching(): ReactNode {
                     {...(to.id ? { tint: to.id } : {})}
                   />
                 )}
-              <p className="copilotz-switching-label">
+              <p className="pairz-switching-label">
                 {to.staff ? say("enteringAsStaff") : say("switchingTo")}
               </p>
-              <p className="copilotz-switching-name">{orgName(to)}</p>
+              <p className="pairz-switching-name">{orgName(to)}</p>
               <Spinner variant="dots" size={6} />
             </div>
           </dialog>
@@ -638,7 +638,7 @@ export function Switching(): ReactNode {
       {welcome && !to
         ? (
           <div
-            className="copilotz-arrived"
+            className="pairz-arrived"
             role="status"
             data-staff={welcome.staff || undefined}
             data-long={welcome.staff || welcome.moved || undefined}

@@ -10,7 +10,7 @@
  * memory, subagents, plan mode or web search. Grok honors an allowlist it
  * doesn't understand by keeping every tool, so a prompt it offers any other
  * tool fails before the model acts: any but those two and the session's
- * server's (`copilotz__lookup`), which it lists with them. The only MCP server it reaches is the
+ * server's (`pairz__lookup`), which it lists with them. The only MCP server it reaches is the
  * session's, named in the session's folder (`<cwd>/<session>`), in its
  * `.grok/config.toml`: its token in a file only its user reads, there only
  * while a prompt runs, a held call waiting a day. The folder is trusted

@@ -58,7 +58,7 @@ test("this machine's: its socket's address and the host, both, never a header", 
   // Behind a front or a proxy, a public host isn't this machine, and nothing forwarded is.
   assert(
     !at("http://localhost:8790/", "127.0.0.1", {
-      "x-copilotz-front": FRONT.secret,
+      "x-pairz-front": FRONT.secret,
       "x-forwarded-host": "app.example.com",
     }),
   );
@@ -108,7 +108,7 @@ test("behind the front, the host it says is the one cookies go by, though the ap
   await setup(async (runtime) => {
     const inside = "http://10.0.0.7:8080/signout";
     const vouched = await clearing(runtime, inside, {
-      "x-copilotz-front": FRONT.secret,
+      "x-pairz-front": FRONT.secret,
       "x-forwarded-host": "app.example.com",
     });
     assert(vouched.startsWith("__Host-session=; ") && vouched.endsWith("; Secure"), vouched);
@@ -144,7 +144,7 @@ test("a page over plain http on a LAN host is the app's own; elsewhere, only ove
           headers: { origin: "https://app.example", "x-forwarded-host": "app.example", ...headers },
         }),
       );
-    assertEquals((await forwarded({ "x-copilotz-front": FRONT.secret })).status, 200);
+    assertEquals((await forwarded({ "x-pairz-front": FRONT.secret })).status, 200);
     assertEquals((await forwarded({})).status, 403);
   });
 });

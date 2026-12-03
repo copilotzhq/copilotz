@@ -7,7 +7,7 @@ export function template(version: string): Record<string, string> {
       name: "orders-app",
       private: true,
       type: "module",
-      imports: { "#copilotz/*": "./.copilotz/build/*" },
+      imports: { "#pairz/*": "./.pairz/build/*" },
       scripts: {
         dev: "pairz gen && node dev.ts",
         start: "pairz gen && node --import ./tsx.ts server.ts",
@@ -42,23 +42,23 @@ export function template(version: string): Record<string, string> {
     "skipLibCheck": true,
     "types": ["node", "react"]
   },
-  "include": ["**/*.ts", "**/*.tsx", ".copilotz/build/**/*.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".pairz/build/**/*.ts"]
 }
 `,
     "eslint.config.js": `import tseslint from "typescript-eslint";
 
 export default [
-  { ignores: [".copilotz/**", "copilotz-env.d.ts"] },
+  { ignores: [".pairz/**", "pairz-env.d.ts"] },
   ...tseslint.configs.recommended,
   { rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }] } },
 ];
 `,
     ".prettierrc.json": json({ printWidth: 100 }),
-    ".prettierignore": ".copilotz/\ncopilotz-env.d.ts\npackage-lock.json\n",
-    ".gitignore": "node_modules/\n.copilotz/build/\n.env\n",
+    ".prettierignore": ".pairz/\npairz-env.d.ts\npackage-lock.json\n",
+    ".gitignore": "node_modules/\n.pairz/build/\n.env\n",
     "app.ts": `import { identity } from "pairz/plugins/access/identity";
 import { devSignIn } from "pairz/plugins/access/dev";
-import orders from "#copilotz/plugins/orders/mod.ts";
+import orders from "#pairz/plugins/orders/mod.ts";
 
 export function plugins() {
   return [identity, devSignIn, orders];
@@ -102,7 +102,7 @@ export default function orders(_: unknown, ctx: ViewContext) {
   );
 }
 `,
-    "front.ts": `import orders from "#copilotz/plugins/orders/web.ts";
+    "front.ts": `import orders from "#pairz/plugins/orders/web.ts";
 
 export const plugins = [orders];
 `,
@@ -175,7 +175,7 @@ for (const child of children) {
     "tests/orders.test.ts": `import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describe } from "pairz/describe";
-import orders from "#copilotz/plugins/orders/mod.ts";
+import orders from "#pairz/plugins/orders/mod.ts";
 
 test("orders describes itself without problems", async () => {
   assert.deepEqual((await describe(orders)).listing.problems, []);

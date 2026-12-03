@@ -57,37 +57,37 @@ export type MenuItem = {
 const SHEET = sheet(
   "menu",
   `
-.copilotz-menu { min-width: var(--menu-min-width, 200px); max-width: min(320px, calc(100vw - 16px));
+.pairz-menu { min-width: var(--menu-min-width, 200px); max-width: min(320px, calc(100vw - 16px));
   padding: var(--menu-padding, 5px); border: 1px solid var(--menu-border-color, var(--border));
   border-radius: var(--menu-radius, var(--radius-lg)); background: var(--popover);
   color: var(--popover-foreground); box-shadow: var(--menu-shadow, var(--shadow-md)); overflow: auto;
   max-height: min(420px, calc(100vh - 32px)); }
-.copilotz-menu:popover-open { animation: copilotz-menu .14s ease-out; }
-@keyframes copilotz-menu { from { opacity: 0; transform: translateY(-3px) scale(.98); } }
-.copilotz-menu-item { display: flex; align-items: center; gap: 10px; width: 100%;
+.pairz-menu:popover-open { animation: pairz-menu .14s ease-out; }
+@keyframes pairz-menu { from { opacity: 0; transform: translateY(-3px) scale(.98); } }
+.pairz-menu-item { display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: var(--menu-item-height, 34px); padding: var(--menu-item-padding, 6px 10px); border: 0;
   border-radius: var(--menu-item-radius, var(--radius-sm)); background: transparent;
   color: var(--menu-item-color, inherit); font-size: var(--menu-item-font-size, 14px); text-align: left;
   text-decoration: none; cursor: pointer; outline: none; }
-.copilotz-menu-item > .copilotz-icon { color: var(--muted-foreground); }
-.copilotz-menu-item:hover, .copilotz-menu-item:focus-visible, .copilotz-menu-item:focus {
+.pairz-menu-item > .pairz-icon { color: var(--muted-foreground); }
+.pairz-menu-item:hover, .pairz-menu-item:focus-visible, .pairz-menu-item:focus {
   background: var(--menu-item-hover-background, var(--accent));
   color: var(--menu-item-hover-foreground, var(--accent-foreground)); }
-.copilotz-menu-item:is(:hover, :focus) > .copilotz-icon { color: var(--menu-item-hover-icon, var(--muted-foreground)); }
-.copilotz-menu-item:disabled { opacity: .5; cursor: default; background: transparent; }
-.copilotz-menu-item[data-tone=destructive], .copilotz-menu-item[data-tone=destructive] > .copilotz-icon {
+.pairz-menu-item:is(:hover, :focus) > .pairz-icon { color: var(--menu-item-hover-icon, var(--muted-foreground)); }
+.pairz-menu-item:disabled { opacity: .5; cursor: default; background: transparent; }
+.pairz-menu-item[data-tone=destructive], .pairz-menu-item[data-tone=destructive] > .pairz-icon {
   color: var(--destructive-text); }
-.copilotz-menu-item[data-tone=destructive]:focus, .copilotz-menu-item[data-tone=destructive]:hover {
+.pairz-menu-item[data-tone=destructive]:focus, .pairz-menu-item[data-tone=destructive]:hover {
   background: var(--destructive-soft); }
-.copilotz-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-menu-separator { height: 1px; margin: 5px -5px; background: var(--border); }
+.pairz-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairz-menu-separator { height: 1px; margin: 5px -5px; background: var(--border); }
 `,
 );
 
 /** The enabled items in a menu, in order. */
 const itemsOf = (
   menu: HTMLElement | null,
-) => [...menu?.querySelectorAll<HTMLElement>(".copilotz-menu-item:not(:disabled)") ?? []];
+) => [...menu?.querySelectorAll<HTMLElement>(".pairz-menu-item:not(:disabled)") ?? []];
 
 /** What a menu's own button is given: spread them on a button. */
 export type MenuTrigger = {
@@ -226,13 +226,13 @@ export function Menu(
         popover="auto"
         role="menu"
         aria-label={label}
-        className={cx("copilotz-menu copilotz-anchored", className)}
+        className={cx("pairz-menu pairz-anchored", className)}
         onToggle={toggled}
         onKeyDown={keys}
       >
         {items.map((item, i) =>
           item === "separator"
-            ? <div key={i} role="separator" className="copilotz-menu-separator" />
+            ? <div key={i} role="separator" className="pairz-menu-separator" />
             : <Item key={i} item={item} done={close} />
         )}
       </div>
@@ -244,14 +244,14 @@ function Item({ item, done }: { item: MenuItem; done(): void }): ReactNode {
   const inside = (
     <>
       {iconOf(item.icon, 16)}
-      <span className="copilotz-menu-label">{item.label}</span>
+      <span className="pairz-menu-label">{item.label}</span>
       {item.shortcut ? <Kbd>{item.shortcut}</Kbd> : null}
     </>
   );
   const common = {
     role: "menuitem",
     tabIndex: -1,
-    className: "copilotz-menu-item",
+    className: "pairz-menu-item",
     "data-tone": item.tone,
   };
   if (item.href && !item.disabled) {

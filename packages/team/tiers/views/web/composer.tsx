@@ -32,7 +32,7 @@ export const tiersComposerView = (_: unknown, ctx: ViewContext<ReactNode>): Reac
   if (!shown?.tiers.length || !shown.now) return null;
   return (
     <>
-      <style href="tiers-web" precedence="copilotz">{STYLE}</style>
+      <style href="tiers-web" precedence="pairz">{STYLE}</style>
       <TierPick shown={shown} thread={thread} call={ctx.call} />
     </>
   );

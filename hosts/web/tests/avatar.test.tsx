@@ -37,9 +37,9 @@ test("pictures: https, own origin, blob and image data; no other scheme", () => 
 test("an initial by default; initial={false} draws an empty box until a picture is there", () => {
   assertStringIncludes(markup(<Avatar name="ana" />), ">A</span>");
   const empty = markup(<Avatar name="ana" initial={false} />);
-  assertStringIncludes(empty, "copilotz-avatar-empty");
+  assertStringIncludes(empty, "pairz-avatar-empty");
   assert(!empty.includes(">A<"));
   const pic = markup(<Avatar name="ana" initial={false} picture="blob:https://a.example/1" />);
-  assert(!pic.includes("copilotz-avatar-empty"));
+  assert(!pic.includes("pairz-avatar-empty"));
   assertStringIncludes(pic, "<img");
 });

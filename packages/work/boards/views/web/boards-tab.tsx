@@ -20,7 +20,7 @@ import { STYLE } from "./style.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
-const style = <style href="boards-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="boards-web" precedence="pairz">{STYLE}</style>;
 
 const byMade = (boards: Board[]) => [...boards].sort((a, b) => a.at.localeCompare(b.at));
 

@@ -177,7 +177,7 @@ const served = (previews: Preview[]): Served => ({
   call: () => Promise.resolve({} as never),
   space: "s1",
   computer: "c1",
-  folder: "~/Copilotz/acme",
+  folder: "~/Computer/acme",
   previews,
   // An app's own action on a job (its `jobActions` resource): publishing it, as Compass's.
   actions: jobActionsOf({ publish: { view: "app.publish", order: 10 } }),

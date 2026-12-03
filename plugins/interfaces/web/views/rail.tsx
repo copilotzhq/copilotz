@@ -74,17 +74,17 @@ export function Rail(
   },
 ): ReactNode {
   return (
-    <div className="copilotz-rail">
-      <div className="copilotz-rail-head">
+    <div className="pairz-rail">
+      <div className="pairz-rail-head">
         <RailItem
           href="/"
           label={say("homeOf", { brand })}
           leading={<Logo size={24} />}
-          className="copilotz-rail-mark"
+          className="pairz-rail-mark"
         />
         {org
           ? (
-            <div className="copilotz-rail-org">
+            <div className="pairz-rail-org">
               <LazyView kind={org} hints={hints} fallback={null} />
             </div>
           )
@@ -106,9 +106,9 @@ export function Rail(
           onClick={() => openPalette()}
         />
       </div>
-      <nav className="copilotz-rail-sections" aria-label={say("spacesAndChats")}>
+      <nav className="pairz-rail-sections" aria-label={say("spacesAndChats")}>
         {rails.map((view) => (
-          <div key={view} className="copilotz-rail-section">
+          <div key={view} className="pairz-rail-section">
             <LazyView kind={view} hints={hints} fallback={null} />
           </div>
         ))}

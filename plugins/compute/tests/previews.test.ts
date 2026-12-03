@@ -290,10 +290,10 @@ test("an agent previews its job; a member gets in through the app, and it stream
     const toApp = location(await b.send(first), first);
     assertEquals(
       toApp,
-      `${APP}/__copilotz/previews/grant?host=${host}&to=${encodeURIComponent("/app/page?x=1")}`,
+      `${APP}/__pairz/previews/grant?host=${host}&to=${encodeURIComponent("/app/page?x=1")}`,
     );
     const back = location(await b.send(toApp), toApp);
-    assertMatch(back, new RegExp(`^https://${host}/__copilotz/grant\\?g=`));
+    assertMatch(back, new RegExp(`^https://${host}/__pairz/grant\\?g=`));
     const landed = await b.send(back);
     assertEquals(location(landed, back), first);
     const cookie = b.set.find((line) => line.startsWith("cz_preview="))!;
@@ -308,7 +308,7 @@ test("an agent previews its job; a member gets in through the app, and it stream
         cookie: `theirs=1; cz_preview=${b.jars.get(host)!.get("cz_preview")}`,
         connection: "keep-alive, x-private",
         "x-private": "hop",
-        "x-copilotz-front": FRONT.secret,
+        "x-pairz-front": FRONT.secret,
       },
     });
     assertEquals(page.status, 200);
@@ -328,7 +328,7 @@ test("an agent previews its job; a member gets in through the app, and it stream
     assertEquals(echoed.headers.cookie, "theirs=1");
     assertEquals(echoed.headers["x-forwarded-host"], host);
     assertEquals(echoed.headers["x-forwarded-proto"], "https");
-    for (const gone of ["host", "connection", "x-private", "x-copilotz-front"]) {
+    for (const gone of ["host", "connection", "x-private", "x-pairz-front"]) {
       assertEquals(echoed.headers[gone], undefined, gone);
     }
 
@@ -376,7 +376,7 @@ test("who gets in: members, or anyone with a link one; and only to paths on the 
     const url = urlIn(await tool({ job: "j1" }));
     const host = new URL(url).host;
     const grantFor = (h: string, to: string) =>
-      `${APP}/__copilotz/previews/grant?host=${encodeURIComponent(h)}&to=${encodeURIComponent(to)}`;
+      `${APP}/__pairz/previews/grant?host=${encodeURIComponent(h)}&to=${encodeURIComponent(to)}`;
 
     // Eve, signed in but no member, is refused; nobody signed in is asked to.
     const e = await signIn(eve);
@@ -400,7 +400,7 @@ test("who gets in: members, or anyone with a link one; and only to paths on the 
     const granted = location(await b.send(grantFor(host, "/")), grantFor(host, "/"));
     const g = new URL(granted).searchParams.get("g")!;
     const landing = (grant: string, to: string, at = host) =>
-      `https://${at}/__copilotz/grant?g=${encodeURIComponent(grant)}&to=${encodeURIComponent(to)}`;
+      `https://${at}/__pairz/grant?g=${encodeURIComponent(grant)}&to=${encodeURIComponent(to)}`;
     assertEquals((await b.send(landing(g, "//evil.test/"))).status, 400);
     assertEquals((await b.send(landing(g.slice(0, -2) + "xx", "/"))).status, 403);
 

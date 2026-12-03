@@ -27,7 +27,7 @@
     "package.json",
     "plugins.json"
   ],
-  "url": "https://context7.com/copilotzhq/copilotz",
+  "url": "https://context7.com/pairzhq/pairz",
   "public_key": "pk_4PJUJel1aqEoymTCfhEEk",
   "rules": [
     "Make every change to data an Action (defineAction) and call it from every way in: pages and tools with ctx.call, scripts with runtime.call. A tool is a thin caller of Actions; don't add a second write path.",

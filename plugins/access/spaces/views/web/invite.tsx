@@ -58,7 +58,7 @@ export function InviteForm(
       }}
     >
       <div className="space-invite-row">
-        <label className="copilotz-sr" htmlFor={`${id}-email`}>{say("theirEmail")}</label>
+        <label className="pairz-sr" htmlFor={`${id}-email`}>{say("theirEmail")}</label>
         <Input
           id={`${id}-email`}
           type="text"
@@ -80,7 +80,7 @@ export function InviteForm(
             setError(undefined);
           }}
         />
-        <label className="copilotz-sr" htmlFor={`${id}-role`}>{say("theirRole")}</label>
+        <label className="pairz-sr" htmlFor={`${id}-role`}>{say("theirRole")}</label>
         <Select
           id={`${id}-role`}
           size={size}

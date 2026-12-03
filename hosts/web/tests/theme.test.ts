@@ -83,10 +83,10 @@ test("Pairz by default: its logo, Manrope for text and Space Grotesk for heading
   const css = themeCss(theme);
   assertMatch(css, /--font-sans: "Manrope", ui-sans-serif/);
   assertMatch(css, /--font-display: "Space Grotesk", "Manrope", ui-sans-serif/);
-  assertEquals(fontsOf(theme), "/assets/copilotz/fonts.css");
+  assertEquals(fontsOf(theme), "/assets/pairz/fonts.css");
   assertEquals(preloadsOf(theme), [
-    { href: "/assets/copilotz/manrope-v23-latin.woff2", type: "font/woff2" },
-    { href: "/assets/copilotz/space-grotesk-v22-latin.woff2", type: "font/woff2" },
+    { href: "/assets/pairz/manrope-v23-latin.woff2", type: "font/woff2" },
+    { href: "/assets/pairz/space-grotesk-v22-latin.woff2", type: "font/woff2" },
   ]);
 });
 

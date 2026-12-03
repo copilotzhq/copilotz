@@ -19,7 +19,7 @@
  *   app names: `resources.hosts`): the org that claimed it, for its
  *   routes by host alone (its runtime has the app's hosts too); a host
  *   nobody claimed, a 404.
- * - `GET /__copilotz/hosts/resolve?host=<h>`: whose a host is, `{ org,
+ * - `GET /__pairz/hosts/resolve?host=<h>`: whose a host is, `{ org,
  *   target? }` (or 404), for the app's front alone (it carries the front's
  *   secret, `resources.caller.front`), on any host: the front sends a host
  *   with a target (an app's service) straight there.
@@ -89,7 +89,7 @@ export const currentRoute: Route = async (request, ctx) => {
   }
 };
 
-/** `GET /__copilotz/hosts/resolve?host=`: whose a host is, for the front alone. */
+/** `GET /__pairz/hosts/resolve?host=`: whose a host is, for the front alone. */
 export const resolveRoute: Route = async (request, { runtime }) => {
   if (request.method !== "GET") return json({ error: "Only GET" }, 405);
   const resources = runtime.describe().resources;

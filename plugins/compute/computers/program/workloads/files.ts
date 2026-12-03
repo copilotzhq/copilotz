@@ -40,7 +40,7 @@ import type { Spaces } from "./spaces.ts";
 import { failedLine, jsonLine, splitHead } from "./streams.ts";
 
 /** Where a file sent in parts is kept until its last part: the program's own, under the root. */
-const UPLOADS = [".copilotz", "uploads"];
+const UPLOADS = [".computer", "uploads"];
 /** An upload's id, as a part names it: plain, so it's only ever a file's name. */
 const UPLOAD_ID = /^[A-Za-z0-9_-]{8,64}$/;
 /** How long parts nobody finished are kept. */

@@ -219,7 +219,7 @@ for (const [name, url] of Object.entries(databases)) {
     const seen = (tenant?: string) =>
       pool.reads.transaction(async (tx) => {
         if (tenant !== undefined) {
-          await tx.query(`SELECT set_config('copilotz.tenant', $1, true)`, [tenant]);
+          await tx.query(`SELECT set_config('runtime.tenant', $1, true)`, [tenant]);
         }
         return (await tx.query(`SELECT _id, who FROM "${schema}".things`)).rows;
       });
@@ -405,7 +405,7 @@ for (const [name, url] of Object.entries(databases)) {
 
 if (POSTGRES) {
   test("postgres: many tenants share a pool's few connections, and a closed pool holds none", async () => {
-    const app = `copilotz_${crypto.randomUUID().slice(0, 8)}`;
+    const app = `pairz_${crypto.randomUUID().slice(0, 8)}`;
     const url = `${POSTGRES}${POSTGRES.includes("?") ? "&" : "?"}application_name=${app}`;
     const pool = await postgresPool({ url, writes: 2, reads: 2 });
     const watch = await postgresPool({ url: POSTGRES, writes: 1, reads: 1 });

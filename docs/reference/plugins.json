@@ -7295,7 +7295,7 @@
           "underName": false
         },
         {
-          "path": "/__copilotz/previews/grant",
+          "path": "/__pairz/previews/grant",
           "method": "GET",
           "methods": [
             "GET"
@@ -7531,7 +7531,7 @@
         "listable": false,
         "problems": [
           "Route \"*://*-preview.*:*/*\" takes whole hosts, not paths under /computers.",
-          "Route \"/__copilotz/previews/grant\" isn't under /computers."
+          "Route \"/__pairz/previews/grant\" isn't under /computers."
         ],
         "warnings": []
       }
@@ -10204,7 +10204,7 @@
           "underName": false
         },
         {
-          "path": "/__copilotz/hosts/resolve",
+          "path": "/__pairz/hosts/resolve",
           "method": "GET",
           "methods": [
             "GET"
@@ -10442,7 +10442,7 @@
         "problems": [
           "Route \"*://*:*/*\" takes whole hosts, not paths under /directory.",
           "Route \"/*\" isn't under /directory.",
-          "Route \"/__copilotz/hosts/resolve\" isn't under /directory.",
+          "Route \"/__pairz/hosts/resolve\" isn't under /directory.",
           "Route \"/console/codes\" isn't under /directory.",
           "Route \"/console/codes/revoke\" isn't under /directory.",
           "Route \"/console/orgs\" isn't under /directory.",
@@ -23586,7 +23586,7 @@
         {
           "kind": "setting",
           "path": "page.assets",
-          "summary": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/copilotz/`, which is the host's own.",
+          "summary": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/pairz/`, which is the host's own.",
           "required": false,
           "type": "Record<string, Asset>"
         },
@@ -23662,7 +23662,7 @@
               "name": "assets",
               "type": "Record<string, Asset>",
               "optional": true,
-              "doc": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/copilotz/`, which is the host's own.",
+              "doc": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/pairz/`, which is the host's own.",
               "secret": false
             },
             {

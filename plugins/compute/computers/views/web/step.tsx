@@ -557,7 +557,7 @@ export const stepView = (call: ShownCall, ctx: ViewContext<ReactNode>): ReactNod
   const on = ranOn(call, done);
   return (
     <div className="step-computer" data-tool={call.name}>
-      <style href="computers-web" precedence="copilotz">{STYLE}</style>
+      <style href="computers-web" precedence="pairz">{STYLE}</style>
       {on
         ? (
           <p className="step-on" title="The computer it ran on">

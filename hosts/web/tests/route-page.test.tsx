@@ -36,12 +36,12 @@ test("the head has the theme and the toolkit's styles; the body, what it shows",
   const [head, body] = page.split("</head>");
   assertStringIncludes(page, '<html lang="pt-BR">');
   assertStringIncludes(head, "--primary: #0f766e;");
-  assertStringIncludes(head, "@layer copilotz-base, copilotz-toolkit;");
+  assertStringIncludes(head, "@layer pairz-base, pairz-toolkit;");
   assertStringIncludes(head, '<link rel="stylesheet" href="/assets/fonts/brand.css">');
   // Each piece's style, once, in the head, after the theme (whose layers come first).
-  assertStringIncludes(head, ".copilotz-button {");
-  assertStringIncludes(head, ".copilotz-tags-input {");
-  assert(head.indexOf("copilotz-first-paint") < head.indexOf("data-precedence"));
+  assertStringIncludes(head, ".pairz-button {");
+  assertStringIncludes(head, ".pairz-tags-input {");
+  assert(head.indexOf("pairz-first-paint") < head.indexOf("data-precedence"));
   assert(!body.includes("<style"));
   assert(/<form [^>]*action="\/login"/.test(body) && /<form [^>]*method="post"/.test(body));
   assertStringIncludes(body, "Entrar</button>");

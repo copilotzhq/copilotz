@@ -334,7 +334,7 @@ function ConnectButton({ provider, call }: { provider: ProviderShown; call: Call
   const [open, setOpen] = useState(false);
   return (
     <>
-      <style href="accounts-web" precedence="copilotz">{STYLE}</style>
+      <style href="accounts-web" precedence="pairz">{STYLE}</style>
       <Button variant="primary" className="accounts-sign-in" onClick={() => setOpen(true)}>
         {say("connectTitle", { provider: sayText(provider.title) })}
       </Button>

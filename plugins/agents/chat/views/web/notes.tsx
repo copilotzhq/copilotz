@@ -46,7 +46,7 @@ export const notesView = (chat: { _id?: string }, ctx: ViewContext<ReactNode>): 
   });
   return (
     <div className="notes-talk">
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       {main}
     </div>
   );

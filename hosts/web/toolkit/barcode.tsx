@@ -21,12 +21,12 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "barcode",
   `
-.copilotz-barcode { display: inline-flex; flex-direction: column; align-items: center;
+.pairz-barcode { display: inline-flex; flex-direction: column; align-items: center;
   gap: var(--barcode-caption-gap, 2px); padding: var(--barcode-padding, 0);
   background: var(--barcode-background, #fff); color: var(--barcode-color, #000);
   border-radius: var(--barcode-radius, 0); }
-.copilotz-barcode > svg { display: block; max-width: 100%; height: auto; }
-.copilotz-barcode-caption { font-family: var(--barcode-font, var(--font-mono));
+.pairz-barcode > svg { display: block; max-width: 100%; height: auto; }
+.pairz-barcode-caption { font-family: var(--barcode-font, var(--font-mono));
   font-size: var(--barcode-font-size, 12px); letter-spacing: var(--barcode-letter-spacing, .08em);
   line-height: 1.2; }
 `,
@@ -80,7 +80,7 @@ export function ProductBarcode(
   // One path of rectangles, not a node per bar.
   const d = drawn.bars.map(({ x, w }) => `M${x} 0h${w}v${height}h-${w}z`).join("");
   return (
-    <span className={cx("copilotz-barcode", className)}>
+    <span className={cx("pairz-barcode", className)}>
       {SHEET}
       <svg
         width={drawn.width}
@@ -92,9 +92,7 @@ export function ProductBarcode(
       >
         <path d={d} fill="currentColor" />
       </svg>
-      {caption
-        ? <span className="copilotz-barcode-caption" aria-hidden="true">{label}</span>
-        : null}
+      {caption ? <span className="pairz-barcode-caption" aria-hidden="true">{label}</span> : null}
     </span>
   );
 }

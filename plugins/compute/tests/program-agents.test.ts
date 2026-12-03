@@ -70,7 +70,7 @@ function engines(fn: (e: Engines) => Promise<void>, agents: AgentsOptions = {}) 
       cursor: null,
     };
     await setup(async (s) => {
-      const home = (engine: string) => join(s.root, ".copilotz", "engines", engine);
+      const home = (engine: string) => join(s.root, ".computer", "engines", engine);
       const open = async (input: Partial<PromptInput>) => {
         const job = await s.rt.workers.dispatch(
           "computer",
@@ -180,20 +180,20 @@ posix(
     // Its own home, no provider's key, and only the agent's tools, from a file.
     const [run] = started("claude").filter((s) => s.args[0] === "-p");
     const flag = (name: string) => run.args[run.args.indexOf(name) + 1];
-    assertMatch(run.env.CLAUDE_CONFIG_DIR, /\.copilotz\/engines\/claude$/);
+    assertMatch(run.env.CLAUDE_CONFIG_DIR, /\.computer\/engines\/claude$/);
     assertEquals(run.env.ANTHROPIC_API_KEY, undefined);
     // A held call waits a day, however long it's silent: Claude Code's idle limit, for its server too.
     assertEquals(run.env.MCP_TOOL_TIMEOUT, "86400000");
     assertEquals(run.env.CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT, "86400000");
-    assertEquals(run.timeouts, { copilotz: 86_400_000 });
+    assertEquals(run.timeouts, { pairz: 86_400_000 });
     assertEquals(run.env.CLAUDE_CODE_DISABLE_CLAUDE_MDS, "1");
     assertEquals([flag("--tools"), flag("--setting-sources")], ["", ""]);
-    assertEquals(flag("--allowedTools"), "mcp__copilotz");
+    assertEquals(flag("--allowedTools"), "mcp__pairz");
     assertEquals(flag("--model"), "sonnet");
     assertEquals(flag("--session-id"), sessionOf(events));
     assert(run.args.includes("--strict-mcp-config"));
     assert(!run.args.join(" ").includes("Bearer"), "its token isn't on its command line");
-    assertMatch(run.cwd, /\.copilotz\/engines\/claude\/work\/[0-9a-f]{32}$/);
+    assertMatch(run.cwd, /\.computer\/engines\/claude\/work\/[0-9a-f]{32}$/);
   }),
 );
 
@@ -518,7 +518,7 @@ posix(
 posix(
   "signing out closes its sessions first, then signs its CLI out; with no CLI there, its home goes",
   engines(async ({ work, root, step, signIn }) => {
-    const home = (engine: string) => join(root, ".copilotz", "engines", engine);
+    const home = (engine: string) => join(root, ".computer", "engines", engine);
     const status = async () =>
       (await work<EngineStatus[]>(WORK.agentsStatus, { engines: ["claude"] }))[0];
     signIn("claude");
@@ -561,7 +561,7 @@ posix(
       antigravity: fakeCli(dir, "agy", "./program-agents-acp.ts", log),
     };
     await setup(async ({ work, root }) => {
-      const home = (engine: string) => join(root, ".copilotz", "engines", engine);
+      const home = (engine: string) => join(root, ".computer", "engines", engine);
       for (const engine of ["claude", "codex"]) {
         mkdirSync(home(engine), { recursive: true });
         writeFileSync(join(home(engine), "fake-auth.json"), '{"type":"chatgpt","email":"ana@x"}');
@@ -622,7 +622,7 @@ posix(
     assertEquals(said(two), "got Carla");
     const [run] = started("agy").filter((s) => s.args[0] === "acp" && s.args.length === 2);
     assertEquals(run.args, ["acp", "--process-per-session"]);
-    assertMatch(run.home, /\.copilotz\/engines\/antigravity$/);
+    assertMatch(run.home, /\.computer\/engines\/antigravity$/);
     const unknown = last(await step(agy("rules", { model: "gpt-9" })));
     assertEquals(unknown.type === "failed" && unknown.code, "model");
     // It can't load a session: one it no longer has is stale.

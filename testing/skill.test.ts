@@ -119,7 +119,7 @@ test("the pairz skill links docs pages that exist, and files inside it", () => {
       else if (!existsSync(target)) wrong.push(`${path}: ${link} isn't there`);
     }
   }
-  const repo = /https:\/\/github\.com\/copilotzhq\/pairz\/blob\/main\/([^\s)`]+)/g;
+  const repo = /https:\/\/github\.com\/pairzhq\/pairz\/blob\/main\/([^\s)`]+)/g;
   for (const [, file] of all.matchAll(repo)) if (!existsSync(join(ROOT, file))) wrong.push(file);
   assertEquals(wrong, []);
 });

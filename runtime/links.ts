@@ -74,7 +74,7 @@ export function keyOf(secret: string, use: string): Promise<CryptoKey> {
           {
             name: "HKDF",
             hash: "SHA-256",
-            salt: encoder.encode("copilotz"),
+            salt: encoder.encode("links"),
             info: encoder.encode(use),
           },
           material,

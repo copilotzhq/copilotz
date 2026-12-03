@@ -29,7 +29,7 @@ export const invitingView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const invitations = ctx.db.collection<Invitation>("invitation").find({ space: id }, {
     sort: { at: -1 },
   }).value;
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   if (spaces === undefined || invitations === undefined) {
     return (
       <div className="space-inviting" aria-busy="true">

@@ -69,7 +69,7 @@ export type Result = {
 export type Options = {
   /**
    * The computer's root (a real path): who's profile in a space is
-   * `.copilotz/browser/<folder>/<who>` in it (see profile.ts).
+   * `.computer/browser/<folder>/<who>` in it (see profile.ts).
    */
   root: string;
   /** The Chrome or Chromium to drive; null: there's none. */

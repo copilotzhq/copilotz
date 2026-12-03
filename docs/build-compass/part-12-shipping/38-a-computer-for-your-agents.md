@@ -231,15 +231,15 @@ the web (`npm run dev`), open a space's Computer tab, and it gives you a one-tim
 minutes) inside the one line to run for your system:
 
 ```sh
-curl -fsSL https://github.com/copilotzhq/copilotz/releases/download/v1.0.0-rc.29/install.sh \
+curl -fsSL https://github.com/pairzhq/pairz/releases/download/v1.0.0-rc.29/install.sh \
   | sh -s -- http://127.0.0.1:8080 --code XCVG-DAFG
 ```
 
 The script downloads the program for your system, checks its SHA-256 against the release's manifest,
-puts it in `~/.copilotz/bin`, connects it with the code and keeps it running. The program connects
+puts it in `~/.computer/bin`, connects it with the code and keeps it running. The program connects
 to the app's socket as a `computer` worker, and the plugin's `computer.admit` decides who it is:
 with `code:<code>`, a new computer of yours, at a desk in the space the code was for. Each space
-gets a folder of its own in `~/Copilotz`. The first computer a space has is the one its agents use.
+gets a folder of its own in `~/Computer`. The first computer a space has is the one its agents use.
 
 Compass listens on this machine alone, so the computer you connect is this machine. And it connects
 to Compass on the web: the terminal doesn't listen for anything, and only one process writes the

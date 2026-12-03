@@ -10,16 +10,16 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "spinner",
   `
-.copilotz-spinner { --size: 16px; display: inline-block; width: var(--size); height: var(--size); flex: none;
+.pairz-spinner { --size: 16px; display: inline-block; width: var(--size); height: var(--size); flex: none;
   border-radius: var(--radius-full); border: 2px solid currentColor; border-right-color: transparent;
-  opacity: .8; animation: copilotz-spin .7s linear infinite; }
-@keyframes copilotz-spin { to { transform: rotate(360deg); } }
-.copilotz-dots { --size: 6px; display: inline-flex; align-items: center; gap: calc(var(--size) * .66); }
-.copilotz-dots i { width: var(--size); height: var(--size); border-radius: var(--radius-full);
-  background: currentColor; animation: copilotz-dot 1.2s infinite ease-in-out; }
-.copilotz-dots i:nth-child(2) { animation-delay: .16s; }
-.copilotz-dots i:nth-child(3) { animation-delay: .32s; }
-@keyframes copilotz-dot { 0%, 80%, 100% { opacity: .3; transform: none; }
+  opacity: .8; animation: pairz-spin .7s linear infinite; }
+@keyframes pairz-spin { to { transform: rotate(360deg); } }
+.pairz-dots { --size: 6px; display: inline-flex; align-items: center; gap: calc(var(--size) * .66); }
+.pairz-dots i { width: var(--size); height: var(--size); border-radius: var(--radius-full);
+  background: currentColor; animation: pairz-dot 1.2s infinite ease-in-out; }
+.pairz-dots i:nth-child(2) { animation-delay: .16s; }
+.pairz-dots i:nth-child(3) { animation-delay: .32s; }
+@keyframes pairz-dot { 0%, 80%, 100% { opacity: .3; transform: none; }
   40% { opacity: 1; transform: translateY(calc(var(--size) * -.5)); } }
 `,
 );
@@ -40,13 +40,13 @@ export function Spinner(
       {SHEET}
       {variant === "dots"
         ? (
-          <span className={cx("copilotz-dots", className)} style={style} {...a11y}>
+          <span className={cx("pairz-dots", className)} style={style} {...a11y}>
             <i />
             <i />
             <i />
           </span>
         )
-        : <span className={cx("copilotz-spinner", className)} style={style} {...a11y} />}
+        : <span className={cx("pairz-spinner", className)} style={style} {...a11y} />}
     </>
   );
 }

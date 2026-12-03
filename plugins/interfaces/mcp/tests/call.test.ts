@@ -496,7 +496,7 @@ test("limits: new conversations an hour, on the line and by user, counted once m
 test("limits by address: as the app's front says it, only through it; exempt ranges aren't", async () => {
   await setup(async (s) => {
     const from = (ip: string, front = "the-front-secret-for-tests") => ({
-      headers: { "cf-connecting-ip": ip, "x-copilotz-front": front },
+      headers: { "cf-connecting-ip": ip, "x-pairz-front": front },
     });
     // One address: 2 calls a minute, whatever conversations it names.
     await s.call("search", { to: "A" }, { session: "a1", ...from("203.0.113.9") });

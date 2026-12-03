@@ -18,10 +18,10 @@ import { clientAddress, loopback, loopbackAddress } from "../../../../runtime/mo
  * `forwarded`, `via`, any `x-forwarded-*`, the client-address headers
  * fronts set (`x-real-ip`, `x-client-ip`, `x-cluster-client-ip`,
  * `cf-connecting-ip`, `true-client-ip`, `fastly-client-ip`), Cloudflare's
- * `cf-ray`, and the app's own front's (`x-copilotz-front`).
+ * `cf-ray`, and the app's own front's (`x-pairz-front`).
  */
 const FORWARDING =
-  /^(?:forwarded|via|x-forwarded-.+|x-real-ip|x-client-ip|x-cluster-client-ip|cf-connecting-ip|cf-ray|true-client-ip|fastly-client-ip|x-copilotz-front)$/;
+  /^(?:forwarded|via|x-forwarded-.+|x-real-ip|x-client-ip|x-cluster-client-ip|cf-connecting-ip|cf-ray|true-client-ip|fastly-client-ip|x-pairz-front)$/;
 
 /** Whether a request says a proxy forwarded it (see `FORWARDING`). */
 export const forwarded = (request: Request): boolean =>

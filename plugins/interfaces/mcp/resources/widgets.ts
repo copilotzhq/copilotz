@@ -171,7 +171,7 @@ export async function widgetMeta(
     return [];
   });
   return {
-    "copilotz/widget": {
+    "pairz/widget": {
       view,
       item,
       hints,
@@ -212,7 +212,7 @@ export async function grantedContact(
   meta: Record<string, unknown> | undefined,
   named: () => Promise<string | undefined>,
 ): Promise<string | undefined> {
-  const grant = input[GRANT] ?? meta?.["copilotz/grant"];
+  const grant = input[GRANT] ?? meta?.["pairz/grant"];
   // Made with the app's own secret; one made with the secret before it is still good, its hours.
   let contact: string | undefined;
   for (const secret of scope.secrets) contact ??= await grantedTo(secret, scope, grant);
@@ -281,16 +281,16 @@ export async function appCalled(
   if (!admitted.admitted) {
     return reply(
       admitted.text,
-      { "copilotz/error": { message: admitted.text, code: "refused" } },
+      { "pairz/error": { message: admitted.text, code: "refused" } },
       true,
     );
   }
   const actor = contactActor(line, call.contact);
   const { [GRANT]: _, [READS]: after, [CALL]: _call, ...input } = call.input;
-  const grant = { "copilotz/grant": await grantOf(scope.secrets[0], scope, call.contact) };
+  const grant = { "pairz/grant": await grantOf(scope.secrets[0], scope, call.contact) };
   if (call.tool === READ) {
     return reply("Read.", {
-      "copilotz/reads": await readsOf(runtime, actor, input.reads),
+      "pairz/reads": await readsOf(runtime, actor, input.reads),
       ...grant,
     });
   }
@@ -298,8 +298,8 @@ export async function appCalled(
   try {
     const result = await runtime.call(action, input, { actor, id: call.id });
     return reply("Done in the widget.", {
-      "copilotz/result": result ?? null,
-      ...(after ? { "copilotz/reads": await readsOf(runtime, actor, after) } : {}),
+      "pairz/result": result ?? null,
+      ...(after ? { "pairz/reads": await readsOf(runtime, actor, after) } : {}),
       ...grant,
     });
   } catch (error) {
@@ -308,8 +308,8 @@ export async function appCalled(
     // The refusal's words (an upstream's, maybe naming what the person sent) go to the widget
     // alone; `content` says only that it didn't go.
     return reply(NOT_DONE, {
-      "copilotz/error": { message: said, ...(e.code ? { code: e.code } : {}) },
-      ...(after ? { "copilotz/reads": await readsOf(runtime, actor, after) } : {}),
+      "pairz/error": { message: said, ...(e.code ? { code: e.code } : {}) },
+      ...(after ? { "pairz/reads": await readsOf(runtime, actor, after) } : {}),
       ...grant,
     }, true);
   }

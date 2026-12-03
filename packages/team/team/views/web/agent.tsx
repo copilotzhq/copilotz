@@ -72,7 +72,7 @@ export const agentView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
       { kinds: { kind: string; title: string; agents: { name: string }[] }[] }
     >("offered", {}).value
     : undefined;
-  const style = <style href="team-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="team-web" precedence="pairz">{STYLE}</style>;
   if (!roster || !places || !options || !seats || (kindsAsked && !tiers)) {
     return (
       <Page

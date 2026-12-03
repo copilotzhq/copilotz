@@ -53,7 +53,7 @@ export const look = (theme: Theme | undefined) => {
     `<meta name="color-scheme" content="${dark ? "light dark" : "light"}">`,
     ...colours(theme, dark),
     ...icons(theme),
-    `<style id="copilotz-first-paint">${css}</style>`,
+    `<style id="pairz-first-paint">${css}</style>`,
     ...(fonts && fromGoogle(fonts)
       ? ['<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>']
       : []),

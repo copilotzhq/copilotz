@@ -96,7 +96,7 @@ else g.process?.on?.("exit", sweep);
 
 /** A new, empty temporary directory, removed when the process ends. */
 export const tempDir = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), "copilotz-"));
+  const dir = mkdtempSync(join(tmpdir(), "pairz-"));
   made.push(dir);
   return dir;
 };

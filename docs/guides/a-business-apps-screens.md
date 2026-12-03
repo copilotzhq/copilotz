@@ -35,9 +35,8 @@ guide is how to put them together.
   business logic.
 - **The toolkit, and no CSS.** Screens are made of `pairz/web`'s pieces, layout included (`Page`,
   `Stack`, `Grid`, `Toolbar`, `Split`, `Card`). The look is the app's theme. No stylesheet, no
-  `style={{…}}` for looks, no rules on the toolkit's `.copilotz-*` classes. A printed document's
-  print layout is the one exception. What the toolkit lacks is a gap to report, not a reason for
-  CSS.
+  `style={{…}}` for looks, no rules on the toolkit's `.pairz-*` classes. A printed document's print
+  layout is the one exception. What the toolkit lacks is a gap to report, not a reason for CSS.
 - **Settings are resources.** The time zone, the date formats and the words are the app's, never the
   browser's locale.
 - **The schema checks every save.** A form helps people fill it in (`required`, `type="email"`). The
@@ -49,8 +48,8 @@ guide is how to put them together.
 Start with `pairz init`. In a generated customers plugin the files go here:
 
 ```text
-app.ts                                lists #copilotz/plugins/customers/mod.ts on the server
-front.ts                              lists #copilotz/plugins/customers/web.ts in the browser
+app.ts                                lists #pairz/plugins/customers/mod.ts on the server
+front.ts                              lists #pairz/plugins/customers/web.ts in the browser
 lib/web/status-badge.tsx              a React component any plugin can import
 plugins/customers/
   plugin.ts                           defaults.allow, requires and the guard
@@ -1573,10 +1572,10 @@ panels and lists, `RowsEditor` edits repeating rows, `Picker search` is a choice
 is a component of the app's own in `lib/`, made of those pieces
 ([shared UI](#shared-ui-an-apps-own-components)). If a screen still needs what no piece or token
 does, it's a gap: say what's missing in the smallest example, and keep the screen to the toolkit
-until it's there. Don't restyle the toolkit (a stylesheet of the app's own, overrides of
-`.copilotz-*` classes), or copy a workaround written for an older release without checking this one:
-rc.54 has `Screen`, typed range ends, seconds in day-times, `hidden` on layout pieces, fields that
-fit table cells, `detailOpen`, `Toolbar grow`, a file field's own words and previews.
+until it's there. Don't restyle the toolkit (a stylesheet of the app's own, overrides of `.pairz-*`
+classes), or copy a workaround written for an older release without checking this one: rc.54 has
+`Screen`, typed range ends, seconds in day-times, `hidden` on layout pieces, fields that fit table
+cells, `detailOpen`, `Toolbar grow`, a file field's own words and previews.
 
 ## Related
 

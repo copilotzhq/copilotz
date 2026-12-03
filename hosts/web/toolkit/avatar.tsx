@@ -26,27 +26,27 @@ const hue = (name: string) => {
 const SHEET = sheet(
   "avatar",
   `
-.copilotz-avatar { --size: 28px; flex: none; display: inline-grid; place-items: center;
+.pairz-avatar { --size: 28px; flex: none; display: inline-grid; place-items: center;
   width: var(--size); height: var(--size); border-radius: var(--radius-full); overflow: hidden;
   font-size: max(8px, calc(var(--size) * .42)); font-weight: 650; line-height: 1; user-select: none;
   background: hsl(var(--hue) 70% 91%); color: hsl(var(--hue) 55% 27%); }
-.copilotz-avatar-agent { border-radius: 32%; color: #fff;
+.pairz-avatar-agent { border-radius: 32%; color: #fff;
   background: linear-gradient(145deg, hsl(var(--hue) 82% 64%), hsl(calc(var(--hue) - 30) 74% 50%));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); text-shadow: 0 1px 1px rgb(0 0 0 / .15); }
-.copilotz-avatar-space { border-radius: 28%; }
-.copilotz-avatar-org { border-radius: 27%; color: #fff; font-size: max(8px, calc(var(--size) * .37)); font-weight: 700;
+.pairz-avatar-space { border-radius: 28%; }
+.pairz-avatar-org { border-radius: 27%; color: #fff; font-size: max(8px, calc(var(--size) * .37)); font-weight: 700;
   letter-spacing: -.02em; background: linear-gradient(150deg, hsl(var(--hue) 58% 50%), hsl(calc(var(--hue) - 26) 60% 38%));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); text-shadow: 0 1px 1px rgb(0 0 0 / .12); }
-.copilotz-avatar-picture { position: relative; }
-.copilotz-avatar-picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.copilotz-avatar.copilotz-avatar-icon { background: hsl(var(--hue) 75% 93%); color: inherit; text-shadow: none;
+.pairz-avatar-picture { position: relative; }
+.pairz-avatar-picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pairz-avatar.pairz-avatar-icon { background: hsl(var(--hue) 75% 93%); color: inherit; text-shadow: none;
   box-shadow: inset 0 0 0 1px hsl(var(--hue) 45% 84%); font-size: max(9px, calc(var(--size) * .56));
   font-weight: 400; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-sans); }
 @media (prefers-color-scheme: dark) {
-  .copilotz-avatar:not(.copilotz-avatar-agent, .copilotz-avatar-org) { background: hsl(var(--hue) 32% 25%); color: hsl(var(--hue) 85% 86%); }
-  .copilotz-avatar.copilotz-avatar-icon { background: hsl(var(--hue) 30% 22%); box-shadow: inset 0 0 0 1px hsl(var(--hue) 30% 30%); }
+  .pairz-avatar:not(.pairz-avatar-agent, .pairz-avatar-org) { background: hsl(var(--hue) 32% 25%); color: hsl(var(--hue) 85% 86%); }
+  .pairz-avatar.pairz-avatar-icon { background: hsl(var(--hue) 30% 22%); box-shadow: inset 0 0 0 1px hsl(var(--hue) 30% 30%); }
 }
-.copilotz-avatar.copilotz-avatar-empty { background: var(--avatar-empty-background, var(--muted)); color: inherit;
+.pairz-avatar.pairz-avatar-empty { background: var(--avatar-empty-background, var(--muted)); color: inherit;
   box-shadow: inset 0 0 0 1px var(--avatar-empty-border-color, var(--border)); }
 `,
 );
@@ -103,9 +103,9 @@ export function Avatar(
     <>
       {SHEET}
       <span
-        className={`copilotz-avatar copilotz-avatar-${kind}${glyph ? " copilotz-avatar-icon" : ""}${
-          photo ? " copilotz-avatar-picture" : ""
-        }${empty ? " copilotz-avatar-empty" : ""}${className ? ` ${className}` : ""}`}
+        className={`pairz-avatar pairz-avatar-${kind}${glyph ? " pairz-avatar-icon" : ""}${
+          photo ? " pairz-avatar-picture" : ""
+        }${empty ? " pairz-avatar-empty" : ""}${className ? ` ${className}` : ""}`}
         style={{ "--hue": hue(tint ?? name), "--size": `${size}px` } as CSSProperties}
         title={title}
         aria-hidden="true"

@@ -8,8 +8,8 @@
  * ACP says no more of a tool call than its id, title and kind, so one is
  * the agent's when its kind is unsaid or `other` (never reading, editing,
  * running or fetching), and its title or id names one of the session's
- * tools, alone or with the server's name (`copilotz/lookup`,
- * `mcp__copilotz__lookup`, `lookup (copilotz MCP Server)`, `lookup-1712…`).
+ * tools, alone or with the server's name (`pairz/lookup`,
+ * `mcp__pairz__lookup`, `lookup (pairz MCP Server)`, `lookup-1712…`).
  */
 import { MCP_NAME } from "./mcp.ts";
 

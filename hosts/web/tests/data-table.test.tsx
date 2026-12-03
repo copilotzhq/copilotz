@@ -66,11 +66,11 @@ test("headers sort and say so; a column of links is named; hidden columns don't 
   );
   assertStringIncludes(page, 'aria-label="Customers"');
   assertStringIncludes(page, 'aria-sort="descending"');
-  assertEquals(count(page, 'class="copilotz-table-sort"'), 2);
-  assertStringIncludes(page, '<span class="copilotz-sr">Edit</span>');
+  assertEquals(count(page, 'class="pairz-table-sort"'), 2);
+  assertStringIncludes(page, '<span class="pairz-sr">Edit</span>');
   assert(!page.includes('data-field="secret"'));
   assertStringIncludes(page, 'style="width:120px"');
-  assertStringIncludes(page, "copilotz-table-right copilotz-table-number copilotz-table-nowrap");
+  assertStringIncludes(page, "pairz-table-right pairz-table-number pairz-table-nowrap");
   // Sorted by total, descending, paged: Customer 30 first, 25 rows.
   assert(page.indexOf("Customer 30") < page.indexOf("Customer 29"));
   assertEquals(count(page, "data-row"), 25);
@@ -161,8 +161,8 @@ test("the export menu lists its formats; the toolbar and pages can go", () => {
       pagination={false}
     />,
   );
-  assert(!bare.includes("copilotz-table-toolbar"));
-  assert(!bare.includes("copilotz-pagination"));
+  assert(!bare.includes("pairz-table-toolbar"));
+  assert(!bare.includes("pairz-pagination"));
   assertEquals(count(bare, "data-row"), 30);
 });
 
@@ -175,7 +175,7 @@ test("pagination alone: no links for one page, no size choice when sizes are off
     />,
   );
   assertStringIncludes(one, "Showing 1 to 8 of 8 rows");
-  assert(!one.includes("copilotz-pagination-links"));
+  assert(!one.includes("pairz-pagination-links"));
   const fixed = html(
     <Pagination
       total={80}
@@ -227,22 +227,22 @@ test("detail rows: closed at first, open always (no button), or open per row", (
   const detail = (r: Row) => <b>more {r.id}</b>;
   const base = { columns, rows: some, rowKey: (r: Row) => r.id, detail, pagination: false };
   const closed = html(<DataTable {...base} />);
-  assertEquals(count(closed, "copilotz-table-expand"), 3);
+  assertEquals(count(closed, "pairz-table-expand"), 3);
   assertEquals(count(closed, "<b>more"), 0);
   const always = html(<DataTable {...base} detailOpen />);
-  assertEquals(count(always, "copilotz-table-expand"), 0);
+  assertEquals(count(always, "pairz-table-expand"), 0);
   assertEquals(count(always, "<b>more"), 3);
   const some1 = html(<DataTable {...base} detailOpen={(r) => r.id === 2} />);
   assertEquals(count(some1, "<b>more"), 1);
   assertEquals(count(some1, 'aria-expanded="true"'), 1);
-  assertEquals(count(some1, "copilotz-table-expand"), 3);
+  assertEquals(count(some1, "pairz-table-expand"), 3);
 });
 
 test("a fixed layout is a class; the scroll box is the positioned one and cell fields shrink", () => {
   const fixed = html(
     <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} layout="fixed" />,
   );
-  assertStringIncludes(fixed, "copilotz-table-grid copilotz-table-fixed");
+  assertStringIncludes(fixed, "pairz-table-grid pairz-table-fixed");
   assert(
     !html(<DataTable columns={columns} rows={rows} rowKey={(r) => r.id} />).includes("-fixed"),
   );
@@ -250,7 +250,7 @@ test("a fixed layout is a class; the scroll box is the positioned one and cell f
     fileURLToPath(new URL("../toolkit/data-table.tsx", import.meta.url)),
     "utf8",
   );
-  assertStringIncludes(css, ".copilotz-table-box { position: relative; overflow-x: auto;");
+  assertStringIncludes(css, ".pairz-table-box { position: relative; overflow-x: auto;");
   assertStringIncludes(css, "width: 100%; min-width: 0; }");
   assertStringIncludes(css, "table-layout: fixed");
 });

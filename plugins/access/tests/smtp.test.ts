@@ -132,7 +132,7 @@ test("SMTP: text, HTML and a file, over STARTTLS, signed in with PLAIN", async (
     assertEquals(top.headers["reply-to"], "atendimento@example.com");
     assertEquals(top.headers["message-id"], sent.id);
     assertMatch(sent.id!, /^<[0-9a-f-]{36}@example\.com>$/);
-    assertMatch(top.headers["content-type"], /^multipart\/mixed; boundary="=_copilotz_/);
+    assertMatch(top.headers["content-type"], /^multipart\/mixed; boundary="=_pairz_/);
     assertEquals(plainText.headers["content-type"], "text/plain; charset=utf-8");
     assertEquals(unquoted(plainText.body).replace(/\r\n$/, ""), text.replace(/\n/g, "\r\n"));
     assertEquals(unquoted(html.body), "<p>Olá <b>João</b>, segue a nota.</p>");

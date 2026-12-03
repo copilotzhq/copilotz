@@ -1051,7 +1051,7 @@ test("behind the app's front, callers are told apart by its word, and nothing co
         method: "POST",
         headers: {
           "content-type": "application/json",
-          ...(address ? { "x-copilotz-front": FRONT, "cf-connecting-ip": address } : {}),
+          ...(address ? { "x-pairz-front": FRONT, "cf-connecting-ip": address } : {}),
         },
         body: JSON.stringify(body),
       }),

@@ -33,7 +33,7 @@ test("a form lays out its children, and a part inside it joins it", () => {
   );
   assertStringIncludes(
     form,
-    '<form id="rewards" aria-label="Rewards" class="copilotz-form copilotz-gap-lg" method="post">',
+    '<form id="rewards" aria-label="Rewards" class="pairz-form pairz-gap-lg" method="post">',
   );
   assertStringIncludes(form, "<p>joined</p>");
   assert(!form.includes("Save packages"));
@@ -45,36 +45,36 @@ test("printing: the base leaves out what's for working the screen, important ove
   const print = BASE.slice(BASE.indexOf("@media print"));
   for (
     const left of [
-      ".copilotz-no-print",
-      ".copilotz-appbar",
-      ".copilotz-topbar",
-      ".copilotz-toolbar",
-      ".copilotz-toasts",
-      ".copilotz-table-toolbar",
-      ".copilotz-pagination",
-      ".copilotz-button",
+      ".pairz-no-print",
+      ".pairz-appbar",
+      ".pairz-topbar",
+      ".pairz-toolbar",
+      ".pairz-toasts",
+      ".pairz-table-toolbar",
+      ".pairz-pagination",
+      ".pairz-button",
     ]
   ) assertStringIncludes(print, left);
   assertStringIncludes(print, "display: none !important");
   // The whole page, not a scrolling pane's screenful.
   assertStringIncludes(
     print,
-    ".copilotz-page-full { height: auto !important; overflow: visible !important; }",
+    ".pairz-page-full { height: auto !important; overflow: visible !important; }",
   );
   assertStringIncludes(
     BASE,
-    "@media not print { .copilotz-print-only { display: none !important; } }",
+    "@media not print { .pairz-print-only { display: none !important; } }",
   );
   // The shell's frame doesn't print either.
   const shell = SHELL.slice(SHELL.indexOf("@media print"));
-  assertStringIncludes(shell, ".copilotz-shell > .copilotz-sidebar");
-  assertStringIncludes(shell, ".copilotz-panel");
+  assertStringIncludes(shell, ".pairz-shell > .pairz-sidebar");
+  assertStringIncludes(shell, ".pairz-panel");
 });
 
 test("an app's own parts, for the screen only or for paper only", () => {
-  assertEquals(html(<NoPrint>keypad</NoPrint>), '<div class="copilotz-no-print">keypad</div>');
+  assertEquals(html(<NoPrint>keypad</NoPrint>), '<div class="pairz-no-print">keypad</div>');
   assertEquals(
     html(<PrintOnly as="span" className="x">Printed today</PrintOnly>),
-    '<span class="copilotz-print-only x">Printed today</span>',
+    '<span class="pairz-print-only x">Printed today</span>',
   );
 });

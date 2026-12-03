@@ -6,7 +6,7 @@
  *
  * Assigned one (`pool.assign`), it mounts the computer's disk as its root
  * (formatting it first, its first wake), and runs it as a laptop does
- * (startComputer): its state on the disk (`.copilotz/computer.json`), its
+ * (startComputer): its state on the disk (`.computer/computer.json`), its
  * spaces under `spaces/`, its kept jobs started again, and its work (its
  * shells, jobs, engines, browser) in a home on the disk (`home/`, its `HOME`,
  * with npm's global prefix under it and both on the `PATH`), so what's
@@ -201,7 +201,7 @@ export async function startPool(options: PoolOptions): Promise<Pool> {
       await mkdir(input.device, { recursive: true });
       root = await realpath(input.device);
     }
-    const statePath = join(root, ".copilotz", "computer.json");
+    const statePath = join(root, ".computer", "computer.json");
     const spaces = join(root, "spaces");
     // Where it connects: the app's address for it (its org's, in an app of many), else the pool's.
     const app = input.app ?? options.app;

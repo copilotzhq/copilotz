@@ -54,7 +54,7 @@ const customer = defineCollection({
       },
       note: { type: "string" },
       body: {
-        $id: "./copilotz-embedded-1",
+        $id: "./pairz-embedded-1",
         type: "object",
         properties: { text: { $ref: "#/$defs/text" } },
         $defs: { text: { type: "string", minLength: 2 } },

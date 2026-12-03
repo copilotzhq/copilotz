@@ -38,7 +38,7 @@ export const spaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
   const members = ctx.db.collection<Member>("member").find({ space: id }).value;
   const requests = ctx.db.collection<Request>("request").find({ space: id }, { sort: { at: 1 } })
     .value;
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   if (spaces === undefined || members === undefined) {
     return (
       <Page title={<Skeleton width={220} height={30} />} width="lg" className="space-page">

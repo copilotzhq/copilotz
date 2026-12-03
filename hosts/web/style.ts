@@ -1,6 +1,6 @@
 /**
  * The page's base, under the theme's variables (`theme/`): type, the reset,
- * focus rings, selection and reduced motion, `copilotz-sr` (for screen
+ * focus rings, selection and reduced motion, `pairz-sr` (for screen
  * readers only), and what a printed page leaves out. It declares the layers:
  * this base, then the toolkit's pieces (`toolkit/`); a front end's own CSS is
  * in no layer, so it always wins over both.
@@ -14,8 +14,8 @@
  * an invoice's margins) is its app's CSS, the one place an app writes some.
  */
 export const BASE = `
-@layer copilotz-base, copilotz-toolkit;
-@layer copilotz-base {
+@layer pairz-base, pairz-toolkit;
+@layer pairz-base {
 :root {
   font: 15px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -37,8 +37,8 @@ code, kbd, pre, samp { font-family: var(--font-mono); font-variant-ligatures: no
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 ::selection { background: color-mix(in oklab, var(--primary-text) 28%, transparent); }
 /* \`hidden\` hides every toolkit piece, whatever display its own rule gives it. */
-:where([class*="copilotz-"])[hidden] { display: none !important; }
-.copilotz-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+:where([class*="pairz-"])[hidden] { display: none !important; }
+.pairz-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* Touch screens: text a little larger, and fields at 16px at least, so phones never zoom in on
    one you type in (Safari does under 16px). Important, so every field's size gives way. */
@@ -53,13 +53,13 @@ code, kbd, pre, samp { font-family: var(--font-mono); font-variant-ligatures: no
 /* Printed: all of the page, without what's for working the screen. */
 @media print {
   html, body, #app { height: auto !important; overflow: visible !important; }
-  .copilotz-page-full { height: auto !important; overflow: visible !important; }
-  .copilotz-page-head:not(.copilotz-page-head-print), .copilotz-no-print, .copilotz-appbar, .copilotz-topbar, .copilotz-toolbar, .copilotz-toasts,
-  .copilotz-table-toolbar, .copilotz-table-control, .copilotz-pagination,
-  .copilotz-button, .copilotz-icon-button, .copilotz-popover, .copilotz-menu, .copilotz-tooltip,
-  .copilotz-autocomplete, .copilotz-going, .copilotz-skip { display: none !important; }
-  .copilotz-table-box { overflow: visible !important; }
+  .pairz-page-full { height: auto !important; overflow: visible !important; }
+  .pairz-page-head:not(.pairz-page-head-print), .pairz-no-print, .pairz-appbar, .pairz-topbar, .pairz-toolbar, .pairz-toasts,
+  .pairz-table-toolbar, .pairz-table-control, .pairz-pagination,
+  .pairz-button, .pairz-icon-button, .pairz-popover, .pairz-menu, .pairz-tooltip,
+  .pairz-autocomplete, .pairz-going, .pairz-skip { display: none !important; }
+  .pairz-table-box { overflow: visible !important; }
 }
-@media not print { .copilotz-print-only { display: none !important; } }
+@media not print { .pairz-print-only { display: none !important; } }
 }
 `;

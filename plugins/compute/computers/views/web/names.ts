@@ -1,7 +1,7 @@
 /**
  * How a computer and what's on it are named on the web: the computer (its
  * person's name for it, or its host's), its system ("macOS", "Linux"), a
- * folder under a home ("~/Copilotz"), a space's folder there, whose a job
+ * folder under a home ("~/Computer"), a space's folder there, whose a job
  * is ("you", "assistant"), and the person's own work there: `computer.work`
  * in one space's folder (`as` an agent, for that agent's jobs).
  */
@@ -25,7 +25,7 @@ const SYSTEMS: Record<string, string> = {
 
 export const systemOf = (os?: string): string | undefined => os && (SYSTEMS[os] ?? os);
 
-/** A path under a home folder, from `~`: `/Users/ana/Copilotz` is `~/Copilotz`. */
+/** A path under a home folder, from `~`: `/Users/ana/Computer` is `~/Computer`. */
 export const tilde = (path: string): string =>
   path.replace(
     /^(?:\/Users|\/home)\/[^/]+(?=\/|$)|^\/root(?=\/|$)|^[A-Z]:\\Users\\[^\\]+(?=\\|$)/,

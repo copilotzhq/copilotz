@@ -33,7 +33,7 @@ export const recentView = (item: { _id?: string }, ctx: ViewContext<ReactNode>):
   }).value;
   // Its name, for adding one to it.
   const found = named ? ctx.db.collection<Space>("space").findOne({ _id: space }).value : undefined;
-  const style = <style href="chat-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="chat-web" precedence="pairz">{STYLE}</style>;
   if (threads === undefined) {
     return (
       <ul className="chats-recent" aria-busy="true">

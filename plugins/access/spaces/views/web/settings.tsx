@@ -34,7 +34,7 @@ export const settingsView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const id = item._id ?? "";
   const spaces = ctx.db.collection("space").query<Reached[]>("reached", {}).value;
   const members = ctx.db.collection<Member>("member").find({ space: id }).value;
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   if (spaces === undefined || members === undefined) {
     return (
       <div className="space-settings" aria-busy="true">

@@ -351,7 +351,7 @@
         {
           "title": "Metrics",
           "slug": "operations/metrics",
-          "description": "What the runtime and its plugins measure, the OpenTelemetry way: the meter, OTLP and Prometheus, and every metric recorded, copilotz.transaction.duration included."
+          "description": "What the runtime and its plugins measure, the OpenTelemetry way: the meter, OTLP and Prometheus, and every metric recorded, pairz.transaction.duration included."
         },
         {
           "title": "Memory",

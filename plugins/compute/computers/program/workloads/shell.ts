@@ -76,12 +76,11 @@ const PRELUDE = [
  * last statement went for `CODE`.
  */
 const run = (text: string) =>
-  `$global:LASTEXITCODE = 0; $global:__copilotz_ok = $false
-. ([ScriptBlock]::Create(${text} + "\`n\`$global:__copilotz_ok = \`$?"))`;
+  `$global:LASTEXITCODE = 0; $global:__pairz_ok = $false
+. ([ScriptBlock]::Create(${text} + "\`n\`$global:__pairz_ok = \`$?"))`;
 
 /** Its exit code: 0, a program's own when it was the one that failed, else 1. */
-const CODE =
-  "$(if ($global:__copilotz_ok) { 0 } elseif ($LASTEXITCODE) { $LASTEXITCODE } else { 1 })";
+const CODE = "$(if ($global:__pairz_ok) { 0 } elseif ($LASTEXITCODE) { $LASTEXITCODE } else { 1 })";
 
 /**
  * What a shell writes, with "\n" ending its lines: PowerShell on Windows ends
@@ -124,13 +123,13 @@ export function shellArgs(shell: Shell, directory: string, token: string): strin
       [
         // Signals stop the command, not the shell (SIGKILL, after a grace, stops both).
         "trap ':' INT TERM",
-        "while IFS= read -r __copilotz_id; do",
-        "  case \"$__copilotz_id\" in *[!0-9a-f-]*|'') continue ;; esac",
-        `  if source ${quote(shell, directory)}/"$__copilotz_id.sh"; then __copilotz_code=0; ` +
-        "else __copilotz_code=$?; fi",
+        "while IFS= read -r __pairz_id; do",
+        "  case \"$__pairz_id\" in *[!0-9a-f-]*|'') continue ;; esac",
+        `  if source ${quote(shell, directory)}/"$__pairz_id.sh"; then __pairz_code=0; ` +
+        "else __pairz_code=$?; fi",
         "  set +e +u; set +o pipefail",
-        `  builtin printf '\\036%s:%s:%d:%s\\037' ${token} "$__copilotz_id" "$__copilotz_code" "$PWD"`,
-        `  builtin printf '\\036%s:%s:%d:\\037' ${token} "$__copilotz_id" "$__copilotz_code" >&2`,
+        `  builtin printf '\\036%s:%s:%d:%s\\037' ${token} "$__pairz_id" "$__pairz_code" "$PWD"`,
+        `  builtin printf '\\036%s:%s:%d:\\037' ${token} "$__pairz_id" "$__pairz_code" >&2`,
         "done",
       ].join("\n"),
     ];
@@ -138,21 +137,21 @@ export function shellArgs(shell: Shell, directory: string, token: string): strin
   // Each command's output is formatted as it comes, wide, then its markers.
   return encoded([
     ...PRELUDE,
-    `$__copilotz_dir = ${quote(shell, directory)}`,
-    "while ($null -ne ($__copilotz_id = [Console]::In.ReadLine())) {",
-    "  if ($__copilotz_id -notmatch '^[0-9a-f-]+$') { continue }",
+    `$__pairz_dir = ${quote(shell, directory)}`,
+    "while ($null -ne ($__pairz_id = [Console]::In.ReadLine())) {",
+    "  if ($__pairz_id -notmatch '^[0-9a-f-]+$') { continue }",
     "  try {",
-    '    $__copilotz_text = [IO.File]::ReadAllText((Join-Path $__copilotz_dir "$__copilotz_id.ps1"))',
-    `    ${run("$__copilotz_text")} |`,
+    '    $__pairz_text = [IO.File]::ReadAllText((Join-Path $__pairz_dir "$__pairz_id.ps1"))',
+    `    ${run("$__pairz_text")} |`,
     "      Out-String -Stream -Width 200 | ForEach-Object { [Console]::Out.WriteLine($_) }",
     "  } catch {",
     "    [Console]::Error.WriteLine(($_ | Out-String).TrimEnd())",
     "  }",
-    `  $__copilotz_code = ${CODE}`,
-    "  $__copilotz_cwd = (Get-Location).ProviderPath",
-    "  try { [Environment]::CurrentDirectory = $__copilotz_cwd } catch {}",
-    `  [Console]::Out.Write("$([char]30)${token}:$($__copilotz_id):$($__copilotz_code):$($__copilotz_cwd)$([char]31)")`,
-    `  [Console]::Error.Write("$([char]30)${token}:$($__copilotz_id):$($__copilotz_code):$([char]31)")`,
+    `  $__pairz_code = ${CODE}`,
+    "  $__pairz_cwd = (Get-Location).ProviderPath",
+    "  try { [Environment]::CurrentDirectory = $__pairz_cwd } catch {}",
+    `  [Console]::Out.Write("$([char]30)${token}:$($__pairz_id):$($__pairz_code):$($__pairz_cwd)$([char]31)")`,
+    `  [Console]::Error.Write("$([char]30)${token}:$($__pairz_id):$($__pairz_code):$([char]31)")`,
     "}",
   ].join("\n"));
 }

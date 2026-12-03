@@ -42,7 +42,7 @@ export const skillsView = (item: { _id?: string }, ctx: ViewContext<ReactNode>):
   const listed = ctx.db.collection("skill").query<Shown[]>("list", { in: space }).value;
   const places = ctx.db.collection("space").query<Place[]>("reached", {}).value;
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="skills-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="skills-web" precedence="pairz">{STYLE}</style>;
   if (!listed || !places) {
     return (
       <div className="skills" aria-busy="true">

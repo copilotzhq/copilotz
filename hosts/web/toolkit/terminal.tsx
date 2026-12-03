@@ -62,17 +62,17 @@ export type TerminalSession = {
 const SHEET = sheet(
   "terminal",
   `
-.copilotz-terminal { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+.pairz-terminal { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
   padding: 10px 4px 4px 14px; border: 1px solid var(--border); border-radius: var(--radius-xl);
   background: var(--card); overflow: hidden; transition: border-color .15s, outline-color .15s;
   outline: 3px solid transparent; }
-.copilotz-terminal:focus-within { border-color: color-mix(in oklab, var(--ring) 45%, var(--border));
+.pairz-terminal:focus-within { border-color: color-mix(in oklab, var(--ring) 45%, var(--border));
   outline-color: color-mix(in oklab, var(--ring) 10%, transparent); }
-.copilotz-terminal-screen { flex: 1; min-height: 0; }
-.copilotz-terminal-screen .xterm { height: 100%; }
-.copilotz-terminal-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+.pairz-terminal-screen { flex: 1; min-height: 0; }
+.pairz-terminal-screen .xterm { height: 100%; }
+.pairz-terminal-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   gap: 10px; color: var(--muted-foreground); font-size: 13.5px; }
-.copilotz-terminal-failed { position: absolute; inset: 14px; align-self: center; height: fit-content; }
+.pairz-terminal-failed { position: absolute; inset: 14px; align-self: center; height: fit-content; }
 `,
 );
 
@@ -86,7 +86,7 @@ const LONGEST = 2000;
 const stored = (key?: string): string[] => {
   if (!key) return [];
   try {
-    const kept = JSON.parse(localStorage.getItem(`copilotz-terminal:${key}`) ?? "[]");
+    const kept = JSON.parse(localStorage.getItem(`pairz-terminal:${key}`) ?? "[]");
     return Array.isArray(kept) ? kept.filter((s) => typeof s === "string").slice(-HISTORY) : [];
   } catch {
     return [];
@@ -96,7 +96,7 @@ const stored = (key?: string): string[] => {
 const store = (key: string | undefined, history: string[]) => {
   if (!key) return;
   try {
-    localStorage.setItem(`copilotz-terminal:${key}`, JSON.stringify(history));
+    localStorage.setItem(`pairz-terminal:${key}`, JSON.stringify(history));
   } catch { /* Private, or full: it's kept for this page only. */ }
 };
 
@@ -303,18 +303,18 @@ export function Terminal(
   }, [xterm, historyKey]);
   return (
     <div
-      className={cx("copilotz-terminal", className)}
+      className={cx("pairz-terminal", className)}
       role="group"
       aria-label={label ?? say("terminal")}
     >
       {SHEET}
       {xterm?.sheet}
-      <div ref={screen} className="copilotz-terminal-screen" />
+      <div ref={screen} className="pairz-terminal-screen" />
       {xterm ? null : error
         ? (
           <Notice
             tone="destructive"
-            className="copilotz-terminal-failed"
+            className="pairz-terminal-failed"
             title={say("terminalFailedTitle")}
             action={<Button size="sm" onClick={() => void loadXterm()}>{say("tryAgain")}</Button>}
           >
@@ -322,7 +322,7 @@ export function Terminal(
           </Notice>
         )
         : (
-          <div className="copilotz-terminal-wait" role="status">
+          <div className="pairz-terminal-wait" role="status">
             <Spinner size={15} />
             {say("terminalOpening")}
           </div>

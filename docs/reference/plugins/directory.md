@@ -46,22 +46,22 @@ and the system. Nobody outside does.
 
 It answers 14 routes over HTTP:
 
-| Method    | Path                        |
-| --------- | --------------------------- |
-| ANY       | `*://*:*/*`                 |
-| ANY       | `/*`                        |
-| GET       | `/__copilotz/hosts/resolve` |
-| GET, POST | `/console/codes`            |
-| POST      | `/console/codes/revoke`     |
-| GET       | `/console/orgs`             |
-| GET, POST | `/console/orgs/:org`        |
-| GET, POST | `/console/orgs/:org/:what`  |
-| ANY       | `/o/:org`                   |
-| ANY       | `/o/:org/*`                 |
-| GET, POST | `/orgs`                     |
-| POST      | `/orgs/enter`               |
-| POST      | `/orgs/invites/answer`      |
-| POST      | `/signout`                  |
+| Method    | Path                       |
+| --------- | -------------------------- |
+| ANY       | `*://*:*/*`                |
+| ANY       | `/*`                       |
+| GET       | `/__pairz/hosts/resolve`   |
+| GET, POST | `/console/codes`           |
+| POST      | `/console/codes/revoke`    |
+| GET       | `/console/orgs`            |
+| GET, POST | `/console/orgs/:org`       |
+| GET, POST | `/console/orgs/:org/:what` |
+| ANY       | `/o/:org`                  |
+| ANY       | `/o/:org/*`                |
+| GET, POST | `/orgs`                    |
+| POST      | `/orgs/enter`              |
+| POST      | `/orgs/invites/answer`     |
+| POST      | `/signout`                 |
 
 ## Where it shows
 
@@ -96,7 +96,7 @@ It breaks 14 listing rules as it is:
 
 - Route "_://_:_/_" takes whole hosts, not paths under /directory.
 - Route "/*" isn't under /directory.
-- Route "/__copilotz/hosts/resolve" isn't under /directory.
+- Route "/__pairz/hosts/resolve" isn't under /directory.
 - Route "/console/codes" isn't under /directory.
 - Route "/console/codes/revoke" isn't under /directory.
 - Route "/console/orgs" isn't under /directory.

@@ -21,8 +21,8 @@
  *   deno task chat --listen=8787   accept computers (/computer connect says how) and remote
  *                                  executors (deno task executor --port=8787; with
  *                                  --executors=0, only they run the app's code)
- *   deno task chat --sqlite        persist to .data/copilotz.sqlite (or --sqlite=path)
- *   deno task chat --postgres=URL  persist to PostgreSQL (schema "copilotz")
+ *   deno task chat --sqlite        persist to .data/pairz.sqlite (or --sqlite=path)
+ *   deno task chat --postgres=URL  persist to PostgreSQL (schema "app")
  */
 import { parseArgs } from "@std/cli/parse-args";
 import { serve } from "@oxian/oxian-js/adapters/deno";
@@ -50,13 +50,13 @@ const me = args.as || "user";
 const agents = app.resources!.agents as Record<string, Agent>;
 const rtt = Number(args.rtt ?? 0);
 const listen = args.listen ? Number(args.listen) : undefined;
-const sqlite = args.sqlite === undefined ? undefined : args.sqlite || ".data/copilotz.sqlite";
+const sqlite = args.sqlite === undefined ? undefined : args.sqlite || ".data/pairz.sqlite";
 if (sqlite) await Deno.mkdir(".data", { recursive: true });
 const postgres = args.postgres;
 const backing = postgres
   ? await postgresStore({
     url: postgres,
-    schema: "copilotz",
+    schema: "app",
     trace: envVar("PAIRZ_TRACE_SQL")
       ? (sql) => console.error(`  sql: ${sql.slice(0, 90)}`)
       : undefined,
@@ -68,7 +68,7 @@ const store = withLatency(backing, rtt);
 // Metrics: shown by /metrics, and sent to an OpenTelemetry collector when one is set.
 const otlpEndpoint = Deno.env.get("OTEL_EXPORTER_OTLP_ENDPOINT");
 const meter = createMetrics({
-  resource: { "service.name": "copilotz-terminal-agent" },
+  resource: { "service.name": "pairz-terminal-agent" },
   exporters: otlpEndpoint ? [otlp({ url: otlpEndpoint })] : [],
   interval: 15_000,
 });

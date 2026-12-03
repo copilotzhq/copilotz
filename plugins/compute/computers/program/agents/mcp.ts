@@ -16,8 +16,8 @@ import type { CallResult, EngineTool } from "../../shared/workloads.ts";
 import { VERSION } from "../version.ts";
 import type { McpServerParams } from "./types.ts";
 
-/** What engines call the server: their tools' prefix (`mcp__copilotz__…` in Claude Code). */
-export const MCP_NAME = "copilotz";
+/** What engines call the server: their tools' prefix (`mcp__pairz__…` in Claude Code). */
+export const MCP_NAME = "pairz";
 
 /** A tool call the model made, held until it's answered. */
 export type HeldCall = {

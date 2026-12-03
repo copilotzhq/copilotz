@@ -28,7 +28,7 @@ export const STYLE = `
 .api-key-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--muted-foreground);
   font-size: 12.5px; }
 .api-key-meta code { font-size: 12px; }
-.api-key-meta .copilotz-time { font-size: 12.5px; }
+.api-key-meta .pairz-time { font-size: 12.5px; }
 .api-key-actions { display: flex; flex: none; align-items: center; gap: 4px; }
 .api-key-ref { padding: 4px 16px 16px; border-top: 1px solid var(--border);
   background: color-mix(in oklab, var(--muted) 35%, var(--card)); }
@@ -42,7 +42,7 @@ export const STYLE = `
 .api-try { display: grid; gap: 10px; }
 .api-sub { margin: 0; font-size: 14.5px; font-weight: 650; }
 .api-try-list { display: grid; gap: 10px; }
-.api-try .copilotz-code-body, .api-made .copilotz-code-body { font-size: 12.5px; }
+.api-try .pairz-code-body, .api-made .pairz-code-body { font-size: 12.5px; }
 
 /* Making one */
 .api-form { display: grid; gap: 18px; }
@@ -81,7 +81,7 @@ export const STYLE = `
   letter-spacing: .04em; text-transform: uppercase; }
 .api-pick-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); }
 .api-pick-item:hover { background: var(--accent); }
-.api-pick-item .copilotz-checkbox { flex: 1; min-width: 0; }
+.api-pick-item .pairz-checkbox { flex: 1; min-width: 0; }
 .api-pick-label { display: grid; gap: 1px; min-width: 0; }
 .api-pick-label code { font-size: 12.5px; }
 .api-pick-label span { color: var(--muted-foreground); font-size: 12px; line-height: 1.4; }
@@ -96,7 +96,7 @@ export const STYLE = `
 
 /* The secret, once */
 .api-made { display: grid; gap: 14px; }
-.api-secret .copilotz-code-body { font-size: 13.5px; }
+.api-secret .pairz-code-body { font-size: 13.5px; }
 
 /* A key's reference */
 .api-ref { display: grid; gap: 10px; padding-top: 12px; }
@@ -115,7 +115,7 @@ export const STYLE = `
 .api-members { display: grid; gap: 10px; }
 .api-members-head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 30px; margin-bottom: -4px; }
-.api-members-head .copilotz-button { margin-right: -6px; }
+.api-members-head .pairz-button { margin-right: -6px; }
 .api-members-title { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted-foreground);
   font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
 .api-members-count { font-variant-numeric: tabular-nums; letter-spacing: 0; }
@@ -129,6 +129,6 @@ export const STYLE = `
 .api-member-name > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .api-member-what { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; overflow: hidden;
   color: var(--muted-foreground); font-size: 12.5px; white-space: nowrap; }
-.api-member-what .copilotz-time { font-size: 12.5px; }
+.api-member-what .pairz-time { font-size: 12.5px; }
 .api-member-end { display: flex; align-items: center; gap: 6px; }
 `;

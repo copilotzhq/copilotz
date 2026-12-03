@@ -106,7 +106,7 @@ function Console({ tab }: { tab?: string }): ReactNode {
 
   if (orgs.status !== "loading" && !staff) {
     return (
-      <div className="copilotz-org-missing">
+      <div className="pairz-org-missing">
         <Title text={say("consoleTitle")} />
         <EmptyState
           icon="lock"

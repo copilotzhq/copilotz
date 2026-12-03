@@ -13,7 +13,7 @@ function sources(dir: string, plugin = false): string[] {
     if (entry.isDirectory()) {
       if (plugin) files.push(path);
       files.push(...sources(path, plugin || name === "plugins"));
-    } else if (plugin || (name !== "copilotz-env.d.ts" && /(?:\.[cm]?tsx?|\.jsonc?)$/.test(name))) {
+    } else if (plugin || (name !== "pairz-env.d.ts" && /(?:\.[cm]?tsx?|\.jsonc?)$/.test(name))) {
       files.push(path);
     }
   }

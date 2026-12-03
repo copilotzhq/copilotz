@@ -58,23 +58,23 @@ export type Justify = "start" | "center" | "end" | "between";
 const SHEET = sheet(
   "stack",
   `
-.copilotz-stack { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
-.copilotz-stack-row { flex-direction: row; }
-.copilotz-stack-wrap { flex-wrap: wrap; }
-ul.copilotz-stack, ol.copilotz-stack { list-style: none; }
-.copilotz-align-start { align-items: flex-start; }
-.copilotz-align-center { align-items: center; }
-.copilotz-align-end { align-items: flex-end; }
-.copilotz-align-stretch { align-items: stretch; }
-.copilotz-align-baseline { align-items: baseline; }
-.copilotz-justify-start { justify-content: flex-start; }
-.copilotz-justify-center { justify-content: center; }
-.copilotz-justify-end { justify-content: flex-end; }
-.copilotz-justify-between { justify-content: space-between; }
-.copilotz-spacer { flex: 1 1 0; min-width: 0; }
-.copilotz-divider { flex: none; align-self: stretch; margin: 0; border: 0;
+.pairz-stack { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pairz-stack-row { flex-direction: row; }
+.pairz-stack-wrap { flex-wrap: wrap; }
+ul.pairz-stack, ol.pairz-stack { list-style: none; }
+.pairz-align-start { align-items: flex-start; }
+.pairz-align-center { align-items: center; }
+.pairz-align-end { align-items: flex-end; }
+.pairz-align-stretch { align-items: stretch; }
+.pairz-align-baseline { align-items: baseline; }
+.pairz-justify-start { justify-content: flex-start; }
+.pairz-justify-center { justify-content: center; }
+.pairz-justify-end { justify-content: flex-end; }
+.pairz-justify-between { justify-content: space-between; }
+.pairz-spacer { flex: 1 1 0; min-width: 0; }
+.pairz-divider { flex: none; align-self: stretch; margin: 0; border: 0;
   border-top: var(--divider-width, 1px) solid var(--divider-color, var(--border)); }
-.copilotz-stack-row > .copilotz-divider { border-top: 0;
+.pairz-stack-row > .pairz-divider { border-top: 0;
   border-left: var(--divider-width, 1px) solid var(--divider-color, var(--border)); }
 `,
 );
@@ -109,12 +109,12 @@ export function Stack(
     {
       ...rest,
       className: cx(
-        "copilotz-stack",
-        direction === "row" && "copilotz-stack-row",
-        wrap && "copilotz-stack-wrap",
+        "pairz-stack",
+        direction === "row" && "pairz-stack-row",
+        wrap && "pairz-stack-wrap",
         gapClass(gap),
-        align && `copilotz-align-${align}`,
-        justify && `copilotz-justify-${justify}`,
+        align && `pairz-align-${align}`,
+        justify && `pairz-justify-${justify}`,
         className,
       ),
     },
@@ -129,7 +129,7 @@ export function Spacer(): ReactNode {
   return (
     <>
       {SHEET}
-      <span className="copilotz-spacer" aria-hidden="true" />
+      <span className="pairz-spacer" aria-hidden="true" />
     </>
   );
 }
@@ -139,7 +139,7 @@ export function Divider({ className }: { className?: string }): ReactNode {
   return (
     <>
       {SHEET}
-      <hr className={cx("copilotz-divider", className)} />
+      <hr className={cx("pairz-divider", className)} />
     </>
   );
 }

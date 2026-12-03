@@ -35,29 +35,29 @@ const GLYPH = { viewBox: "0 0 16 16", paths: [{ d: "M1 1h14v14H1z", rule: "eveno
 
 test("buttons: a status's solid fill, an extra-small size, as wide as their box", () => {
   for (const variant of ["success", "info", "warning"] as const) {
-    assertStringIncludes(html(<Button variant={variant}>Go</Button>), `copilotz-button-${variant}`);
+    assertStringIncludes(html(<Button variant={variant}>Go</Button>), `pairz-button-${variant}`);
   }
   const small = html(<Button size="xs" block>Paid</Button>);
-  assertStringIncludes(small, "copilotz-button-xs");
-  assertStringIncludes(small, "copilotz-button-block");
+  assertStringIncludes(small, "pairz-button-xs");
+  assertStringIncludes(small, "pairz-button-block");
   // The default size and look say nothing more than they did.
   assertEquals(
     html(<Button>Go</Button>),
-    '<button type="button" class="copilotz-button copilotz-button-outline">Go</button>',
+    '<button type="button" class="pairz-button pairz-button-outline">Go</button>',
   );
 });
 
 test("icons: the toolkit's by name, an app's drawing or image, or any element of its own", () => {
   assertMatch(
     html(<Button icon="share">Share</Button>),
-    /<svg class="copilotz-icon"[^>]*viewBox="0 0 24 24"/,
+    /<svg class="pairz-icon"[^>]*viewBox="0 0 24 24"/,
   );
   const drawn = html(<Button icon={<Icon drawing={GLYPH} />}>Sales</Button>);
   assertStringIncludes(drawn, 'viewBox="0 0 16 16"');
   assertStringIncludes(drawn, 'fill-rule="evenodd"');
   assertStringIncludes(drawn, 'fill="currentColor"');
   const image = html(<Icon src="/assets/modules/sales.png" size={24} label="Sales" />);
-  assertStringIncludes(image, '<img class="copilotz-icon" src="/assets/modules/sales.png"');
+  assertStringIncludes(image, '<img class="pairz-icon" src="/assets/modules/sales.png"');
   assertStringIncludes(image, 'alt="Sales"');
   assertStringIncludes(html(<Icon src="/a.png" />), 'aria-hidden="true"');
   const own = html(<Button iconEnd={<b className="mine">$</b>}>Pay</Button>);
@@ -77,19 +77,19 @@ test("icons: the toolkit's by name, an app's drawing or image, or any element of
 
 test("inputs: addons outside the box and joined to it; the group takes the class", () => {
   const plain = html(<Input className="wide" />);
-  assert(!plain.includes("copilotz-input-group"));
-  assertMatch(plain, /^<span class="copilotz-input wide"/);
+  assert(!plain.includes("pairz-input-group"));
+  assertMatch(plain, /^<span class="pairz-input wide"/);
   const money = html(<Input addon="$" addonEnd="%" className="wide" size="sm" />);
   assertMatch(
     money,
-    /^<span class="copilotz-input-group copilotz-input-group-sm wide"><span class="copilotz-input-addon">\$<\/span><span class="copilotz-input copilotz-input-sm"[^>]*><input\/><\/span><span class="copilotz-input-addon">%<\/span><\/span>$/,
+    /^<span class="pairz-input-group pairz-input-group-sm wide"><span class="pairz-input-addon">\$<\/span><span class="pairz-input pairz-input-sm"[^>]*><input\/><\/span><span class="pairz-input-addon">%<\/span><\/span>$/,
   );
 });
 
 test("radios: the browser's own, labelled", () => {
   assertEquals(
     html(<Radio name="plan" value="year" label="Yearly" defaultChecked />),
-    '<label class="copilotz-radio"><input type="radio" name="plan" checked="" value="year"/><span>Yearly</span></label>',
+    '<label class="pairz-radio"><input type="radio" name="plan" checked="" value="year"/><span>Yearly</span></label>',
   );
 });
 
@@ -99,10 +99,10 @@ test("fields: required said and shown, a row beside the label, the control as it
       {(control) => <input {...control} />}
     </Field>,
   );
-  assertStringIncludes(stacked, '<span class="copilotz-field-mark" aria-hidden="true">*</span>');
-  assertStringIncludes(stacked, '<span class="copilotz-sr">, required</span>');
+  assertStringIncludes(stacked, '<span class="pairz-field-mark" aria-hidden="true">*</span>');
+  assertStringIncludes(stacked, '<span class="pairz-sr">, required</span>');
   assertMatch(stacked, /<input id="([^"]+)" aria-describedby="\1-note"\/>/);
-  assert(!stacked.includes("copilotz-field-row"));
+  assert(!stacked.includes("pairz-field-row"));
 
   const row = html(
     <Field
@@ -116,14 +116,14 @@ test("fields: required said and shown, a row beside the label, the control as it
       <input id="email" />
     </Field>,
   );
-  assertStringIncludes(row, 'class="copilotz-field copilotz-field-row"');
+  assertStringIncludes(row, 'class="pairz-field pairz-field-row"');
   assertStringIncludes(row, 'data-invalid="true"');
   assertStringIncludes(row, "--field-row-label-width:25%");
   assertStringIncludes(row, "--field-row-control-width:66%");
-  assertStringIncludes(row, '<label class="copilotz-field-label" for="email">Email</label>');
+  assertStringIncludes(row, '<label class="pairz-field-label" for="email">Email</label>');
   assertMatch(
     row,
-    /<div class="copilotz-field-control"><input id="email"\/><p id="[^"]+-note" class="copilotz-field-note copilotz-field-error">Not an address<\/p><\/div>/,
+    /<div class="pairz-field-control"><input id="email"\/><p id="[^"]+-note" class="pairz-field-note pairz-field-error">Not an address<\/p><\/div>/,
   );
 });
 
@@ -131,9 +131,9 @@ test("dialogs: near the top, and focus on the dialog itself when asked", () => {
   const top = html(
     <Dialog open onClose={() => {}} title="Edit" placement="top" focus="dialog">x</Dialog>,
   );
-  assertMatch(top, /<dialog class="copilotz-dialog copilotz-dialog-top" tabindex="-1"/);
+  assertMatch(top, /<dialog class="pairz-dialog pairz-dialog-top" tabindex="-1"/);
   const plain = html(<Dialog open onClose={() => {}} title="Edit">x</Dialog>);
-  assertMatch(plain, /<dialog class="copilotz-dialog" aria-labelledby=/);
+  assertMatch(plain, /<dialog class="pairz-dialog" aria-labelledby=/);
 });
 
 test("cards: a heading with an icon and an action, padding the body's", () => {
@@ -144,19 +144,19 @@ test("cards: a heading with an icon and an action, padding the body's", () => {
   );
   assertMatch(
     panel,
-    /^<div class="copilotz-card"><div class="copilotz-card-head"><svg[^>]*>.*<\/svg><h3 class="copilotz-card-title">Reports<\/h3><div class="copilotz-card-action"><button type="button">All<\/button><\/div><\/div><div class="copilotz-card-body"><ul><\/ul><\/div><\/div>$/,
+    /^<div class="pairz-card"><div class="pairz-card-head"><svg[^>]*>.*<\/svg><h3 class="pairz-card-title">Reports<\/h3><div class="pairz-card-action"><button type="button">All<\/button><\/div><\/div><div class="pairz-card-body"><ul><\/ul><\/div><\/div>$/,
   );
   assertStringIncludes(
     html(<Card title="Totals" level={2}>9</Card>),
-    '<h2 class="copilotz-card-title">Totals</h2></div><div class="copilotz-card-body copilotz-card-md">9</div>',
+    '<h2 class="pairz-card-title">Totals</h2></div><div class="pairz-card-body pairz-card-md">9</div>',
   );
-  assertEquals(html(<Card>9</Card>), '<div class="copilotz-card copilotz-card-md">9</div>');
+  assertEquals(html(<Card>9</Card>), '<div class="pairz-card pairz-card-md">9</div>');
 });
 
 test("menus and suggestion lists take a class for their box", () => {
   assertMatch(
     html(<Menu label="More" items={[{ label: "Share" }]} className="mine" />),
-    /role="menu" aria-label="More" class="copilotz-menu copilotz-anchored mine"/,
+    /role="menu" aria-label="More" class="pairz-menu pairz-anchored mine"/,
   );
   assertMatch(
     html(
@@ -172,7 +172,7 @@ test("menus and suggestion lists take a class for their box", () => {
         className="mine"
       />,
     ),
-    /class="copilotz-autocomplete copilotz-anchored mine"/,
+    /class="pairz-autocomplete pairz-anchored mine"/,
   );
 });
 
@@ -227,15 +227,15 @@ test("selects and pickers take addons as an Input does; a field's controlWidth i
   );
   assertMatch(
     sel,
-    /^<span class="copilotz-input-group copilotz-input-group-sm wide"><span class="copilotz-input-addon">\$<\/span><span class="copilotz-select copilotz-select-sm"><select>/,
+    /^<span class="pairz-input-group pairz-input-group-sm wide"><span class="pairz-input-addon">\$<\/span><span class="pairz-select pairz-select-sm"><select>/,
   );
-  assertStringIncludes(sel, '<span class="copilotz-input-addon">USD</span></span>');
+  assertStringIncludes(sel, '<span class="pairz-input-addon">USD</span></span>');
   assert(
     !html(
       <Select>
         <option>a</option>
       </Select>,
-    ).includes("copilotz-input-group"),
+    ).includes("pairz-input-group"),
   );
   const pick = html(
     <Picker
@@ -248,7 +248,7 @@ test("selects and pickers take addons as an Input does; a field's controlWidth i
   );
   assertStringIncludes(
     pick,
-    '<span class="copilotz-input-group"><span class="copilotz-input-addon">#</span><button',
+    '<span class="pairz-input-group"><span class="pairz-input-addon">#</span><button',
   );
   const many = html(
     <MultiPicker
@@ -260,8 +260,8 @@ test("selects and pickers take addons as an Input does; a field's controlWidth i
       className="k"
     />,
   );
-  assertMatch(many, /^<span class="copilotz-input-group k"><button[^>]*class="copilotz-picker"/);
-  assert(many.endsWith('<span class="copilotz-input-addon">x</span></span>'));
+  assertMatch(many, /^<span class="pairz-input-group k"><button[^>]*class="pairz-picker"/);
+  assert(many.endsWith('<span class="pairz-input-addon">x</span></span>'));
 
   const css = readFileSync(fileURLToPath(new URL("../toolkit/field.tsx", import.meta.url)), "utf8");
   assertStringIncludes(css, "minmax(0, var(--field-row-control-width, 1fr))");

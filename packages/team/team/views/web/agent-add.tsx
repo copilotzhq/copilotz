@@ -36,7 +36,7 @@ export const agentAddView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const tiers = kindsAsked
     ? ctx.db.collection("modelChoice").query<{ kinds: KindShown[] }>("offered", {}).value
     : undefined;
-  const style = <style href="team-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="team-web" precedence="pairz">{STYLE}</style>;
   if (!places || !known || !here || !options || (kindsAsked && !tiers)) {
     return (
       <div className="agent-add" aria-busy="true">

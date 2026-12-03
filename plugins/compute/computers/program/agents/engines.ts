@@ -1,6 +1,6 @@
 /**
  * The engines this computer can run: plans' CLIs, each found where it
- * installs, run in a home of its own (`<root>/.copilotz/engines/<name>/`),
+ * installs, run in a home of its own (`<root>/.computer/engines/<name>/`),
  * so its sign-in, settings and sessions are apart from the person's own use
  * of it, with an environment that has no provider's key (a plan's
  * subscription pays, never a key the person keeps for something else).
@@ -254,7 +254,7 @@ type Login = {
 };
 
 export type EnginesOptions = {
-  /** The computer's root: engines' homes are under `.copilotz/engines/`. */
+  /** The computer's root: engines' homes are under `.computer/engines/`. */
   root: string;
   /** Each engine's CLI, by name: found unless given; null for none. */
   commands?: Record<string, string | null>;
@@ -299,7 +299,7 @@ export function createEngines(options: EnginesOptions): Engines {
   };
 
   /** An engine's own home on this computer. */
-  const homeOf = (name: string) => join(options.root, ".copilotz", "engines", name);
+  const homeOf = (name: string) => join(options.root, ".computer", "engines", name);
 
   const engineOf = (name: unknown): Engine => {
     if (typeof name !== "string" || !Object.hasOwn(ENGINES, name)) {
@@ -591,7 +591,7 @@ export function createEngines(options: EnginesOptions): Engines {
       const found = await find(engine.name).catch(() => undefined);
       const ran = found ? await run(found, engine.logout) : undefined;
       if (ran?.code !== 0) {
-        await rm(join(options.root, ".copilotz", "engines", engine.name), {
+        await rm(join(options.root, ".computer", "engines", engine.name), {
           recursive: true,
           force: true,
         });

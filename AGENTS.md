@@ -8,7 +8,7 @@ It ships in the package (`node_modules/pairz/AGENTS.md`, and `@pairz/pairz` on J
 The same pages are online at https://pairz.ai/llms.txt. When you're unsure of a name, fetch its page
 or read the package's types (`node_modules/pairz/**/*.d.ts`). Don't guess.
 
-It also comes as an Agent Skill, for any coding agent: `npx skills add copilotzhq/copilotz`.
+It also comes as an Agent Skill, for any coding agent: `npx skills add pairzhq/pairz`.
 
 ## What Pairz is
 
@@ -26,7 +26,7 @@ It runs on Node 24+, Deno 2.9+ and Bun.
   [Start an app](docs/guides/the-compiler.md#start-an-app).
 - Assemble plugins from declarations → `pairz gen` →
   [The files and their names](docs/guides/the-compiler.md#the-files-and-their-names).
-- Load only one host's declarations → `#copilotz/plugins/<name>/web.ts` →
+- Load only one host's declarations → `#pairz/plugins/<name>/web.ts` →
   [Load a plugin](docs/guides/the-compiler.md#load-a-plugin).
 - Catch misspelled registry names → `AppNames` →
   [Typed names](docs/guides/the-compiler.md#typed-names).
@@ -251,10 +251,10 @@ for fields such as `requires`, `defaults` and `guard`, `lib/web/` for React comp
 `contract.ts` for shapes other plugins import.
 
 `pairz gen` assembles the files, writes schemas from the TypeScript types, and records the app's
-names in `copilotz-env.d.ts`. Commit that declaration and ignore `.copilotz/build/`. The server
-imports `#copilotz/plugins/<name>/mod.ts`, the browser `web.ts` and the terminal `terminal.ts` from
-the same folder. The starter's dev script watches declarations and the server. On Deno, the compiler
-entry is `deno run -A jsr:@pairz/pairz@1.0.0-rc.80/gen`.
+names in `pairz-env.d.ts`. Commit that declaration and ignore `.pairz/build/`. The server imports
+`#pairz/plugins/<name>/mod.ts`, the browser `web.ts` and the terminal `terminal.ts` from the same
+folder. The starter's dev script watches declarations and the server. On Deno, the compiler entry is
+`deno run -A jsr:@pairz/pairz@1.0.0-rc.80/gen`.
 
 Existing plugins with a hand-written `mod.ts` keep their own assembly and explicit schemas. List
 them alongside generated plugins in `app.ts`. [The compiler](docs/guides/the-compiler.md).
@@ -415,8 +415,8 @@ import { definePlugin, type Plugin } from "pairz";
 import { models } from "pairz/plugins/models";
 import { chat } from "pairz/plugins/agents";
 import { access, devSignIn } from "pairz/plugins/access";
-import orders from "#copilotz/plugins/orders/mod.ts";
-import tasks from "#copilotz/plugins/tasks/mod.ts";
+import orders from "#pairz/plugins/orders/mod.ts";
+import tasks from "#pairz/plugins/tasks/mod.ts";
 
 export function plugins(settings: { openai?: string } = {}): Plugin[] {
   const provider = settings.openai ? { openai: { apiKey: settings.openai } } : {};
@@ -532,7 +532,7 @@ reads each of the app's plugins as a tool does (`pairz/describe`), and fails on 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describe } from "pairz/describe";
-import tasks from "#copilotz/plugins/tasks/mod.ts";
+import tasks from "#pairz/plugins/tasks/mod.ts";
 
 // Each of the app's own plugins, as a tool reads it: no schema that names no fields, no route
 // outside its name, no setting outside its contract.
@@ -777,7 +777,7 @@ Read both before the first screen.
 - **Every screen is the toolkit's pieces**, `pairz/web`, layout included. The look is the theme's
   configuration and nothing else: the `theme` resource's colours (`light`, `dark`), sizes (`tokens`)
   and each piece's own tokens (`button-height`, `table-stripe`…). No stylesheet, no `style={{…}}`
-  for a look, no rule on a `.copilotz-*` class, no restyled copy of a piece. `className` may name an
+  for a look, no rule on a `.pairz-*` class, no restyled copy of a piece. `className` may name an
   element for a test, never restyle it.
 - **Something the toolkit lacks is a gap to report**, with the smallest example of what's needed,
   never a reason for CSS. Compose first: most "missing" pieces are a `Grid`, a `Stack` or a `Card`
@@ -785,8 +785,8 @@ Read both before the first screen.
 - **The one exception is a printed document's paper layout**: `@media print` rules beside it.
 - **Words and formats are the app's.** The toolkit's words (`toolkit.noRows`, the date presets) are
   changed by key in the `words` resource
-  ([WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/hosts/web/WORDS.md) lists them). Time
-  zone and date patterns are settings the screens read, never the browser's locale.
+  ([WORDS.md](https://github.com/pairzhq/pairz/blob/main/hosts/web/WORDS.md) lists them). Time zone
+  and date patterns are settings the screens read, never the browser's locale.
 - **Where the names are:** the toolkit guide's sections and its "Every piece's tokens" tables; the
   types, `node_modules/pairz/hosts/web/toolkit/*.d.ts`, and the theme's,
   `node_modules/pairz/hosts/web/theme/default.d.ts`.
@@ -873,8 +873,8 @@ The pieces, by job:
 
 **Common mistakes:**
 
-- Stylesheets of the app's own, inline styles for looks, or overrides of `.copilotz-*`, instead of
-  the toolkit and the theme; components several screens share copied into each, instead of one in
+- Stylesheets of the app's own, inline styles for looks, or overrides of `.pairz-*`, instead of the
+  toolkit and the theme; components several screens share copied into each, instead of one in
   `lib/`. Hand-made `<table>`s of fields (use `DataTable` with fields in cells, or `RowsEditor`), a
   hidden `<input type="file">` behind buttons (`FileInput`), the browser's `datetime-local`
   (`DateTimePicker`), a `document` key listener (`useShortcuts`), a form part listening for the

@@ -19,29 +19,29 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "tags-input",
   `
-.copilotz-tags-input { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tags-input-gap, 6px);
+.pairz-tags-input { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tags-input-gap, 6px);
   box-sizing: border-box; min-height: var(--tags-input-min-height, var(--input-height, 40px)); padding: var(--tags-input-padding, 5px 8px);
   border: var(--tags-input-border-width, var(--input-border-width, 1px)) solid var(--tags-input-border-color, var(--input));
   border-radius: var(--tags-input-radius, var(--input-radius, var(--radius-lg))); background: var(--tags-input-background, var(--input-background, var(--card)));
   color: var(--foreground); font-size: var(--tags-input-font-size, var(--input-font-size, 14.5px)); line-height: 1.4; cursor: text;
   transition: border-color .15s, box-shadow .15s; }
-.copilotz-tags-input:focus-within { border-color: var(--tags-input-focus-border-color, var(--ring));
+.pairz-tags-input:focus-within { border-color: var(--tags-input-focus-border-color, var(--ring));
   box-shadow: var(--tags-input-focus-shadow,
     var(--input-focus-shadow, 0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent))); }
-.copilotz-tags-input[data-disabled] { opacity: .55; cursor: default; }
-.copilotz-tags-input > input { flex: 1; min-width: 6em; height: 26px; margin: 0; padding: 0; border: 0; outline: 0;
+.pairz-tags-input[data-disabled] { opacity: .55; cursor: default; }
+.pairz-tags-input > input { flex: 1; min-width: 6em; height: 26px; margin: 0; padding: 0; border: 0; outline: 0;
   background: transparent; color: inherit; font: inherit; }
-.copilotz-tag { display: inline-flex; align-items: center; gap: 3px; max-width: 100%;
+.pairz-tag { display: inline-flex; align-items: center; gap: 3px; max-width: 100%;
   padding: var(--tag-padding, 2px 4px 2px 9px); border-radius: var(--tag-radius, var(--radius-full));
   background: var(--tag-background, var(--secondary)); color: var(--tag-foreground, var(--secondary-foreground));
   font-size: var(--tag-font-size, 13px); font-weight: var(--tag-font-weight, 560); line-height: 1.4; }
-.copilotz-tag > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-tag > button { display: grid; place-items: center; flex: none; width: 18px; height: 18px; padding: 0; border: 0;
+.pairz-tag > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairz-tag > button { display: grid; place-items: center; flex: none; width: 18px; height: 18px; padding: 0; border: 0;
   border-radius: var(--radius-full); background: transparent; color: inherit; opacity: .7; cursor: pointer; }
-.copilotz-tag > button:hover { opacity: 1; }
+.pairz-tag > button:hover { opacity: 1; }
 @media (pointer: coarse) {
-  .copilotz-tags-input { min-height: 44px; }
-  .copilotz-tag > button { width: 28px; height: 28px; margin: -5px -4px -5px 0; }
+  .pairz-tags-input { min-height: 44px; }
+  .pairz-tag > button { width: 28px; height: 28px; margin: -5px -4px -5px 0; }
 }
 `,
 );
@@ -70,7 +70,7 @@ export function TagsInput(
   };
   return (
     <div
-      className={cx("copilotz-tags-input", className)}
+      className={cx("pairz-tags-input", className)}
       data-disabled={disabled || undefined}
       onMouseDown={(event) => {
         // A press on the box, not on a tag, types into it.
@@ -81,7 +81,7 @@ export function TagsInput(
     >
       {SHEET}
       {values.map((tag) => (
-        <span key={tag} className="copilotz-tag">
+        <span key={tag} className="pairz-tag">
           <span>{tag}</span>
           <button
             type="button"

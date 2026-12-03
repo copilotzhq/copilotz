@@ -35,8 +35,8 @@ export function widthOf(kept: unknown): number {
 
 /** Where this browser keeps the panel's state, for each person. */
 export const keysOf = (viewer: string) => ({
-  open: `copilotz-panel:${viewer}`,
-  width: `copilotz-panel-width:${viewer}`,
+  open: `pairz-panel:${viewer}`,
+  width: `pairz-panel-width:${viewer}`,
 });
 
 /** What the panel's button says: "Show the space panel", "Hide the space panel". */

@@ -30,7 +30,7 @@ async function derive(secret: string): Promise<CryptoKey> {
       name: "HKDF",
       hash: "SHA-256",
       salt: new Uint8Array(32),
-      info: encoder.encode("copilotz accounts v1"),
+      info: encoder.encode("accounts v1"),
     },
     base,
     { name: "AES-GCM", length: 256 },

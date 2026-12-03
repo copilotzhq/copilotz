@@ -2,12 +2,12 @@
  * What this browser keeps for a front end between pages and visits (a panel
  * left open, a list folded, the tab last used): strings by key, in its local
  * storage, when it lets us (a private window may not; then it's kept for the
- * page only). Key it by the person (`copilotz-panel:ana`) when two may share a
+ * page only). Key it by the person (`pairz-panel:ana`) when two may share a
  * browser.
  *
  * ```ts
- * const open = kept("copilotz-panel:ana") === "open";
- * keep("copilotz-panel:ana", "closed");
+ * const open = kept("pairz-panel:ana") === "open";
+ * keep("pairz-panel:ana", "closed");
  * ```
  */
 

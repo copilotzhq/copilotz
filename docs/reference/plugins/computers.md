@@ -105,11 +105,11 @@ Agents act through its 14 tools, as whoever they work for:
 
 It answers 3 routes over HTTP:
 
-| Method | Path                         |
-| ------ | ---------------------------- |
-| ANY    | `*://*-preview.*:*/*`        |
-| GET    | `/__copilotz/previews/grant` |
-| PUT    | `/computers/upload`          |
+| Method | Path                      |
+| ------ | ------------------------- |
+| ANY    | `*://*-preview.*:*/*`     |
+| GET    | `/__pairz/previews/grant` |
+| PUT    | `/computers/upload`       |
 
 It also adds rules every read and write keeps to (`guard`) and lets programs outside the app connect
 as workers.
@@ -155,4 +155,4 @@ Some of its work starts without a caller: an event, or the time.
 It breaks 2 listing rules as it is:
 
 - Route "_://_-preview._:_/*" takes whole hosts, not paths under /computers.
-- Route "/__copilotz/previews/grant" isn't under /computers.
+- Route "/__pairz/previews/grant" isn't under /computers.

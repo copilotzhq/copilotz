@@ -23,7 +23,7 @@ export const askView = (a: Approval, ctx: ViewContext<ReactNode>): ReactNode => 
   const { wants, what, verb } = asked(a);
   return (
     <>
-      <style href="computers-web" precedence="copilotz">{STYLE}</style>
+      <style href="computers-web" precedence="pairz">{STYLE}</style>
       <p className="ask-head">
         <b>{agent}</b> {wants}
         <span className="ask-where">

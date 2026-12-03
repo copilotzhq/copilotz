@@ -13,7 +13,7 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "date-range-seconds",
   `
-.copilotz-date-end-input.copilotz-date-end-time.copilotz-input { width: var(--date-picker-end-time-width, 15em); }
+.pairz-date-end-input.pairz-date-end-time.pairz-input { width: var(--date-picker-end-time-width, 15em); }
 `,
 );
 
@@ -59,11 +59,11 @@ export function DayTimeField(
   return (
     <>
       {SHEET}
-      <label htmlFor={id} className="copilotz-date-end-label">{label}</label>
+      <label htmlFor={id} className="pairz-date-end-label">{label}</label>
       <Input
         id={id}
         size="sm"
-        className="copilotz-date-end-input copilotz-date-end-time"
+        className="pairz-date-end-input pairz-date-end-time"
         type="text"
         inputMode="text"
         autoComplete="off"

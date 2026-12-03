@@ -2,7 +2,7 @@
  * The computer program: run it once on a machine to let an app's agents
  * (and people) use it, each space in a folder of its own under its root.
  * One machine serves many apps (or orgs of one): each is a computer of its
- * own there, its spaces under a folder of its own (`~/Copilotz/<org>`, named
+ * own there, its spaces under a folder of its own (`~/Computer/<org>`, named
  * as the app says with `--folder`, its org's name).
  *
  *   computer install <app-url> --code <CODE> [--root <dir>] [--name <label>] [--windows <w>]

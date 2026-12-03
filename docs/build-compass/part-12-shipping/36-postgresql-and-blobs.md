@@ -153,7 +153,7 @@ Error: connect ECONNREFUSED 127.0.0.1:5999
     at …/node_modules/pg-pool/index.js:45:11
 ```
 
-With a real one, the terminal starts as it always does, and its tables are in the `copilotz` schema.
+With a real one, the terminal starts as it always does, and its tables are in the `app` schema.
 
 ## Check it
 

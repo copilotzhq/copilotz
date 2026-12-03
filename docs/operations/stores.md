@@ -71,7 +71,7 @@ what kinds there are.
 | `actor` | who did it, for whom and where, as JSON (`for`, `in`, `via`); none: the system     |
 | `at`    | when its commit was made: the events of one commit share it                        |
 
-On PostgreSQL the table is in the store's schema (`copilotz` unless `schema` says), with a `tenant`
+On PostgreSQL the table is in the store's schema (`app` unless `schema` says), with a `tenant`
 column, and `seq` counts each tenant's events.
 
 What a call records: `action.started` holds `{ action, input, inputHash, startedAt, attempt }`, then
@@ -144,11 +144,11 @@ Work in flight is what a runtime will run again, as a retry (`ctx.retry`):
 
 A release whose notes say to finish work in flight first needs none of it left when the new version
 starts. While the old one runs, `runtime.idle()` resolves when no delivery or timer occurrence is
-pending, `runtime.stats().pending` counts them, and the `copilotz.processor.lag` gauge says how many
+pending, `runtime.stats().pending` counts them, and the `pairz.processor.lag` gauge says how many
 events each Processor has yet to finish. `runtime.close({ drain })` starts nothing new, gives what's
 running `drain` ms to finish, and saves every Processor's position. Afterwards, in SQL: with
 `sqlite3` on the file (3.38 or later, for `->` and `->>`), maintenance's `/maintenance/sql`, or
-`psql` after `SET search_path TO copilotz;` (the store's `schema`). Maintenance refuses SQL on a
+`psql` after `SET search_path TO app;` (the store's `schema`). Maintenance refuses SQL on a
 PostgreSQL schema shared by tenants: there, use `psql`, and add `tenant = '…'` to every `WHERE`, the
 subquery's too.
 

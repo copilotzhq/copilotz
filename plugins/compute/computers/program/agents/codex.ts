@@ -447,7 +447,7 @@ export const codex: Adapter = (options) => {
       options.log("couldn't read Codex's models: they keep their own tools");
       return undefined;
     }
-    const path = join(options.home, "copilotz-models.json");
+    const path = join(options.home, "pairz-models.json");
     await writeWhole(path, JSON.stringify(locked));
     return path;
   };

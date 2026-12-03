@@ -56,7 +56,7 @@ test("a search from the computer: its results, as many as asked", async () => {
       assertEquals(two.length, 2);
       assertEquals(asked[0], { method: "POST", query: "runtimes" });
       // It says what it is: no browser.
-      assert(AGENT.startsWith("copilotz-computer/"), AGENT);
+      assert(AGENT.startsWith("pairz-computer/"), AGENT);
       assertEquals(agents[0], AGENT);
       // Turned away, with no browser to try it in.
       const blocked = await work<{ error: { code: string } }>(WORK.search, {

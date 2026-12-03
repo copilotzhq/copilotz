@@ -3,10 +3,10 @@
 #
 #   curl -fsSL https://app.example.com/computer/download/install.sh | sh -s -- https://app.example.com --code K7Q-4MZ
 #
-# (--folder <name>: the folder its spaces go in, under ~/Copilotz, as the app's command says.)
+# (--folder <name>: the folder its spaces go in, under ~/Computer, as the app's command says.)
 #
 # It downloads this machine's binary from the app's /computer/download/ (or --from <base>, where
-# the release is), checks its SHA-256 against the release's manifest, puts it in ~/.copilotz/bin
+# the release is), checks its SHA-256 against the release's manifest, puts it in ~/.computer/bin
 # (and that on your PATH), then runs `computer install <app> --code <code>`: connected, the
 # computer runs in the background, and starts when you log in. `computer uninstall` stops that.
 # Run it again to update.
@@ -44,16 +44,16 @@ esac
 if [ "$os" = macos ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
   arch=arm64
 fi
-file=copilotz-computer-$os-$arch
+file=computer-$os-$arch
 
 if command -v sha256sum >/dev/null 2>&1; then sha() { sha256sum "$1" | cut -d' ' -f1; }
 elif command -v shasum >/dev/null 2>&1; then sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
 else fail "found no sha256sum or shasum to check the download with"; fi
 
-dir=$HOME/.copilotz/bin
+dir=$HOME/.computer/bin
 bin=$dir/computer
 mkdir -p "$dir"
-work=$(mktemp -d "${TMPDIR:-/tmp}/copilotz-install.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/pairz-install.XXXXXX")
 trap 'rm -rf "$work"' EXIT INT TERM
 
 curl -fsSL "${base}manifest.json" -o "$work/manifest.json" ||
@@ -67,7 +67,7 @@ expected=$(printf '%s\n' "$flat" | grep "\"file\":\"$file\"" |
 
 say "Pairz computer $version for $system ($arch)"
 if [ -f "$bin" ] && [ "$(sha "$bin")" = "$expected" ]; then
-  say "  already installed: ~/.copilotz/bin/computer"
+  say "  already installed: ~/.computer/bin/computer"
 else
   say "  downloading ${file}..."
   curl -fSL --progress-bar "$base$file" -o "$work/$file" || fail "couldn't download $base$file"
@@ -78,23 +78,23 @@ else
   # Beside it first, then in its place at once (a running one keeps running, as it was).
   mv -f "$work/$file" "$bin.next"
   mv -f "$bin.next" "$bin"
-  say "  installed: ~/.copilotz/bin/computer"
+  say "  installed: ~/.computer/bin/computer"
 fi
 
 case ":$PATH:" in
   *":$dir:"*) ;;
   *)
-    line="export PATH=\"\$HOME/.copilotz/bin:\$PATH\""
+    line="export PATH=\"\$HOME/.computer/bin:\$PATH\""
     case ${SHELL:-} in
       */zsh) rc=$HOME/.zshrc ;;
       */bash) if [ "$os" = macos ]; then rc=$HOME/.bash_profile; else rc=$HOME/.bashrc; fi ;;
-      */fish) rc=$HOME/.config/fish/config.fish; line="fish_add_path \$HOME/.copilotz/bin" ;;
+      */fish) rc=$HOME/.config/fish/config.fish; line="fish_add_path \$HOME/.computer/bin" ;;
       *) rc=$HOME/.profile ;;
     esac
-    if ! grep -qs '.copilotz/bin' "$rc"; then
+    if ! grep -qs '.computer/bin' "$rc"; then
       mkdir -p "$(dirname "$rc")"
       printf '\n# Pairz computer\n%s\n' "$line" >>"$rc"
-      say "  added ~/.copilotz/bin to your PATH in ${rc#"$HOME"/}"
+      say "  added ~/.computer/bin to your PATH in ${rc#"$HOME"/}"
     fi
     # This terminal read it before it was there: new ones have `computer`, this one once it reads it.
     case $rc in */config.fish) load=source ;; *) load=. ;; esac

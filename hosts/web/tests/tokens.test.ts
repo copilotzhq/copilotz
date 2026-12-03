@@ -26,12 +26,12 @@ const sources = () =>
     .filter((file) => /\.(ts|tsx)$/.test(file))
     .map((file) => ({ file, text: readFileSync(join(toolkit, file), "utf8") }));
 
-/** The variables a piece uses with a default, by name, and where (the piece's own `--copilotz-*` aside). */
+/** The variables a piece uses with a default, by name, and where (the piece's own `--pairz-*` aside). */
 const defaulted = () => {
   const found = new Map<string, string>();
   for (const { file, text } of sources()) {
     for (const [, name] of text.matchAll(/var\(--([a-z][a-z0-9-]*)\s*,/g)) {
-      if (!name.startsWith("copilotz-") && !found.has(name)) found.set(name, file);
+      if (!name.startsWith("pairz-") && !found.has(name)) found.set(name, file);
     }
   }
   return found;
@@ -72,7 +72,7 @@ test("a component token has the same default everywhere it's used", () => {
   for (const { text } of sources()) {
     // The default up to the first comma or bracket at its own depth: enough for the toolkit's own.
     for (const [, name, value] of text.matchAll(/var\(--([a-z][a-z0-9-]*)\s*,\s*([^(),]+)\)/g)) {
-      if (name.startsWith("copilotz-")) continue;
+      if (name.startsWith("pairz-")) continue;
       defaults.set(name, (defaults.get(name) ?? new Set()).add(value.trim()));
     }
   }

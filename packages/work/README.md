@@ -1,7 +1,7 @@
 # @pairz/work
 
 Kanban boards and shared Markdown documents, in a space, for people and agents: two plugins for
-[Pairz](https://github.com/copilotzhq/copilotz), beside its `chat` and `spaces`.
+[Pairz](https://github.com/pairzhq/pairz), beside its `chat` and `spaces`.
 
 ```sh
 npm install @pairz/work pairz          # Node 24+, Bun
@@ -54,4 +54,4 @@ their Actions, and give agents tools wherever a conversation is in a space.
 Through 1.0.0-rc.32 these were `pairz/plugins/work` and `pairz/plugins/work/web`. Their names
 (collections, Actions, events, Views, resources) are the same, so an app's data stays as it is: only
 its imports change. See
-[design/plugins.md](https://github.com/copilotzhq/copilotz/blob/main/design/plugins.md).
+[design/plugins.md](https://github.com/pairzhq/pairz/blob/main/design/plugins.md).

@@ -71,7 +71,7 @@ export type LoadSessionParams = NewSessionParams & { sessionId: string };
 /** `session/prompt`'s params: new input, as ACP content blocks (`{ type: "text", text }`…). */
 export type PromptParams = { sessionId: string; prompt: unknown[] };
 
-/** Tokens a prompt used, as an adapter says (`_meta.copilotz.usage`). */
+/** Tokens a prompt used, as an adapter says (`_meta.pairz.usage`). */
 export type Usage = { input: number; output: number; cached?: number; cacheWrite?: number };
 
 /** `session/prompt`'s answer. */

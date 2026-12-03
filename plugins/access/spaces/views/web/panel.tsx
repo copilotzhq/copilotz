@@ -30,7 +30,7 @@ import { namesIn } from "../../shared/names.ts";
 export const spacePanelView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const id = item._id ?? "";
   const spaces = ctx.db.collection("space").query<Reached[]>("reached", {}).value;
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   if (spaces === undefined) {
     return (
       <div className="space-panel" aria-busy="true">
@@ -71,7 +71,7 @@ function SpacePanel(
     names: Record<string, string>;
   },
 ): ReactNode {
-  const key = `copilotz-space-panel-tab:${viewer}`;
+  const key = `pairz-space-panel-tab:${viewer}`;
   const [asked, setAsked] = useState(() => kept(key) ?? undefined);
   const tab = chosen(tabs, asked);
   const section = sectionOf(tab, asked);

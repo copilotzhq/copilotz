@@ -80,12 +80,12 @@ test("the orgs known: the hook lists them, the switcher shows where you are", as
   assert(said.palette.length > 0);
   const switcher = renderToStaticMarkup(<>{switcherView(null, ctx)}</>);
   assertStringIncludes(switcher, "Acme");
-  assertFalse(renderToStaticMarkup(<>{overlayView()}</>).includes(`class="copilotz-staff-line"`));
+  assertFalse(renderToStaticMarkup(<>{overlayView()}</>).includes(`class="pairz-staff-line"`));
 });
 
 test("in an org as staff: the overlay's line along the top", async () => {
   await known(orgs({ asStaff: true }));
-  assertStringIncludes(renderToStaticMarkup(<>{overlayView()}</>), `class="copilotz-staff-line"`);
+  assertStringIncludes(renderToStaticMarkup(<>{overlayView()}</>), `class="pairz-staff-line"`);
 });
 
 /** The rail's switcher as drawn, without the styles it brings. */
@@ -95,17 +95,17 @@ const railed = () =>
 test("on the rail: the org's face, named beside it, opening the same choices beside the rail", async () => {
   await known(orgs());
   const rail = railed();
-  assertStringIncludes(rail, 'class="copilotz-rail-item copilotz-org-rail"');
+  assertStringIncludes(rail, 'class="pairz-rail-item pairz-org-rail"');
   assertStringIncludes(rail, 'aria-label="Acme: switch organization"');
   assertStringIncludes(rail, 'aria-haspopup="dialog"');
-  assertStringIncludes(rail, "copilotz-avatar");
-  assertFalse(rail.includes("copilotz-org-name") || rail.includes("copilotz-rail-badge"));
+  assertStringIncludes(rail, "pairz-avatar");
+  assertFalse(rail.includes("pairz-org-name") || rail.includes("pairz-rail-badge"));
   // Invitations waiting: counted at its corner, and said in its name.
   const invite = { id: "i-1", org: "o-2", name: "Globex", role: "member", at: "" };
   await known(orgs({ invites: [invite] }));
   const invited = railed();
   assertStringIncludes(invited, 'aria-label="Acme: switch organization (1 invitation)"');
-  assertStringIncludes(invited, '<span class="copilotz-rail-badge" aria-hidden="true">1</span>');
+  assertStringIncludes(invited, '<span class="pairz-rail-badge" aria-hidden="true">1</span>');
   // In it as staff: named so.
   await known(orgs({ asStaff: true }));
   const staff = railed();

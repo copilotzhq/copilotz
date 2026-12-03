@@ -28,7 +28,7 @@ dialect. Both keep five tables (`events`, `nodes` with documents as JSON, `edges
 `blobs`) plus `meta` for the fencing epoch, and show every collection as a SQL view
 (`SELECT * FROM message`). Read them with any client while the runtime runs
 (`sqlite3 -box
-.data/copilotz.sqlite`, `psql`), or with `/sql <query>` in the chat. Maintenance SQL
+.data/pairz.sqlite`, `psql`), or with `/sql <query>` in the chat. Maintenance SQL
 runs one statement as it is, where it can reach nothing but this store's data: `inspect` reads (read
 only, always rolled back, up to a limit, its bytes and a timeout), and a maintenance transaction's
 `execute` writes (alone among the store's writes, fenced, refused if it changes `meta` or makes a
@@ -68,7 +68,7 @@ only tenant (`""`), in the same tables.
   statement or open transaction: idle and closed stores hold none. A store given a `url` makes a
   pool of its own.
 - **Views:** one per collection for the schema, showing the tenant a session names
-  (`SET copilotz.tenant = 'org_1'`; else `""`, a schema's only tenant). Not a view per tenant: that
+  (`SET runtime.tenant = 'org_1'`; else `""`, a schema's only tenant). Not a view per tenant: that
   grows the catalog with sign-ups, with DDL on every open. They're for reading: SQL can reach the
   tables beside them, so `inspect` and `execute` (`/sql` in the chat, the maintenance endpoints) run
   only in a schema of its own, where their role reaches no other schema.
@@ -84,7 +84,7 @@ A store's epoch fences an owner another has opened the store over: its writes ar
 runs two processes for a while, though: the new one starts while the old one still serves its
 browsers' sockets (Cloud Run keeps a retired revision running while a socket stays open), and every
 write those browsers send is refused. `lease(pool, options)` (`sql/postgres/lease.ts`) keeps them
-apart: a row in `copilotz_lease`, renewed every third of its time (15 s by default), taken before a
+apart: a row in `runtime_lease`, renewed every third of its time (15 s by default), taken before a
 process opens its stores and let go when it stops.
 
 - **The next process waits,** and marks the lease wanted. The holder hears it as it renews (`asked`)

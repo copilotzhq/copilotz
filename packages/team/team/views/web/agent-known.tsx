@@ -63,7 +63,7 @@ export function KnownAgents(
         {agents.length > FIND
           ? (
             <>
-              <label className="copilotz-sr" htmlFor={`${id}-find`}>{say("findAgent")}</label>
+              <label className="pairz-sr" htmlFor={`${id}-find`}>{say("findAgent")}</label>
               <Input
                 id={`${id}-find`}
                 type="search"

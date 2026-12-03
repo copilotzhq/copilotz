@@ -25,7 +25,7 @@
  * the front sets (`cf-connecting-ip`; `x-forwarded-for`, a list), and why
  * it's believed. A header anyone may send is believed only from the front:
  *
- * - `front`: the front's secret, which it sends in `x-copilotz-front` (the
+ * - `front`: the front's secret, which it sends in `x-pairz-front` (the
  *   header the runtime trusts its front by, see site.ts). A request without it came around the
  *   front, straight to the app: it's refused.
  * - `hops`: for a list the app's own proxies append to (`x-forwarded-for`:
@@ -56,7 +56,7 @@ export const callerOf = (ctx: { resources: Record<string, unknown> }): CallerSet
   ctx.resources.caller as CallerSettings | undefined;
 
 /** The header the app's front carries its secret in (as site.ts reads it). */
-const FRONT = "x-copilotz-front";
+const FRONT = "x-pairz-front";
 
 /** Headers that hold a list of addresses, each proxy appending its own: they need `hops`. */
 const LISTS = ["x-forwarded-for"];

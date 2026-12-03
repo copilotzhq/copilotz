@@ -16,10 +16,10 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "long-text",
   `
-.copilotz-long-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.copilotz-long-text-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines);
+.pairz-long-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pairz-long-text-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines);
   overflow: hidden; }
-.copilotz-long-text-toggle { margin-top: 4px; font-size: 13px; }
+.pairz-long-text-toggle { margin-top: 4px; font-size: 13px; }
 `,
 );
 
@@ -39,8 +39,8 @@ export function LongText(
       <div
         id={id}
         className={cx(
-          "copilotz-long-text",
-          clamps && !open && "copilotz-long-text-clamped",
+          "pairz-long-text",
+          clamps && !open && "pairz-long-text-clamped",
           className,
         )}
         style={clamps ? { "--lines": lines } as CSSProperties : undefined}
@@ -52,7 +52,7 @@ export function LongText(
           <Button
             variant="link"
             size="sm"
-            className="copilotz-long-text-toggle"
+            className="pairz-long-text-toggle"
             aria-expanded={open}
             aria-controls={id}
             onClick={() => setOpen(!open)}

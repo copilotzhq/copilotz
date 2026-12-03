@@ -25,31 +25,31 @@ import { Time } from "./time.tsx";
 const SHEET = sheet(
   "detail-value",
   `
-.copilotz-value-none { color: var(--muted-foreground); }
-.copilotz-value-number { font-variant-numeric: tabular-nums; }
-.copilotz-value-yes, .copilotz-value-no { display: inline-flex; align-items: center; gap: 6px; }
-.copilotz-value-yes > .copilotz-icon { color: var(--success-text); }
-.copilotz-value-no { color: var(--muted-foreground); }
-.copilotz-value-time > .copilotz-time { font-size: inherit; color: inherit; }
-.copilotz-value-id { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; vertical-align: middle; }
-.copilotz-value-id > code { min-width: 0; font-size: 12.5px; color: var(--secondary-foreground); overflow-wrap: anywhere; }
-.copilotz-value-id > .copilotz-copy { flex: none; height: 24px; padding: 0 5px; }
-.copilotz-value-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.copilotz-value-link { color: var(--primary-text); text-underline-offset: 3px; text-decoration-thickness: 1px;
+.pairz-value-none { color: var(--muted-foreground); }
+.pairz-value-number { font-variant-numeric: tabular-nums; }
+.pairz-value-yes, .pairz-value-no { display: inline-flex; align-items: center; gap: 6px; }
+.pairz-value-yes > .pairz-icon { color: var(--success-text); }
+.pairz-value-no { color: var(--muted-foreground); }
+.pairz-value-time > .pairz-time { font-size: inherit; color: inherit; }
+.pairz-value-id { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; vertical-align: middle; }
+.pairz-value-id > code { min-width: 0; font-size: 12.5px; color: var(--secondary-foreground); overflow-wrap: anywhere; }
+.pairz-value-id > .pairz-copy { flex: none; height: 24px; padding: 0 5px; }
+.pairz-value-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pairz-value-link { color: var(--primary-text); text-underline-offset: 3px; text-decoration-thickness: 1px;
   overflow-wrap: anywhere; }
-.copilotz-value-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.copilotz-value-fold > summary { display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+.pairz-value-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pairz-value-fold > summary { display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
   border-radius: var(--radius-xs); color: var(--secondary-foreground); cursor: pointer; list-style: none; }
-.copilotz-value-fold > summary::-webkit-details-marker { display: none; }
-.copilotz-value-fold > summary > .copilotz-icon { flex: none; color: var(--muted-foreground); transition: transform .15s; }
-.copilotz-value-fold[open] > summary > .copilotz-icon { transform: rotate(90deg); }
-.copilotz-value-fold > summary:hover { color: var(--foreground); }
-.copilotz-value-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.pairz-value-fold > summary::-webkit-details-marker { display: none; }
+.pairz-value-fold > summary > .pairz-icon { flex: none; color: var(--muted-foreground); transition: transform .15s; }
+.pairz-value-fold[open] > summary > .pairz-icon { transform: rotate(90deg); }
+.pairz-value-fold > summary:hover { color: var(--foreground); }
+.pairz-value-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--muted-foreground); }
-.copilotz-value-fold > :not(summary) { margin-top: 8px; }
-.copilotz-value-items { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
-.copilotz-value-items > li::marker { color: var(--muted-foreground); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.copilotz-value-mono { display: block; max-height: 168px; overflow: auto; font-size: 12.5px; white-space: pre-wrap;
+.pairz-value-fold > :not(summary) { margin-top: 8px; }
+.pairz-value-items { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
+.pairz-value-items > li::marker { color: var(--muted-foreground); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pairz-value-mono { display: block; max-height: 168px; overflow: auto; font-size: 12.5px; white-space: pre-wrap;
   overflow-wrap: anywhere; color: var(--secondary-foreground); }
 `,
 );
@@ -69,7 +69,7 @@ const ITEMS = 3;
 /** How deep nested lists go before what's inside is shown as data. */
 const DEPTH = 3;
 
-const none = <span className="copilotz-value-none">—</span>;
+const none = <span className="pairz-value-none">—</span>;
 
 const plain = (value: unknown): value is string | number | boolean =>
   typeof value === "string" || typeof value === "number" || typeof value === "boolean";
@@ -83,7 +83,7 @@ const brief = (value: unknown): string =>
 
 function Id({ id }: { id: string }): ReactNode {
   return (
-    <span className="copilotz-value-id">
+    <span className="pairz-value-id">
       <code>{id}</code>
       <CopyButton text={id} label={say("copyId")} />
     </span>
@@ -93,7 +93,7 @@ function Id({ id }: { id: string }): ReactNode {
 /** Something big, folded: a summary to open it by. */
 function Fold({ summary, children }: { summary: ReactNode; children: ReactNode }): ReactNode {
   return (
-    <details className="copilotz-value-fold">
+    <details className="pairz-value-fold">
       <summary>
         <Icon name="chevron" size={14} />
         {summary}
@@ -108,7 +108,7 @@ function List({ items, field, depth }: { items: unknown[]; field: string; depth:
   const short = items.every((item) => plain(item) && String(item).length <= CHIP_LENGTH);
   if (short && items.length <= CHIPS) {
     return (
-      <span className="copilotz-value-chips">
+      <span className="pairz-value-chips">
         {items.map((item, i) => <Chip key={i} size="sm">{String(item)}</Chip>)}
       </span>
     );
@@ -120,16 +120,16 @@ function List({ items, field, depth }: { items: unknown[]; field: string; depth:
         summary={
           <>
             {say("items", { count: items.length })}
-            <span className="copilotz-value-preview">{items.slice(0, 4).join(", ")}…</span>
+            <span className="pairz-value-preview">{items.slice(0, 4).join(", ")}…</span>
           </>
         }
       >
-        <code className="copilotz-value-mono">{items.join(", ")}</code>
+        <code className="pairz-value-mono">{items.join(", ")}</code>
       </Fold>
     );
   }
   const list = (
-    <ol className="copilotz-value-items">
+    <ol className="pairz-value-items">
       {items.map((item, i) => (
         <li key={i}>
           <DetailValue value={item} field={field} depth={depth + 1} />
@@ -145,7 +145,7 @@ function List({ items, field, depth }: { items: unknown[]; field: string; depth:
 function Fields({ value, depth }: { value: Record<string, unknown>; depth: number }) {
   const keys = Object.keys(value);
   if (!keys.length) return none;
-  if (depth >= DEPTH) return <code className="copilotz-value-mono">{brief(value)}</code>;
+  if (depth >= DEPTH) return <code className="pairz-value-mono">{brief(value)}</code>;
   const nested = <DetailList item={value} depth={depth + 1} />;
   if (keys.length <= FIELDS) return nested;
   return (
@@ -153,7 +153,7 @@ function Fields({ value, depth }: { value: Record<string, unknown>; depth: numbe
       summary={
         <>
           {keys.length} fields
-          <span className="copilotz-value-preview">{keys.slice(0, 4).join(", ")}…</span>
+          <span className="pairz-value-preview">{keys.slice(0, 4).join(", ")}…</span>
         </>
       }
     >
@@ -186,9 +186,9 @@ function shown(value: unknown, field: string, as: string | undefined, depth: num
   if (value instanceof Date || (typeof value === "string" && as === "time")) {
     const at = value instanceof Date ? value : new Date(value);
     return Number.isNaN(at.getTime())
-      ? <span className="copilotz-value-text">{String(value)}</span>
+      ? <span className="pairz-value-text">{String(value)}</span>
       : (
-        <span className="copilotz-value-time">
+        <span className="pairz-value-time">
           <Time at={at.toISOString()} long />
         </span>
       );
@@ -196,16 +196,16 @@ function shown(value: unknown, field: string, as: string | undefined, depth: num
   if (typeof value === "boolean") {
     return value
       ? (
-        <span className="copilotz-value-yes">
+        <span className="pairz-value-yes">
           <Icon name="check" size={15} />
           {say("yes")}
         </span>
       )
-      : <span className="copilotz-value-no">{say("no")}</span>;
+      : <span className="pairz-value-no">{say("no")}</span>;
   }
   if (typeof value === "number" || typeof value === "bigint") {
     return (
-      <span className="copilotz-value-number">
+      <span className="pairz-value-number">
         {typeof value === "bigint" ? value.toLocaleString(lang()) : formatNumber(value)}
       </span>
     );
@@ -227,7 +227,7 @@ function shown(value: unknown, field: string, as: string | undefined, depth: num
     if (href) {
       return (
         <a
-          className="copilotz-value-link"
+          className="pairz-value-link"
           href={href}
           target="_blank"
           rel="noopener noreferrer nofollow"
@@ -236,9 +236,9 @@ function shown(value: unknown, field: string, as: string | undefined, depth: num
         </a>
       );
     }
-    return <LongText text={value} className="copilotz-value-text" />;
+    return <LongText text={value} className="pairz-value-text" />;
   }
   if (Array.isArray(value)) return <List items={value} field={field} depth={depth} />;
   if (isRecord(value)) return <Fields value={value} depth={depth} />;
-  return <span className="copilotz-value-text">{String(value)}</span>;
+  return <span className="pairz-value-text">{String(value)}</span>;
 }

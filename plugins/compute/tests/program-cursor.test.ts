@@ -61,7 +61,7 @@ const LOOKUP = {
 async function cursorOn(more: { sdk?: boolean; signedIn?: boolean } = {}) {
   const dir = tempDir();
   const root = join(dir, "root");
-  const home = join(root, ".copilotz", "engines", "cursor");
+  const home = join(root, ".computer", "engines", "cursor");
   const log = join(dir, "log.jsonl");
   process.env.FAKE_LOG = log;
   if (more.sdk !== false) installed(home);

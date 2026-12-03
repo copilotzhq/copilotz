@@ -127,7 +127,7 @@ test({
     try {
       await setup(async ({ work, root }) => {
         const real = realpathSync(root);
-        browsers = join(real, ".copilotz", "browser");
+        browsers = join(real, ".computer", "browser");
         const browse = (who: string, actions: Record<string, unknown>[]) =>
           work<Result>(WORK.browser, { scope: scope(who), actions });
         const page = `${server.url}/`;
@@ -223,7 +223,7 @@ test({
     let browsers = "";
     try {
       await setup(async ({ work, root }) => {
-        browsers = join(realpathSync(root), ".copilotz", "browser");
+        browsers = join(realpathSync(root), ".computer", "browser");
         const profile = profilePath(realpathSync(root), "alpha", "agent:a");
         const browse = (who: string, actions: Record<string, unknown>[]) =>
           work<Result>(WORK.browser, { scope: scope(who), actions });
@@ -360,7 +360,7 @@ test({
   ignore: !chrome,
   fn: async () => {
     await setup(async ({ work, root }) => {
-      const browsers = join(realpathSync(root), ".copilotz", "browser");
+      const browsers = join(realpathSync(root), ".computer", "browser");
       const browse = (input: Record<string, unknown>) =>
         work<Result>(WORK.browser, { scope: scope("agent:a"), ...input });
       const shown = await browse({ actions: [{ action: "read" }], window: "shown" });
@@ -405,7 +405,7 @@ test({
     } finally {
       await Promise.all([one.close(), two.close()]);
     }
-    assertEquals(running(join(root, ".copilotz")), []);
+    assertEquals(running(join(root, ".computer")), []);
   },
 });
 
@@ -433,7 +433,7 @@ test("who's profile is a plain folder name of its own", () => {
   }
   assertEquals(
     profilePath("/root", "alpha", "agent:assistant"),
-    join("/root", ".copilotz", "browser", "alpha", name),
+    join("/root", ".computer", "browser", "alpha", name),
   );
 });
 
@@ -445,7 +445,7 @@ test({
     let browsers = "";
     try {
       await setup(async ({ work, root }) => {
-        browsers = join(realpathSync(root), ".copilotz", "browser");
+        browsers = join(realpathSync(root), ".computer", "browser");
         const profile = profilePath(realpathSync(root), "alpha", "agent:a");
         const browse = (actions: Record<string, unknown>[], window?: string) =>
           work<Result>(WORK.browser, { scope: scope("agent:a"), actions, window });

@@ -222,7 +222,7 @@ function Start({ work, started }: { work: Work; started(job: Job): Promise<void>
         }
       }}
     >
-      <label className="copilotz-sr" htmlFor={`${id}-command`}>The job's command</label>
+      <label className="pairz-sr" htmlFor={`${id}-command`}>The job's command</label>
       <Input
         id={`${id}-command`}
         icon="terminal"
@@ -235,7 +235,7 @@ function Start({ work, started }: { work: Work; started(job: Job): Promise<void>
         invalid={!!error}
         onChange={(event) => setCommand(event.target.value)}
       />
-      <label className="copilotz-sr" htmlFor={`${id}-name`}>Its name (if you like)</label>
+      <label className="pairz-sr" htmlFor={`${id}-name`}>Its name (if you like)</label>
       <Input
         id={`${id}-name`}
         className="jobs-name"
@@ -244,7 +244,7 @@ function Start({ work, started }: { work: Work; started(job: Job): Promise<void>
         autoComplete="off"
         onChange={(event) => setName(event.target.value)}
       />
-      <label className="copilotz-sr" htmlFor={`${id}-port`}>
+      <label className="pairz-sr" htmlFor={`${id}-port`}>
         The port it serves (if it's a server)
       </label>
       <Input
@@ -289,7 +289,7 @@ function Start({ work, started }: { work: Work; started(job: Job): Promise<void>
       {envShown
         ? (
           <div className="jobs-env" id={`${id}-env`}>
-            <label className="copilotz-sr" htmlFor={`${id}-env-text`}>
+            <label className="pairz-sr" htmlFor={`${id}-env-text`}>
               Its own environment, one NAME=value a line
             </label>
             <Textarea

@@ -1,8 +1,8 @@
 # @pairz/directory
 
-Many orgs behind one address, for [Pairz](https://github.com/copilotzhq/copilotz): who signs in,
-which orgs each belongs to, invitations to orgs by email, where each org lives, the hosts orgs
-claimed, and platform staff. An app that serves one org doesn't need it.
+Many orgs behind one address, for [Pairz](https://github.com/pairzhq/pairz): who signs in, which
+orgs each belongs to, invitations to orgs by email, where each org lives, the hosts orgs claimed,
+and platform staff. An app that serves one org doesn't need it.
 
 ```sh
 npm install @pairz/directory pairz          # Node 24+, Bun
@@ -62,11 +62,11 @@ Its collections are `org`, `membership`, `invite`, `staff`, `orgHost` and `credi
 `dir` (`__Host-dir`), `org` and `s_<org>`. The roles in an org (owner, admin, member, guest) are the
 spaces plugin's, in each org. Its front end's words keep the keys they had in the web shell
 (`shell.<key>`): see
-[WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/packages/directory/WORDS.md).
+[WORDS.md](https://github.com/pairzhq/pairz/blob/main/packages/directory/WORDS.md).
 
 Through 1.0.0-rc.32 this was `directory` in `pairz/plugins/access`, its browser half in
 `pairz/plugins/access/web`, and the switcher was the web shell's own. Its names (collections,
 Actions, events, Views, routes, resources) are the same, so an app's data stays as it is: only its
 imports change, and the page adds `directoryWeb`. See
-[design/plugins.md](https://github.com/copilotzhq/copilotz/blob/main/design/plugins.md) and
-[design/tenancy.md](https://github.com/copilotzhq/copilotz/blob/main/design/tenancy.md).
+[design/plugins.md](https://github.com/pairzhq/pairz/blob/main/design/plugins.md) and
+[design/tenancy.md](https://github.com/pairzhq/pairz/blob/main/design/tenancy.md).

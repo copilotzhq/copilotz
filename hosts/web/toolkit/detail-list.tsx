@@ -34,31 +34,31 @@ export type Detail = {
 const SHEET = sheet(
   "detail-list",
   `
-.copilotz-details { container-type: inline-size; margin: 0; border: 1px solid var(--border);
+.pairz-details { container-type: inline-size; margin: 0; border: 1px solid var(--border);
   border-radius: var(--detail-list-radius, var(--radius-xl)); background: var(--card); color: var(--card-foreground);
   box-shadow: var(--shadow-sm); font-size: var(--detail-list-font-size, 14px); line-height: 1.5; }
-.copilotz-details-bare { border: 0; border-radius: 0; background: none; box-shadow: none; }
-.copilotz-details-row { display: grid;
+.pairz-details-bare { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pairz-details-row { display: grid;
   grid-template-columns: var(--detail-list-label-width, clamp(7rem, 30%, 13rem)) minmax(0, 1fr);
   align-items: baseline; gap: 2px 20px; padding: var(--detail-list-padding, 11px 16px); }
-.copilotz-details-row + .copilotz-details-row { border-top: 1px solid var(--border); }
-.copilotz-details-row > dt { min-width: 0; color: var(--muted-foreground); font-size: 13.5px; overflow-wrap: anywhere; }
-.copilotz-details-row > dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.copilotz-details-nested { border-left: 2px solid var(--border); }
-.copilotz-details-nested > .copilotz-details-row { grid-template-columns: clamp(4.5rem, 25%, 8rem) minmax(0, 1fr);
+.pairz-details-row + .pairz-details-row { border-top: 1px solid var(--border); }
+.pairz-details-row > dt { min-width: 0; color: var(--muted-foreground); font-size: 13.5px; overflow-wrap: anywhere; }
+.pairz-details-row > dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.pairz-details-nested { border-left: 2px solid var(--border); }
+.pairz-details-nested > .pairz-details-row { grid-template-columns: clamp(4.5rem, 25%, 8rem) minmax(0, 1fr);
   gap: 1px 14px; padding: 3px 0 3px 12px; border: 0; }
-.copilotz-details-nested > .copilotz-details-row > dt { font-size: 13px; }
-.copilotz-details-stacked > .copilotz-details-row { grid-template-columns: minmax(0, 1fr); padding: 9px 14px; }
-.copilotz-details-stacked > .copilotz-details-row > dt { font-size: 12.5px; font-weight: 520; }
-.copilotz-details-stacked.copilotz-details-nested > .copilotz-details-row { padding: 3px 0 3px 12px; }
+.pairz-details-nested > .pairz-details-row > dt { font-size: 13px; }
+.pairz-details-stacked > .pairz-details-row { grid-template-columns: minmax(0, 1fr); padding: 9px 14px; }
+.pairz-details-stacked > .pairz-details-row > dt { font-size: 12.5px; font-weight: 520; }
+.pairz-details-stacked.pairz-details-nested > .pairz-details-row { padding: 3px 0 3px 12px; }
 @container (max-width: 460px) {
-  .copilotz-details-auto > .copilotz-details-row { grid-template-columns: minmax(0, 1fr); padding: 9px 14px; }
-  .copilotz-details-auto > .copilotz-details-row > dt { font-size: 12.5px; font-weight: 520; }
-  .copilotz-details-auto.copilotz-details-nested > .copilotz-details-row { padding: 3px 0 3px 12px; }
+  .pairz-details-auto > .pairz-details-row { grid-template-columns: minmax(0, 1fr); padding: 9px 14px; }
+  .pairz-details-auto > .pairz-details-row > dt { font-size: 12.5px; font-weight: 520; }
+  .pairz-details-auto.pairz-details-nested > .pairz-details-row { padding: 3px 0 3px 12px; }
 }
-.copilotz-page-panel .copilotz-details-auto > .copilotz-details-row { grid-template-columns: minmax(0, 1fr); padding: 9px 14px; }
-.copilotz-page-panel .copilotz-details-auto > .copilotz-details-row > dt { font-size: 12.5px; font-weight: 520; }
-.copilotz-page-panel .copilotz-details-auto.copilotz-details-nested > .copilotz-details-row { padding: 3px 0 3px 12px; }
+.pairz-page-panel .pairz-details-auto > .pairz-details-row { grid-template-columns: minmax(0, 1fr); padding: 9px 14px; }
+.pairz-page-panel .pairz-details-auto > .pairz-details-row > dt { font-size: 12.5px; font-weight: 520; }
+.pairz-page-panel .pairz-details-auto.pairz-details-nested > .pairz-details-row { padding: 3px 0 3px 12px; }
 `,
 );
 
@@ -93,16 +93,16 @@ export function DetailList(
   return (
     <dl
       className={cx(
-        "copilotz-details",
-        `copilotz-details-${layout}`,
-        (bare || nested) && "copilotz-details-bare",
-        nested && "copilotz-details-nested",
+        "pairz-details",
+        `pairz-details-${layout}`,
+        (bare || nested) && "pairz-details-bare",
+        nested && "pairz-details-nested",
         className,
       )}
     >
       {SHEET}
       {rows.map((row) => (
-        <div key={row.field} className="copilotz-details-row">
+        <div key={row.field} className="pairz-details-row">
           <dt>{row.label ?? humanize(row.field)}</dt>
           <dd>
             {row.value !== undefined ? row.value : (

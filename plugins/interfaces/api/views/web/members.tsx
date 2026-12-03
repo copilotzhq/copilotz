@@ -24,7 +24,7 @@ export const memberKeysView = (item: { _id?: string }, ctx: ViewContext<ReactNod
   const names = namesIn(ctx, keys.map((k) => k.person));
   return (
     <>
-      <style href="api-web" precedence="copilotz">{STYLE}</style>
+      <style href="api-web" precedence="pairz">{STYLE}</style>
       <MemberKeys
         space={id}
         keys={keys}

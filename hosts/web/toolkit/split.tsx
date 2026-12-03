@@ -20,22 +20,22 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "split",
   `
-.copilotz-split-box { container-type: inline-size; min-width: 0; }
-.copilotz-split { display: grid; grid-template-columns: minmax(0, 1fr) var(--copilotz-split-aside);
+.pairz-split-box { container-type: inline-size; min-width: 0; }
+.pairz-split { display: grid; grid-template-columns: minmax(0, 1fr) var(--pairz-split-aside);
   grid-template-areas: "main aside"; align-items: start; gap: var(--split-gap, 24px); }
-.copilotz-split-start { grid-template-columns: var(--copilotz-split-aside) minmax(0, 1fr);
+.pairz-split-start { grid-template-columns: var(--pairz-split-aside) minmax(0, 1fr);
   grid-template-areas: "aside main"; }
-.copilotz-split-sm { --copilotz-split-aside: var(--split-aside-width-sm, 280px); }
-.copilotz-split-md { --copilotz-split-aside: var(--split-aside-width, 340px); }
-.copilotz-split-lg { --copilotz-split-aside: var(--split-aside-width-lg, 420px); }
-.copilotz-split-main { grid-area: main; min-width: 0; }
-.copilotz-split-aside { grid-area: aside; min-width: 0; }
-.copilotz-split-sticky > .copilotz-split-aside { position: sticky; top: var(--split-sticky-top, 16px); }
+.pairz-split-sm { --pairz-split-aside: var(--split-aside-width-sm, 280px); }
+.pairz-split-md { --pairz-split-aside: var(--split-aside-width, 340px); }
+.pairz-split-lg { --pairz-split-aside: var(--split-aside-width-lg, 420px); }
+.pairz-split-main { grid-area: main; min-width: 0; }
+.pairz-split-aside { grid-area: aside; min-width: 0; }
+.pairz-split-sticky > .pairz-split-aside { position: sticky; top: var(--split-sticky-top, 16px); }
 @container (max-width: 720px) {
-  .copilotz-split, .copilotz-split-start { grid-template-columns: minmax(0, 1fr);
+  .pairz-split, .pairz-split-start { grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "main" "aside"; }
-  .copilotz-split-aside-first { grid-template-areas: "aside" "main"; }
-  .copilotz-split-sticky > .copilotz-split-aside { position: static; }
+  .pairz-split-aside-first { grid-template-areas: "aside" "main"; }
+  .pairz-split-sticky > .pairz-split-aside { position: static; }
 }
 `,
 );
@@ -59,20 +59,20 @@ export function Split(
     },
 ): ReactNode {
   return (
-    <div className="copilotz-split-box">
+    <div className="pairz-split-box">
       {SHEET}
       <div
         className={cx(
-          "copilotz-split",
-          `copilotz-split-${width}`,
-          side === "start" && "copilotz-split-start",
-          sticky && "copilotz-split-sticky",
-          stacked === "aside-first" && "copilotz-split-aside-first",
+          "pairz-split",
+          `pairz-split-${width}`,
+          side === "start" && "pairz-split-start",
+          sticky && "pairz-split-sticky",
+          stacked === "aside-first" && "pairz-split-aside-first",
           className,
         )}
       >
-        <div className="copilotz-split-main">{children}</div>
-        <aside className="copilotz-split-aside" aria-label={label}>{aside}</aside>
+        <div className="pairz-split-main">{children}</div>
+        <aside className="pairz-split-aside" aria-label={label}>{aside}</aside>
       </div>
     </div>
   );

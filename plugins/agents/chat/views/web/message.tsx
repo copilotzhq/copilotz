@@ -115,7 +115,7 @@ export const messageView = (m: Message, ctx: ViewContext<ReactNode>): ReactNode 
     ? (
       <span className="msg-to">
         <span aria-hidden="true">→</span>
-        <span className="copilotz-sr">{say("to")}</span> {to.join(", ")}
+        <span className="pairz-sr">{say("to")}</span> {to.join(", ")}
       </span>
     )
     : null;

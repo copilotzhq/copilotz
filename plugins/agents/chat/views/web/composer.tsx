@@ -685,7 +685,7 @@ export function Composer(props: {
             )
             : null}
           <div className="chat-box-text" hidden={live}>
-            <label className="copilotz-sr" htmlFor={id}>{say("message")}</label>
+            <label className="pairz-sr" htmlFor={id}>{say("message")}</label>
             <div className="chat-input-wrap">
               {pieces.some((p) => p.mention)
                 ? (

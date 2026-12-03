@@ -27,7 +27,7 @@ test("its width: kept or dragged to, within what fits", () => {
 });
 
 test("what this browser keeps, by person, and what its button says", () => {
-  assertEquals(keysOf("ana"), { open: "copilotz-panel:ana", width: "copilotz-panel-width:ana" });
+  assertEquals(keysOf("ana"), { open: "pairz-panel:ana", width: "pairz-panel-width:ana" });
   assertEquals(toggleLabel(false, "Space"), "Show the space panel");
   assertEquals(toggleLabel(true, "Space"), "Hide the space panel");
   assertEquals(toggleLabel(true), "Hide the panel");

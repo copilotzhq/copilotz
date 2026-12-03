@@ -97,7 +97,7 @@ its body, its socket), to the org's own `runtime.fetch`, which answers it by the
   made now; then the same page again (a 302). Anything else for someone signed in nowhere is the
   lobby's (`directory.lobby`: the sign-in page, a runtime with the page plugin).
 - **A host an org claimed** (a route for every host but the app's own, which `hosts` names): that
-  org's host routes alone; `GET /__copilotz/hosts/resolve?host=` says whose a host is, for the app's
+  org's host routes alone; `GET /__pairz/hosts/resolve?host=` says whose a host is, for the app's
   front.
 - **Its own:** `GET /orgs` and `POST /orgs` (the account's orgs, a new one), `POST /orgs/enter`,
   `POST /orgs/invites/answer`, `POST /signout` out of every org it holds a session for (each ends

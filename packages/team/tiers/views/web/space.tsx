@@ -22,7 +22,7 @@ import { bySaid, modelSaid, perReply, shownSaid, unitSaid } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
-const style = <style href="tiers-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="tiers-web" precedence="pairz">{STYLE}</style>;
 
 export const tiersSpaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const space = item._id ?? String(ctx.hints.in ?? "");

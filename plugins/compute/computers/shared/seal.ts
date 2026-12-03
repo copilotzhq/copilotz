@@ -19,7 +19,7 @@ async function derive(secret: string): Promise<CryptoKey> {
       name: "HKDF",
       hash: "SHA-256",
       salt: new Uint8Array(32),
-      info: encoder.encode("copilotz environment v1"),
+      info: encoder.encode("environment v1"),
     },
     base,
     { name: "AES-GCM", length: 256 },

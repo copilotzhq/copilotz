@@ -18,7 +18,7 @@ export const invitedView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode 
   const names = namesIn(ctx, mine.map((i) => i.by));
   return (
     <>
-      <style href="spaces-web" precedence="copilotz">{STYLE}</style>
+      <style href="spaces-web" precedence="pairz">{STYLE}</style>
       <ul className="invitations" aria-label={say("invitations")}>
         {mine.map((i) => (
           <InvitationCard

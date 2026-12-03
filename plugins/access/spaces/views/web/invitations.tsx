@@ -25,7 +25,7 @@ export const invitationsView = (_: unknown, ctx: ViewContext<ReactNode>): ReactN
   const names = namesIn(ctx, mine.slice(0, SHOWN).map((i) => i.by));
   return (
     <>
-      <style href="spaces-web" precedence="copilotz">{STYLE}</style>
+      <style href="spaces-web" precedence="pairz">{STYLE}</style>
       <ul className="invitations invitations-compact" aria-label={say("invitations")}>
         {mine.slice(0, SHOWN).map((i) => (
           <InvitationCard key={i._id} invitation={i} call={ctx.call} names={names} compact />

@@ -142,8 +142,8 @@ deno task chat                                # fake model, in-memory store
 deno task chat --screen                       # the whole screen; same Views
 OPENAI_API_KEY=… deno task chat               # real model (MODEL=… to pick one)
 deno task chat --rtt=1.74                     # simulate production DB round trips (ms)
-deno task chat --sqlite                       # persist to .data/copilotz.sqlite (or --sqlite=path)
-deno task chat --postgres=postgres://…        # persist to PostgreSQL (schema "copilotz")
+deno task chat --sqlite                       # persist to .data/pairz.sqlite (or --sqlite=path)
+deno task chat --postgres=postgres://…        # persist to PostgreSQL (schema "app")
 deno task chat --executors=4                  # more executors in this process
 
 deno task chat --listen=8787 --executors=0    # owner only; executors connect remotely…

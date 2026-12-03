@@ -1,5 +1,5 @@
 /**
- * A who's browser profile in a space: `<root>/.copilotz/browser/<folder>/<who>`,
+ * A who's browser profile in a space: `<root>/.computer/browser/<folder>/<who>`,
  * `who` as a plain folder name, so its cookies, sign-ins and site storage
  * outlast its Chrome. Chrome keeps only cookies that expire; the session's
  * own, it drops when it stops. So that a sign-in lasts whatever kind it is,
@@ -25,10 +25,10 @@ export function profileName(who: string): string {
 
 /** Where who's profile in a space's folder is, under the computer's root. */
 export const profilePath = (root: string, folder: string, who: string): string =>
-  join(root, ".copilotz", "browser", folder, profileName(who));
+  join(root, ".computer", "browser", folder, profileName(who));
 
 /** Session cookies kept between one Chrome on the profile and the next (readable only by its user). */
-const KEPT = "copilotz-session-cookies.json";
+const KEPT = "session-cookies.json";
 
 type Cookie = Record<string, unknown> & { session?: boolean; partitionKeyOpaque?: boolean };
 

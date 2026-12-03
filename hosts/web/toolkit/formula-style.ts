@@ -1,13 +1,13 @@
 /**
  * How math is laid out: Temml's own stylesheet for its MathML (0.14.0's
  * `Temml-Local.css`, MIT), as it ships, but for three changes: its font is
- * the web host's (`/assets/copilotz/`), macOS's math font is named, and
+ * the web host's (`/assets/pairz/`), macOS's math font is named, and
  * equations are numbered per message, not per page.
  */
 export const FORMULA_STYLE = `
 @font-face {
   font-family: 'Temml';
-  src: url(/assets/copilotz/temml-v0140.woff2) format('woff2');
+  src: url(/assets/pairz/temml-v0140.woff2) format('woff2');
   font-weight: normal;
   font-style: normal;
 }
@@ -303,7 +303,7 @@ mtable.tml-small mtd {
   counter-increment: tmlEqnNo;
   content: "(" counter(tmlEqnNo) ")";
 }
-.copilotz-md {
+.pairz-md {
   counter-reset: tmlEqnNo;
 }
 `;

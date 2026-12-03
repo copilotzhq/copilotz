@@ -76,7 +76,7 @@ Each chapter says which scripts it adds: `npm run hello`, `dev`, `terminal`, `to
 
 The course keeps each plugin's primitives in a file each (`actions.ts`, `queries.ts`, `views.ts`),
 and saves bookings through Actions. That still works. An app of your own follows the convention in
-[AGENTS.md](https://github.com/copilotzhq/copilotz/blob/main/AGENTS.md): a folder per primitive, one
+[AGENTS.md](https://github.com/pairzhq/pairz/blob/main/AGENTS.md): a folder per primitive, one
 declaration per file, and plain saves written to the collection, with Actions for business logic.
 
 ## The chapters

@@ -84,7 +84,7 @@
 
 - [Stores](docs/operations/stores.md): Where an app keeps what it keeps: memory, SQLite or PostgreSQL, with the same MongoDB semantics in all three; the record of every change, and how to read it back; and large values, kept once, in the store, in files or in a bucket.
 - [Maintenance](docs/operations/maintenance.md): SQL over HTTP for an app's operators when they can't reach its database: the endpoints, the key, the record, the limits, and the PostgreSQL role it runs as.
-- [Metrics](docs/operations/metrics.md): What the runtime and its plugins measure, the OpenTelemetry way: the meter, OTLP and Prometheus, and every metric recorded, copilotz.transaction.duration included.
+- [Metrics](docs/operations/metrics.md): What the runtime and its plugins measure, the OpenTelemetry way: the meter, OTLP and Prometheus, and every metric recorded, pairz.transaction.duration included.
 - [Memory](docs/operations/memory.md): Running an app in a container of 512 MiB or less: Deno 2.9 or later, V8's young generation capped, SQLite's cache, each plugin from its own entry point, and the read cache, with what each saves.
 
 ## Reference

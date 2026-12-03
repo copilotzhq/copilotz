@@ -54,87 +54,87 @@ declare const google: {
  * the form, and over it on a phone.
  */
 const STYLE = `
-.copilotz-signin { position: relative; isolation: isolate; flex: 1 0 auto; display: grid; width: 100%;
+.pairz-signin { position: relative; isolation: isolate; flex: 1 0 auto; display: grid; width: 100%;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; align-content: center; gap: 48px;
   max-width: 1080px; margin: 0 auto; padding: 48px 32px; }
-.copilotz-signin-page { height: 100%; overflow: auto; display: flex; flex-direction: column;
+.pairz-signin-page { height: 100%; overflow: auto; display: flex; flex-direction: column;
   background:
     radial-gradient(900px 520px at 72% -10%, color-mix(in oklab, var(--ring) 15%, transparent), transparent 70%),
     radial-gradient(700px 480px at 0% 110%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 70%),
     var(--background); }
-.copilotz-signin-page::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+.pairz-signin-page::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
   background-size: 34px 34px; background-position: 50% 0;
   mask-image: radial-gradient(ellipse 70% 62% at 60% 40%, var(--foreground) 25%, transparent 78%); }
-.copilotz-signin > * { position: relative; z-index: 1; }
-.copilotz-signin-about { display: grid; gap: 26px; align-content: center; }
-.copilotz-signin-brand { display: flex; color: var(--foreground); }
-.copilotz-signin-about h1 { margin: 0; max-width: 460px; font-family: var(--font-display); font-size: 40px;
+.pairz-signin > * { position: relative; z-index: 1; }
+.pairz-signin-about { display: grid; gap: 26px; align-content: center; }
+.pairz-signin-brand { display: flex; color: var(--foreground); }
+.pairz-signin-about h1 { margin: 0; max-width: 460px; font-family: var(--font-display); font-size: 40px;
   font-weight: 700; line-height: 1.1; letter-spacing: -.035em; }
-.copilotz-signin-about h1 span { color: var(--muted-foreground); }
-.copilotz-signin-points { list-style: none; display: grid; gap: 18px; margin: 4px 0 0; padding: 0; max-width: 440px; }
-.copilotz-signin-points li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; }
-.copilotz-signin-point-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-lg);
+.pairz-signin-about h1 span { color: var(--muted-foreground); }
+.pairz-signin-points { list-style: none; display: grid; gap: 18px; margin: 4px 0 0; padding: 0; max-width: 440px; }
+.pairz-signin-points li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; }
+.pairz-signin-point-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-lg);
   border: 1px solid var(--border); background: var(--card); color: var(--primary-text); box-shadow: var(--shadow-sm); }
-.copilotz-signin-points b { display: block; margin: 1px 0 2px; font-size: 14.5px; font-weight: 650; }
-.copilotz-signin-points p { margin: 0; color: var(--muted-foreground); font-size: 13.5px; line-height: 1.5; }
-.copilotz-signin-card { justify-self: end; width: 100%; max-width: 420px; padding: 34px 32px 26px;
+.pairz-signin-points b { display: block; margin: 1px 0 2px; font-size: 14.5px; font-weight: 650; }
+.pairz-signin-points p { margin: 0; color: var(--muted-foreground); font-size: 13.5px; line-height: 1.5; }
+.pairz-signin-card { justify-self: end; width: 100%; max-width: 420px; padding: 34px 32px 26px;
   border-radius: var(--radius-3xl); box-shadow: var(--shadow-lg); }
-.copilotz-signin-card h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 24px; font-weight: 700;
+.pairz-signin-card h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 24px; font-weight: 700;
   line-height: 1.2; letter-spacing: -.025em; }
-.copilotz-signin-lede { margin: 0 0 24px; color: var(--muted-foreground); }
-.copilotz-signin-google { display: flex; justify-content: center; min-height: 44px; }
-.copilotz-signin-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted-foreground);
+.pairz-signin-lede { margin: 0 0 24px; color: var(--muted-foreground); }
+.pairz-signin-google { display: flex; justify-content: center; min-height: 44px; }
+.pairz-signin-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted-foreground);
   font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-.copilotz-signin-or::before, .copilotz-signin-or::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-.copilotz-signin form { display: grid; gap: 16px; }
-.copilotz-signin form .copilotz-button { width: 100%; }
-.copilotz-signin-error { margin-top: 16px; }
-.copilotz-signin form .copilotz-signin-error { margin-top: 0; }
-.copilotz-signin-card h2:focus { outline: none; }
-.copilotz-signin-badge { display: grid; place-items: center; width: 44px; height: 44px; margin: 2px 0 16px;
+.pairz-signin-or::before, .pairz-signin-or::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+.pairz-signin form { display: grid; gap: 16px; }
+.pairz-signin form .pairz-button { width: 100%; }
+.pairz-signin-error { margin-top: 16px; }
+.pairz-signin form .pairz-signin-error { margin-top: 0; }
+.pairz-signin-card h2:focus { outline: none; }
+.pairz-signin-badge { display: grid; place-items: center; width: 44px; height: 44px; margin: 2px 0 16px;
   border-radius: var(--radius-xl); background: var(--primary-soft); color: var(--primary-text);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent); }
-.copilotz-signin .copilotz-signin-back { margin: -6px 0 18px; font-size: 13.5px; color: var(--muted-foreground); }
-.copilotz-signin .copilotz-signin-back:hover:not(:disabled) { color: var(--foreground); }
-.copilotz-signin-stack { display: grid; gap: 8px; }
-.copilotz-signin form .copilotz-signin-aside { width: auto; justify-self: end; font-size: 13px; }
-.copilotz-signin-switch { margin: 20px 0 0; text-align: center; font-size: 13.5px; color: var(--muted-foreground); }
-.copilotz-signin-switch .copilotz-button { font-size: 13.5px; vertical-align: baseline; }
-.copilotz-signin-hint { display: inline-flex; align-items: center; gap: 5px; }
-.copilotz-signin-ok { color: var(--success-text); }
-.copilotz-signin-caps { color: var(--warning-text); }
-.copilotz-signin-code > input { font-family: var(--font-mono); font-size: 24px; font-weight: 600;
+.pairz-signin .pairz-signin-back { margin: -6px 0 18px; font-size: 13.5px; color: var(--muted-foreground); }
+.pairz-signin .pairz-signin-back:hover:not(:disabled) { color: var(--foreground); }
+.pairz-signin-stack { display: grid; gap: 8px; }
+.pairz-signin form .pairz-signin-aside { width: auto; justify-self: end; font-size: 13px; }
+.pairz-signin-switch { margin: 20px 0 0; text-align: center; font-size: 13.5px; color: var(--muted-foreground); }
+.pairz-signin-switch .pairz-button { font-size: 13.5px; vertical-align: baseline; }
+.pairz-signin-hint { display: inline-flex; align-items: center; gap: 5px; }
+.pairz-signin-ok { color: var(--success-text); }
+.pairz-signin-caps { color: var(--warning-text); }
+.pairz-signin-code > input { font-family: var(--font-mono); font-size: 24px; font-weight: 600;
   letter-spacing: .42em; text-align: center; font-variant-numeric: tabular-nums; padding-left: .42em; }
-.copilotz-signin-code > input::placeholder { color: var(--muted-foreground); opacity: .35; }
-.copilotz-signin-actions { display: grid; margin-top: 16px; }
-.copilotz-signin-lede b { color: var(--foreground); font-weight: 600; overflow-wrap: anywhere; }
-.copilotz-signin-dev { display: grid; gap: 14px; justify-items: center; margin-top: 18px; padding-top: 18px;
+.pairz-signin-code > input::placeholder { color: var(--muted-foreground); opacity: .35; }
+.pairz-signin-actions { display: grid; margin-top: 16px; }
+.pairz-signin-lede b { color: var(--foreground); font-weight: 600; overflow-wrap: anywhere; }
+.pairz-signin-dev { display: grid; gap: 14px; justify-items: center; margin-top: 18px; padding-top: 18px;
   border-top: 1px solid var(--border); }
-.copilotz-signin-dev form { width: 100%; }
-.copilotz-signin-dev .copilotz-signin-note { margin: 0; padding: 0; border: 0; justify-self: stretch; }
-.copilotz-signin-dev > .copilotz-button { font-size: 13.5px; }
-.copilotz-signin-note { display: flex; gap: 8px; align-items: flex-start; margin: 22px 0 0; padding-top: 16px;
+.pairz-signin-dev form { width: 100%; }
+.pairz-signin-dev .pairz-signin-note { margin: 0; padding: 0; border: 0; justify-self: stretch; }
+.pairz-signin-dev > .pairz-button { font-size: 13.5px; }
+.pairz-signin-note { display: flex; gap: 8px; align-items: flex-start; margin: 22px 0 0; padding-top: 16px;
   border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted-foreground); }
-.copilotz-signin-going { display: grid; justify-items: center; gap: 10px; padding: 26px 0 10px; text-align: center; }
-.copilotz-signin-going p { margin: 0; color: var(--muted-foreground); }
-.copilotz-signin-going b { display: block; color: var(--foreground); font-family: var(--font-display); font-size: 20px;
+.pairz-signin-going { display: grid; justify-items: center; gap: 10px; padding: 26px 0 10px; text-align: center; }
+.pairz-signin-going p { margin: 0; color: var(--muted-foreground); }
+.pairz-signin-going b { display: block; color: var(--foreground); font-family: var(--font-display); font-size: 20px;
   font-weight: 680; letter-spacing: -.02em; }
-.copilotz-signin-alone { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width: 520px; gap: 28px; }
-.copilotz-signin-alone .copilotz-signin-card { justify-self: stretch; }
+.pairz-signin-alone { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width: 520px; gap: 28px; }
+.pairz-signin-alone .pairz-signin-card { justify-self: stretch; }
 @media (max-width: 880px) {
-  .copilotz-signin { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 460px; padding: 32px 16px 40px;
+  .pairz-signin { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 460px; padding: 32px 16px 40px;
     align-content: start; }
-  .copilotz-signin-about { gap: 18px; }
-  .copilotz-signin-about h1 { font-size: 30px; }
-  .copilotz-signin-points { gap: 12px; }
-  .copilotz-signin-points p { display: none; }
-  .copilotz-signin-points li { grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 12px; }
-  .copilotz-signin-point-icon { width: 30px; height: 30px; border-radius: var(--radius-md); }
-  .copilotz-signin-points b { margin: 0; font-size: 14px; font-weight: 600; }
-  .copilotz-signin-card { justify-self: stretch; max-width: none; padding: 26px 20px 20px; border-radius: var(--radius-2xl);
+  .pairz-signin-about { gap: 18px; }
+  .pairz-signin-about h1 { font-size: 30px; }
+  .pairz-signin-points { gap: 12px; }
+  .pairz-signin-points p { display: none; }
+  .pairz-signin-points li { grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 12px; }
+  .pairz-signin-point-icon { width: 30px; height: 30px; border-radius: var(--radius-md); }
+  .pairz-signin-points b { margin: 0; font-size: 14px; font-weight: 600; }
+  .pairz-signin-card { justify-self: stretch; max-width: none; padding: 26px 20px 20px; border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-md); }
 }
 `;
@@ -234,9 +234,9 @@ export function SignIn(
   const googleButton = config.google
     ? (
       <>
-        <div ref={button} className="copilotz-signin-google" />
+        <div ref={button} className="pairz-signin-google" />
         {config.email || config.password || config.dev
-          ? <div className="copilotz-signin-or">{words.or}</div>
+          ? <div className="pairz-signin-or">{words.or}</div>
           : null}
       </>
     )
@@ -281,7 +281,7 @@ export function SignIn(
   const errorNotice = (from?: "google" | "dev") =>
     error && (!from || error.from === from)
       ? (
-        <Notice tone="destructive" role="alert" className="copilotz-signin-error">
+        <Notice tone="destructive" role="alert" className="pairz-signin-error">
           {error.text}
         </Notice>
       )
@@ -289,7 +289,7 @@ export function SignIn(
 
   const devNote = config.dev
     ? (
-      <p className="copilotz-signin-note">
+      <p className="pairz-signin-note">
         <Icon name="lock" size={15} />
         {words.devNote}
       </p>
@@ -297,16 +297,16 @@ export function SignIn(
     : null;
 
   return (
-    <div className="copilotz-signin-page">
-      <main className={about ? "copilotz-signin" : "copilotz-signin copilotz-signin-alone"}>
-        <style href="copilotz-signin" precedence="copilotz">{STYLE}</style>
+    <div className="pairz-signin-page">
+      <main className={about ? "pairz-signin" : "pairz-signin pairz-signin-alone"}>
+        <style href="pairz-signin" precedence="pairz">{STYLE}</style>
         {about
           ? (
-            <section className="copilotz-signin-about" aria-labelledby="copilotz-signin-title">
-              <div className="copilotz-signin-brand">
+            <section className="pairz-signin-about" aria-labelledby="pairz-signin-title">
+              <div className="pairz-signin-brand">
                 <Logo variant="full" name={app} size={40} />
               </div>
-              <h1 id="copilotz-signin-title">
+              <h1 id="pairz-signin-title">
                 {about.headline}
                 {about.quiet
                   ? (
@@ -319,10 +319,10 @@ export function SignIn(
               </h1>
               {about.points?.length
                 ? (
-                  <ul className="copilotz-signin-points">
+                  <ul className="pairz-signin-points">
                     {about.points.map((point, i) => (
                       <li key={i}>
-                        <span className="copilotz-signin-point-icon">
+                        <span className="pairz-signin-point-icon">
                           <Icon name={point.icon ?? "check"} size={17} />
                         </span>
                         <span>
@@ -337,14 +337,14 @@ export function SignIn(
             </section>
           )
           : (
-            <div className="copilotz-signin-brand">
+            <div className="pairz-signin-brand">
               <Logo variant="full" name={app} size={40} />
             </div>
           )}
-        <Card className="copilotz-signin-card" padding="none">
+        <Card className="pairz-signin-card" padding="none">
           {going !== undefined
             ? (
-              <div className="copilotz-signin-going" role="status">
+              <div className="pairz-signin-going" role="status">
                 <Spinner variant="dots" size={7} />
                 <p>
                   {going
@@ -371,7 +371,7 @@ export function SignIn(
                 }
                 below={config.password || config.dev
                   ? (
-                    <div className="copilotz-signin-dev">
+                    <div className="pairz-signin-dev">
                       {config.password
                         ? byUsername
                           ? <PasswordSignIn words={words} primary={false} focus landed={landed} />
@@ -405,7 +405,7 @@ export function SignIn(
             : (
               <>
                 <h2>{words.signIn}</h2>
-                <p className="copilotz-signin-lede">{lede}</p>
+                <p className="pairz-signin-lede">{lede}</p>
                 {googleButton}
                 {config.password
                   ? (
@@ -418,11 +418,11 @@ export function SignIn(
                   )
                   : null}
                 {config.password && config.dev
-                  ? <div className="copilotz-signin-or">{words.or}</div>
+                  ? <div className="pairz-signin-or">{words.or}</div>
                   : null}
                 {devForm}
                 {!config.google && !config.dev && !config.password
-                  ? <p className="copilotz-signin-lede">{words.noWay}</p>
+                  ? <p className="pairz-signin-lede">{words.noWay}</p>
                   : null}
                 {errorNotice()}
                 {devNote}

@@ -23,32 +23,32 @@ export type TextTone = "default" | "muted" | "primary" | "success" | "warning" |
 const SHEET = sheet(
   "text",
   `
-.copilotz-text-xs { font-size: var(--text-size-xs, 12px); line-height: 1.4; }
-.copilotz-text-sm { font-size: var(--text-size-sm, 13px); line-height: 1.45; }
-.copilotz-text-md { font-size: var(--text-size-md, 14.5px); line-height: 1.55; }
-.copilotz-text-lg { font-size: var(--text-size-lg, 17px); line-height: 1.5; }
-p.copilotz-text { margin: 0; }
-.copilotz-text-muted { color: var(--muted-foreground); }
-.copilotz-text-primary { color: var(--primary-text); }
-.copilotz-text-success { color: var(--success-text); }
-.copilotz-text-warning { color: var(--warning-text); }
-.copilotz-text-danger { color: var(--destructive-text); }
-.copilotz-text-info { color: var(--info-text); }
-.copilotz-text-regular { font-weight: 400; }
-.copilotz-text-medium { font-weight: 560; }
-.copilotz-text-bold { font-weight: 680; }
-.copilotz-text-start { text-align: start; }
-.copilotz-text-center { text-align: center; }
-.copilotz-text-end { text-align: end; }
-.copilotz-text-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.copilotz-text-truncate { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-heading { margin: 0; color: var(--foreground); font-family: var(--heading-font, var(--font-display));
+.pairz-text-xs { font-size: var(--text-size-xs, 12px); line-height: 1.4; }
+.pairz-text-sm { font-size: var(--text-size-sm, 13px); line-height: 1.45; }
+.pairz-text-md { font-size: var(--text-size-md, 14.5px); line-height: 1.55; }
+.pairz-text-lg { font-size: var(--text-size-lg, 17px); line-height: 1.5; }
+p.pairz-text { margin: 0; }
+.pairz-text-muted { color: var(--muted-foreground); }
+.pairz-text-primary { color: var(--primary-text); }
+.pairz-text-success { color: var(--success-text); }
+.pairz-text-warning { color: var(--warning-text); }
+.pairz-text-danger { color: var(--destructive-text); }
+.pairz-text-info { color: var(--info-text); }
+.pairz-text-regular { font-weight: 400; }
+.pairz-text-medium { font-weight: 560; }
+.pairz-text-bold { font-weight: 680; }
+.pairz-text-start { text-align: start; }
+.pairz-text-center { text-align: center; }
+.pairz-text-end { text-align: end; }
+.pairz-text-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pairz-text-truncate { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairz-heading { margin: 0; color: var(--foreground); font-family: var(--heading-font, var(--font-display));
   font-weight: var(--heading-font-weight, 650); letter-spacing: var(--heading-letter-spacing, -.015em);
   line-height: 1.25; overflow-wrap: anywhere; }
-.copilotz-heading-1 { font-size: var(--heading-size-1, 28px); letter-spacing: -.025em; }
-.copilotz-heading-2 { font-size: var(--heading-size-2, 21px); }
-.copilotz-heading-3 { font-size: var(--heading-size-3, 17px); }
-.copilotz-heading-4 { font-size: var(--heading-size-4, 15px); }
+.pairz-heading-1 { font-size: var(--heading-size-1, 28px); letter-spacing: -.025em; }
+.pairz-heading-2 { font-size: var(--heading-size-2, 21px); }
+.pairz-heading-3 { font-size: var(--heading-size-3, 17px); }
+.pairz-heading-4 { font-size: var(--heading-size-4, 15px); }
 `,
 );
 
@@ -83,13 +83,13 @@ export function Text(
     {
       ...rest,
       className: cx(
-        "copilotz-text",
-        size && `copilotz-text-${size}`,
-        tone !== "default" && `copilotz-text-${tone}`,
-        weight && `copilotz-text-${weight}`,
-        align && `copilotz-text-${align}`,
-        mono && "copilotz-text-mono",
-        truncate && "copilotz-text-truncate",
+        "pairz-text",
+        size && `pairz-text-${size}`,
+        tone !== "default" && `pairz-text-${tone}`,
+        weight && `pairz-text-${weight}`,
+        align && `pairz-text-${align}`,
+        mono && "pairz-text-mono",
+        truncate && "pairz-text-truncate",
         className,
       ),
     },
@@ -111,7 +111,7 @@ export function Heading(
 ): ReactNode {
   return createElement(
     `h${level}`,
-    { ...rest, className: cx("copilotz-heading", `copilotz-heading-${size ?? level}`, className) },
+    { ...rest, className: cx("pairz-heading", `pairz-heading-${size ?? level}`, className) },
     SHEET,
     children,
   );

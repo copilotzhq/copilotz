@@ -121,7 +121,7 @@ const SPIN = "[role=spinbutton]";
 
 test("rc.64 parity: typing days, picking days, presets, Apply and Cancel", async () => {
   const steps: Step[] = [
-    ["open", () => click(".copilotz-date-field")],
+    ["open", () => click(".pairz-date-field")],
     ["From after To", () => type(ENDS, 0, "25/11/2026")],
     ["From left", () => blur(ENDS, 0)],
     ["From half typed", () => type(ENDS, 0, "05/1")],
@@ -134,17 +134,17 @@ test("rc.64 parity: typing days, picking days, presets, Apply and Cancel", async
     ["To before From", () => type(ENDS, 1, "01/10/2026")],
     ["Enter in To", () => key(ENDS, 1, "Enter")],
     ["Apply", () => press("Apply")],
-    ["reopen", () => click(".copilotz-date-field")],
+    ["reopen", () => click(".pairz-date-field")],
     ["a day", () => click('[data-day="2026-11-10"]')],
     ["another day, before it", () => click('[data-day="2026-11-03"]')],
     ["Cancel", () => press("Cancel")],
-    ["reopen", () => click(".copilotz-date-field")],
+    ["reopen", () => click(".pairz-date-field")],
     ["a day", () => click('[data-day="2026-11-12"]')],
     ["a day after it", () => click('[data-day="2026-11-14"]')],
     ["Apply", () => press("Apply")],
-    ["a preset", () => click(".copilotz-date-preset", 2)],
+    ["a preset", () => click(".pairz-date-preset", 2)],
     ["Custom range", () => press("Custom range")],
-    ["next months", () => click(".copilotz-calendar-nav", 1)],
+    ["next months", () => click(".pairz-calendar-nav", 1)],
   ];
   const typed = [
     "From after To",
@@ -159,7 +159,7 @@ test("rc.64 parity: typing days, picking days, presets, Apply and Cancel", async
   await same(
     { ...base, format: "yyMMdd" },
     [
-      ["open", () => click(".copilotz-date-field")],
+      ["open", () => click(".pairz-date-field")],
       ["From compact", () => type(ENDS, 0, "261112")],
       ["From left", () => blur(ENDS, 0)],
       ["To compact", () => type(ENDS, 1, "261120")],
@@ -172,7 +172,7 @@ test("rc.64 parity: typing days, picking days, presets, Apply and Cancel", async
   await same(
     { ...base, format: undefined },
     [
-      ["open", () => click(".copilotz-date-field")],
+      ["open", () => click(".pairz-date-field")],
       ["From in the language's short date", () => type(ENDS, 0, "11/5/2026")],
       ["From as kept", () => type(ENDS, 0, "2026-11-04")],
       ["From left", () => blur(ENDS, 0)],
@@ -185,7 +185,7 @@ test("rc.64 parity: typing days, picking days, presets, Apply and Cancel", async
 
 test("rc.64 parity: ranges with times, their spin fields, and one day", async () => {
   const steps: Step[] = [
-    ["open", () => click(".copilotz-date-field")],
+    ["open", () => click(".pairz-date-field")],
     ["From hour", () => type(SPIN, 0, "9")],
     ["From minute up", () => key(SPIN, 1, "ArrowUp")],
     ["To hour home", () => key(SPIN, 2, "Home")],
@@ -196,8 +196,8 @@ test("rc.64 parity: ranges with times, their spin fields, and one day", async ()
     ["the same day", () => click('[data-day="2026-11-10"]')],
     ["Enter in a time", () => key(SPIN, 0, "Enter")],
     ["Apply", () => press("Apply")],
-    ["reopen", () => click(".copilotz-date-field")],
-    ["a preset", () => click(".copilotz-date-preset", 0)],
+    ["reopen", () => click(".pairz-date-field")],
+    ["a preset", () => click(".pairz-date-preset", 0)],
   ];
   for (const lang of LANGS) {
     await same({ ...base, time: true, value: timed }, steps, lang);

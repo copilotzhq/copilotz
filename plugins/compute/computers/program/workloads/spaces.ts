@@ -1,7 +1,7 @@
 /**
  * Spaces' folders under the computer's root, and whose work is whose. The
  * plugin sets the scope from what it trusts; here it's only checked for
- * shape: a folder is one plain segment (never hidden, so `.copilotz` stays
+ * shape: a folder is one plain segment (never hidden, so `.computer` stays
  * the program's own), and `who` names someone.
  */
 import { mkdir, realpath } from "node:fs/promises";

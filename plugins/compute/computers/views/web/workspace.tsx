@@ -32,7 +32,7 @@ import { TerminalTab } from "./terminal-tab.tsx";
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 type Shown = "terminal" | "jobs" | "files";
 
-const KEY = "copilotz-computer-tab";
+const KEY = "pairz-computer-tab";
 
 const lastTab = (): Shown => {
   try {

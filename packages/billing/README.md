@@ -1,7 +1,7 @@
 # @pairz/billing
 
-What an org has to spend, and paying for it, for [Pairz](https://github.com/copilotzhq/copilotz):
-plans, credits and budgets on Pairz's usage ledger, and Stripe as one way to pay.
+What an org has to spend, and paying for it, for [Pairz](https://github.com/pairzhq/pairz): plans,
+credits and budgets on Pairz's usage ledger, and Stripe as one way to pay.
 
 ```sh
 npm install @pairz/billing pairz          # Node 24+, Bun
@@ -45,4 +45,4 @@ import { creditsWeb } from "@pairz/billing/web";
 Through 1.0.0-rc.32 these were `credits`, `stripe` and `stripeWebhook` in `pairz/plugins/billing`,
 and `creditsWeb` in `pairz/plugins/billing/web`. Their names (collections, Actions, events, Views,
 routes, resources) are the same, so an app's data stays as it is: only its imports change. See
-[design/plugins.md](https://github.com/copilotzhq/copilotz/blob/main/design/plugins.md).
+[design/plugins.md](https://github.com/pairzhq/pairz/blob/main/design/plugins.md).

@@ -81,7 +81,7 @@
  *   (`visibility: ["app"]`; an Action, `{ action }`: what a person does by
  *   hand in the widget, never the model) is refused without that grant, and
  *   with another conversation's; the widgets read through the server's
- *   `copilotz_read` (named queries, as the contact). The server's `widgets`
+ *   `pairz_read` (named queries, as the contact). The server's `widgets`
  *   say the template's domain (`ui.domain`, which ChatGPT requires at
  *   submission), border and description.
  *

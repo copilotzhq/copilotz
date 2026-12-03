@@ -22,7 +22,7 @@ import {
 } from "./layout.ts";
 import { type PostgresPool, postgresPool } from "./pool.ts";
 
-/** Where tenants are: a schema (default "copilotz"), reached by a shared pool or a URL. */
+/** Where tenants are: a schema (default "app"), reached by a shared pool or a URL. */
 export type Location =
   & ({ pool: PostgresPool; url?: undefined } | { url: string; pool?: undefined })
   & { schema?: string };
@@ -37,7 +37,7 @@ const error = (message: string, code: string) => Object.assign(new Error(message
  * database) and its schema, at the layout.
  */
 async function reach(at: Location, near?: { url: string; pool: PostgresPool }) {
-  const schema = at.schema ?? "copilotz";
+  const schema = at.schema ?? "app";
   // The same URL is the same database, but every `:memory:` is a new one.
   const reuse = near && at.url !== undefined && at.url === near.url &&
     /^(postgres|file)/.test(at.url);
@@ -266,7 +266,7 @@ export async function copyTenant(
 export async function dropTenant(
   options: Location & { tenant: string; batch?: number },
 ): Promise<Counts> {
-  const schema = options.schema ?? "copilotz";
+  const schema = options.schema ?? "app";
   const pool = options.pool ?? await postgresPool({ url: options.url!, writes: 1, reads: 1 });
   try {
     const counts = Object.fromEntries(TABLES.map((table) => [table, 0])) as Counts;

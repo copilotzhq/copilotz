@@ -67,7 +67,7 @@ export function Me(
   ];
   const shown = name || email || "";
   return (
-    <div className={rail ? "copilotz-me copilotz-me-rail" : "copilotz-me copilotz-me-menu"}>
+    <div className={rail ? "pairz-me pairz-me-rail" : "pairz-me pairz-me-menu"}>
       <Menu
         label={say("yourAccount")}
         side="top"
@@ -83,9 +83,9 @@ export function Me(
               />
             )
             : (
-              <button type="button" {...props} className="copilotz-me-button">
+              <button type="button" {...props} className="pairz-me-button">
                 <Who name={name} email={email} />
-                <Icon name="selector" size={15} className="copilotz-me-chevron" />
+                <Icon name="selector" size={15} className="pairz-me-chevron" />
               </button>
             )}
       />
@@ -107,9 +107,9 @@ function Who({ name, email }: { name?: string; email?: string | null }): ReactNo
   return (
     <>
       <Avatar name={shown} size={32} />
-      <span className="copilotz-me-who">
-        <span className="copilotz-me-name">{shown || say("yourAccount")}</span>
-        <span className="copilotz-me-note">
+      <span className="pairz-me-who">
+        <span className="pairz-me-name">{shown || say("yourAccount")}</span>
+        <span className="pairz-me-note">
           {name && email && email !== name ? email : say("signedIn")}
         </span>
       </span>
@@ -176,13 +176,13 @@ function NameDialog(
     >
       <form
         id={form}
-        className="copilotz-me-form"
+        className="pairz-me-form"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <div className="copilotz-me-preview" aria-hidden="true">
+        <div className="pairz-me-preview" aria-hidden="true">
           <Who name={next} email={email} />
         </div>
         <Field

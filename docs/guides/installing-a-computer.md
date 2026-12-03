@@ -72,7 +72,7 @@ On Windows:
 
 1. It downloads that machine's binary.
 2. It checks its SHA-256 against the release's manifest.
-3. It puts it in `~/.copilotz/bin` (`%LOCALAPPDATA%\Copilotz\bin` on Windows), on the PATH.
+3. It puts it in `~/.computer/bin` (`%LOCALAPPDATA%\Computer\bin` on Windows), on the PATH.
 4. It connects it with the code.
 5. It keeps it running from login on: a launchd agent on macOS, a systemd user unit on Linux, a
    scheduled task on Windows.
@@ -102,7 +102,7 @@ swaps it in and starts again.
 One machine can serve several apps, or several orgs of one. Run the line from each, and each is a
 computer of its own there, in one program.
 
-Each one's spaces go in a folder of its own under `~/Copilotz`. It's named for the org, which the
+Each one's spaces go in a folder of its own under `~/Computer`. It's named for the org, which the
 line from an org says (`--folder acme`), or else for the app's host.
 
 ## In Build Compass

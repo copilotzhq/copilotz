@@ -32,7 +32,7 @@ export type Lease = {
 };
 
 export type LeaseOptions = {
-  /** The schema its table (`copilotz_lease`) is in: `public` by default. */
+  /** The schema its table (`runtime_lease`) is in: `public` by default. */
   schema?: string;
   /** What's held: one per deployment sharing the database. `app` by default. */
   name?: string;
@@ -66,7 +66,7 @@ export async function lease(pool: PostgresPool, options: LeaseOptions): Promise<
   const db = pool.writes;
   const schema = options.schema ?? "public";
   const quoted = `"${schema.replaceAll('"', '""')}"`;
-  const table = `${quoted}.copilotz_lease`;
+  const table = `${quoted}.runtime_lease`;
   // A schema made already is left as it is: making one needs a right on the database the
   // process's role may not have.
   const { rows: found } = await db.query("SELECT 1 FROM pg_namespace WHERE nspname = $1", [schema]);

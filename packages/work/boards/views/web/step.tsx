@@ -34,7 +34,7 @@ function said(text: string): ReactNode[] {
 }
 
 export const boardStepView = (call: ShownCall, ctx: ViewContext<ReactNode>): ReactNode => {
-  const style = <style href="boards-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="boards-web" precedence="pairz">{STYLE}</style>;
   const space = typeof ctx.hints.in === "string" ? ctx.hints.in : undefined;
   if (ctx.hints.running === true) {
     return (

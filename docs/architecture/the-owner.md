@@ -81,7 +81,7 @@ job until it ends. So plugin code keeps slow work, such as a model call, outside
   the writer for long. An op that is slow itself, or that waits for the writer behind another
   transaction, isn't idle: before 1.0.0-rc.50 the 5 seconds ran from when an op arrived, so such an
   op rolled back its own transaction.
-- **Each one is measured.** `copilotz.transaction.duration` records how long it held the writer, by
+- **Each one is measured.** `pairz.transaction.duration` records how long it held the writer, by
   outcome: `commit`, `abort`, `idle` or `error`. See [Metrics](../operations/metrics.md).
 
 ### Another plugin's work in a transaction
@@ -182,8 +182,8 @@ Each of these records `via`, the actor whose work it was, and stays where that w
 says otherwise. An unrecorded Action a query or a View calls acts as someone else the same way,
 read-only. A Processor that declares a grant (`as`) runs as it from the start, for nobody: no `via`,
 and the owner holds its deliveries to that grant as it holds any job to its actor. The owner counts
-every op made as the system on someone's behalf, or as a grant, in `copilotz.elevated.ops`, by
-grant. The model never holds a grant: code decides when to use one, and what leaves it.
+every op made as the system on someone's behalf, or as a grant, in `pairz.elevated.ops`, by grant.
+The model never holds a grant: code decides when to use one, and what leaves it.
 
 When code goes beyond the actor it acts for, the owner asks the labels' plugin first
 (`labels.elevate`), with that actor and the Action's `allow`. A refusal says the Action goes beyond

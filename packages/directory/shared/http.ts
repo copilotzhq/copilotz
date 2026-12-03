@@ -34,7 +34,7 @@ export const heldOrgs = (request: Request): string[] => [
 /** An org's address: `/o/<org>`, where its page, its socket and its webhooks are. */
 export const baseOf = (org: string) => `/o/${encodeURIComponent(org)}`;
 /** Where the front asks whose a host is. */
-export const RESOLVE = "/__copilotz/hosts/resolve";
+export const RESOLVE = "/__pairz/hosts/resolve";
 
 /** What the directory answers in JSON is someone's: never kept. */
 export const json = (value: unknown, status = 200): Response =>

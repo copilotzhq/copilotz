@@ -198,7 +198,7 @@ export const repliesView = (m: { _id?: string }, ctx: ViewContext<ReactNode>): R
   });
   return (
     <div className="notes-talk thread-talk">
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       {main}
     </div>
   );

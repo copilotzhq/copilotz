@@ -5,7 +5,7 @@
  */
 export function appBase(): string {
   const origin = globalThis.location?.origin ?? "";
-  const config = globalThis.document?.getElementById("copilotz-config")?.textContent;
+  const config = globalThis.document?.getElementById("pairz-config")?.textContent;
   try {
     const base = config ? (JSON.parse(config) as { base?: unknown }).base : undefined;
     return typeof base === "string" ? origin + base : origin;

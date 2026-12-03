@@ -65,7 +65,7 @@ test("with no value: the placeholder, named by the label alone", () => {
     <DateTimePicker label="Opened" placeholder="When?" onChange={() => {}} today="2026-11-16" />,
   );
   assertStringIncludes(html, 'aria-label="Opened"');
-  assertStringIncludes(html, 'copilotz-date-time-placeholder">When?</span>');
+  assertStringIncludes(html, 'pairz-date-time-placeholder">When?</span>');
   assert(!html.includes('type="hidden"'));
 });
 

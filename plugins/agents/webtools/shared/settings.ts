@@ -3,7 +3,7 @@ import type { Context } from "../../../../runtime/mod.ts";
 import type { WebToolsSettings } from "../contract.ts";
 
 export const USER_AGENT =
-  "Mozilla/5.0 (compatible; PairzBot/1.0; +https://github.com/copilotzhq/copilotz)";
+  "Mozilla/5.0 (compatible; PairzBot/1.0; +https://github.com/pairzhq/pairz)";
 
 export function settingsOf(ctx: Pick<Context, "resources">) {
   const s = (ctx.resources.webTools ?? {}) as WebToolsSettings;

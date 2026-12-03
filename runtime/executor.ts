@@ -163,7 +163,7 @@ export function createExecutor(
   const registry = merge(options.plugins);
   const metrics = options.metrics ?? noMetrics;
   const outside = options.fetch ?? globalThis.fetch.bind(globalThis);
-  const roundTrips = metrics.histogram("copilotz.op.roundtrip", {
+  const roundTrips = metrics.histogram("pairz.op.roundtrip", {
     unit: "ms",
     description: "Requests to the owner, as executors waited for them",
   });

@@ -166,7 +166,7 @@ const each = (name: string, fn: (run: Run) => Promise<void>, only?: string[]) =>
       const runtime = await createRuntime({ store, plugins: [plugin], metrics });
       // How the transactions held open ended, as their metric has them.
       const outcomes = () =>
-        metrics.collect().metrics.find((m) => m.name === "copilotz.transaction.duration")
+        metrics.collect().metrics.find((m) => m.name === "pairz.transaction.duration")
           ?.points.map((p) => p.attributes.outcome) ?? [];
       try {
         await fn({ runtime, store, outcomes });

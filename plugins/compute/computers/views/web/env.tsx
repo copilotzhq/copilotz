@@ -44,7 +44,7 @@ export const envSpaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const vars = ctx.db.collection("envVar").query<EnvVar[]>("here", { in: id }).value;
   const spaces = ctx.db.collection("space").query<Reached[]>("reached", {}).value;
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="computers-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="computers-web" precedence="pairz">{STYLE}</style>;
   if (vars === undefined || spaces === undefined) {
     return (
       <div className="env" aria-busy="true">
@@ -219,7 +219,7 @@ function EnvRow(
             <span className="env-sealed" title="A secret: sealed, never shown">
               <Icon name="lock" size={13} />
               <span aria-hidden="true">{found.hint ?? "••••••••"}</span>
-              <span className="copilotz-sr">
+              <span className="pairz-sr">
                 A secret{found.hint ? `, ending ${found.hint.slice(-4)}` : ""}
               </span>
             </span>

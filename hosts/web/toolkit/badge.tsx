@@ -18,25 +18,25 @@ export type Tone = "neutral" | "primary" | "success" | "warning" | "destructive"
 const SHEET = sheet(
   "badge",
   `
-.copilotz-badge { --tone: var(--muted-foreground); --tone-soft: var(--muted); --tone-border: var(--input);
+.pairz-badge { --tone: var(--muted-foreground); --tone-soft: var(--muted); --tone-border: var(--input);
   --tone-fill: var(--secondary-foreground); --tone-on: var(--secondary);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   min-width: var(--badge-min-width, 20px); padding: var(--badge-padding, 1px 7px); border: 1px solid transparent;
   border-radius: var(--badge-radius, var(--radius-full)); background: var(--tone-soft); color: var(--tone);
   font-size: var(--badge-font-size, 11.5px); font-weight: var(--badge-font-weight, 600); line-height: 1.4;
   letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.copilotz-badge-primary { --tone: var(--primary-text); --tone-soft: var(--primary-soft); --tone-border: var(--primary-border);
+.pairz-badge-primary { --tone: var(--primary-text); --tone-soft: var(--primary-soft); --tone-border: var(--primary-border);
   --tone-fill: var(--primary); --tone-on: var(--primary-foreground); }
-.copilotz-badge-success { --tone: var(--success-text); --tone-soft: var(--success-soft); --tone-border: var(--success-border);
+.pairz-badge-success { --tone: var(--success-text); --tone-soft: var(--success-soft); --tone-border: var(--success-border);
   --tone-fill: var(--success); --tone-on: var(--success-foreground); }
-.copilotz-badge-warning { --tone: var(--warning-text); --tone-soft: var(--warning-soft); --tone-border: var(--warning-border);
+.pairz-badge-warning { --tone: var(--warning-text); --tone-soft: var(--warning-soft); --tone-border: var(--warning-border);
   --tone-fill: var(--warning); --tone-on: var(--warning-foreground); }
-.copilotz-badge-destructive { --tone: var(--destructive-text); --tone-soft: var(--destructive-soft);
+.pairz-badge-destructive { --tone: var(--destructive-text); --tone-soft: var(--destructive-soft);
   --tone-border: var(--destructive-border); --tone-fill: var(--destructive); --tone-on: var(--destructive-foreground); }
-.copilotz-badge-info { --tone: var(--info-text); --tone-soft: var(--info-soft); --tone-border: var(--info-border);
+.pairz-badge-info { --tone: var(--info-text); --tone-soft: var(--info-soft); --tone-border: var(--info-border);
   --tone-fill: var(--info); --tone-on: var(--info-foreground); }
-.copilotz-badge-outline { background: transparent; border-color: var(--tone-border); }
-.copilotz-badge-solid { background: var(--tone-fill); color: var(--tone-on); }
+.pairz-badge-outline { background: transparent; border-color: var(--tone-border); }
+.pairz-badge-solid { background: var(--tone-fill); color: var(--tone-on); }
 `,
 );
 
@@ -51,9 +51,9 @@ export function Badge(
       <span
         {...rest}
         className={cx(
-          "copilotz-badge",
-          tone !== "neutral" && `copilotz-badge-${tone}`,
-          variant !== "soft" && `copilotz-badge-${variant}`,
+          "pairz-badge",
+          tone !== "neutral" && `pairz-badge-${tone}`,
+          variant !== "soft" && `pairz-badge-${variant}`,
           className,
         )}
       >

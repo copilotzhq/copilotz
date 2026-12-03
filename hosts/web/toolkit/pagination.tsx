@@ -30,25 +30,25 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "pagination",
   `
-.copilotz-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+.pairz-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 8px 16px; margin-top: var(--pagination-margin, 12px); color: var(--muted-foreground);
   font-size: var(--pagination-font-size, 13px); line-height: 1.4; }
-.copilotz-pagination-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.copilotz-pagination-sizes { display: inline-flex; align-items: center; gap: 6px; }
-.copilotz-pagination-links { display: flex; flex-wrap: wrap; gap: var(--pagination-gap, 2px); margin: 0; padding: 0;
+.pairz-pagination-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.pairz-pagination-sizes { display: inline-flex; align-items: center; gap: 6px; }
+.pairz-pagination-links { display: flex; flex-wrap: wrap; gap: var(--pagination-gap, 2px); margin: 0; padding: 0;
   list-style: none; }
-.copilotz-pagination-link { display: inline-flex; align-items: center; justify-content: center;
+.pairz-pagination-link { display: inline-flex; align-items: center; justify-content: center;
   min-width: var(--pagination-link-size, 32px); height: var(--pagination-link-size, 32px); margin: 0; padding: 0 8px;
   border: 0; border-radius: var(--pagination-link-radius, var(--radius-md)); background: transparent;
   color: var(--foreground); font: inherit; font-weight: var(--pagination-link-font-weight, 560);
   font-variant-numeric: tabular-nums; line-height: 1; cursor: pointer; transition: background-color .15s, color .15s; }
-.copilotz-pagination-link:hover:not(:disabled):not([aria-current]) { background: var(--accent);
+.pairz-pagination-link:hover:not(:disabled):not([aria-current]) { background: var(--accent);
   color: var(--accent-foreground); }
-.copilotz-pagination-link[aria-current=page] { background: var(--pagination-current-background, var(--primary));
+.pairz-pagination-link[aria-current=page] { background: var(--pagination-current-background, var(--primary));
   color: var(--pagination-current-foreground, var(--primary-foreground)); cursor: default; }
-.copilotz-pagination-link:disabled, .copilotz-pagination-gap { color: var(--muted-foreground); opacity: .5;
+.pairz-pagination-link:disabled, .pairz-pagination-gap { color: var(--muted-foreground); opacity: .5;
   cursor: default; }
-@media (pointer: coarse) { .copilotz-pagination-link { min-width: 40px; height: 40px; } }
+@media (pointer: coarse) { .pairz-pagination-link { min-width: 40px; height: 40px; } }
 `,
 );
 
@@ -74,7 +74,7 @@ export function Pagination(
   const link = (page: number, inside: ReactNode, label: string, disabled = false) => (
     <button
       type="button"
-      className="copilotz-pagination-link"
+      className="pairz-pagination-link"
       aria-label={label}
       aria-current={page === current ? "page" : undefined}
       disabled={disabled}
@@ -84,9 +84,9 @@ export function Pagination(
     </button>
   );
   return (
-    <div className={cx("copilotz-pagination", className)}>
+    <div className={cx("pairz-pagination", className)}>
       {SHEET}
-      <div className="copilotz-pagination-detail">
+      <div className="pairz-pagination-detail">
         <span aria-live="polite">
           {say("showingRows", {
             from: formatNumber(total ? state.offset + 1 : 0),
@@ -96,7 +96,7 @@ export function Pagination(
         </span>
         {choices.length > 1 || (showSinglePageSize && choices.length === 1)
           ? (
-            <span className="copilotz-pagination-sizes">
+            <span className="pairz-pagination-sizes">
               {say.nodes("rowsPerPage", {
                 size: (
                   <Menu
@@ -122,7 +122,7 @@ export function Pagination(
       {count > 1
         ? (
           <nav aria-label={say("pages")}>
-            <ul className="copilotz-pagination-links">
+            <ul className="pairz-pagination-links">
               <li>
                 {link(
                   current - 1,
@@ -136,7 +136,7 @@ export function Pagination(
                   {page === "gap"
                     ? (
                       <span
-                        className="copilotz-pagination-link copilotz-pagination-gap"
+                        className="pairz-pagination-link pairz-pagination-gap"
                         aria-hidden="true"
                       >
                         …

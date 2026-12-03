@@ -473,32 +473,32 @@ export async function createOwner(
   const outside = options.fetch ?? globalThis.fetch.bind(globalThis);
   await checked(registry, startup(registry, metrics, outside));
   const measure = {
-    jobs: metrics.histogram("copilotz.job.duration", {
+    jobs: metrics.histogram("pairz.job.duration", {
       unit: "ms",
       description: "Jobs run on executors: Action calls, Processor deliveries, queries",
     }),
-    ops: metrics.histogram("copilotz.op.duration", {
+    ops: metrics.histogram("pairz.op.duration", {
       unit: "ms",
       description: "Executors' requests, as the owner served them",
     }),
-    commits: metrics.histogram("copilotz.commit.duration", {
+    commits: metrics.histogram("pairz.commit.duration", {
       unit: "ms",
       description: "Commits to the store",
     }),
-    transactions: metrics.histogram("copilotz.transaction.duration", {
+    transactions: metrics.histogram("pairz.transaction.duration", {
       unit: "ms",
       description: "Transactions executors held open: how long each held the store's writer",
     }),
-    events: metrics.counter("copilotz.events", { description: "Events committed" }),
-    lag: metrics.gauge("copilotz.processor.lag", {
+    events: metrics.counter("pairz.events", { description: "Events committed" }),
+    lag: metrics.gauge("pairz.processor.lag", {
       unit: "{event}",
       description: "Events a Processor has yet to finish",
     }),
-    executors: metrics.gauge("copilotz.executors", { description: "Executors connected" }),
-    cache: metrics.counter("copilotz.cache.reads", {
+    executors: metrics.gauge("pairz.executors", { description: "Executors connected" }),
+    cache: metrics.counter("pairz.cache.reads", {
       description: "Reads the owner's cache answered (hit) or passed to the store (miss)",
     }),
-    elevated: metrics.counter("copilotz.elevated.ops", {
+    elevated: metrics.counter("pairz.elevated.ops", {
       description:
         "Ops trusted code made as the system beyond the actor it acted for, or as a named grant",
     }),

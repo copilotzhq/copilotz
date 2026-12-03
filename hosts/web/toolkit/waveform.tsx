@@ -31,18 +31,18 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "waveform",
   `
-.copilotz-waveform { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0;
+.pairz-waveform { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0;
   height: 28px; user-select: none; -webkit-user-select: none; }
-.copilotz-waveform i { flex: 0 1 3px; min-width: 1.5px; height: max(3px, calc(var(--level) * 100%));
+.pairz-waveform i { flex: 0 1 3px; min-width: 1.5px; height: max(3px, calc(var(--level) * 100%));
   border-radius: var(--radius-full); background: currentColor; opacity: .3; transition: opacity .12s; }
-.copilotz-waveform i.copilotz-waveform-on { opacity: 1; }
-.copilotz-waveform-seek { cursor: pointer; touch-action: pan-y; border-radius: var(--radius-xs); }
-.copilotz-waveform-seek:focus-visible { outline-offset: 4px; }
-.copilotz-waveform[aria-disabled=true] { cursor: default; }
-.copilotz-waveform-live { justify-content: flex-end; gap: 2px; overflow: hidden; }
-.copilotz-waveform-live i { flex: none; width: 3px; height: 100%; transform: scaleY(var(--level)); opacity: .9;
+.pairz-waveform i.pairz-waveform-on { opacity: 1; }
+.pairz-waveform-seek { cursor: pointer; touch-action: pan-y; border-radius: var(--radius-xs); }
+.pairz-waveform-seek:focus-visible { outline-offset: 4px; }
+.pairz-waveform[aria-disabled=true] { cursor: default; }
+.pairz-waveform-live { justify-content: flex-end; gap: 2px; overflow: hidden; }
+.pairz-waveform-live i { flex: none; width: 3px; height: 100%; transform: scaleY(var(--level)); opacity: .9;
   transition: none; }
-.copilotz-waveform-live i.copilotz-waveform-idle { opacity: .22; }
+.pairz-waveform-live i.pairz-waveform-idle { opacity: .22; }
 `,
 );
 
@@ -108,13 +108,13 @@ export function Waveform(
     const levels = (peaks ?? []).slice(-count);
     return (
       <div
-        className={cx("copilotz-waveform", "copilotz-waveform-live", className)}
+        className={cx("pairz-waveform", "pairz-waveform-live", className)}
         aria-hidden="true"
       >
         {SHEET}
         {Array.from(
           { length: count - levels.length },
-          (_, i) => <i key={`idle${i}`} className="copilotz-waveform-idle" style={style(FLOOR)} />,
+          (_, i) => <i key={`idle${i}`} className="pairz-waveform-idle" style={style(FLOOR)} />,
         )}
         {levels.map((level, i) => <i key={i} style={style(Math.max(FLOOR, level))} />)}
       </div>
@@ -130,13 +130,13 @@ export function Waveform(
   const drawn = levels.map((level, i) => (
     <i
       key={i}
-      className={(i + 0.5) / levels.length <= played ? "copilotz-waveform-on" : undefined}
+      className={(i + 0.5) / levels.length <= played ? "pairz-waveform-on" : undefined}
       style={style(level)}
     />
   ));
   if (!onSeek) {
     return (
-      <div ref={box} className={cx("copilotz-waveform", className)} aria-hidden="true">
+      <div ref={box} className={cx("pairz-waveform", className)} aria-hidden="true">
         {SHEET}
         {drawn}
       </div>
@@ -167,7 +167,7 @@ export function Waveform(
   return (
     <div
       ref={box}
-      className={cx("copilotz-waveform", "copilotz-waveform-seek", className)}
+      className={cx("pairz-waveform", "pairz-waveform-seek", className)}
       role="slider"
       tabIndex={disabled ? -1 : 0}
       aria-label={label}

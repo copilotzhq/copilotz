@@ -1,5 +1,5 @@
 /**
- * The web host's own files, which `webPage` serves under `/assets/copilotz/`
+ * The web host's own files, which `webPage` serves under `/assets/pairz/`
  * with no configuration (that prefix is the host's: an app's assets go
  * elsewhere under `/assets/`): the default theme's typefaces and their
  * stylesheet (Manrope and Space Grotesk, from Google Fonts, under the SIL
@@ -26,7 +26,7 @@ import { SPACE_GROTESK_LATIN_EXT } from "./space-grotesk-v22-latin-ext.ts";
 import { TEMML_FONT } from "./temml-v0140.ts";
 
 /** Where the host's own files are: no app's asset may be. */
-export const HOST_ASSETS = "/assets/copilotz/";
+export const HOST_ASSETS = "/assets/pairz/";
 
 /** Base64, as bytes, once asked for. */
 const decoded = (base64: string) => () => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));

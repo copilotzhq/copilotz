@@ -65,7 +65,7 @@ test("an org's site chat: its page at the org's address, and visitors let in the
 
     // The org's page, at its address: it says where the app is, so the page connects there.
     const page = await (await dir.fetch(asked(`/o/${ana}/`, {}))).text();
-    const config = JSON.parse(page.match(/<script id="copilotz-config"[^>]*>([^<]*)</)![1]);
+    const config = JSON.parse(page.match(/<script id="pairz-config"[^>]*>([^<]*)</)![1]);
     assertEquals(config, { base: `/o/${ana}` });
 
     // A browser that's no one, coming in by the org's site there: a visitor of the org.

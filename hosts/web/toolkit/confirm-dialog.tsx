@@ -250,7 +250,7 @@ function Question(
     >
       {body
         ? (
-          <div className="copilotz-dialog-body">
+          <div className="pairz-dialog-body">
             <Stack gap="md">
               {question.message
                 ? <Text as="p" id={`${id}-message`}>{question.message}</Text>

@@ -129,7 +129,7 @@ const brand = {
  * screen, a navy brand (buttons, your own messages) on cool slate greys,
  * with focus in the logo's blue; on a dark one, a deep navy page and a cyan
  * brand. Manrope for text and Space Grotesk for
- * headings, served by the web host itself (`/assets/copilotz/`), so no visitor's
+ * headings, served by the web host itself (`/assets/pairz/`), so no visitor's
  * browser asks Google for them. Every text colour here is at least 4.5:1
  * against what it sits on (WCAG AA), and the focus ring 3:1.
  */
@@ -139,13 +139,13 @@ export const DEFAULT_THEME: Theme = {
     sans: `"Manrope", ${SYSTEM_SANS}`,
     display: `"Space Grotesk", "Manrope", ${SYSTEM_SANS}`,
     mono: SYSTEM_MONO,
-    url: "/assets/copilotz/fonts.css",
+    url: "/assets/pairz/fonts.css",
     preload: [
-      "/assets/copilotz/manrope-v23-latin.woff2",
-      "/assets/copilotz/space-grotesk-v22-latin.woff2",
+      "/assets/pairz/manrope-v23-latin.woff2",
+      "/assets/pairz/space-grotesk-v22-latin.woff2",
     ],
   },
-  logo: { mark: PAIRZ_MARK, full: PAIRZ_FULL, icon: "/assets/copilotz/icon.png" },
+  logo: { mark: PAIRZ_MARK, full: PAIRZ_FULL, icon: "/assets/pairz/icon.png" },
   light: {
     ...brand,
     background: "#ffffff",

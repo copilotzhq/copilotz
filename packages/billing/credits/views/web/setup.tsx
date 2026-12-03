@@ -16,7 +16,7 @@ import type { Call } from "./types.ts";
 
 export const billingSetupView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => (
   <>
-    <style href="billing-web" precedence="copilotz">{STYLE}</style>
+    <style href="billing-web" precedence="pairz">{STYLE}</style>
     <Setup call={ctx.call} />
   </>
 );

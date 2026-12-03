@@ -40,7 +40,7 @@ const STYLE = `
 @media (pointer: coarse) { .note-menu { opacity: 1; } }
 .note-text { margin: 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-by { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--muted-foreground); font-size: 12.5px; }
-.note-by .copilotz-time { font-size: 12.5px; }
+.note-by .pairz-time { font-size: 12.5px; }
 .notes-empty { margin: 24px auto 8px; }
 .notes-compact .note { padding: 10px 8px 10px 12px; font-size: 14px; }
 `;
@@ -57,7 +57,7 @@ const notesView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNo
   const compact = ctx.hints.mode === "panel";
   return (
     <div className={`notes${compact ? " notes-compact" : ""}`}>
-      <style href="notes-web" precedence="copilotz">{STYLE}</style>
+      <style href="notes-web" precedence="pairz">{STYLE}</style>
       <Write space={space} call={ctx.call} />
       {notes === undefined
         ? <Skeleton height={60} radius="xl" />

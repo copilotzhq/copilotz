@@ -177,7 +177,7 @@ switch (verb) {
       out({
         type: "tool_call",
         toolName: "use_tool",
-        rawInput: { tool_name: `copilotz__${tool}`, tool_input: JSON.parse(json.join(" ")) },
+        rawInput: { tool_name: `pairz__${tool}`, tool_input: JSON.parse(json.join(" ")) },
       });
       const answer = await mcp({
         id: 3,

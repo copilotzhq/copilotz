@@ -16,7 +16,7 @@
  *   browsers keep them for a year.
  * - `GET /assets/…`: the app's own files (`assets`: a brand's fonts and their
  *   stylesheet, images), by exact path, with their types and caching; anything
- *   else there is a 404 (see `assets.ts`). Under `/assets/copilotz/`, the host's
+ *   else there is a 404 (see `assets.ts`). Under `/assets/pairz/`, the host's
  *   own: the default theme's fonts, its PNG icon, and the page's SVG icon,
  *   drawn from the theme's mark (`theme/files/`).
  * - `GET /manifest.webmanifest` and `GET /sw.js`: the app, installable: its
@@ -66,7 +66,7 @@ export type PageSettings = {
    * The app's own files, by the path each is served at, under `/assets/`
    * (`{ "/assets/fonts/brand.css": bytes }`): content, or a function that
    * reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not
-   * under `/assets/copilotz/`, which is the host's own.
+   * under `/assets/pairz/`, which is the host's own.
    */
   assets?: Record<string, Asset>;
   /**
@@ -114,7 +114,7 @@ const html = (page: PageSettings, theme: Theme | undefined, entry: string) => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 ${look(theme)}${installable(title)}<title>${title}</title>
-<script id="copilotz-config" type="application/json">${
+<script id="pairz-config" type="application/json">${
     // Escaped, so nothing in it can end the script.
     JSON.stringify(page.base ? { base: page.base } : {}).replaceAll("<", "\\u003c")}</script>
 </head>

@@ -7,14 +7,14 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "copy-button",
   `
-.copilotz-copy { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px;
+.pairz-copy { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px;
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground);
   font-size: 12px; cursor: pointer; transition: background-color .15s, color .15s; }
-.copilotz-copy:hover { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-copy span:empty { display: none; }
+.pairz-copy:hover { background: var(--accent); color: var(--accent-foreground); }
+.pairz-copy span:empty { display: none; }
 /* Touch screens: a target a finger finds */
 @media (pointer: coarse) {
-  .copilotz-copy { height: 40px; min-width: 40px; justify-content: center; }
+  .pairz-copy { height: 40px; min-width: 40px; justify-content: center; }
 }
 `,
 );
@@ -32,7 +32,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }): R
       {SHEET}
       <button
         type="button"
-        className="copilotz-copy"
+        className="pairz-copy"
         aria-label={copied ? say("copied") : name}
         title={copied ? say("copied") : name}
         onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}

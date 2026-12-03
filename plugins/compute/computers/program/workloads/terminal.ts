@@ -190,7 +190,7 @@ export function createShells(
     folder: string,
     env?: Record<string, string>,
   ): Promise<Shell> {
-    const directory = await mkdtemp(join(tmpdir(), "copilotz-shell-"));
+    const directory = await mkdtemp(join(tmpdir(), "pairz-shell-"));
     const token = randomBytes(8).toString("hex");
     const child = spawn(program.path, shellArgs(program, directory, token), {
       cwd: folder,

@@ -28,7 +28,7 @@ export function registerWorker({ open }: { open?: (path: string) => void } = {})
   registered = true;
   workers.addEventListener("message", (event) => {
     const data = event.data as { type?: string; url?: string } | null;
-    if (data?.type !== "copilotz:open" || typeof data.url !== "string") return;
+    if (data?.type !== "pairz:open" || typeof data.url !== "string") return;
     const url = new URL(data.url, location.origin);
     if (url.origin !== location.origin) return;
     const path = url.pathname + url.search + url.hash;
@@ -79,7 +79,7 @@ export function useUpdate(): boolean {
 /** Moves to the new version: the worker takes over, and the page reloads in it. */
 export function update(): void {
   moving = true;
-  if (waiting) waiting.postMessage({ type: "copilotz:update" });
+  if (waiting) waiting.postMessage({ type: "pairz:update" });
   else location.reload();
 }
 

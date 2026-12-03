@@ -15,23 +15,23 @@ import { say } from "./host-words.ts";
 
 /** How the host lays out a part loading or failed: its own CSS, as a front end's is. */
 const STYLE = `
-.copilotz-loading { display: grid; place-items: center; min-height: 48px; padding: 12px;
+.pairz-loading { display: grid; place-items: center; min-height: 48px; padding: 12px;
   color: color-mix(in oklab, var(--muted-foreground) 55%, var(--background)); opacity: 0;
-  animation: copilotz-appear .3s .35s forwards; }
-#app > .copilotz-loading { min-height: 100%; }
-@keyframes copilotz-appear { to { opacity: 1; } }
-.copilotz-going { position: fixed; z-index: 70; top: env(safe-area-inset-top); left: 0; right: 0; height: 2px;
-  overflow: hidden; pointer-events: none; opacity: 0; animation: copilotz-appear .2s .15s forwards; }
-.copilotz-going::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
-  background: var(--primary); animation: copilotz-going 1.1s ease-in-out infinite; }
-@keyframes copilotz-going { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  animation: pairz-appear .3s .35s forwards; }
+#app > .pairz-loading { min-height: 100%; }
+@keyframes pairz-appear { to { opacity: 1; } }
+.pairz-going { position: fixed; z-index: 70; top: env(safe-area-inset-top); left: 0; right: 0; height: 2px;
+  overflow: hidden; pointer-events: none; opacity: 0; animation: pairz-appear .2s .15s forwards; }
+.pairz-going::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+  background: var(--primary); animation: pairz-going 1.1s ease-in-out infinite; }
+@keyframes pairz-going { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) {
-  .copilotz-going::before { width: 100%; opacity: .5; animation: none; }
+  .pairz-going::before { width: 100%; opacity: .5; animation: none; }
 }
-.copilotz-failed { margin: 12px; }
-#app > .copilotz-failed { max-width: 520px; margin: 18vh auto; }
+.pairz-failed { margin: 12px; }
+#app > .pairz-failed { max-width: 520px; margin: 18vh auto; }
 `;
-const SHEET = <style href="copilotz-part" precedence="copilotz">{STYLE}</style>;
+const SHEET = <style href="pairz-part" precedence="pairz">{STYLE}</style>;
 
 export function Part({ part }: { part: Observed }): ReactNode {
   const output = useSyncExternalStore(part.subscribe, part.get, part.get);
@@ -44,9 +44,9 @@ export function Part({ part }: { part: Observed }): ReactNode {
 /** A part not ready yet: a quiet loader, after a moment. */
 export function Loading(): ReactNode {
   return (
-    <div className="copilotz-loading" role="status">
+    <div className="pairz-loading" role="status">
       {SHEET}
-      <span className="copilotz-sr">{say("loading")}</span>
+      <span className="pairz-sr">{say("loading")}</span>
       <Spinner variant="dots" size={7} />
     </div>
   );
@@ -58,7 +58,7 @@ export function Loading(): ReactNode {
  */
 export function Going(): ReactNode {
   return (
-    <div className="copilotz-going" role="progressbar" aria-label={say("loading")}>
+    <div className="pairz-going" role="progressbar" aria-label={say("loading")}>
       {SHEET}
     </div>
   );
@@ -71,7 +71,7 @@ const refused = (error: unknown) =>
 function Failed({ error }: { error: unknown }): ReactNode {
   if (refused(error)) {
     return (
-      <Notice tone="neutral" className="copilotz-failed" title={say("forbiddenTitle")}>
+      <Notice tone="neutral" className="pairz-failed" title={say("forbiddenTitle")}>
         {SHEET}
         {say("forbidden")}
       </Notice>
@@ -81,7 +81,7 @@ function Failed({ error }: { error: unknown }): ReactNode {
     <Notice
       tone="destructive"
       role="alert"
-      className="copilotz-failed"
+      className="pairz-failed"
       title={say("failedTitle")}
       action={<Button onClick={() => location.reload()}>{say("reload")}</Button>}
     >

@@ -32,8 +32,8 @@ test("the app bar: the brand home, the places, the active one is the page", () =
       end={<button type="button">Sign out</button>}
     />,
   );
-  assertStringIncludes(bar, '<a class="copilotz-appbar-brand" href="/">Acme</a>');
-  assertStringIncludes(bar, '<nav class="copilotz-appbar-nav" aria-label="Navigation">');
+  assertStringIncludes(bar, '<a class="pairz-appbar-brand" href="/">Acme</a>');
+  assertStringIncludes(bar, '<nav class="pairz-appbar-nav" aria-label="Navigation">');
   assertStringIncludes(bar, 'href="/sales" aria-current="page"');
   assert(!/href="\/items"[^>]*aria-current/.test(bar));
   // The app's own image, and the toolkit's icon by name.
@@ -45,8 +45,8 @@ test("the app bar: the brand home, the places, the active one is the page", () =
 
 test("the top bar's three places, and tiles with what each is for", () => {
   const strip = html(<TopBar start="09:41" center="Acme Stores" end="Ana" />);
-  assertStringIncludes(strip, '<div class="copilotz-topbar-start">09:41</div>');
-  assertStringIncludes(strip, '<div class="copilotz-topbar-center">Acme Stores</div>');
+  assertStringIncludes(strip, '<div class="pairz-topbar-start">09:41</div>');
+  assertStringIncludes(strip, '<div class="pairz-topbar-center">Acme Stores</div>');
   const tiles = html(
     <TileGrid
       label="Modules"
@@ -56,7 +56,7 @@ test("the top bar's three places, and tiles with what each is for", () => {
   assertStringIncludes(tiles, 'aria-label="Modules"');
   const described = tiles.match(/aria-describedby="([^"]+)"/)?.[1];
   assert(described);
-  assertStringIncludes(tiles, `id="${described}" class="copilotz-sr">Sales and returns.</span>`);
+  assertStringIncludes(tiles, `id="${described}" class="pairz-sr">Sales and returns.</span>`);
   assertStringIncludes(tiles, 'title="Sales and returns."');
 });
 
@@ -72,7 +72,7 @@ test("a switch says whether it's on, and its words for each state", () => {
   );
   assertStringIncludes(worded, 'aria-checked="true"');
   assertStringIncludes(worded, 'data-joined="end"');
-  assertStringIncludes(worded, '<span class="copilotz-switch-word">$</span>');
+  assertStringIncludes(worded, '<span class="pairz-switch-word">$</span>');
   assert(!worded.includes(">%<"));
 });
 
@@ -93,7 +93,7 @@ test("a picker shows what's chosen, marks it in its list, and sends it with a fo
     <Picker label="Mode" name="mode" value="return" options={MODES} onChange={() => {}} />,
   );
   assertStringIncludes(picker, 'aria-haspopup="listbox"');
-  assertStringIncludes(picker, '<span class="copilotz-picker-text">Return</span>');
+  assertStringIncludes(picker, '<span class="pairz-picker-text">Return</span>');
   assertStringIncludes(picker, 'role="listbox" aria-label="Mode"');
   assert(/aria-selected="true"[^>]*>.*?<span>Return<\/span>/.test(picker));
   assertStringIncludes(picker, '<input type="hidden" name="mode" value="return"/>');
@@ -115,7 +115,7 @@ test("a picker shows what's chosen, marks it in its list, and sends it with a fo
 test("a multiple picker says none, the one, or how many", () => {
   const say = (values: string[]) =>
     html(<MultiPicker label="Types" values={values} options={MODES} onChange={() => {}} />)
-      .match(/<span class="copilotz-picker-text"[^>]*>([^<]*)<\/span>/)?.[1];
+      .match(/<span class="pairz-picker-text"[^>]*>([^<]*)<\/span>/)?.[1];
   assertEquals(say([]), "None chosen");
   assertEquals(say(["sale"]), "Sale");
   assertEquals(say(["sale", "return"]), "2 chosen");
@@ -136,7 +136,7 @@ test("a barcode is a picture named by its value, its caption hidden from readers
   assertStringIncludes(code, 'role="img" aria-label="POS 12"');
   assertStringIncludes(
     code,
-    '<span class="copilotz-barcode-caption" aria-hidden="true">POS 12</span>',
+    '<span class="pairz-barcode-caption" aria-hidden="true">POS 12</span>',
   );
   assert(/<path d="M\d+ 0h\d+v50h-\d+z/.test(code));
 });

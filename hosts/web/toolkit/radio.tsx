@@ -18,21 +18,21 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "radio",
   `
-.copilotz-radio { display: inline-flex; align-items: flex-start; gap: var(--radio-gap, 9px);
+.pairz-radio { display: inline-flex; align-items: flex-start; gap: var(--radio-gap, 9px);
   font-size: var(--radio-font-size, 14px); line-height: 1.45; cursor: pointer; }
-.copilotz-radio > input { appearance: none; flex: none; display: grid; place-content: center;
+.pairz-radio > input { appearance: none; flex: none; display: grid; place-content: center;
   width: var(--radio-size, 16px); height: var(--radio-size, 16px); margin: .15em 0 0;
   border: var(--radio-border-width, 1.5px) solid var(--input); border-radius: 50%; background: var(--card);
   cursor: inherit; transition: border-color .12s; }
-.copilotz-radio > input::before { content: ""; width: calc(var(--radio-size, 16px) / 2);
+.pairz-radio > input::before { content: ""; width: calc(var(--radio-size, 16px) / 2);
   height: calc(var(--radio-size, 16px) / 2); border-radius: 50%; background: var(--primary);
   transform: scale(0); transition: transform .12s; }
-.copilotz-radio > input:checked { border-color: var(--primary); }
-.copilotz-radio > input:checked::before { transform: scale(1); }
-.copilotz-radio > input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.copilotz-radio:has(> input:disabled) { cursor: default; }
-.copilotz-radio > input:disabled { opacity: .7; }
-@media (forced-colors: active) { .copilotz-radio > input::before { background: CanvasText; } }
+.pairz-radio > input:checked { border-color: var(--primary); }
+.pairz-radio > input:checked::before { transform: scale(1); }
+.pairz-radio > input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.pairz-radio:has(> input:disabled) { cursor: default; }
+.pairz-radio > input:disabled { opacity: .7; }
+@media (forced-colors: active) { .pairz-radio > input::before { background: CanvasText; } }
 `,
 );
 
@@ -44,7 +44,7 @@ export function Radio(
   return (
     <>
       {SHEET}
-      <label className={cx("copilotz-radio", className)}>
+      <label className={cx("pairz-radio", className)}>
         <input {...rest} type="radio" />
         {label ? <span>{label}</span> : null}
       </label>

@@ -20,7 +20,7 @@ function Marked({ text, search }: { text: string; search: string }): ReactNode {
   let at = 0;
   for (const [start, end] of ranges) {
     if (start > at) parts.push(text.slice(at, start));
-    parts.push(<span key={start} className="copilotz-palette-hit">{text.slice(start, end)}</span>);
+    parts.push(<span key={start} className="pairz-palette-hit">{text.slice(start, end)}</span>);
     at = end;
   }
   if (at < text.length) parts.push(text.slice(at));
@@ -46,25 +46,25 @@ export function Row(
       aria-selected={active}
       aria-disabled={item.disabled || undefined}
       aria-busy={busy || undefined}
-      className="copilotz-palette-row"
+      className="pairz-palette-row"
       data-tone={item.tone}
       onPointerMove={active ? undefined : point}
       // The field keeps focus: a press chooses, it doesn't move focus here.
       onMouseDown={(event) => event.preventDefault()}
       onClick={item.disabled ? undefined : choose}
     >
-      <span className="copilotz-palette-lead" aria-hidden="true">
+      <span className="pairz-palette-lead" aria-hidden="true">
         {item.leading ?? <Icon name={item.icon ?? "chevron"} size={16} />}
       </span>
-      <span className="copilotz-palette-text">
-        <span className="copilotz-palette-label">
+      <span className="pairz-palette-text">
+        <span className="pairz-palette-label">
           <Marked text={item.label} search={search} />
         </span>
         {item.description
-          ? <span className="copilotz-palette-description">{item.description}</span>
+          ? <span className="pairz-palette-description">{item.description}</span>
           : null}
       </span>
-      <span className="copilotz-palette-end" aria-hidden="true">
+      <span className="pairz-palette-end" aria-hidden="true">
         {busy
           ? <Spinner size={14} />
           : item.shortcut
@@ -72,7 +72,7 @@ export function Row(
           : item.step
           ? <Icon name="chevron" size={15} />
           : active
-          ? <Kbd className="copilotz-palette-enter">↵</Kbd>
+          ? <Kbd className="pairz-palette-enter">↵</Kbd>
           : null}
       </span>
     </div>

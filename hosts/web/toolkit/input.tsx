@@ -33,75 +33,75 @@ const RADIUS_SM = "var(--input-radius-sm, var(--radius-md))";
 const SHEET = sheet(
   "input",
   `
-.copilotz-input { display: flex; align-items: center; gap: var(--input-gap, 8px);
+.pairz-input { display: flex; align-items: center; gap: var(--input-gap, 8px);
   height: var(--input-height, 40px); padding: var(--input-padding, 0 12px);
   border: var(--input-border-width, 1px) solid var(--input); border-radius: ${RADIUS};
   background: var(--input-background, var(--card));
   color: var(--muted-foreground); cursor: text; transition: border-color .15s, box-shadow .15s; }
-.copilotz-input:focus-within { border-color: var(--ring);
+.pairz-input:focus-within { border-color: var(--ring);
   box-shadow: var(--input-focus-shadow, 0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent)); }
-.copilotz-input[data-invalid] { border-color: var(--destructive); }
-.copilotz-input[data-invalid]:focus-within { box-shadow: var(--input-invalid-focus-shadow,
+.pairz-input[data-invalid] { border-color: var(--destructive); }
+.pairz-input[data-invalid]:focus-within { box-shadow: var(--input-invalid-focus-shadow,
   0 0 0 4px color-mix(in oklab, var(--destructive) 14%, transparent)); }
-.copilotz-input[data-disabled] { opacity: var(--input-disabled-opacity, .55); cursor: default; }
-.copilotz-input:is([data-disabled], :has(> input[readonly])) {
+.pairz-input[data-disabled] { opacity: var(--input-disabled-opacity, .55); cursor: default; }
+.pairz-input:is([data-disabled], :has(> input[readonly])) {
   background: var(--input-disabled-background, var(--input-background, var(--card))); }
-.copilotz-input > input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0;
+.pairz-input > input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0;
   background: transparent; color: var(--foreground); font-size: var(--input-font-size, 14.5px); }
-.copilotz-input > input::placeholder { color: var(--input-placeholder, var(--muted-foreground));
+.pairz-input > input::placeholder { color: var(--input-placeholder, var(--muted-foreground));
   opacity: var(--input-placeholder-opacity, .85); }
-.copilotz-input-sm { height: var(--input-height-sm, 36px); padding: var(--input-padding-sm, 0 3px 0 10px);
+.pairz-input-sm { height: var(--input-height-sm, 36px); padding: var(--input-padding-sm, 0 3px 0 10px);
   border-radius: ${RADIUS_SM}; }
-.copilotz-input-sm > input { font-size: var(--input-font-size-sm, 14px); }
-.copilotz-input-lg { height: var(--input-height-lg, 44px); padding: var(--input-padding-lg, 0 14px);
+.pairz-input-sm > input { font-size: var(--input-font-size-sm, 14px); }
+.pairz-input-lg { height: var(--input-height-lg, 44px); padding: var(--input-padding-lg, 0 14px);
   border-radius: var(--input-radius-lg, ${RADIUS}); }
-.copilotz-input-lg > input { font-size: var(--input-font-size-lg, 15px); }
-.copilotz-input-end { display: flex; align-items: center; gap: 2px; }
+.pairz-input-lg > input { font-size: var(--input-font-size-lg, 15px); }
+.pairz-input-end { display: flex; align-items: center; gap: 2px; }
 /* Touch screens: fields a finger finds (their text is 16px at least: the page's base) */
 @media (pointer: coarse) {
-  .copilotz-input { height: max(44px, var(--input-height, 40px)); }
-  .copilotz-input-sm { height: max(40px, var(--input-height-sm, 36px)); }
-  .copilotz-input-lg { height: max(48px, var(--input-height-lg, 44px)); }
+  .pairz-input { height: max(44px, var(--input-height, 40px)); }
+  .pairz-input-sm { height: max(40px, var(--input-height-sm, 36px)); }
+  .pairz-input-lg { height: max(48px, var(--input-height-lg, 44px)); }
 }
 /* Addons: outside the box, joined to it. */
-.copilotz-input-group { display: flex; align-items: stretch; min-width: 0; }
-.copilotz-input-group > .copilotz-input { flex: 1; min-width: 0; }
-.copilotz-input-group > .copilotz-input:not(:first-child) {
+.pairz-input-group { display: flex; align-items: stretch; min-width: 0; }
+.pairz-input-group > .pairz-input { flex: 1; min-width: 0; }
+.pairz-input-group > .pairz-input:not(:first-child) {
   border-start-start-radius: 0; border-end-start-radius: 0; }
-.copilotz-input-group > .copilotz-input:not(:last-child) {
+.pairz-input-group > .pairz-input:not(:last-child) {
   border-start-end-radius: 0; border-end-end-radius: 0; }
 /* A Select or a Picker in the group: it takes the room, its joined corners square. */
-.copilotz-input-group > :is(.copilotz-select, .copilotz-picker) { flex: 1; min-width: 0; }
-.copilotz-input-group:has(> .copilotz-input-addon:first-child) > .copilotz-select > select,
-.copilotz-input-group:has(> .copilotz-input-addon:first-child) > .copilotz-picker {
+.pairz-input-group > :is(.pairz-select, .pairz-picker) { flex: 1; min-width: 0; }
+.pairz-input-group:has(> .pairz-input-addon:first-child) > .pairz-select > select,
+.pairz-input-group:has(> .pairz-input-addon:first-child) > .pairz-picker {
   border-start-start-radius: 0; border-end-start-radius: 0; }
-.copilotz-input-group:has(> .copilotz-input-addon:last-child) > .copilotz-select > select,
-.copilotz-input-group:has(> .copilotz-input-addon:last-child) > .copilotz-picker {
+.pairz-input-group:has(> .pairz-input-addon:last-child) > .pairz-select > select,
+.pairz-input-group:has(> .pairz-input-addon:last-child) > .pairz-picker {
   border-start-end-radius: 0; border-end-end-radius: 0; }
-.copilotz-input-addon { display: flex; align-items: center; justify-content: center; flex: none;
+.pairz-input-addon { display: flex; align-items: center; justify-content: center; flex: none;
   min-width: var(--input-addon-min-width, 36px); padding: var(--input-addon-padding, 0 10px);
   border: var(--input-addon-border-width, var(--input-border-width, 1px)) solid var(--input);
   background: var(--input-addon-background, var(--muted));
   color: var(--input-addon-foreground, var(--muted-foreground));
   font-size: var(--input-addon-font-size, 14px); line-height: 1; white-space: nowrap; }
-.copilotz-input-addon:first-child { border-inline-end: 0;
+.pairz-input-addon:first-child { border-inline-end: 0;
   border-start-start-radius: ${RADIUS}; border-end-start-radius: ${RADIUS}; }
-.copilotz-input-addon:last-child { border-inline-start: 0;
+.pairz-input-addon:last-child { border-inline-start: 0;
   border-start-end-radius: ${RADIUS}; border-end-end-radius: ${RADIUS}; }
-.copilotz-input-group-sm > .copilotz-input-addon:first-child {
+.pairz-input-group-sm > .pairz-input-addon:first-child {
   border-start-start-radius: ${RADIUS_SM}; border-end-start-radius: ${RADIUS_SM}; }
-.copilotz-input-group-sm > .copilotz-input-addon:last-child {
+.pairz-input-group-sm > .pairz-input-addon:last-child {
   border-start-end-radius: ${RADIUS_SM}; border-end-end-radius: ${RADIUS_SM}; }
-.copilotz-input-group-lg > .copilotz-input-addon:first-child {
+.pairz-input-group-lg > .pairz-input-addon:first-child {
   border-start-start-radius: var(--input-radius-lg, ${RADIUS});
   border-end-start-radius: var(--input-radius-lg, ${RADIUS}); }
-.copilotz-input-group-lg > .copilotz-input-addon:last-child {
+.pairz-input-group-lg > .pairz-input-addon:last-child {
   border-start-end-radius: var(--input-radius-lg, ${RADIUS});
   border-end-end-radius: var(--input-radius-lg, ${RADIUS}); }
 /* A control in an addon is the addon: no face of its own, its outer corners the group's. */
-.copilotz-input-addon:has(> :is(button, a, [role=switch])) { min-width: 0; padding: 0; border: 0;
+.pairz-input-addon:has(> :is(button, a, [role=switch])) { min-width: 0; padding: 0; border: 0;
   background: none; overflow: hidden; }
-.copilotz-input-addon > :is(button, a, [role=switch]) { align-self: stretch; height: auto; min-height: 0;
+.pairz-input-addon > :is(button, a, [role=switch]) { align-self: stretch; height: auto; min-height: 0;
   border-radius: 0; }
 `,
 );
@@ -125,14 +125,14 @@ export function AddonGroup(
       {SHEET}
       <span
         className={cx(
-          "copilotz-input-group",
-          size !== "md" && `copilotz-input-group-${size}`,
+          "pairz-input-group",
+          size !== "md" && `pairz-input-group-${size}`,
           className,
         )}
       >
-        {addon !== undefined ? <span className="copilotz-input-addon">{addon}</span> : null}
+        {addon !== undefined ? <span className="pairz-input-addon">{addon}</span> : null}
         {children}
-        {addonEnd !== undefined ? <span className="copilotz-input-addon">{addonEnd}</span> : null}
+        {addonEnd !== undefined ? <span className="pairz-input-addon">{addonEnd}</span> : null}
       </span>
     </>
   );
@@ -158,8 +158,8 @@ export function Input(
   const box = (
     <span
       className={cx(
-        "copilotz-input",
-        size !== "md" && `copilotz-input-${size}`,
+        "pairz-input",
+        size !== "md" && `pairz-input-${size}`,
         !grouped && className,
       )}
       data-invalid={bad || undefined}
@@ -173,7 +173,7 @@ export function Input(
     >
       {iconOf(icon, size === "sm" ? 15 : 16)}
       <input {...rest} aria-invalid={bad || undefined} />
-      {end ? <span className="copilotz-input-end">{end}</span> : null}
+      {end ? <span className="pairz-input-end">{end}</span> : null}
     </span>
   );
   if (!grouped) {

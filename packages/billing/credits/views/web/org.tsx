@@ -42,7 +42,7 @@ const TRIES = [1000, 1500, 2000, 3000, 4000, 5000, 6000, 8000];
 
 export const orgBillingView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => (
   <>
-    <style href="billing-web" precedence="copilotz">{STYLE}</style>
+    <style href="billing-web" precedence="pairz">{STYLE}</style>
     <Billing org={ctx.hints.org as Org | undefined} call={ctx.call} />
   </>
 );

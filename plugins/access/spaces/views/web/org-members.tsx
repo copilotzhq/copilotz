@@ -50,7 +50,7 @@ type Invite = { id: string; email: string; role: string; at: string };
 type Org = { id: string; name: string; kind: string };
 
 export const orgMembersView = (_item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   // The org's memberships, as the rules let the person read them: what's followed.
   const members = ctx.db.collection<Member>("member").find({ space: ORG }).value;
   const spaces = ctx.db.collection("space").query<Reached[]>("reached", {}).value;
@@ -366,7 +366,7 @@ function OrgInviteForm(
   return (
     <form className="space-invite" onSubmit={submit}>
       <div className="space-invite-row">
-        <label className="copilotz-sr" htmlFor={`${id}-email`}>{say("theirEmail")}</label>
+        <label className="pairz-sr" htmlFor={`${id}-email`}>{say("theirEmail")}</label>
         <Input
           id={`${id}-email`}
           type="text"
@@ -386,7 +386,7 @@ function OrgInviteForm(
             setError(undefined);
           }}
         />
-        <label className="copilotz-sr" htmlFor={`${id}-role`}>{say("theirRole")}</label>
+        <label className="pairz-sr" htmlFor={`${id}-role`}>{say("theirRole")}</label>
         <Select id={`${id}-role`} value={role} onChange={(event) => setRole(event.target.value)}>
           {roles.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </Select>

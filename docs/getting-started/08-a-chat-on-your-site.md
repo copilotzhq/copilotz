@@ -53,7 +53,7 @@ const mine = ctx.db.collection<Member>("member").find({ member: ctx.viewer?.name
 const chat = mine?.find((m) => m.on === "thread")?.space.replace(/^thread:/, "");
 return (
   <main className="visit">
-    <style href="salon-site" precedence="copilotz">{STYLE}</style>
+    <style href="salon-site" precedence="pairz">{STYLE}</style>
     <h1>The salon</h1>
     {chat
       ? (

@@ -224,7 +224,7 @@ itself, plugins declare routes and say who a request is, and hosts only listen.
   an `Authorization` header, is a 403. So another site can't sign its visitors in as someone it
   chose, or act with their cookies. Webhooks (Meta, Twilio, Stripe) send no `Origin`, and pass. The
   app's front (a Cloudflare worker before it) is believed once, first: a request carrying its secret
-  (`x-copilotz-front`, the `caller` resource's `front`) is for the host it forwards
+  (`x-pairz-front`, the `caller` resource's `front`) is for the host it forwards
   (`x-forwarded-host`), which routes and cookies go by.
 - **Signing in is plugins' routes.** Google's button posts its ID token to `POST /signin/google`
   (the Google sign-in plugin), which calls `google.sign-in` and sets the session's cookie; dev
@@ -303,8 +303,8 @@ resource kinds (no list of tabs or sections anywhere):
   kind it's `on` (a chat), the panel's View shows for the space you're in (`{ _id }`, hints
   `{ in, mode: "panel" }`). Spaces' fills it with the space's tabs, compact (the same Views), so a
   chat sits beside its space's files or terminal. Its button stays at the top right, and pages keep
-  clear of it (`--copilotz-inset-end`); the person drags it wider; the browser keeps it open or
-  closed, and its width, for them. On a phone it's a sheet. Chat knows nothing of it.
+  clear of it (`--pairz-inset-end`); the person drags it wider; the browser keeps it open or closed,
+  and its width, for them. On a phone it's a sheet. Chat knows nothing of it.
 - **Archived spaces** (`space.archive`) are listed apart, under a folded "Archived" at the end of
   the tree; an archived space's page says so calmly, with Restore for its managers.
 - **Invitations** to the person show at the top of the sidebar and on home (chat's `home` resource:
@@ -489,9 +489,8 @@ resources: {
   on a light page and near-white on a dark one, and the two dots, blue (`#3A8CFE`) for you and cyan
   (`#19F9F0`) for your agent, are the brand's own in both.
 - **The page's icon is the mark:** the server draws it as an SVG file of its own
-  (`/assets/copilotz/icon.svg`, centred in a square, `currentColor` in each scheme's `foreground`,
-  so it's light on a dark tab), with the theme's PNG after it. A mark that's an image file is the
-  icon.
+  (`/assets/pairz/icon.svg`, centred in a square, `currentColor` in each scheme's `foreground`, so
+  it's light on a dark tab), with the theme's PNG after it. A mark that's an image file is the icon.
 - **One resource rebrands the example:** `BRAND=harbor deno task web` serves the same app with
   `examples/terminal-agent/harbor.tsx`'s theme (a teal primary on warm stone greys, tighter corners,
   its own fonts, served by the app itself, and its own mark, a sun setting over the water, beside
@@ -503,8 +502,8 @@ resources: {
 A theme's `font.url` is a stylesheet that loads its fonts, from one of three places:
 
 - **The host's own,** by default: Pairz's Manrope (400 to 700) and Space Grotesk (500 to 700),
-  `/assets/copilotz/fonts.css`, which the page plugin (`webPage`) serves with no configuration, so
-  any app that uses it has them, and no visitor's browser asks Google. They're data in the host
+  `/assets/pairz/fonts.css`, which the page plugin (`webPage`) serves with no configuration, so any
+  app that uses it has them, and no visitor's browser asks Google. They're data in the host
   (`hosts/web/theme/files/`: base64 modules only the server imports), not files it reads, so the
   page's routes stay plain `Request` handlers on any runtime; each is decoded on its first request.
   Google's own files (one variable woff2 per subset, latin and latin-ext: 24, 15, 22 and 19 KB),
@@ -551,7 +550,7 @@ plugins: [
 - **Under `/assets/` only,** so an asset never stands in for a route or a page; a path elsewhere, or
   not a plain one (`..`, `.`, `//`, a name starting with a dot, `%`), stops the runtime from
   starting. Anything under `/assets/` that isn't one of them is a 404, never the page.
-  `/assets/copilotz/` is the host's own (its fonts and icons): an app's asset there stops it too.
+  `/assets/pairz/` is the host's own (its fonts and icons): an app's asset there stops it too.
 - **Exact paths, as sent:** a request is matched before `..` is resolved (Deno's `Request.url` keeps
   it), so `/assets/../app.js`, `/assets/%2e%2e/app.js` and `/assets/fonts%2fbrand.css` are 404s.
 - **Known types only:** `.css` (`text/css`), `.woff2`, `.woff`, `.ttf`, `.otf` (`font/…`), `.svg`

@@ -101,14 +101,14 @@ test("orgs: a claimed host is its org's routes; unknown hosts 404; the front res
 
     // The front: whose a host is (and where it sends it), with its secret only, on any host.
     const resolve = (name: string, headers: Record<string, string> = {}) =>
-      get(`http://app.run.test/__copilotz/hosts/resolve?host=${name}`, headers);
+      get(`http://app.run.test/__pairz/hosts/resolve?host=${name}`, headers);
     assertEquals((await resolve("shop.sites.test")).status, 403);
-    assertEquals((await resolve("shop.sites.test", { "x-copilotz-front": "guess" })).status, 403);
-    const vouched = { "x-copilotz-front": FRONT };
+    assertEquals((await resolve("shop.sites.test", { "x-pairz-front": "guess" })).status, 403);
+    const vouched = { "x-pairz-front": FRONT };
     assertEquals(await (await resolve("shop.sites.test", vouched)).json(), { org: acme });
     assertEquals((await resolve("nobody.sites.test", vouched)).status, 404);
     const asked = await get(
-      "http://elsewhere.test/__copilotz/hosts/resolve?host=shop.sites.test",
+      "http://elsewhere.test/__pairz/hosts/resolve?host=shop.sites.test",
       vouched,
     );
     assertEquals(await asked.json(), { org: acme });
@@ -160,8 +160,8 @@ test("orgs: without the app's own hosts named, every host is the app's", async (
     assertEquals(lobby.headers.get("content-type"), "text/html; charset=utf-8");
     // Nobody resolves hosts without a front.
     const resolve = await dir.fetch(
-      new Request("http://localhost/__copilotz/hosts/resolve?host=shop.sites.test", {
-        headers: { "x-copilotz-front": "" },
+      new Request("http://localhost/__pairz/hosts/resolve?host=shop.sites.test", {
+        headers: { "x-pairz-front": "" },
       }),
     );
     assertEquals(resolve.status, 403);

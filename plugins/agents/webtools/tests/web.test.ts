@@ -219,6 +219,7 @@ test("a page is read as text: title, main text, links; no scripts, styles or nav
   // No cookies, an honest agent.
   const headers = new Headers(seen[0].init.headers);
   assertEquals(headers.get("cookie"), null);
+  assertStringIncludes(headers.get("user-agent")!, "PairzBot");
   assertStringIncludes(headers.get("user-agent")!, "CopilotzBot");
   assertEquals(seen[0].init.credentials, "omit");
   await runtime.close();

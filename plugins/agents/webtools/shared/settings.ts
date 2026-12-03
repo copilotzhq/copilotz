@@ -2,8 +2,9 @@
 import type { Context } from "../../../../runtime/mod.ts";
 import type { WebToolsSettings } from "../contract.ts";
 
+/** Its name, and the one it had before the rename, so a site that turned that one away still does. */
 export const USER_AGENT =
-  "Mozilla/5.0 (compatible; CopilotzBot/1.0; +https://github.com/copilotzhq/copilotz)";
+  "Mozilla/5.0 (compatible; PairzBot/1.0; CopilotzBot/1.0; +https://github.com/copilotzhq/copilotz)";
 
 export function settingsOf(ctx: Pick<Context, "resources">) {
   const s = (ctx.resources.webTools ?? {}) as WebToolsSettings;

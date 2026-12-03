@@ -15,7 +15,7 @@ import { homedir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { Buffer } from "node:buffer";
 import process from "node:process";
-import { ownFolder } from "./state.ts";
+import { ownFolder, type Place } from "./state.ts";
 import { withLegacyNames } from "../../../../runtime/legacy-env.ts";
 
 /** How it's kept running on a platform. */
@@ -38,17 +38,28 @@ export type ServiceOptions = {
   platform?: string;
   env?: Record<string, string | undefined>;
   home?: string;
+  /** Its names, unless the ones it has now (the program before 1.0 had others: legacy.ts). */
+  names?: ServiceNames;
 };
 
 /** Where the program is kept for its person: `~/.computer/bin`, or `%LOCALAPPDATA%\Computer\bin`. */
-export const installedPath = (platform: string = process.platform): string =>
-  platform === "win32"
-    ? join(ownFolder(), "bin", "computer.exe")
-    : join(homedir(), ".computer", "bin", "computer");
+export const installedPath = (place: Place = {}): string =>
+  (place.platform ?? process.platform) === "win32"
+    ? join(ownFolder(place), "bin", "computer.exe")
+    : join(place.home ?? homedir(), ".computer", "bin", "computer");
 
-const LABEL = "local.computer";
-const UNIT = "computer.service";
-const TASK = "Computer";
+/**
+ * What it's called on each platform: launchd's label (its plist's name), the
+ * systemd user unit, the scheduled task, and the folder of its logs on macOS.
+ * Neutral names, neither the app's nor the framework's.
+ */
+export type ServiceNames = { label: string; unit: string; task: string; logs: string };
+const NAMES: ServiceNames = {
+  label: "local.computer",
+  unit: "computer.service",
+  task: "Computer",
+  logs: "Computer",
+};
 
 /**
  * What of the environment goes with it: the PATH, the language, the program's own settings (each
@@ -92,10 +103,11 @@ export function serviceOf(options: ServiceOptions): Service {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
   const home = options.home ?? homedir();
+  const { label, unit, task, logs: folder } = options.names ?? NAMES;
   if (platform === "darwin") {
     // Its own system's paths, wherever it's planned (tests plan every system's).
-    const plist = posix.join(home, "Library", "LaunchAgents", `${LABEL}.plist`);
-    const log = posix.join(home, "Library", "Logs", "Computer", "computer.log");
+    const plist = posix.join(home, "Library", "LaunchAgents", `${label}.plist`);
+    const log = posix.join(home, "Library", "Logs", folder, "computer.log");
     // Its person's session (planned elsewhere, as tests do, there's no uid: 0 stands in).
     const domain = `gui/${process.getuid?.() ?? 0}`;
     return {
@@ -106,7 +118,7 @@ export function serviceOf(options: ServiceOptions): Service {
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>${LABEL}</string>
+  <key>Label</key><string>${label}</string>
   <key>ProgramArguments</key><array><string>${xml(program)}</string><string>run</string></array>
   <key>EnvironmentVariables</key>
   <dict>
@@ -127,15 +139,15 @@ ${
       }],
       folders: [dirname(log)],
       start: [["launchctl", "bootstrap", domain, plist]],
-      stop: [["launchctl", "bootout", `${domain}/${LABEL}`]],
+      stop: [["launchctl", "bootout", `${domain}/${label}`]],
       logs: log,
     };
   }
   if (platform === "win32") {
-    const log = join(ownFolder(), "computer.log");
+    const log = join(ownFolder({ home, platform, env }), "computer.log");
     const run = `& ${psQuote(program)} run --log ${psQuote(log)}; exit $LASTEXITCODE`;
     const stopping = [
-      `Stop-ScheduledTask -TaskName ${psQuote(TASK)} -ErrorAction SilentlyContinue`,
+      `Stop-ScheduledTask -TaskName ${psQuote(task)} -ErrorAction SilentlyContinue`,
       // Ending a task can leave what it started: the program goes too, and any of it renamed aside
       // by an update (not this one, installing).
       `Get-Process | Where-Object { $_.Id -ne ${process.pid} -and $_.Path -and ` +
@@ -150,7 +162,7 @@ ${
         "$ErrorActionPreference = 'Stop'",
         '$user = "$env:USERDOMAIN\\$env:USERNAME"',
         ...stopping,
-        `Register-ScheduledTask -TaskName ${psQuote(TASK)} -Force ` +
+        `Register-ScheduledTask -TaskName ${psQuote(task)} -Force ` +
         "-Description 'Lets an app''s agents work on this computer (Pairz).' " +
         "-Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument " +
         `${psQuote(`-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command "${run}"`)}) ` +
@@ -159,27 +171,27 @@ ${
         "-Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries " +
         "-StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) " +
         "-RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)) | Out-Null",
-        `Start-ScheduledTask -TaskName ${psQuote(TASK)}`,
+        `Start-ScheduledTask -TaskName ${psQuote(task)}`,
       ].join("\n"))],
       stop: [powershell([
         ...stopping,
         `Unregister-ScheduledTask -TaskName ${
-          psQuote(TASK)
+          psQuote(task)
         } -Confirm:$false -ErrorAction SilentlyContinue`,
       ].join("\n"))],
       logs: log,
     };
   }
-  const unit = posix.join(
+  const unitFile = posix.join(
     env.XDG_CONFIG_HOME || posix.join(home, ".config"),
     "systemd",
     "user",
-    UNIT,
+    unit,
   );
   return {
     kind: "systemd",
     files: [{
-      path: unit,
+      path: unitFile,
       content: `[Unit]
 Description=Pairz computer: lets an app's agents work on this computer
 
@@ -198,11 +210,11 @@ WantedBy=default.target
     folders: [],
     start: [
       ["systemctl", "--user", "daemon-reload"],
-      ["systemctl", "--user", "enable", UNIT],
-      ["systemctl", "--user", "restart", UNIT],
+      ["systemctl", "--user", "enable", unit],
+      ["systemctl", "--user", "restart", unit],
     ],
-    stop: [["systemctl", "--user", "disable", "--now", UNIT]],
-    logs: `journalctl --user -u ${UNIT}`,
+    stop: [["systemctl", "--user", "disable", "--now", unit]],
+    logs: `journalctl --user -u ${unit}`,
   };
 }
 

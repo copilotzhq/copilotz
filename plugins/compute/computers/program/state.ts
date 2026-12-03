@@ -45,18 +45,27 @@ export function windowsSetting(value: string | undefined, from: string): Windows
   throw new Error(`${from} is "allow" or "never", not "${value}"`);
 }
 
+/** Where the program runs: its person's home, the platform, the environment (tests give others). */
+export type Place = {
+  home?: string;
+  platform?: string;
+  env?: Record<string, string | undefined>;
+};
+
 /** The program's own folder for this person (see above). */
-export const ownFolder = (): string =>
-  process.platform === "win32"
-    ? join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Computer")
-    : join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "computer");
+export const ownFolder = (
+  { home = homedir(), platform = process.platform, env = process.env }: Place = {},
+): string =>
+  platform === "win32"
+    ? join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "Computer")
+    : join(env.XDG_CONFIG_HOME || join(home, ".config"), "computer");
 
 /** Where the state file is. */
 export const statePath = (): string =>
   envVar("PAIRZ_COMPUTER_STATE") ?? join(ownFolder(), "computer.json");
 
 /** Where spaces' folders go unless told otherwise: `~/Computer` (`%USERPROFILE%\Computer`). */
-export const defaultRoot = (): string => join(homedir(), "Computer");
+export const defaultRoot = (home: string = homedir()): string => join(home, "Computer");
 
 /** The state kept at `path`, or undefined when there's none. */
 export async function loadState(path = statePath()): Promise<State | undefined> {

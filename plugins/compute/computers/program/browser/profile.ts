@@ -29,6 +29,8 @@ export const profilePath = (root: string, folder: string, who: string): string =
 
 /** Session cookies kept between one Chrome on the profile and the next (readable only by its user). */
 const KEPT = "session-cookies.json";
+/** Where a program before 1.0 kept them: read once, as an update starts the new one. */
+const KEPT_BEFORE = "copilotz-session-cookies.json"; // legacy name: what a program before 1.0 kept
 
 type Cookie = Record<string, unknown> & { session?: boolean; partitionKeyOpaque?: boolean };
 
@@ -67,12 +69,17 @@ export async function restoreSessionCookies(
   profile: string,
   signal: AbortSignal,
 ) {
-  const path = join(profile, KEPT);
+  let path = join(profile, KEPT);
   let cookies: unknown;
   try {
     cookies = JSON.parse(await readFile(path, "utf8"));
   } catch {
-    return;
+    try {
+      path = join(profile, KEPT_BEFORE);
+      cookies = JSON.parse(await readFile(path, "utf8"));
+    } catch {
+      return;
+    }
   }
   if (Array.isArray(cookies) && cookies.length) {
     await browser.send("Storage.setCookies", { cookies }, signal).catch((error) => {

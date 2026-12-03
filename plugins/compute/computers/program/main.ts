@@ -62,6 +62,7 @@ import {
   windowsSetting,
   withConnection,
 } from "./state.ts";
+import { moveFromBefore } from "./legacy.ts";
 import { copyProgram, PROGRAM, tidyAside } from "./update.ts";
 import { VERSION } from "./version.ts";
 import { exitCode, WINDOWS } from "./workloads/processes.ts";
@@ -290,6 +291,16 @@ async function main(argv: string[]) {
     console.log(process.stdout.isTTY ? line : timed);
     if (values.log) appendFileSync(values.log, `${timed}\n`);
   };
+
+  // What a program before 1.0 left under the old names moves, once (legacy.ts): its service as it
+  // runs (or is installed again).
+  if (command !== "pool") {
+    await moveFromBefore({
+      ...(PROGRAM ? { program: PROGRAM } : {}),
+      service: command === "run" || command === "install",
+      log,
+    });
+  }
 
   /** How a connection runs: its app, its folder, and what this machine is. */
   const optionsOf = (connection: Connection, name?: string, kept?: State["windows"]) => ({

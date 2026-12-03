@@ -120,7 +120,7 @@ test("kept running at login: a launchd agent, a systemd user unit, a scheduled t
   );
   assertStringIncludes(plist, "<key>SuccessfulExit</key><false/>");
   assertEquals(mac.start[0].slice(0, 2), ["launchctl", "bootstrap"]);
-  assertMatch(mac.stop[0].join(" "), /^launchctl bootout gui\/\d+\/com\.computer\.computer$/);
+  assertMatch(mac.stop[0].join(" "), /^launchctl bootout gui\/\d+\/local\.computer$/);
 
   const linux = serviceOf({
     program: "/home/ana/.computer/bin/computer",

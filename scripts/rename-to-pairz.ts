@@ -145,12 +145,13 @@ const RENAME: Rule[] = [
   {
     name: "computer-service",
     why: "the service: launchd local.computer, systemd computer.service, Windows task Computer",
-    pattern: /com\.copilotz\.computer\b|copilotz-computer\.service\b|Copilotz computer(?=["'])/g,
+    pattern:
+      /com\\?\.copilotz\\?\.computer\b|copilotz-computer\\?\.service\b|Copilotz computer(?=["'])/g,
     to: (match) =>
-      match.startsWith("com.")
-        ? "local.computer"
-        : match.endsWith(".service")
-        ? "computer.service"
+      match.startsWith("com")
+        ? match.replace("com", "local").replace(/\\?\.copilotz/, "")
+        : match.endsWith("service")
+        ? match.replace("copilotz-", "")
         : "Computer",
   },
   {

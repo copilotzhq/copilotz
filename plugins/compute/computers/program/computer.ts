@@ -18,7 +18,6 @@ import { createWorker, type Worker } from "@oxian/oxian-js";
 import { randomUUID } from "node:crypto";
 import { mkdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
-import process from "node:process";
 import { type Enrolled, type Info, WORK } from "../shared/workloads.ts";
 import { createBrowsers, findChrome, type Windows } from "./browser/mod.ts";
 import { newer, type Offer, UPDATE } from "./release.ts";
@@ -45,6 +44,7 @@ import { childEnv, homeEnv } from "./workloads/processes.ts";
 import { search } from "./workloads/search.ts";
 import { findShell, type Shell } from "./workloads/shell.ts";
 import { createShells, type ShellLimits } from "./workloads/terminal.ts";
+import { envVar } from "../../../../runtime/legacy-env.ts";
 
 export type ComputerOptions = {
   /** The app's URL (`http(s)://host`), or its socket (`ws(s)://…`). */
@@ -128,7 +128,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const chromium = options.chromium === undefined ? await findChrome() : options.chromium;
   const shell = options.shell ?? await findShell();
   const program = options.program === undefined ? PROGRAM : options.program;
-  const searchUrl = options.searchUrl ?? process.env.PAIRZ_SEARCH_URL;
+  const searchUrl = options.searchUrl ?? envVar("PAIRZ_SEARCH_URL");
   if (options.home) await mkdir(options.home, { recursive: true });
   const env = options.home ? homeEnv(options.home) : undefined;
 

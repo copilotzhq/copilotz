@@ -14,6 +14,7 @@ import { constants } from "node:os";
 import { delimiter, join } from "node:path";
 import process from "node:process";
 import { fail } from "./answer.ts";
+import { ownVariable } from "../../../../../runtime/legacy-env.ts";
 
 /** Whether this is Windows. */
 export const WINDOWS = process.platform === "win32";
@@ -43,13 +44,14 @@ export function givenEnv(env: unknown): Record<string, string> | undefined {
 }
 
 /**
- * The environment children inherit: the person's, without `PAIRZ_*`, and
- * what the work says over it (`given`: its space's, the caller's).
+ * The environment children inherit: the person's, without `PAIRZ_*` (under
+ * either name: legacy-env.ts), and what the work says over it (`given`: its
+ * space's, the caller's).
  */
 export function childEnv(given?: Record<string, string>): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined && !key.startsWith("PAIRZ_")) env[key] = value;
+    if (value !== undefined && !ownVariable(key)) env[key] = value;
   }
   return given ? { ...env, ...given } : env;
 }

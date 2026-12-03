@@ -27,6 +27,7 @@
 import { parseArgs } from "@std/cli/parse-args";
 import { serve } from "@oxian/oxian-js/adapters/deno";
 import { createMetrics, createRuntime, definePlugin, type Event } from "../../runtime/mod.ts";
+import { envVar } from "../../runtime/legacy-env.ts";
 import { otlp, text } from "../../exporters/mod.ts";
 import { memoryStore } from "../../stores/memory/mod.ts";
 import { sqliteStore } from "../../stores/sql/sqlite/mod.ts";
@@ -56,7 +57,7 @@ const backing = postgres
   ? await postgresStore({
     url: postgres,
     schema: "copilotz",
-    trace: Deno.env.get("PAIRZ_TRACE_SQL")
+    trace: envVar("PAIRZ_TRACE_SQL")
       ? (sql) => console.error(`  sql: ${sql.slice(0, 90)}`)
       : undefined,
   })

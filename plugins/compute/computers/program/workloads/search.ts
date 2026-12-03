@@ -12,10 +12,10 @@
  */
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import process from "node:process";
 import type { SearchInput, SearchResult } from "../../shared/workloads.ts";
 import { VERSION } from "../version.ts";
 import { fail } from "./answer.ts";
+import { envVar } from "../../../../../runtime/legacy-env.ts";
 
 /** Where searches go, unless `PAIRZ_SEARCH_URL` (or an option) says otherwise. */
 export const SEARCH_URL = "https://html.duckduckgo.com/html/";
@@ -143,7 +143,7 @@ export async function search(
   const query = typeof input.query === "string" ? input.query.trim() : "";
   if (!query) fail("query is required");
   const limit = Number.isInteger(input.limit) ? Math.max(1, Math.min(input.limit!, 25)) : 8;
-  const url = options.url ?? process.env.PAIRZ_SEARCH_URL ?? SEARCH_URL;
+  const url = options.url ?? envVar("PAIRZ_SEARCH_URL") ?? SEARCH_URL;
   const signal = AbortSignal.any([
     AbortSignal.timeout(20_000),
     ...options.signal ? [options.signal] : [],

@@ -10,6 +10,7 @@
  */
 import { parseArgs } from "@std/cli/parse-args";
 import { createExecutor } from "../../runtime/mod.ts";
+import { envVar } from "../../runtime/legacy-env.ts";
 import { EXECUTORS, KEY_FILE, plugins } from "./app.ts";
 
 const args = parseArgs(Deno.args, { string: ["port", "id"] });
@@ -31,7 +32,7 @@ const executor = createExecutor({
   id: args.id,
   plugins,
   transport: { type: "websocket", config: { url, allowInsecureLoopback: true } },
-  key: Deno.env.get("PAIRZ_EXECUTOR_KEY") ?? await ownerKey(),
+  key: envVar("PAIRZ_EXECUTOR_KEY") ?? await ownerKey(),
 });
 try {
   await executor.ready;

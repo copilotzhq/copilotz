@@ -14,6 +14,7 @@ import type { Readable, Writable } from "node:stream";
 import { OWN, signalGroup, WINDOWS } from "../workloads/processes.ts";
 import { browserError, deadline, race } from "./async.ts";
 import { type Client, createClient, pipeWire } from "./cdp.ts";
+import { envVar } from "../../../../../runtime/legacy-env.ts";
 
 /** Hidden: headless, nowhere on screen. Shown: a window on the person's screen. */
 export type Window = "hidden" | "shown";
@@ -33,7 +34,7 @@ export async function findChrome(
   env: Record<string, string | undefined> = process.env,
   platform: string = process.platform,
 ) {
-  const configured = env.PAIRZ_CHROMIUM;
+  const configured = envVar("PAIRZ_CHROMIUM", env);
   if (configured) return await runnable(configured) ? configured : null;
   const candidates = platform === "darwin"
     ? ["", homedir()].flatMap((home) => [
@@ -233,7 +234,7 @@ export async function launch(options: LaunchOptions, signal: AbortSignal): Promi
     stdio: [
       "ignore",
       "ignore",
-      process.env.PAIRZ_BROWSER_DEBUG === "1" ? "inherit" : "ignore",
+      envVar("PAIRZ_BROWSER_DEBUG") === "1" ? "inherit" : "ignore",
       "pipe",
       "pipe",
     ],

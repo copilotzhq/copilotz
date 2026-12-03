@@ -65,6 +65,7 @@ import {
 import { copyProgram, PROGRAM, tidyAside } from "./update.ts";
 import { VERSION } from "./version.ts";
 import { exitCode, WINDOWS } from "./workloads/processes.ts";
+import { envVar } from "../../../../runtime/legacy-env.ts";
 
 const USAGE = `Pairz computer ${VERSION}
 
@@ -121,7 +122,8 @@ const tilde = (path: string) =>
  * Ctrl-C reaches both already (their console's).
  */
 async function relaunch(argv: string[]): Promise<never> {
-  if (process.env.PAIRZ_COMPUTER_RELAUNCHED) process.exit(UPDATED);
+  // Its own mark, set below (an older program set it under the name it had before).
+  if (envVar("PAIRZ_COMPUTER_RELAUNCHED", process.env, { quiet: true })) process.exit(UPDATED);
   for (;;) {
     const child = spawn(PROGRAM!, argv, {
       stdio: "inherit",
@@ -281,7 +283,7 @@ async function main(argv: string[]) {
   const said = windowsSetting(values.windows, "--windows");
   const windows = () =>
     said ??
-      windowsSetting(process.env.PAIRZ_BROWSER_WINDOWS || undefined, "PAIRZ_BROWSER_WINDOWS");
+      windowsSetting(envVar("PAIRZ_BROWSER_WINDOWS") || undefined, "PAIRZ_BROWSER_WINDOWS");
   // What it says, timed when it's not said to a person (a log), and to --log's file too.
   const log = (line: string) => {
     const timed = `${new Date().toISOString()} ${line}`;
@@ -309,8 +311,8 @@ async function main(argv: string[]) {
       app,
       root: rootPath(values.root ?? "/mnt/computer"),
       ...(values.vm ? { vm: values.vm } : {}),
-      ...(values.token || process.env.PAIRZ_POOL_TOKEN
-        ? { token: values.token || process.env.PAIRZ_POOL_TOKEN }
+      ...(values.token || envVar("PAIRZ_POOL_TOKEN")
+        ? { token: values.token || envVar("PAIRZ_POOL_TOKEN") }
         : {}),
       log,
     });

@@ -32,6 +32,7 @@ import {
   type Plugins,
 } from "../runtime/mod.ts";
 import { merge } from "../runtime/registry.ts";
+import { envVar } from "../runtime/legacy-env.ts";
 
 type Fn = () => unknown;
 type Options = { name: string; fn: Fn; ignore?: boolean };
@@ -74,9 +75,12 @@ export function test(name: string | Options, fn?: Fn): void {
   });
 }
 
-/** An environment variable, or undefined. */
-export const env = (name: string): string | undefined =>
+const read = (name: string): string | undefined =>
   runtime === "deno" ? g.Deno.env.get(name) : g.process?.env?.[name];
+
+/** An environment variable, or undefined (a `PAIRZ_*` one, or the name it had before). */
+export const env = (name: string): string | undefined =>
+  name.startsWith("PAIRZ_") ? envVar(name as `PAIRZ_${string}`, read) : read(name);
 
 /** The arguments a script was run with. */
 export const args = (): string[] => runtime === "deno" ? [...g.Deno.args] : g.process.argv.slice(2);

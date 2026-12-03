@@ -40,11 +40,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { envVar } from "../../runtime/legacy-env.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIST = join(ROOT, "dist", "npm");
 const ominipg = process.argv.find((arg) => arg.startsWith("--ominipg="))?.slice(10);
-const postgres = process.env.PAIRZ_TEST_POSTGRES_URL;
+const postgres = envVar("PAIRZ_TEST_POSTGRES_URL");
 const windows = process.platform === "win32";
 
 if (!existsSync(join(DIST, "package.json"))) {

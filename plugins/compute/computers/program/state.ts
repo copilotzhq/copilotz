@@ -16,6 +16,7 @@ import process from "node:process";
 import { plainName } from "../shared/folder.ts";
 import type { Windows } from "./browser/chrome.ts";
 import { alive } from "./workloads/processes.ts";
+import { envVar } from "../../../../runtime/legacy-env.ts";
 
 export type { Windows } from "./browser/chrome.ts";
 
@@ -52,7 +53,7 @@ export const ownFolder = (): string =>
 
 /** Where the state file is. */
 export const statePath = (): string =>
-  process.env.PAIRZ_COMPUTER_STATE ?? join(ownFolder(), "computer.json");
+  envVar("PAIRZ_COMPUTER_STATE") ?? join(ownFolder(), "computer.json");
 
 /** Where spaces' folders go unless told otherwise: `~/Copilotz` (`%USERPROFILE%\Copilotz`). */
 export const defaultRoot = (): string => join(homedir(), "Copilotz");

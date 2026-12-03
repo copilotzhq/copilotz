@@ -16,6 +16,7 @@ import { dirname, join, posix } from "node:path";
 import { Buffer } from "node:buffer";
 import process from "node:process";
 import { ownFolder } from "./state.ts";
+import { withLegacyNames } from "../../../../runtime/legacy-env.ts";
 
 /** How it's kept running on a platform. */
 export type Service = {
@@ -49,8 +50,11 @@ const LABEL = "com.copilotz.computer";
 const UNIT = "copilotz-computer.service";
 const TASK = "Copilotz computer";
 
-/** What of the environment goes with it: the PATH, the language, the program's own settings. */
-const CARRIED = [
+/**
+ * What of the environment goes with it: the PATH, the language, the program's own settings (each
+ * under the name it had before too, which the program still reads in 1.x).
+ */
+const CARRIED = withLegacyNames([
   "PATH",
   "LANG",
   "LC_ALL",
@@ -58,7 +62,7 @@ const CARRIED = [
   "PAIRZ_CHROMIUM",
   "PAIRZ_BROWSER_WINDOWS",
   "PAIRZ_SEARCH_URL",
-];
+]);
 const carried = (env: Record<string, string | undefined>) =>
   CARRIED.flatMap((key) => env[key] === undefined ? [] : [[key, env[key]!] as const]);
 

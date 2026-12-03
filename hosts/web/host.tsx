@@ -32,6 +32,7 @@ import { createRoot } from "react-dom/client";
 import { type Client, connect } from "../../runtime/client.ts";
 import type { Observation, Plugins } from "../../runtime/mod.ts";
 import { registerWorker } from "./install.ts";
+import { moveKept } from "./toolkit/kept.ts";
 import { Going, Part } from "./part.tsx";
 import { screens } from "./screens.ts";
 import { followViewer, session, type Shown, viewerOf } from "./session.ts";
@@ -171,6 +172,8 @@ async function waysToSignIn(): Promise<Ways> {
 }
 
 export async function web(options: WebOptions): Promise<Client | undefined> {
+  // What this browser kept under the name before 1.0 is read under the name now.
+  moveKept();
   const react = createRoot(options.root);
   // The app's words (its plugins' `words` resources) are what every front end says from the start.
   setWords(wordsOf(options.plugins));

@@ -177,6 +177,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
       if (key.startsWith("pairz-") && key !== CACHE) await caches.delete(key);
+      if (key.startsWith("copilotz-")) await caches.delete(key); // legacy name: a worker's before 1.0
     }
     await self.clients.claim();
   })());
@@ -184,7 +185,9 @@ self.addEventListener("activate", (event) => {
 
 // The page moves to a new version when the person says so.
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "pairz:update") self.skipWaiting();
+  // A page of a version before 1.0 asks under the name then.
+  const type = event.data && event.data.type;
+  if (type === "pairz:update" || type === "copilotz:update") self.skipWaiting(); // legacy name
 });
 
 /** From the network, kept for when it can't be reached; the cache answers then. */

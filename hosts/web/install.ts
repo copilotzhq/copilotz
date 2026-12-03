@@ -28,7 +28,9 @@ export function registerWorker({ open }: { open?: (path: string) => void } = {})
   registered = true;
   workers.addEventListener("message", (event) => {
     const data = event.data as { type?: string; url?: string } | null;
-    if (data?.type !== "pairz:open" || typeof data.url !== "string") return;
+    // A worker of a version before 1.0 says it under the name then, until the new one takes over.
+    const opening = data?.type === "pairz:open" || data?.type === "copilotz:open"; // legacy name
+    if (!opening || typeof data?.url !== "string") return;
     const url = new URL(data.url, location.origin);
     if (url.origin !== location.origin) return;
     const path = url.pathname + url.search + url.hash;

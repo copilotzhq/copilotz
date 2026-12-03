@@ -7,11 +7,11 @@
   (`pairz init`, `pairz gen`), and the agent skill and plugin `pairz`. The website is
   https://pairz.ai, Compass is at https://compass.pairz.ai, previews are on `pairz.dev` and
   published apps on `pairz.app`. The default theme draws the new logo.
-- **Nothing breaks, and nothing has to change today.** `copilotz` and `@copilotz/*` keep working
-  through 1.x: each is now a re-export of its new package at the same version (deprecated, gone in
-  2.0), with every entry point and `COPILOTZ_ABOUT` (now `PAIRZ_ABOUT`) as before. The `copilotz`
-  command runs `pairz`, and in an app that depends on `copilotz`, gen writes `copilotz` as it did,
-  so `copilotz gen --check` passes as it is.
+- **Your imports keep working.** `copilotz` and `@copilotz/*` keep working through 1.x: each is now
+  a re-export of its new package at the same version (deprecated, gone in 2.0), with every entry
+  point and `COPILOTZ_ABOUT` (now `PAIRZ_ABOUT`) as before. The `copilotz` command runs `pairz`, and
+  in an app that depends on `copilotz`, gen writes `copilotz` as it did, so `copilotz gen --check`
+  passes as it is.
 - **Environment variables are `PAIRZ_*`.** Each `COPILOTZ_*` the code reads is read as `PAIRZ_*`
   first, then under its old name through 1.x, with one warning naming the new one: the computer
   program's `PAIRZ_CHROMIUM`, `PAIRZ_BROWSER_WINDOWS`, `PAIRZ_SEARCH_URL`, `PAIRZ_COMPUTER_STATE`,
@@ -24,23 +24,67 @@
   2. In your code, `copilotz` becomes `pairz` and `@copilotz/` becomes `@pairz/`, in imports and
      `declare module`; `COPILOTZ_ABOUT` becomes `PAIRZ_ABOUT`.
   3. Rename the `COPILOTZ_*` variables you set to `PAIRZ_*`.
-  4. Run `pairz gen` and commit what it changes: the generated plugins and `copilotz-env.d.ts` then
-     import `pairz`. Scripts that say `copilotz gen` say `pairz gen`.
-- **What keeps its old name, so nobody is signed out, loses data or has an app, a computer or a
-  dashboard break** (until 2.0): what's stored (the PostgreSQL schema `copilotz`, its tables and
-  roles such as `copilotz_lease` and `copilotz_maintenance`, the tenant setting `copilotz.tenant`,
-  SQLite's `copilotz_regex`); the keys signed links and sealed secrets are derived with; browser
-  storage keys and the service worker's caches and messages; CSS classes and variables
-  (`copilotz-*`, `--copilotz-*`), `@layer copilotz-base` and `<style precedence="copilotz">`; the
-  routes and files under `/__copilotz/` and `/assets/copilotz/`, and the `x-copilotz-front` header;
-  an app's `.copilotz/build`, `#copilotz/*` imports and `copilotz-env.d.ts`; metric names
-  (`copilotz.*`, `copilotz_*_total`) and the OTLP scope; MCP's `copilotz_read`, the widget's
-  `copilotz/*` `_meta` keys, and the computer program's MCP server name (`mcp__copilotz__…`); and
-  the computer program as installed: its service (`com.copilotz.computer`,
-  `copilotz-computer.service`, the `Copilotz computer` task), its binaries (`copilotz-computer-*`,
-  which updates fetch), and its folders (`~/.copilotz/bin`, `~/Copilotz`, its state). The web tools'
-  user agent says `PairzBot` and still `CopilotzBot`. The repository stays at
-  github.com/copilotzhq/copilotz for now.
+  4. The generated files: in `package.json` (or `deno.json`), `"#copilotz/*": "./.copilotz/build/*"`
+     becomes `"#pairz/*": "./.pairz/build/*"`, and your imports of `#copilotz/plugins/…` say
+     `#pairz/plugins/…`; in `.gitignore`, `tsconfig.json`'s `include` and your linters' ignores,
+     `.copilotz/` becomes `.pairz/` and `copilotz-env.d.ts` becomes `pairz-env.d.ts`. Delete
+     `.copilotz/` and `copilotz-env.d.ts`, run `pairz gen`, and commit what it writes. Until you do,
+     gen writes where your app maps it (`.copilotz/build`, `copilotz-env.d.ts`), importing the
+     package your app names. Scripts that say `copilotz gen` say `pairz gen`.
+- **Nothing keeps the old name in 1.0.** What's stored or installed takes a neutral name, neither
+  the old one nor the new, so a later rename never touches it; everything else says Pairz.
+- **What moves by itself, on the first start of 1.0** (nothing to do):
+  - **PostgreSQL.** The lease's table `copilotz_lease` becomes `runtime_lease`. A deploy's new
+    process takes the lease in the old table first (the old process hands over, as ever), and moves
+    it only once it holds it; a view named `copilotz_lease` stays, so a process of an older release
+    started later (the platform restarting the old revision, a rollback) waits on the same lease
+    instead of taking one of its own. Drop it (`DROP VIEW copilotz_lease`) once no release before
+    1.0 can start; a database 1.0 made has none, so no release before 1.0 runs on it. The default
+    schema `copilotz` becomes `app`, renamed whole the first time a store opens with no `schema`
+    named (a schema you name stays as it is); beside an `app` schema that isn't a store's, the store
+    refuses to open, saying to name `schema: "copilotz"` or rename it. The tenant setting the views
+    read is `runtime.tenant` (`SET runtime.tenant = 'org_1'` in `psql`), and the views are made
+    again with it. SQLite's `$regex` function is `runtime_regex`.
+  - **Signed links and sealed secrets.** The keys derived from the app's secret now take the salt
+    `links`, and accounts' tokens and spaces' secrets the info `accounts v1` and `environment v1`.
+    What was signed or sealed before still opens, until 2.0: links, web visitors' secrets (each the
+    contact it was), MCP conversations (their contact and chat), invitations and sign-in codes,
+    tokens and secrets. Sealed values are sealed anew the next time they're written; nothing is
+    rewritten. `secretsOf` gives each of the app's secrets again, marked for `keyOf`, after its own:
+    use them with `keyOf` only. A web visitor's chat starts over, as after a change of the app's
+    secret, and every MCP call now looks up which of its conversation's ids is there.
+  - **Computers.** The program moves itself on its next start (an update starts it again): its state
+    from `~/.config/copilotz` to `~/.config/computer` (`%LOCALAPPDATA%\Copilotz` to
+    `%LOCALAPPDATA%\Computer`), the spaces' folders from `~/Copilotz` to `~/Computer` (when that's
+    free), each folder's `.copilotz` to `.computer`, itself from `~/.copilotz/bin` to
+    `~/.computer/bin` with the PATH its installer set, and its service: `local.computer` (launchd),
+    `computer.service` (systemd) and the task `Computer` replace `com.copilotz.computer`,
+    `copilotz-computer.service` and `Copilotz computer`. It stays the same computer, with no new
+    code. Its binaries are `computer-<os>-<arch>`: a pool VM's startup script that downloads
+    `copilotz-computer-linux-<arch>` from a release's manifest asks for `computer-linux-<arch>` from
+    1.0 (a VM on an older release updates itself from the app as before). Its MCP server, as agents'
+    CLIs see it, is `pairz` (`mcp__pairz__…`). An agent CLI's session started before the move starts
+    afresh: its working folder moved.
+  - **Browsers.** Local storage under the old prefix (documents' unsent drafts, panels, the last
+    chat of each space, a terminal's history) is read under the new one, and the service worker's
+    old caches go. Cookies never had the name: nobody is signed out.
+- **What an app changes, if it uses it:**
+  - **CSS** that targets the toolkit's classes or variables: `.copilotz-*` is `.pairz-*`,
+    `--copilotz-*` is `--pairz-*`, the layers `copilotz-base` and `copilotz-toolkit` are
+    `pairz-base` and `pairz-toolkit`, and `<style precedence="copilotz">` is `precedence="pairz"`.
+  - **Routes, files and headers.** `/__copilotz/…` is `/__pairz/…` (`/__pairz/hosts/resolve`,
+    `/__pairz/previews/grant`, `/__pairz/grant`), the host's files under `/assets/copilotz/` are
+    under `/assets/pairz/`, and a front vouches for requests with `x-pairz-front`. A front in front
+    of the app (a Cloudflare worker) sends both `x-copilotz-front` and `x-pairz-front` while the
+    deploy moves over, and resolves hosts at `/__pairz/hosts/resolve` (the old path until then).
+  - **Dashboards and alerts.** Metrics are `pairz.*` (`pairz.job.duration`; Prometheus's
+    `pairz_job_duration`, `pairz_events_total`), and the OTLP scope is `pairz`.
+  - **MCP.** The widgets' read tool is `pairz_read`, and the widget's `_meta` keys `pairz/*`; an
+    assistant that kept the tools' list sees the new name once it lists them again.
+  - **The maintenance role** the docs make is `runtime_maintenance`, on schema `app`; one made
+    before keeps working as it is.
+  - The web tools' user agent is `PairzBot` alone. The repository is github.com/pairzhq/pairz, and
+    the license's holder "Pairz Contributors".
 
 ## 1.0.0-rc.80 — 2026-12-02
 

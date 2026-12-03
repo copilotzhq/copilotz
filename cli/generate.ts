@@ -16,7 +16,7 @@ import { merge } from "../runtime/registry.ts";
 import type { Plugin, Plugins } from "../runtime/define.ts";
 import { schemasFromTypes } from "./input-schema.ts";
 import { folders, modules } from "./folders.ts";
-import { appLayout, packageName } from "./legacy.ts";
+import { appLayout, asWritten, packageName } from "./legacy.ts";
 
 function ensureDirectory(dir: string) {
   mkdirSync(dir, { recursive: true });
@@ -97,9 +97,10 @@ async function schemasFor(root: string, selected: ReturnType<typeof folders>) {
   });
   const errors = [...results.values()].flatMap((result) => result?.error ? [result.error] : []);
   if (errors.length) throw new Error(errors.join("\n"));
+  const name = packageName(root);
   return new Map(
     [...results].flatMap(([file, result]) =>
-      result?.schema !== undefined ? [[file, result.schema] as const] : []
+      result?.schema !== undefined ? [[file, asWritten(result.schema, name)] as const] : []
     ),
   );
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { modules } from "../folders.ts";
-import { appLayout, packageName } from "../legacy.ts";
+import { appLayout, asWritten, packageName } from "../legacy.ts";
 import { tempDir, test } from "../../testing/mod.ts";
 
 const app = (files: Record<string, unknown>) => {
@@ -62,4 +62,22 @@ test("an old app's assembly goes where it maps #copilotz/*, its names in copilot
       names: "pairz-env.d.ts",
     });
   }
+});
+
+test("a Deno app's deno.jsonc counts, comments and all", () => {
+  const dir = tempDir();
+  writeFileSync(
+    join(dir, "deno.jsonc"),
+    '{\n  // the app\'s imports\n  "imports": {\n    "copilotz": "jsr:@copilotz/copilotz@1.0.0", /* old */\n    "#copilotz/*": "./.copilotz/build/*",\n  },\n}\n',
+  );
+  assert.equal(packageName(dir), "copilotz");
+  assert.equal(appLayout(dir).build, ".copilotz/build");
+});
+
+test("an old app's embedded schema ids say copilotz, as gen wrote them", () => {
+  const schema = { anyOf: [{ $id: "./pairz-embedded-1", $ref: "#/$defs/x" }] };
+  assert.deepEqual(asWritten(schema, "copilotz"), {
+    anyOf: [{ $id: "./copilotz-embedded-1", $ref: "#/$defs/x" }],
+  });
+  assert.equal(asWritten(schema, "pairz"), schema);
 });

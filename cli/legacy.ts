@@ -15,14 +15,19 @@ import { join } from "node:path";
 
 export type PackageName = "pairz" | "copilotz";
 
-/** The names an app's package.json and deno.json give, in `fields`. */
+/** JSON with comments and trailing commas (deno.jsonc), as JSON. */
+const jsonc = (text: string) =>
+  text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, string) => string ?? "")
+    .replace(/,(\s*[}\]])/g, "$1");
+
+/** The names an app's package.json and deno.json (or deno.jsonc) give, in `fields`. */
 function named(root: string, fields: string[]): Set<string> {
   const names = new Set<string>();
-  for (const file of ["package.json", "deno.json"]) {
+  for (const file of ["package.json", "deno.json", "deno.jsonc"]) {
     const path = join(root, file);
     if (!existsSync(path)) continue;
     try {
-      const json = JSON.parse(readFileSync(path, "utf8"));
+      const json = JSON.parse(jsonc(readFileSync(path, "utf8")));
       for (const field of fields) {
         for (const name of Object.keys(json[field] ?? {})) names.add(name);
       }
@@ -51,4 +56,15 @@ export function appLayout(root: string): { build: string; alias: string; names: 
   return has("#copilotz") && !has("#pairz")
     ? { build: ".copilotz/build", alias: "#copilotz", names: "copilotz-env.d.ts" }
     : { build: ".pairz/build", alias: "#pairz", names: "pairz-env.d.ts" };
+}
+
+/**
+ * A generated schema as gen wrote it for an app on `copilotz`: its embedded
+ * parts' ids say `copilotz-embedded-…`, as they did, so `copilotz gen --check`
+ * passes as it is. Unchanged for every other app.
+ */
+export function asWritten<T>(schema: T, name: PackageName): T {
+  return name === "copilotz"
+    ? JSON.parse(JSON.stringify(schema).replaceAll('"./pairz-embedded-', '"./copilotz-embedded-'))
+    : schema;
 }

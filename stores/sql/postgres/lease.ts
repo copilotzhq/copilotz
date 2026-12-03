@@ -22,6 +22,9 @@
  *
  * A process that can't renew it in time has lost it: `lost` says so, and the
  * process stops rather than write beside another.
+ *
+ * On a database a release before 1.0 used, the lease's table has its old
+ * name: it's taken there first, then the table is moved (legacy.ts).
  */
 import { LEASE_TABLE, moveLeaseTable, oldLeaseTable } from "./legacy.ts";
 import type { PostgresPool } from "./pool.ts";

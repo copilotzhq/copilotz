@@ -97,6 +97,9 @@ process opens its stores and let go when it stops.
   deploy's (`Number.MAX_SAFE_INTEGER`): the app hands over, waits, and takes it back after.
 - **A holder that can't renew in time has lost it** (`lost`), and stops rather than write beside
   another.
+- **A database a release before 1.0 used** keeps the lease under the table's old name, renewed there
+  by the old process during the deploy: the new one takes it there first, then moves the table, once
+  held, leaving a view under the old name for older processes (`sql/postgres/legacy.ts`).
 
 ## Blobs in GCS
 

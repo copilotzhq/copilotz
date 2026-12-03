@@ -13,14 +13,17 @@
  *                                                   #    and formats (deno fmt)
  *   node scripts/rename-to-pairz.ts --apply --no-regen   # the rewrite alone
  *
- * Running it again after --apply changes nothing: what's left of the old name
- * is what the keep-list keeps. On a newer main: branch from it, take this
- * file, run it with --apply, commit, then cherry-pick the hand-made commits
- * (the shims, the environment fallback, the changelog, the logo).
+ * Nothing keeps the old name in 1.0. What's stored or installed gets a neutral
+ * name, neither the old one nor the new (the database's tables, schema,
+ * setting and locks; the computer program's service, folders and binaries;
+ * the labels keys are derived with), so a later rename never touches them;
+ * everything else says Pairz.
  *
- * Files it never touches (SKIP): the changelog's history, the license's
- * copyright line, and the hand-made compatibility code, which names the old
- * packages and variables on purpose.
+ * Running it again after --apply changes nothing: what's left of the old name
+ * is history, the old packages' shims, and the code that reads what an older
+ * release left (in the files SKIP names, or on a line that says
+ * `legacy name`). On a newer main: branch from it, take this file, run it with
+ * --apply, commit, then cherry-pick the hand-made commits.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -39,22 +42,23 @@ type Rule = {
   /** Why: printed with the counts, and the reason a name is kept. */
   why: string;
   pattern: RegExp;
-  /** The replacement (`$1` as String.replace takes it); none for a keep rule. */
-  to?: string;
+  /** The replacement (`$1` as String.replace takes it, or a function of the match); none to keep. */
+  to?: string | ((match: string) => string);
   /** Only in these files (repo-relative paths). */
   files?: RegExp;
 };
 
-/** Never rewritten: history, legal text, and the hand-made compatibility code. */
+/**
+ * Never rewritten: history, and the hand-made code that names the old name on
+ * purpose, to read what an older release left (`legacy` in its file's name).
+ */
 const SKIP = [
   /^CHANGELOG\.md$/, // historical entries stay as written; the rename's entry is hand-made
-  /^LICENSE$/, // "Copyright (c) 2024 Copilotz Contributors": a legal line, the founder's call
   /^scripts\/rename-to-pairz\.ts$/,
   /^scripts\/npm\/shims\.ts$/, // builds the copilotz and @copilotz/* shims
-  /^runtime\/legacy-env\.ts$/, // PAIRZ_* first, then COPILOTZ_* with a warning
-  /^runtime\/tests\/legacy-env\.test\.ts$/,
-  /^cli\/legacy\.ts$/, // gen writes the package name an app already imports
-  /^cli\/tests\/legacy\.test\.ts$/,
+  // PAIRZ_* then COPILOTZ_*; gen in an old app; the database's, the computer's and the browser's
+  // old names, moved off once.
+  /(?:^|\/)(?:program-)?legacy(?:-[\w-]+)?(?:\.test)?\.tsx?$/,
   /\.(png|jpe?g|gif|ico|webp|woff2?|ttf|otf|pdf|zip|gz|tgz|wasm)$/,
 ];
 
@@ -76,118 +80,115 @@ const FIRST: Rule[] = [
   },
 ];
 
-/**
- * Kept as they are in 1.x, so nobody is signed out, loses data, or has an app,
- * a computer or a dashboard break. Each is "kept for compatibility, revisit in 2.0".
- */
+/** Kept as they are. */
 const KEEP: Rule[] = [
   {
-    name: "github",
-    why: "the GitHub org and repository: real URLs until the repository moves to pairzhq",
-    pattern: /copilotzhq(?:\/copilotz\b)?/g,
+    name: "legacy-reads",
+    why: "a line that reads what an older release left under the old name (it says `legacy name`)",
+    pattern: /^.*legacy name.*$/gm,
   },
   {
-    name: "service-ids",
+    name: "other-repositories",
     why:
-      "the computer program's installed service: launchd label, systemd unit, Windows task, the release's binary names auto-update fetches",
+      "the GitHub org's other repositories (the courses): real URLs until they move too, the founder's call",
+    pattern: /copilotzhq\/(?!copilotz\b)[\w.-]+/g,
+  },
+];
+
+/** The computer program's files and docs: where `.copilotz` and `Copilotz` are its folders. */
+const COMPUTER =
+  /^plugins\/compute\/|^docs\/guides\/installing-a-computer\.md$|^docs\/build-compass\/part-12-shipping\/38-a-computer-for-your-agents\.md$|^docs\/_staging\/reference\.md$/;
+
+/** Renamed, in this order, after the keep-list is masked. */
+const RENAME: Rule[] = [
+  // Stored: neutral names, so a later rename leaves the data alone.
+  {
+    name: "db-lease",
+    why: "the lease's table: copilotz_lease → runtime_lease (moved on first start, by hand)",
+    pattern: /copilotz_lease\b/g,
+    to: "runtime_lease",
+  },
+  {
+    name: "db-maintenance-role",
+    why: "the maintenance role the docs make: copilotz_maintenance → runtime_maintenance",
+    pattern: /copilotz_maintenance\b/g,
+    to: "runtime_maintenance",
+  },
+  {
+    name: "db-setting",
+    why: "the tenant setting views read: copilotz.tenant → runtime.tenant",
+    pattern: /(?<![\w-])copilotz\.tenant\b/g,
+    to: "runtime.tenant",
+  },
+  {
+    name: "db-objects",
+    why:
+      "the views' comment, the advisory locks, the inspect cursor, SQLite's $regex function: runtime",
+    pattern: /(?<=`)copilotz(?= \$\{hash|:\$\{schema\})|copilotz(?=_(?:inspect|regex)\b)/g,
+    to: "runtime",
+  },
+  {
+    name: "db-schema",
+    why: 'the default PostgreSQL schema: "copilotz" → "app" (moved on first start, by hand)',
     pattern:
-      /com\.copilotz\.computer|copilotz-computer\b[\w.$-]*|TASK = "Copilotz computer"|-TaskName 'Copilotz computer'/g,
-  },
-  {
-    name: "program-folders",
-    why:
-      "where the computer program keeps itself, its state, its logs and people's files (~/.copilotz/bin, %LOCALAPPDATA%\\Copilotz, ~/.config/copilotz, ~/Copilotz/<org>, ~/Library/Logs/Copilotz)",
-    pattern:
-      /\\Copilotz\b|'Copilotz\\bin'|~[/\\]Copilotz\b|Logs\/Copilotz\b|(?:\.config|XDG_CONFIG_HOME)\/copilotz\b/g,
-  },
-  {
-    name: "program-folders",
-    why: "the same folders, as the computer program's code and tests build them",
-    pattern:
-      /\/Copilotz\b|"Logs", "Copilotz"|, "Copilotz"(?=[,)])|endsWith\("Copilotz"\)|"\.config"\), "copilotz"/g,
-    files: /^plugins\/compute\//,
-  },
-  {
-    name: "dot-folders",
-    why:
-      "folders on disk: an app's .copilotz/build (its package.json maps #copilotz/* there), a computer's .copilotz/ (engines, browser profiles, jobs, state)",
-    pattern: /(?<=[\s"'`(/\\~=]|\\n|^)\.copilotz(?=[/"'`\\)\s,;:]|$)/gm,
-  },
-  {
-    name: "import-alias",
-    why: "apps' package.json imports map #copilotz/* to the generated plugins",
-    pattern: /#copilotz\b/g,
-  },
-  {
-    name: "generated-file",
-    why: "the file gen writes in every app (copilotz-env.d.ts), which apps' configs ignore by name",
-    pattern: /copilotz-env\.d\.ts/g,
-  },
-  {
-    name: "postgres",
-    why:
-      "stored: the default PostgreSQL schema, its tables, the tenant setting, view comments the store compares",
-    pattern:
-      /schema(?:\s*\?\?\s*|:\s*|\s+|\s*=\s*)"copilotz"|\(default "copilotz"\)|SCHEMA copilotz\b|(?<![\w-])copilotz\.(?:tenant|events|meta|nodes|edges|vectors|blobs)\b|copilotz \$\{hash|`copilotz` schema|`copilotz` unless `schema`|search_path TO copilotz\b|Replace `copilotz` with the store's schema/g,
-  },
-  {
-    name: "snake-names",
-    why:
-      "stored or external snake_case names: PostgreSQL roles and tables (copilotz_lease, copilotz_maintenance), SQLite's copilotz_regex, MCP's copilotz_read tool, Prometheus metrics, shell variables",
-    pattern: /(?<![A-Za-z0-9])_*copilotz_\w*/g,
-  },
-  {
-    name: "metrics",
-    why: "metric names and the OTLP scope dashboards and alerts query",
-    pattern:
-      /(?<![\w-])copilotz\.(?:op|job|commit|transaction|events|processor|executors|cache|elevated|timer|usage|llm|memory)\b|scope: \{ name: "copilotz" \}/g,
-  },
-  {
-    name: "sqlite-file",
-    why: "the example's database file",
-    pattern: /copilotz\.sqlite\b/g,
-  },
-  {
-    name: "browser-keys",
-    why:
-      "browser storage keys and service-worker messages (localStorage, the worker an open tab still runs), and PostgreSQL advisory-lock keys",
-    pattern: /(?<![\w-])copilotz:(?=[a-z$])|copilotz\.chat\.last\b/g,
-  },
-  {
-    name: "css-and-dom",
-    why:
-      "CSS classes and variables apps target (copilotz-*, --copilotz-*), element ids, keyframes, the style precedence apps join, storage keys and cache names, the front's header, the generated copilotz-env.d.ts",
-    pattern:
-      /(?<![\w-])(?:--)?copilotz-[A-Za-z0-9_-]*|x-copilotz-front|precedence="copilotz"|precedence=\\"copilotz\\"/g,
-  },
-  {
-    name: "routes-and-assets",
-    why:
-      "URLs apps, proxies, open tabs and installed computers call: /__copilotz/… routes, /assets/copilotz/… files",
-    pattern: /__copilotz(?=\/)|assets(?:\\?\/)copilotz(?=\\?\/)/g,
-  },
-  {
-    name: "mcp-names",
-    why:
-      "MCP names clients keep: the computer program's server name in engines' saved config and permissions (mcp__copilotz__…), the widget's _meta keys (copilotz/widget…)",
-    pattern:
-      /MCP_NAME = "copilotz"|mcp__copilotz(?:__)?|timeouts, \{ copilotz:|(?<![\w])copilotz__\w+|mcp_servers\.copilotz\b|server: "copilotz"|\(copilotz MCP Server\)|`copilotz\/lookup`|(?<![\w@/.-])copilotz\/(?:widget|reads|result|error|grant)\b/g,
+      /(?<=schema(?:\s*\?\?\s*|:\s*|\s+|\s*=\s*)"|\(default ")copilotz(?=")|(?<=ON |, )copilotz(?=\.(?:events|meta|nodes|edges|vectors|blobs)\b)|(?<=`)copilotz(?=` unless `schema`|` schema\b|` with the store's schema)|(?<=SCHEMA |search_path TO )copilotz\b/g,
+    to: "app",
   },
   {
     name: "crypto-labels",
     why:
-      "HKDF salt and info strings keys are derived with: changing them voids signed links and makes sealed secrets unreadable",
-    pattern: /encode\("copilotz[^"]*"\)/g,
+      "what keys are derived with: the links' salt, the sealed secrets' info (read with the old one too, by hand)",
+    pattern: /(?<=encode\()"copilotz"(?=\))|(?<=")copilotz (?=(?:accounts|environment) v1")/g,
+    to: (match) => match === '"copilotz"' ? '"links"' : "",
+  },
+  // Installed: the computer program's service, folders and binaries, neutral (`computer`).
+  {
+    name: "computer-service",
+    why: "the service: launchd local.computer, systemd computer.service, Windows task Computer",
+    pattern: /com\.copilotz\.computer\b|copilotz-computer\.service\b|Copilotz computer(?=["'])/g,
+    to: (match) =>
+      match.startsWith("com.")
+        ? "local.computer"
+        : match.endsWith(".service")
+        ? "computer.service"
+        : "Computer",
   },
   {
-    name: "crawler",
-    why: "the web tools' user agent token, so sites that block CopilotzBot by name still can",
-    pattern: /CopilotzBot/g,
+    name: "computer-binaries",
+    why: "the release's binaries: copilotz-computer-<os>-<arch> → computer-<os>-<arch>",
+    pattern: /copilotz-computer-(?!tab\b)/g,
+    to: "computer-",
   },
-];
-
-/** Renamed, in this order, after the keep-list is masked. */
-const RENAME: Rule[] = [
+  {
+    name: "computer-agent",
+    why: "what the computer's web search says it is: pairz-computer/<version>",
+    pattern: /copilotz-computer\//g,
+    to: "pairz-computer/",
+  },
+  {
+    name: "computer-folders",
+    why:
+      "its folders: ~/.computer/bin, ~/.config/computer, %LOCALAPPDATA%\\Computer, ~/Library/Logs/Computer, ~/Computer/<org>, <root>/.computer (moved on its next start, by hand)",
+    pattern:
+      /(?<=~[/\\])\.copilotz\b|(?<=(?:\.config|XDG_CONFIG_HOME)\/|"\.config"\), ")copilotz\b/g,
+    to: (match) => match === ".copilotz" ? ".computer" : "computer",
+  },
+  {
+    name: "computer-folders",
+    why: "its folders, in its code, tests and docs",
+    pattern:
+      /\.copilotz(?![\w.-])|(?<=[~/\\"'(%]|^|\s)Copilotz\b(?=[/\\"',)`\s.<]|$)|copilotz-(?=session-cookies\.json)/gm,
+    to: (match) => match === ".copilotz" ? ".computer" : match === "Copilotz" ? "Computer" : "",
+    files: COMPUTER,
+  },
+  // Everything else is Pairz.
+  {
+    name: "github",
+    why:
+      "the repository: github.com/copilotzhq/copilotz → github.com/pairzhq/pairz (real once it's transferred and renamed)",
+    pattern: /copilotzhq(\\?\/)(?:copilotz|pairz)\b/g,
+    to: "pairzhq$1pairz",
+  },
   {
     name: "domain-compass",
     why: "Compass: compass.copilotz.com → compass.pairz.ai",
@@ -331,6 +332,7 @@ function rewrite(text: string, file: string): string {
       n++;
       const offset = m.find((value) => typeof value === "number") as number;
       show(rule.name, file, out, offset);
+      if (typeof rule.to === "function") return rule.to(m[0] as string);
       return rule.to!.replace(/\$(\d)/g, (_, i: string) => m[Number(i)] ?? "");
     });
     count(rule.name, file, n);
@@ -391,7 +393,7 @@ console.log(
 );
 console.log(`\nRenamed (${renamed.reduce((n, [, c]) => n + c.matches, 0)}):`);
 for (const entry of renamed) console.log(row(entry));
-console.log(`\nKept for compatibility (${kept.reduce((n, [, c]) => n + c.matches, 0)}):`);
+console.log(`\nKept (${kept.reduce((n, [, c]) => n + c.matches, 0)}):`);
 for (const entry of kept) console.log(row(entry));
 console.log(`\nFiles moved (${moves.length}):`);
 for (const [from, to] of moves) console.log(`  ${from} → ${to}`);

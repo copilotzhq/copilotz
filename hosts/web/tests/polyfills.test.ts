@@ -38,7 +38,7 @@ test("older browsers get Promise.withResolvers and AbortSignal.any from the web 
 test("the host and the widget import the polyfills before anything else", () => {
   for (const file of ["host.tsx", "widget.tsx"]) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-    const first = text.split("\n").find((line) => line.startsWith("import "));
+    const first = text.split(/\r?\n/).find((line) => line.startsWith("import "));
     assert(first === 'import "./polyfills.ts";', `${file} starts with ${first}`);
   }
 });

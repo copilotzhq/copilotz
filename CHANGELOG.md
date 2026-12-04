@@ -111,6 +111,15 @@
   at a URL it can't read (GitHub down, a release missing) used to fail the app's start; it says so,
   and the app offers no download or update until it starts again.
 
+### Fixed
+
+- **What's typed in a page's fields is taken, however the app's modules were loaded.** React's DOM
+  client decides once, as it loads, whether the page's input events can be listened to. The web host
+  and the widget imported it as they were themselves imported, so a process that imported them
+  before there was a DOM (a server's module graph, a test before its page) never saw typing in a
+  text field afterwards. They now load it as they draw, in the page; in a browser nothing else
+  changes.
+
 ## 1.0.0-rc.80 — 2026-12-02
 
 ### Fixed

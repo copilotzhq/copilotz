@@ -117,7 +117,14 @@ for (const platform of ["darwin", "linux"] as const) {
     // The new service first (started, it waits for this one), then the old one goes.
     const paths = services(home, platform);
     assertEquals(done, [`install ${paths.now}`, `uninstall ${paths.before}`]);
-    assert(readFileSync(paths.now, "utf8").includes(join(home, ".computer", "bin", "computer")));
+    // The service names the program as its own system writes paths (posix for macOS and Linux),
+    // whatever system the test runs on: compared with either separator.
+    const slashes = (text: string) => text.replaceAll("\\", "/");
+    assert(
+      slashes(readFileSync(paths.now, "utf8")).includes(
+        slashes(join(home, ".computer", "bin", "computer")),
+      ),
+    );
 
     // Started again (the new service's process): nothing left to move.
     done.length = 0;

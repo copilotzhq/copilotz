@@ -135,6 +135,16 @@ test("an agent's ask to publish, in words", () => {
   assertEquals(publishOf(ask.detail), { name: "My Shop", job: "dev", port: 3000, path: "web" });
   assertEquals(publishOf("publish Notes"), { name: "Notes" });
   assertEquals(publishOf("publish Site on port 8080"), { name: "Site", port: 8080 });
+  // A preview's: where it'll be, then what it's served from.
+  assertEquals(publishOf("publish shop at https://shop.pairz.app/ from job web on port 5173"), {
+    name: "shop",
+    job: "web",
+    port: 5173,
+  });
+  assertEquals(publishOf("publish a link anyone can open from job web"), {
+    name: "a link anyone can open",
+    job: "web",
+  });
   assertEquals(asked(ask), { verb: "publish", wants: "wants to publish", what: "My Shop" });
   assertEquals(sentence(ask), "assistant wants to publish My Shop");
   const at = { ...ask, preview: "https://my-shop.pairz.app" };

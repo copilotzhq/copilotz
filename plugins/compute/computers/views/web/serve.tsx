@@ -4,9 +4,10 @@
  * members, and opens it in a new tab; or for anyone with the link, or
  * another port it listens on), then, once there's one, opening it and
  * copying its link; and what else it can become (another front end's
- * `jobActions`: published as an app). Over the jobs, the computer's
- * previews in the space, each with who may open it (changing that makes a
- * new link), opening, copying and taking it away (`computer.unpreview`).
+ * `jobActions`). Over the jobs, the computer's previews in the space, each
+ * with who may open it (changed in place: its link stays), opening,
+ * copying, publishing it under a name (publish.tsx: then its addresses and
+ * custom domains show under it) and taking it away (`computer.unpreview`).
  *
  * Each preview says its address (`url`, as `preview.here` gives it).
  */
@@ -27,6 +28,8 @@ import type { Job } from "../../shared/workloads.ts";
 import type { JobAction, JobServed } from "./kinds.ts";
 import { portsOf, previewOfJob, shown, VISIBILITY, type Visibility } from "./previews.ts";
 import { whose } from "./names.ts";
+import { PublishDialog, Published } from "./publish.tsx";
+import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
@@ -233,7 +236,6 @@ export function Previews(
             preview={p}
             {...(p.url ? { url: p.url } : {})}
             job={jobs.find((j) => j.id === p.job)}
-            {...(served.desk ? { desk: served.desk } : {})}
             call={served.call}
             me={me}
             names={names}
@@ -245,12 +247,10 @@ export function Previews(
 }
 
 function PreviewRow(
-  { preview: p, url, job, desk, call, me, names }: {
+  { preview: p, url, job, call, me, names }: {
     preview: Preview;
     url?: string;
     job?: Job;
-    /** Its computer's desk in the space, where a new link for it is made. */
-    desk?: string;
     call: Call;
     me?: string;
     names?: Record<string, string>;
@@ -258,6 +258,7 @@ function PreviewRow(
 ): ReactNode {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [publishing, setPublishing] = useState(false);
   const by = whose(`person:${p.by}`, me, {}, names);
   const what = job ? (job.name && job.name !== job.id ? job.name : job.command) : undefined;
   const act = async (doing: () => Promise<unknown>) => {
@@ -267,23 +268,32 @@ function PreviewRow(
       await doing();
     } catch (e) {
       setError(message(e));
+    } finally {
       setBusy(false);
     }
   };
-  // Who may open it is part of its link: another visibility is a new link, and this one goes.
+  // Who may open it changes in place: its link stays.
   const change = (visibility: Visibility) =>
-    act(async () => {
-      await call("computer.preview", {
-        in: p.space,
-        ...(desk ? { desk } : {}),
-        ...(job?.running ? { job: job.id } : {}),
-        port: p.port,
-        visibility,
-      });
-      await call("computer.unpreview", { label: p._id });
-    });
+    act(() => call("computer.preview.visibility", { label: p._id, visibility }));
   const remove = () => act(() => call("computer.unpreview", { label: p._id }));
+  const unpublish = () => act(() => call("computer.unpublish", { label: p._id }));
   const other: Visibility = p.visibility === "link" ? "members" : "link";
+  const items: (MenuItem | "separator")[] = p.name
+    ? [{ label: say("unpublishMenu"), icon: "eye-off", onSelect: () => void unpublish() }]
+    : [
+      {
+        label: other === "link" ? "Let anyone with the link open it" : "Only space members",
+        icon: other === "link" ? "globe" : "users",
+        onSelect: () => void change(other),
+      },
+      ...(p.publishing
+        ? [{
+          label: say("publishMenu"),
+          icon: "share" as const,
+          onSelect: () => setPublishing(true),
+        }]
+        : []),
+    ];
   return (
     <Card as="li" padding="none" className="preview" aria-busy={busy || undefined}>
       <div className="preview-row">
@@ -310,20 +320,20 @@ function PreviewRow(
           </p>
         </div>
         <div className="preview-actions">
-          <Who visibility={p.visibility} />
+          {p.name
+            ? (
+              <span className="serve-who published-badge">
+                {say("publishedBadge", { name: p.name })}
+              </span>
+            )
+            : <Who visibility={p.visibility} />}
           {url ? <CopyButton text={url} label="Copy the preview's link" /> : null}
           <Menu
             label={`${shown(url ?? p._id)}: more`}
             size="sm"
             align="end"
             items={[
-              {
-                label: other === "link"
-                  ? "Let anyone with the link open it (new link)"
-                  : "Only space members (new link)",
-                icon: other === "link" ? "globe" : "users",
-                onSelect: () => void change(other),
-              },
+              ...items,
               "separator",
               {
                 label: "Take it away",
@@ -336,6 +346,10 @@ function PreviewRow(
         </div>
       </div>
       {error ? <p role="alert" className="jobs-error preview-error">{error}</p> : null}
+      {p.name ? <Published preview={p} call={call} /> : null}
+      {publishing
+        ? <PublishDialog preview={p} call={call} onClose={() => setPublishing(false)} />
+        : null}
     </Card>
   );
 }

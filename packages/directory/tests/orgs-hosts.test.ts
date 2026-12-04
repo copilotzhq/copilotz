@@ -4,7 +4,8 @@
  * that org's routes by host, every path, never the app's page or socket; a
  * host nobody claimed is a 404; releasing it ends that at once. The front
  * asks whose a host is, with its secret, and its forwarded host counts only
- * with it. (Ported from the orgs host's tests.)
+ * with it. A name is a host's first label on every domain: one org's, its
+ * own host's claim coming first. (Ported from the orgs host's tests.)
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { defineAction, definePlugin, type Runtime } from "pairz";
@@ -14,7 +15,16 @@ import { served } from "./orgs-served.ts";
 type Hosts = {
   claimHost(host: string, claim?: { target?: string }): Promise<void>;
   releaseHost(host: string): Promise<void>;
+  claimName(name: string, claim?: { preview?: string }): Promise<void>;
+  releaseName(name: string): Promise<void>;
+  nameFree(name: string): Promise<boolean>;
 };
+const hostsOf = (resources: Record<string, unknown>) => resources.directory as unknown as Hosts;
+const named = {
+  type: "object",
+  properties: { name: { type: "string" } },
+  required: ["name"],
+} as const;
 
 /** What an org serves on hosts it claims, and Actions to claim and release them. */
 const sites = (org: string) =>
@@ -36,6 +46,18 @@ const sites = (org: string) =>
       "sites.release": defineAction({
         input: { type: "object", properties: { host: { type: "string" } }, required: ["host"] },
         run: (ctx, input) => (ctx.resources.directory as unknown as Hosts).releaseHost(input.host),
+      }),
+      "sites.name": defineAction({
+        input: named,
+        run: (ctx, input) => hostsOf(ctx.resources).claimName(input.name, { preview: "p1" }),
+      }),
+      "sites.unname": defineAction({
+        input: named,
+        run: (ctx, input) => hostsOf(ctx.resources).releaseName(input.name),
+      }),
+      "sites.free": defineAction({
+        input: named,
+        run: (ctx, input) => hostsOf(ctx.resources).nameFree(input.name),
       }),
     },
     routes: {
@@ -171,6 +193,52 @@ test("orgs: without the app's own hosts named, every host is the app's", async (
       }),
     );
     assertEquals(resolve.status, 403);
+  } finally {
+    await app.close();
+  }
+});
+
+test("orgs: a name is its org's on every domain, one across the app; a host's own claim comes first", async () => {
+  const app = await served({
+    resources: { hosts: { localhost: true }, caller: { header: "cf-connecting-ip", front: FRONT } },
+    plugins: (org) => [sites(org.id)],
+  });
+  const { dir, orgs } = app;
+  const get = (url: string) => dir.fetch(new Request(url));
+  try {
+    const { org: acme } = await dir.call<{ org: string }>("org.create", {
+      name: "Acme",
+      by: "ana",
+    });
+    const { org: beta } = await dir.call<{ org: string }>("org.create", {
+      name: "Beta",
+      by: "bob",
+    });
+    const acmeRt = (await orgs.get(acme)) as Runtime;
+    const betaRt = (await orgs.get(beta)) as Runtime;
+    // Nobody's, and asked before it's claimed: a 404, and that's kept a minute; claiming forgets it.
+    assertEquals((await get("http://shop.sites.test/")).status, 404);
+    assertEquals(await acmeRt.call("sites.free", { name: "shop" }), true);
+    await acmeRt.call("sites.name", { name: "shop" });
+    for (const host of ["shop.sites.test", "shop.other.sites.test"]) {
+      assertEquals(await dir.query("orgHost.resolve", { host }), { org: acme }, host);
+    }
+    assertEquals((await (await get("http://shop.sites.test/a")).json()).org, acme);
+    // One across the app: another org can't have it, and is told so before it tries.
+    assertEquals(await betaRt.call("sites.free", { name: "shop" }), false);
+    assertEquals(await acmeRt.call("sites.free", { name: "shop" }), true);
+    await assertRejects(() => betaRt.call("sites.name", { name: "shop" }));
+    // A host's own claim comes first.
+    await betaRt.call("sites.claim", { host: "shop.other.sites.test" });
+    assertEquals(await dir.query("orgHost.resolve", { host: "shop.other.sites.test" }), {
+      org: beta,
+    });
+    // Released: nobody's again, at once, on every domain.
+    await acmeRt.call("sites.unname", { name: "shop" });
+    assertEquals((await get("http://shop.sites.test/")).status, 404);
+    assertEquals(await dir.query("orgHost.resolve", { host: "shop.sites.test" }), null);
+    await betaRt.call("sites.name", { name: "shop" });
+    assertEquals((await (await get("http://shop.sites.test/")).json()).org, beta);
   } finally {
     await app.close();
   }

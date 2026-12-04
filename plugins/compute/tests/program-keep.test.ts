@@ -2,7 +2,8 @@
  * Jobs that serve and jobs that are kept: a job keeps the port it says it
  * serves, and says the ports it listens on (where this machine's tools tell);
  * a kept job is listed on the computer's disk and started again when the
- * computer starts, until whose it is stops it (or it ends on its own).
+ * computer starts, and when it ends on its own (later each time), until
+ * whose it is stops it. A running job is kept later too (publishing it).
  */
 import { assert, assertEquals } from "@std/assert";
 import { readFileSync } from "node:fs";
@@ -54,14 +55,6 @@ test({
       // Stopped by whose it is, it's kept no more.
       await work<Job>(WORK.jobsStop, { scope, id: again[0].id });
       assertEquals(kept(root), []);
-      // One that ends on its own leaves the list too.
-      const quick = await work<Job>(WORK.jobsStart, { scope, command: "exit 3", keep: true });
-      await until(
-        async () =>
-          !(await work<JobsLogs>(WORK.jobsLogs, { scope, id: quick.id })).job.running &&
-          kept(root).length === 0,
-        "it ended, and left the list",
-      );
       const bad = await work<{ error: { code: string } }>(WORK.jobsStart, {
         scope,
         command: "sleep 1",
@@ -189,5 +182,63 @@ test({
         env: { SPACE_URL: "https://api.test" },
       });
       assertEquals(ran.stdout.trim(), "https://api.test");
+    }),
+});
+
+test({
+  name:
+    "a kept job that ends on its own starts again, later each time, as the same job, until it's stopped",
+  ignore: process.platform === "win32",
+  fn: () =>
+    setup(async ({ work, root }) => {
+      const quick = await work<Job>(WORK.jobsStart, {
+        scope,
+        command: "echo up; exit 3",
+        name: "flaky",
+        keep: true,
+      });
+      const logs = () => work<JobsLogs>(WORK.jobsLogs, { scope, id: quick.id });
+      // Started again (and again), the same job: its id, its place in the list, its output.
+      await until(async () => ((await logs()).job.restarts ?? 0) >= 2, "it started again, twice");
+      const seen = await logs();
+      assertEquals([seen.job.id, seen.job.keep, seen.job.name], [quick.id, true, "flaky"]);
+      assert(seen.stdout.split("up").length > 2, seen.stdout);
+      assertEquals(kept(root).length, 1);
+      // Stopped while it waits to start again: it doesn't, and it's kept no more.
+      await work<Job>(WORK.jobsStop, { scope, id: quick.id });
+      assertEquals(kept(root), []);
+      const restarts = (await logs()).job.restarts;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      assertEquals((await logs()).job.restarts, restarts);
+      assertEquals((await logs()).job.keep, undefined);
+    }, { jobRestart: { first: 20, most: 80, steady: 5_000 } }),
+});
+
+test({
+  name: "a running job is kept later (as publishing does), and no longer; whose it isn't, refused",
+  ignore: process.platform === "win32",
+  fn: () =>
+    setup(async ({ work, root }) => {
+      const server = await work<Job>(WORK.jobsStart, { scope, command: "sleep 30", port: 3000 });
+      assertEquals(kept(root).length, 0);
+      const keeping = await work<Job>(WORK.jobsKeep, { scope, id: server.id, keep: true });
+      assertEquals([keeping.keep, keeping.running], [true, true]);
+      assertEquals(kept(root), [{
+        folder: "alpha",
+        who: "agent:a",
+        name: server.id,
+        command: "sleep 30",
+        port: 3000,
+      }]);
+      const theirs = await work<{ error: { code: string } }>(WORK.jobsKeep, {
+        scope: { ...scope, who: "agent:b" },
+        id: server.id,
+        keep: true,
+      });
+      assertEquals(theirs.error.code, "not_found");
+      const unkept = await work<Job>(WORK.jobsKeep, { scope, id: server.id, keep: false });
+      assertEquals([unkept.keep, unkept.running], [undefined, true]);
+      assertEquals(kept(root), []);
+      await work<Job>(WORK.jobsStop, { scope, id: server.id });
     }),
 });

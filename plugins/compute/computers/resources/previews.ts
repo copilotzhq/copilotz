@@ -3,14 +3,19 @@
  * computers plugin's `routes` for what jobs serve, once the app says where
  * (`previews` in the computers resource).
  *
- * - Every request to `<label>.<domain>` (a route for every host that looks like a preview's)
- *   goes to the preview's computer, over its own connection (no inbound
- *   network: a person's computer or a cloud one alike), as one HTTP
- *   exchange with the port (`computer.http`), streamed both ways. A
- *   computer that's asleep is woken first, when the app has a wake hook
- *   (`computerWake`: `{ wake, touch }`, Actions called with `{ computer }`);
- *   each request keeps it awake. A WebSocket is relayed too, for as long as
- *   it's open, keeping it awake (`computer.ws`: preview-sockets.ts).
+ * - Every request to `<label>.<domain>` on any preview domain (a route for
+ *   every host that looks like a preview's), to `<name>.<domain>` on any
+ *   publish domain and to a custom domain (a route for every host but the
+ *   app's own, which it names: `hosts`; see shared/served.ts) goes to the
+ *   preview's computer, over its own connection (no inbound network: a
+ *   person's computer or a cloud one alike), as one HTTP exchange with the
+ *   port (`computer.http`), streamed both ways. A computer that's asleep is
+ *   woken, when the app has a wake hook (`computerWake`: `{ wake, touch }`,
+ *   Actions called with `{ computer }`), while the visitor gets a page that
+ *   reloads itself until it's up; one off that nothing wakes (a person's
+ *   own) says so at once; a port nothing answers on yet says it's
+ *   starting. Each request keeps it awake. A WebSocket is relayed too, for
+ *   as long as it's open, keeping it awake (`computer.ws`: preview-sockets.ts).
  * - Who opens it: anyone, for `link`. For `members`, a cookie for that host
  *   (`cz_preview`: who, until when, signed with the `key`, for 12 hours).
  *   Without one, the browser goes to the app (`GET <app>/__pairz/
@@ -21,12 +26,19 @@
  */
 import type { Actor, Route, RouteContext, Runtime } from "../../../../runtime/mod.ts";
 import { FRONTS, personOf } from "../../../../runtime/mod.ts";
-import { previewUrl, schemeOf } from "../actions/preview.ts";
+import { schemeOf } from "../actions/preview.ts";
 import type { Preview } from "../collections/preview.ts";
-import { type PreviewsSettings, settingsOf } from "../shared/settings.ts";
+import { LABEL, labelUnder } from "../shared/hosts.ts";
+import { previewAt, waiting } from "../shared/served.ts";
+import { type Previews, type Publish, settingsOf } from "../shared/settings.ts";
 import { headed } from "../shared/streams.ts";
 import { previewSocket, upgrading } from "./preview-sockets.ts";
-import { type HttpRequestHead, type HttpResponseHead, WORK } from "../shared/workloads.ts";
+import {
+  type HttpRequestHead,
+  type HttpResponseHead,
+  UNANSWERED,
+  WORK,
+} from "../shared/workloads.ts";
 
 /** Where the app gives a member a grant for a preview. */
 export const GRANT = "/__pairz/previews/grant";
@@ -40,8 +52,10 @@ const COOKIE_S = 12 * 3600;
 const GRANT_S = 120;
 /** How often each computer is said to be in use, at most, while its previews are asked. */
 const TOUCH_MS = 10_000;
-/** How long a computer woken for a request has to connect. */
-const WAKE_MS = 90_000;
+/** How long a request waits on a wake before the visitor's told it's waking (a person's own says at once). */
+const WAKE_WAIT_MS = 2_000;
+/** How long a computer just woken has to connect before the visitor's told it's waking. */
+const CONNECT_MS = 10_000;
 
 /** Headers for one connection, not passed on (with the front's secret, and the host). */
 const HOP = new Set([
@@ -81,14 +95,16 @@ const redirect = (location: string) =>
 /** The app's hook for computers that sleep (cloud ones): wake one, and say it's in use. */
 type Wake = { wake?: string; touch?: string };
 
-/** A runtime's previews' settings, and its wake hook: read once (they don't change as it runs). */
-const known = new WeakMap<Runtime, { settings?: PreviewsSettings; hook: Wake }>();
+/** A runtime's previews' and publishing's settings, and its wake hook: read once (they don't change as it runs). */
+const known = new WeakMap<Runtime, { settings?: Previews; publish?: Publish; hook: Wake }>();
 const configOf = (runtime: Runtime) => {
   let config = known.get(runtime);
   if (!config) {
     const resources = runtime.describe().resources;
+    const { previews, publish } = settingsOf({ resources });
     config = {
-      settings: settingsOf({ resources }).previews,
+      settings: previews,
+      ...(publish ? { publish } : {}),
       hook: (resources.computerWake ?? {}) as Wake,
     };
     known.set(runtime, config);
@@ -122,11 +138,65 @@ const pathOn = (to: string) => {
   return url?.origin === here ? url.pathname + url.search + url.hash : undefined;
 };
 
-/** A preview's label, when `host` is one of this domain's previews' (and only then). */
-const labelOf = (host: string, domain: string) => {
-  const label = host.slice(0, host.length - domain.length - 1);
-  return host === `${label}.${domain}` && /^[a-z0-9]{10}-preview$/.test(label) ? label : undefined;
+/** A preview's label, when `host` is a preview's own on one of the preview domains (and only then). */
+const labelOf = (host: string, domains: string[]) => {
+  const label = labelUnder(host, domains);
+  return label && LABEL.test(label) ? label : undefined;
 };
+
+/** Work sent to a computer, as it answers. */
+type WorkerJob = Awaited<ReturnType<Runtime["workers"]["dispatch"]>>;
+
+/** Wakes in flight, by computer: a page reloading while one wakes doesn't wake it again. */
+const waking = new Map<string, Promise<unknown>>();
+const wakeOnce = (runtime: Runtime, hook: string, computer: string) => {
+  let woke = waking.get(computer);
+  if (!woke) {
+    woke = runtime.call(hook, { computer });
+    waking.set(computer, woke);
+    woke.then(() => waking.delete(computer), () => waking.delete(computer));
+  }
+  return woke;
+};
+
+/**
+ * Its computer is off: woken, if something wakes computers and it's one
+ * that sleeps; the visitor is told it's waking (or, woken at once, served).
+ * One nothing wakes (a person's own) says it's offline at once.
+ */
+async function asleep(
+  request: Request,
+  runtime: Runtime,
+  preview: Preview,
+  shown: string,
+  send: () => Promise<WorkerJob>,
+): Promise<WorkerJob | Response> {
+  const { hook } = configOf(runtime);
+  if (!hook.wake) return waiting(request, "offline", shown);
+  const woke = await Promise.race([
+    wakeOnce(runtime, hook.wake, preview.computer).then(
+      (said) => said ? "awake" : "offline",
+      (error) => (error as { code?: string }).code === "waking" ? "waking" : error,
+    ),
+    new Promise<"waking">((resolve) => setTimeout(() => resolve("waking"), WAKE_WAIT_MS)),
+  ]);
+  if (woke === "offline") return waiting(request, "offline", shown);
+  if (woke instanceof Error || (woke !== "awake" && woke !== "waking")) {
+    const why = woke instanceof Error ? woke.message : String(woke);
+    return waiting(request, "failed", shown, `Its computer didn't wake: ${why}`);
+  }
+  // Woken, it connects in a moment.
+  for (const until = Date.now() + (woke === "awake" ? CONNECT_MS : 0); !request.signal.aborted;) {
+    try {
+      return await send();
+    } catch (again) {
+      if ((again as { code?: string }).code !== "offline") throw again;
+      if (Date.now() > until) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+  return waiting(request, "waking", shown);
+}
 
 // Grants and cookies: what they say, as base64url JSON, and its HMAC-SHA-256 with the key.
 type Signed = { use: "grant" | "cookie"; host: string; person: string; exp: number };
@@ -259,6 +329,8 @@ async function forward(
   preview: Preview,
   host: string,
 ): Promise<Response> {
+  // What a waiting page calls it: its name, published; else its host.
+  const shown = preview.name ?? host;
   const { hook } = configOf(runtime);
   const head: HttpRequestHead = {
     scope: { space: preview.space, folder: preview.folder, who: preview.who },
@@ -271,30 +343,14 @@ async function forward(
     runtime.workers.dispatch("computer", preview.computer, WORK.http, headed(head, request.body), {
       signal: request.signal,
     });
-  const offline = (error: unknown) => (error as { code?: string }).code === "offline";
   let job;
   try {
     job = await send();
   } catch (error) {
-    if (!offline(error)) throw error;
-    if (!hook.wake) return text(503, "This preview's computer is offline.");
-    try {
-      await runtime.call(hook.wake, { computer: preview.computer });
-    } catch (why) {
-      const said = why instanceof Error ? why.message : String(why);
-      return text(503, `This preview's computer is offline, and didn't wake: ${said}`);
-    }
-    // Woken, it connects in a moment.
-    for (const until = Date.now() + WAKE_MS; !job;) {
-      try {
-        job = await send();
-      } catch (again) {
-        if (!offline(again) || Date.now() > until || request.signal.aborted) {
-          return text(503, "This preview's computer didn't wake in time: try again.");
-        }
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      }
-    }
+    if ((error as { code?: string }).code !== "offline") throw error;
+    const woke = await asleep(request, runtime, preview, shown, send);
+    if (woke instanceof Response) return woke;
+    job = woke;
   }
   touch(runtime, preview.computer, hook);
   job.done.catch(() => {});
@@ -303,6 +359,11 @@ async function forward(
     await body.cancel().catch(() => {});
     const why = said && "error" in said ? said.error?.message : undefined;
     return text(502, `This preview's computer couldn't answer${why ? `: ${why}` : "."}`);
+  }
+  // Nothing answers on its port yet (its server starting, or starting again).
+  if (said.headers?.some(([name]) => name.toLowerCase() === UNANSWERED)) {
+    await body.cancel().catch(() => {});
+    return waiting(request, "starting", shown);
   }
   const headers = new Headers();
   for (const [name, value] of said.headers ?? []) {
@@ -328,15 +389,14 @@ const reads = async (runtime: Runtime, person: string, space: string) =>
 async function servePreview(request: Request, ctx: RouteContext): Promise<Response> {
   const { runtime } = ctx;
   const host = new URL(request.url).host;
-  const { settings } = configOf(runtime);
-  const label = settings && labelOf(host, settings.domain);
-  const preview = label
-    ? await runtime.query<Preview | null>("preview.label", { label }).catch(() => null)
-    : null;
-  if (!settings || !preview) return text(404, "There's no preview here.");
+  const { settings, publish } = configOf(runtime);
+  const found = settings ? await previewAt(runtime, { previews: settings, publish }, host) : null;
+  if (!settings || !found) return text(404, "There's no preview here.");
+  const { preview } = found;
   const url = new URL(request.url);
   if (url.pathname === LANDING) return await land(url, host, settings);
-  if (preview.visibility !== "link") {
+  // A published name, or a custom domain for one, is open to anyone.
+  if (found.own && preview.visibility !== "link") {
     let allowed = false;
     for (const cookie of cookiesOf(request, COOKIE)) {
       const pass = await verify(settings.key, cookie, "cookie", host);
@@ -373,7 +433,7 @@ async function servePreview(request: Request, ctx: RouteContext): Promise<Respon
 }
 
 /** On the preview's host: a grant from the app becomes the cookie, and the browser goes on. */
-async function land(url: URL, host: string, settings: PreviewsSettings): Promise<Response> {
+async function land(url: URL, host: string, settings: Previews): Promise<Response> {
   const to = pathOn(url.searchParams.get("to") ?? "/");
   if (!to) return text(400, "A preview only goes on to its own pages.");
   const grant = await verify(settings.key, url.searchParams.get("g"), "grant", host);
@@ -401,8 +461,8 @@ async function grantPreview(request: Request, ctx: RouteContext): Promise<Respon
   const url = new URL(request.url);
   const host = (url.searchParams.get("host") ?? "").toLowerCase();
   const to = pathOn(url.searchParams.get("to") ?? "/");
-  // Only a preview's host of this domain gets a grant: never one elsewhere.
-  const label = labelOf(host, settings.domain);
+  // Only a preview's host on a preview domain gets a grant: never one elsewhere.
+  const label = labelOf(host, settings.domains);
   if (!label || !to) return text(400, "That isn't a preview's address.");
   const preview = await runtime.query<Preview | null>("preview.label", { label });
   if (!preview) return text(404, "There's no such preview.");
@@ -426,26 +486,22 @@ async function grantPreview(request: Request, ctx: RouteContext): Promise<Respon
     person,
     exp: Math.floor(Date.now() / 1000) + GRANT_S,
   });
-  const back = new URL(LANDING, previewUrl(settings.domain, label));
+  const back = new URL(LANDING, `${schemeOf(host)}://${host}/`);
   back.searchParams.set("g", grant);
   back.searchParams.set("to", to);
   return redirect(back.href);
 }
 
 /**
- * The route for every request to a preview's host. Its pattern is wide
- * (any domain, any port, any path) because the domain is a setting of
- * the app, which a route's key can't read: the route checks the request's
- * host against the configured `previews.domain` itself, and a host that
- * matches the pattern but isn't one of this app's previews, or any host when
- * previews aren't configured, gets a plain 404.
+ * The route for every request to a preview's host, a published name's and
+ * a custom domain's. Its patterns are wide (any domain, any port, any path)
+ * because the domains are settings of the app, which a route's key can't
+ * read: the route checks the request's host against the configured
+ * domains itself (shared/served.ts), and a host that matches the pattern
+ * but isn't one of this app's previews, or any host when previews aren't
+ * configured, gets a plain 404.
  */
-const previewHost: Route = (request, ctx) => {
-  const { settings } = configOf(ctx.runtime);
-  const host = new URL(request.url).host;
-  if (!settings || !labelOf(host, settings.domain)) return text(404, "There's no preview here.");
-  return servePreview(request, ctx);
-};
+const previewHost: Route = (request, ctx) => servePreview(request, ctx);
 
 /** The grant: GET only. */
 const grant: Route = (request, ctx) =>
@@ -454,5 +510,7 @@ const grant: Route = (request, ctx) =>
 /** The computers plugin's routes for previews. */
 export const previewRoutes: Record<string, Route> = {
   "*://*-preview.*:*/*": previewHost,
+  // Published names and custom domains: every host but the app's own (where it names them).
+  "*://*:*/*": previewHost,
   [GRANT]: grant,
 };

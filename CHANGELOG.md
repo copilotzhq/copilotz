@@ -31,6 +31,64 @@
 - **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
   route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
   takes it with `ctx.upgrade()` now.
+- **Publishing is a preview made public under a name.** `computer.publish { label, name }` puts a
+  preview at `https://<name>.<domain>/` on each of the app's publish domains (`computers.publish`
+  `{ domains, reserved?, cname? }`: `["pairz.app", "copilotz.app"]`, the same app on all, no
+  redirect), open to anyone, its job kept running. A name is a DNS label (3 to 40 lowercase letters,
+  digits and hyphens, none first or last; never a word kept for the app, one ending `-preview` or
+  starting `xn--`), one across the whole app: where many orgs are served it's claimed once at the
+  directory, as the name, so changing the domains needs no new claims. Published again under another
+  name, it moves. `computer.unpublish { label }` lets the name go;
+  `computer.publish.check { name, label? }` says whether a name is free, and where it'd be.
+- **Who may open a preview changes in place.** `computer.preview.visibility { label, visibility }`:
+  its address stays (before, a new link was made). A published one stays open to anyone.
+- **Custom domains.** `domain.claim { host, name }` gives the DNS records to make: the TXT record
+  `_pairz.<host>` with a token, and its CNAME where the app says (`publish.cname`).
+  `domain.verify { host }` looks the TXT record up (the `dns` adapter: DNS over HTTPS, Cloudflare's
+  resolver, by default) and, found, serves the host for the name: claimed at the directory, and
+  given to the app's TLS where it has one (a `customHostnames` resource, `{ add, remove }`, which
+  Compass fills with Cloudflare for SaaS's custom hostnames). `domain.remove { host }` and
+  `domain.list { in? }`. Unpublishing a name takes its domains with it.
+- **A published app keeps running.** Publishing marks its job kept (`computer.jobs.keep`, new in the
+  computer program). A kept job that ends on its own is started again as the same job, after a
+  second, then twice as long each time it ends again, up to a minute; once it's stayed up a minute,
+  a second again. Agents keep a job too: `start_job`'s `keep`.
+- **Agents publish only after their person's yes, every time.** The `publish` tool (a job, a port or
+  a preview of the space, and a name) and the `preview` tool's `visibility: "link"` ask the
+  `publish` kind first ("publish shop at https://shop.pairz.app/ from job web"). The Actions that
+  open a preview to anyone refuse an agent calling them itself.
+- **A visitor waits on a page, not a hang.** A browser opening a preview or a published app whose
+  computer is asleep gets "Waking up <name>…", a page that reloads itself, while it wakes (one wake
+  for every visit); a fetch gets a 503 with `Retry-After`. A computer off that nothing wakes (a
+  person's own) says it's offline at once, rather than after 90 seconds. A port nothing answers on
+  yet (the server starting, or starting again) shows "Starting <name>…" rather than the program's
+  502.
+- **On the web,** a preview's menu publishes it under a name (a dialog that checks the name as it's
+  typed and shows its addresses); a published one shows its addresses and its custom domains: add
+  one, the records to make, check DNS, remove it. Their words are the app's (`computers.publish…`,
+  `computers.domain…`; in pt-BR in `ptBR`).
+
+### Changed
+
+- **Preview domains are a list.** `computers.previews.domains` (the first is where new previews go);
+  `domain`, a string, keeps working as a list of one. Every preview's label answers on every preview
+  domain, so `…-preview.copilotz.app` links keep working beside `pairz.dev`. Where many orgs are
+  served, a preview's label is claimed as a name (`claimName`) rather than one host; previews made
+  before are claimed that way once, as a deploy first starts (`computer.claimNames`).
+- **The directory claims names.** `host.claim` takes `<name>.*`: that first label on every domain, a
+  host's own claim coming first. An org's `directory` resource gains `claimName`, `releaseName` and
+  `nameFree` (`host.free`).
+- Published names and custom domains reach the app on hosts other than its own, so they need the
+  app's own hosts named (`hosts`), as an app serving many orgs has.
+
+### Known limits
+
+- A custom domain at a zone's apex needs a DNS provider that flattens a CNAME there (or an ALIAS); a
+  domain stays the org's that verified it until it's removed, even if its DNS moves.
+- Unpublishing leaves the job kept; stop it, or start it again without `keep`, to let it go.
+- Another instance of the directory may answer an old claim for up to a minute after a change.
+- Two people of one org publishing the same new name at the same moment may both succeed; the last
+  one has it.
 
 ## 1.0.0-rc.81 — 2026-12-03
 

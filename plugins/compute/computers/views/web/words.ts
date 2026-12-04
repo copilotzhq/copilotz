@@ -2,8 +2,9 @@
  * The words of computers' web front end, in English: so far, a person's
  * plans (Your plans and Your computers on Your AI, the connect flow, the
  * welcome's step, and the palette's), a computer's Files tab (its folders, uploading to
- * them, why an upload didn't go), and an agent's calls that move a file
- * between a chat and a computer. An app gives its own under
+ * them, why an upload didn't go), an agent's calls that move a file
+ * between a chat and a computer, and publishing a preview (its name, its
+ * addresses, its custom domains). An app gives its own under
  * `computers.<key>`. With tiers, a plan's name is what they list (in the
  * app's words: `text.<English>`); without, the providers'
  * (resources/engines.ts): "Claude plan", "ChatGPT plan, through Codex",
@@ -267,4 +268,33 @@ export const say = defineWords("computers", {
   costMonthNoDisk: "This month: {awake} awake · {price}",
   awakeHours: "{hours}h {minutes}m",
   awakeMinutes: "{minutes}m",
+
+  // Publishing a preview under a name, and its custom domains
+  publishMenu: "Publish under a name…",
+  unpublishMenu: "Unpublish",
+  publishTitle: "Publish under a name",
+  publishAbout: "Anyone can open it, signed in or not, at a name of its own. Its job is kept " +
+    "running: started again if it stops, and when its computer wakes.",
+  publishName: "Name",
+  publishNameHint: "3 to 40 lowercase letters, digits and hyphens.",
+  publishFree: "{name} is free.",
+  publishAt: "It'll be at",
+  publishButton: "Publish",
+  publishCancel: "Cancel",
+  publishedBadge: "Published as {name}",
+  publishedAt: "Where {name} is",
+  publishedCopy: "Copy {address}",
+  domainsTitle: "Custom domains",
+  domainsAbout: "A domain of yours can open it too, once its DNS shows it's yours.",
+  domainHost: "A domain of yours",
+  domainAdd: "Add",
+  domainLive: "Live",
+  domainWaiting: "Waiting for DNS",
+  domainVerify: "Check DNS",
+  domainRemove: "Remove {host}",
+  domainRecords: "Make these DNS records where the domain is managed, then check DNS:",
+  domainType: "Type",
+  domainName: "Name",
+  domainValue: "Value",
+  domainCopy: "Copy the {type} record's value",
 });

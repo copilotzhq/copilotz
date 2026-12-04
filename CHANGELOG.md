@@ -1,3 +1,21 @@
+## Unreleased
+
+### Added
+
+- **A route takes a WebSocket with `ctx.upgrade({ protocol? })`.** It gives `{ socket, response }`:
+  the route answers with `response`, and `socket` is a browser's `WebSocket` for events, `send`,
+  `close` and `bufferedAmount` (`RouteSocket`). It works under every listener: Deno's own upgrade
+  under `Deno.serve(runtime.fetch)`, Oxian's under `listen` (Node, Bun and Deno), a `WebSocketPair`
+  on workerd. A request that isn't an upgrade, or doesn't offer `protocol`, is a 400. A route that
+  uses Oxian's `upgradeWebSocket` keeps working under `listen`. The voice relay and
+  `examples/web-node/routes.ts` use `upgrade()` now.
+
+### Fixed
+
+- **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
+  route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
+  takes it with `ctx.upgrade()` now.
+
 ## 1.0.0-rc.81 — 2026-12-03
 
 ### Added

@@ -25,7 +25,8 @@
  *   whoever the request is, `{ ticket, actor }`; 401 for anonymous, 429
  *   (with `retry-after`) past an actor's tickets a minute.
  * - **The REST API** (`/api/`, see api.ts), as whoever the request is.
- * - **Plugins' routes** (see routes.ts), as whoever the request is.
+ * - **Plugins' routes** (see routes.ts), as whoever the request is. A route
+ *   takes a WebSocket of its own with `ctx.upgrade()` (see `upgradeRoute`).
  * - `GET /health`, when no route takes it: `ok`. Anything else is a 404.
  * - **Once its store is lost** (another owner took it, see `Owner.lost`):
  *   503 to every request, sockets, webhooks and `/health` included, with
@@ -50,6 +51,8 @@ import { upgradeWebSocket } from "@oxian/oxian-js/http";
 import { adaptWebSocket } from "@oxian/oxian-js/transport";
 import { carry, clientAddress, setClientAddress } from "./address.ts";
 import { cookieReader, cookiesFor, cookiesProblem, withCookies } from "./cookies.ts";
+import type { RouteSocket } from "./define.ts";
+import { failure } from "./errors.ts";
 import { linksOf } from "./links.ts";
 import type { Actor } from "./store.ts";
 import type { Lost, Owner } from "./owner.ts";
@@ -249,6 +252,54 @@ function accept(
   return response;
 }
 
+/** A request a route can't take a socket from: refused with a 400, in words for anyone. */
+const notUpgrade = (why: string) => failure("invalid", why, { public: true });
+
+/**
+ * A route's own socket (`ctx.upgrade`), wherever the runtime runs, as
+ * `accept` takes the runtime's: Deno's upgrade of the request `Deno.serve`
+ * gave (`native`); a `WebSocketPair` on workerd; else Oxian's route upgrade,
+ * which its listeners complete (`listen`, on Node, Bun and Deno).
+ */
+function upgradeRoute(
+  request: Request,
+  native: Request | undefined,
+  options: { protocol?: string } = {},
+): { socket: RouteSocket; response: Response } {
+  if (request.method !== "GET" || request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
+    throw notUpgrade("Not a WebSocket upgrade");
+  }
+  const protocol = options.protocol ?? "";
+  const offered = (request.headers.get("sec-websocket-protocol") ?? "").split(",")
+    .map((name) => name.trim());
+  if (protocol && !offered.includes(protocol)) {
+    throw notUpgrade(`The socket doesn't offer the protocol "${protocol}"`);
+  }
+  // deno-lint-ignore no-explicit-any
+  const g = globalThis as any;
+  try {
+    if (native) {
+      const { socket, response } = g.Deno.upgradeWebSocket(native, protocol ? { protocol } : {});
+      socket.binaryType = "arraybuffer";
+      return { socket, response };
+    }
+    if (typeof g.WebSocketPair === "function") {
+      const [client, server] = Object.values(new g.WebSocketPair()) as WebSocket[];
+      (server as WebSocket & { accept(): void }).accept();
+      server.binaryType = "arraybuffer";
+      const headers = protocol ? { "sec-websocket-protocol": protocol } : undefined;
+      return {
+        socket: server as unknown as RouteSocket,
+        response: new Response(null, { status: 101, webSocket: client, headers } as ResponseInit),
+      };
+    }
+    return upgradeWebSocket(request, protocol ? { protocol } : {});
+  } catch {
+    // One its listener can't upgrade (Deno checks the handshake's headers).
+    throw notUpgrade("Not a WebSocket upgrade");
+  }
+}
+
 /** The decisions behind the route upgrades `accept` answered, by their response. */
 const upgrades = new WeakMap<Response, HypervisorRequestDecision & { kind: "upgrade" }>();
 
@@ -417,6 +468,7 @@ export function createFetch(deps: {
         actor,
         params,
         cookies: stateless ? { ...cookies, get: () => undefined } : cookies,
+        upgrade: (options) => upgradeRoute(request, upgradable.get(request), options),
       });
       if (!(response instanceof Response)) {
         throw new Error(`${entry.plugin}: routes["${entry.key}"] answered no Response`);

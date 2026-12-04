@@ -1,4 +1,3 @@
-/// <reference lib="dom" />
 /**
  * What older browsers lack and the web host and the widget call: imported
  * first by both (host.tsx, widget.tsx), so a page works where these are

@@ -111,6 +111,9 @@ in `resources/engines.ts`), as does each of Cursor's own models:
 | Cursor's name    | The model                       |
 | ---------------- | ------------------------------- |
 | `gemini-3.1-pro` | `google/gemini-3.1-pro-preview` |
+| `gemini-3-flash` | `google/gemini-3-flash-preview` |
+| `glm-5p3`        | `zai/glm-5.3`                   |
+| `glm-5p3-flash`  | `zai/glm-5.3-flash`             |
 | `composer-2.5`   | `cursor-plan/composer-2.5`      |
 
 It goes into `cursor-plan`'s `serves` map (the model's id → Cursor's name), so Cursor runs

@@ -60,6 +60,9 @@ const plan = (
  */
 export const CURSOR_NAMES: Readonly<Record<string, string>> = {
   "gemini-3.1-pro": "google/gemini-3.1-pro-preview",
+  "gemini-3-flash": "google/gemini-3-flash-preview",
+  "glm-5p3": "zai/glm-5.3",
+  "glm-5p3-flash": "zai/glm-5.3-flash",
   "composer-2.5": "cursor-plan/composer-2.5",
 };
 

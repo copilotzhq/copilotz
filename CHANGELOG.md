@@ -1,3 +1,12 @@
+## Unreleased
+
+### Fixed
+
+- **Cursor's names for three more models.** `CURSOR_NAMES` gains `gemini-3-flash` (Google's
+  `gemini-3-flash-preview`), `glm-5p3` and `glm-5p3-flash` (Z.ai's `glm-5.3`, `glm-5.3-flash`), read
+  from a Cursor plan's own model list (56 models; the rest are the makers' API names or Cursor's
+  own).
+
 ## 1.0.0-rc.82 — 2026-12-04
 
 ### Added

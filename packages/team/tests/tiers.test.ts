@@ -710,12 +710,12 @@ test("a tier's fallbacks: on members' plans after any chain, only where the org 
   }
 });
 
-test("Your AI's plans: those a tier runs on and those the person has, in one order", async () => {
+test("Your AI's plans: every one, in the plans' order, each with what its test tries", async () => {
   const rt = await start({ plans: true });
   try {
     const shown = () => rt.query<HarnessShown[]>("modelChoice.harnesses", {}, { actor: ana });
-    // The plans a tier's model runs on, in the plans' order; Grok's serves none here. Each with
-    // the first model, in tier order, it runs: what a test of it tries.
+    // Every plan, in the plans' order (any model can go in a tier: Grok's too). Each with the
+    // first model, in tier order, it runs: what a test of it tries; Grok's runs none here.
     assertEquals(await shown(), [
       {
         name: "h-claude",
@@ -738,8 +738,9 @@ test("Your AI's plans: those a tier runs on and those the person has, in one ord
         connected: false,
         model: "h-codex/plan-sol",
       },
+      { name: "h-grok", title: "Grok plan", plan: "Grok", connected: false },
     ]);
-    // Grok, connected, shows though it runs none of them: with the first model it lists.
+    // Grok, connected, though it runs none of them: tested on the first model it lists.
     connected.ana = ["h-chatgpt", { plan: "h-grok", models: ["grok-fast", "grok"] }];
     assertEquals((await shown()).map((h) => [h.name, h.connected, h.model]), [
       ["h-claude", false, "h-claude/plan-haiku"],

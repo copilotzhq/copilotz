@@ -71,11 +71,13 @@ export async function plansFor(
 }
 
 /**
- * The app's plans, as Your AI lists them: those that run a model some tier
- * of the org names (each chain, as it would be tried on every plan, by the
- * lists of those they've connected that said one), and those the person has
- * connected, even running none; in the plans' order, each with whether
- * they've connected it now, and the first model it runs.
+ * The app's plans, as Your AI lists them: every one, since any model can go
+ * in a tier (connecting Grok's plan is what makes Grok free in the picker);
+ * in the plans' order, each with whether they've connected it now, and the
+ * first model, in tier order, it runs (each chain, as it would be tried on
+ * every plan, by the lists of those they've connected that said one): what
+ * its test tries. One that runs none of the tiers' models is tested on the
+ * first its list has, or not at all.
  */
 export async function harnessesShown(ctx: ReadContext): Promise<HarnessShown[]> {
   const plans = harnessesOf(ctx);
@@ -99,7 +101,7 @@ export async function harnessesShown(ctx: ReadContext): Promise<HarnessShown[]> 
     const provider = id.slice(0, id.indexOf("/"));
     if (!first.has(provider)) first.set(provider, id);
   }
-  return all.filter((name) => first.has(name) || connected.has(name)).map((name) => {
+  return all.map((name) => {
     const listed = connected.get(name)?.[0];
     const model = first.get(name) ?? (listed ? `${name}/${listed}` : undefined);
     return {

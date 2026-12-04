@@ -9,16 +9,14 @@
   before this release. The page warns, while it's on, that agents may end up on the same model and
   lose what makes them complementary. `modelChoice.offered` says it (`org.plansFirst`, where the app
   has plans), and prices a tier for the person looking as their turns run it.
-- **A tier's fallbacks on members' subscriptions.** A tier names `fallbacks` (one model per maker,
-  each as a chain's entry:
-  `["anthropic/claude-opus-5-5", { model: "openai/gpt-6.2-sol", effort:
-  "high" }, …]`): with the
-  switch on, they're tried after any agent's chain (those people made too), on the member's plans
-  only, never on credits, before the chain's credits. The tier editor has them as one row under the
-  kinds of work ("When a member's subscriptions run none of these"); `tiers.save` takes them
-  (`fallbacks`, null for the app's; one kept keeps its settings), and refuses one no plan of the
-  app's runs, as the app's startup check does for its own tiers. An app without plans never uses
-  them; a tier without them has none.
+- **A tier's fallbacks on members' subscriptions.** A tier names `fallbacks`, one model per maker,
+  each as a chain's entry (`"anthropic/claude-opus-5-5"`, or `{ model, effort }`): with the switch
+  on, they're tried after any agent's chain (those people made too), on the member's plans only,
+  never on credits, before the chain's credits. The tier editor has them as one row under the kinds
+  of work ("When a member's subscriptions run none of these"); `tiers.save` takes them (`fallbacks`,
+  null for the app's; one kept keeps its settings), and refuses one no plan of the app's runs, as
+  the app's startup check does for its own tiers. An app without plans never uses them; a tier
+  without them has none.
 - **The models plugin: `plansFirst` and `planFallbacks`.** Beside `harnesses` and `served`, a model
   list takes `plansFirst: true` (every model on the person's plans before any API) and
   `planFallbacks` (models tried after the list on their plans only, never on an API). `models.check`
@@ -45,6 +43,10 @@
 
 ### Fixed
 
+- **Your AI lists every plan the app has.** It listed only the plans that ran a model some tier
+  named, so a plan whose models no tier had yet (Grok's, once Compass's tiers stopped naming Grok)
+  disappeared, though connecting it is what makes its models free in the picker. Every plan shows
+  now, in the plans' order, each still tested on the first tier model it runs.
 - **`agent.known` shows the org's version of one of the app's agents over the app's,** with the
   app's model and its tools, rather than without a model.
 

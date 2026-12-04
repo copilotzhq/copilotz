@@ -41,8 +41,10 @@ import { teamWeb, tiersWeb } from "@pairz/team/web";
   plan's (the `planTier` resource, which `@pairz/billing`'s credits fill). Its collection is
   `modelChoice`; chat asks it through the `agentModel` resource. An org puts its tiers in its own
   order (`tiers.order`), and says what members can use: all tiers, up to one, or only the default
-  (`tiers.cap`). Where the app has people's plans (Claude Code, ChatGPT…), each turn's chain runs on
-  its person's plans first, in the plans' own order: a subscription pays for every model it runs.
+  (`tiers.cap`). Where the app has people's plans (Claude Code, ChatGPT…), each turn's chain runs in
+  the tier's order, each model on its person's plans that run it, then on credits; an org that turns
+  on members' subscriptions whenever possible (`tiers.plansFirst`) has every model run on their
+  plans before any on credits, then the tier's `fallbacks` on their plans only.
 
 Its front end's words are `team.<key>`: see
 [WORDS.md](https://github.com/pairzhq/pairz/blob/main/packages/team/WORDS.md).

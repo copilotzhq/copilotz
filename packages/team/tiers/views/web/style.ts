@@ -53,6 +53,8 @@ export const STYLE = `
 .tiers-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--secondary-foreground); font-size: 13.5px; }
 .tiers-cap > .pairz-select { width: auto; min-width: 160px; }
 .tiers-cap span { color: var(--muted-foreground); font-size: 12.5px; }
+.tiers-plans { display: grid; justify-items: start; gap: 6px; color: var(--secondary-foreground); font-size: 13.5px; }
+.tiers-plans > span { color: var(--muted-foreground); font-size: 12.5px; }
 
 /* Customizing a tier */
 .tiers-editor { display: grid; gap: 16px; min-width: 0; }
@@ -63,6 +65,7 @@ export const STYLE = `
 .tiers-kind-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .tiers-kind-head b { font-size: 14.5px; font-weight: 650; }
 .tiers-kind-head span { color: var(--muted-foreground); font-size: 12.5px; }
+.tiers-kind-about { margin: 0; color: var(--muted-foreground); font-size: 12.5px; line-height: 1.45; }
 .tiers-chain { display: grid; gap: 6px; min-width: 0; }
 .tiers-kind-new { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; padding: 12px 14px;
   border: 1px dashed var(--border); border-radius: var(--radius-lg); }

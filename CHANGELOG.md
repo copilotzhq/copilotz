@@ -1,5 +1,40 @@
 ## Unreleased
 
+### Added
+
+- **Members' subscriptions whenever possible: one switch for the org.** On the org's Agents page,
+  next to "Members can use", its owners and admins tick **Use members' subscriptions whenever
+  possible** (`tiers.plansFirst { on }`, kept on the org's `modelChoice` as `plansFirst`). On, every
+  model of an agent's chain runs on the member's plans before any runs on credits, as every turn did
+  before this release. The page warns, while it's on, that agents may end up on the same model and
+  lose what makes them complementary. `modelChoice.offered` says it (`org.plansFirst`, where the app
+  has plans), and prices a tier for the person looking as their turns run it.
+- **A tier's fallbacks on members' subscriptions.** A tier names `fallbacks` (one model per maker,
+  each as a chain's entry:
+  `["anthropic/claude-opus-5-5", { model: "openai/gpt-6.2-sol", effort:
+  "high" }, …]`): with the
+  switch on, they're tried after any agent's chain (those people made too), on the member's plans
+  only, never on credits, before the chain's credits. The tier editor has them as one row under the
+  kinds of work ("When a member's subscriptions run none of these"); `tiers.save` takes them
+  (`fallbacks`, null for the app's; one kept keeps its settings), and refuses one no plan of the
+  app's runs, as the app's startup check does for its own tiers. An app without plans never uses
+  them; a tier without them has none.
+- **The models plugin: `plansFirst` and `planFallbacks`.** Beside `harnesses` and `served`, a model
+  list takes `plansFirst: true` (every model on the person's plans before any API) and
+  `planFallbacks` (models tried after the list on their plans only, never on an API). `models.check`
+  answers either.
+
+### Changed
+
+- **A tier's order comes first now: the default runs a chain model by model.** Where the app has
+  people's plans, a turn runs the tier's first model on the member's plans that run it, then on
+  credits, then the next model the same way, so a tier's choice of models holds. Before, every model
+  ran on their plans before any ran on credits (someone with only ChatGPT got GPT-6.2 Sol on it
+  before Opus on credits). An org that wants that turns the switch on (above); an org that never
+  said is off. A model list given `harnesses` without `plansFirst` runs the same way (`models.check`
+  too), and a plan at its limit hands over to the next entry: without the switch, the same model on
+  credits.
+
 ### Fixed
 
 - **Cursor's names for three more models.** `CURSOR_NAMES` gains `gemini-3-flash` (Google's

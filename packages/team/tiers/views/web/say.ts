@@ -53,6 +53,13 @@ export const tiers = {
   capDefault: "Only the default",
   capNote: "Owners and admins can always use any of them.",
   capDefaultNote: "Every chat runs on the default: nobody switches a chat's or a space's tier.",
+  plansFirstLabel: "Use members' subscriptions whenever possible",
+  plansFirstOff:
+    "Off: each agent tries its models in the tier's order, on a member's subscription where one runs it, else on credits.",
+  plansFirstOn:
+    "On: any of an agent's models a member's subscription runs comes before credits, then the tier's fallbacks on their subscriptions.",
+  plansFirstWarning:
+    "Agents may end up on the same model and lose what makes them complementary: one that checks the others' work, for example, does it best on another maker's model.",
   noCredits: "{plan} gives this org no credits.",
   noCreditsMore: "Choose a plan or add credits for your agents to start working.",
   billing: "Billing",
@@ -110,6 +117,11 @@ export const tiers = {
   remove: "Remove",
   noFallback: "Nothing: if it fails, the reply fails.",
   addFallback: "Add a fallback",
+  planFallbacks: "When a member's subscriptions run none of these",
+  planFallbacksAbout:
+    "Tried after any agent's models, on members' subscriptions only, never on credits, while subscriptions are used whenever possible. One model per maker covers every subscription.",
+  noPlanFallback: "None: the agent's own models on credits.",
+  addPlanFallback: "Add a model",
   // The team
   teamTitle: "Your team",
   teamAbout:

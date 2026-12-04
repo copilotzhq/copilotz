@@ -4,8 +4,9 @@
  * gives that kind its model chain; the org customizes tiers, makes new ones,
  * puts them in order, takes them away and adds kinds of work; what members
  * may use (up to a tier, or only the default); agents people make do a kind
- * too; what a page reads; plans first, in one order; and every model call
- * says its space.
+ * too; what a page reads; a person's plans, model by model in the tier's
+ * order, or every plan first with the tier's fallbacks where the org says;
+ * and every model call says its space.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import {
@@ -444,6 +445,8 @@ test("who may: owners and admins change the org's tiers and its cap; members cho
         () => rt.call("tiers.save", { tier: "expert", kinds: { north: ["s/x"] } }, { actor: bob }),
         () => rt.call("tiers.remove", { tier: "expert" }, { actor: bob }),
         () => rt.call("tiers.cap", { tier: "everyday" }, { actor: bob }),
+        () => rt.call("tiers.plansFirst", { on: true }, { actor: bob }),
+        () => rt.call("tiers.save", { tier: "expert", fallbacks: ["s/sol"] }, { actor: bob }),
         () => rt.call("tiers.choose", { space: launch, tier: "expert" }, { actor: bob }),
       ]
     ) assertEquals(await refused(call()), "forbidden");
@@ -451,6 +454,10 @@ test("who may: owners and admins change the org's tiers and its cap; members cho
     const north: Actor = { kind: "agent", id: "north", for: ana };
     assertEquals(
       await refused(rt.call("tiers.choose", { tier: "expert" }, { actor: north })),
+      "forbidden",
+    );
+    assertEquals(
+      await refused(rt.call("tiers.plansFirst", { on: true }, { actor: north })),
       "forbidden",
     );
 
@@ -525,7 +532,7 @@ test("what a page reads: the org's tiers and kinds, prices, each level's choice 
   }
 });
 
-test("plans first: a turn runs on its person's plans, in the plans' order, then the APIs", async () => {
+test("a person's plans: the tier's order, model by model; every plan first where the org says", async () => {
   const rt = await start({ plans: true });
   try {
     const launch = await spaceOf(rt, "Launch", ana);
@@ -536,11 +543,11 @@ test("plans first: a turn runs on its person's plans, in the plans' order, then 
     // Nothing connected: the chain as the tier has it, on the APIs.
     assertEquals(await north(ana), { model: chain, harnesses: [] });
     assertEquals(await asked(rt, launch), "opus");
-    // Only ChatGPT: it runs on it before any API.
+    // Only ChatGPT: the tier's first model, Opus, on credits; Sol on her plan only after it.
     connected.ana = ["h-chatgpt"];
     assertEquals(await north(ana), { model: chain, harnesses: ["h-chatgpt"] });
-    assertEquals(await asked(rt, launch), "plan-sol");
-    // Every plan of hers, in the plans' order: the tier's model order still decides.
+    assertEquals(await asked(rt, launch), "opus");
+    // Every plan of hers, in the plans' order, each model's before its API.
     connected.ana = ["h-codex", "h-chatgpt", "h-claude"];
     assertEquals(await north(ana), {
       model: chain,
@@ -549,8 +556,28 @@ test("plans first: a turn runs on its person's plans, in the plans' order, then 
     assertEquals(await asked(rt, launch), "plan-opus");
     assertEquals(
       await rt.call("models.check", { model: await north(ana), port: "llm" }),
+      ["h-claude/plan-opus", "s/opus", "h-chatgpt/plan-sol", "h-codex/plan-sol", "s/sol"],
+    );
+    // The org uses members' subscriptions whenever possible: every model on her plans first.
+    const said = async () => (await rt.query<Shown>("modelChoice.offered", {}, { actor: bob })).org;
+    assertEquals(await said(), { tier: "expert", cap: null, fixed: false, plansFirst: false });
+    assertEquals(await rt.call("tiers.plansFirst", { on: true }, { actor: ana }), { on: true });
+    assertEquals((await said()).plansFirst, true);
+    assertEquals(await north(ana), {
+      model: chain,
+      harnesses: ["h-claude", "h-chatgpt", "h-codex"],
+      plansFirst: true,
+    });
+    assertEquals(
+      await rt.call("models.check", { model: await north(ana), port: "llm" }),
       ["h-claude/plan-opus", "h-chatgpt/plan-sol", "h-codex/plan-sol", "s/opus", "s/sol"],
     );
+    connected.ana = ["h-chatgpt"];
+    assertEquals(await asked(rt, launch), "plan-sol");
+    // Off again: the tier's order.
+    await rt.call("tiers.plansFirst", { on: false }, { actor: ana });
+    assertEquals(await asked(rt, launch), "opus");
+    connected.ana = ["h-codex", "h-chatgpt", "h-claude"];
     // What a page prices for her: the same plans, in the same order.
     assertEquals(await rt.call("test.plansFor", { actor: ana }), {
       harnesses: ["h-claude", "h-chatgpt", "h-codex"],
@@ -569,6 +596,7 @@ test("a plan that said which models it runs: the turn goes with its list, and ru
   try {
     const launch = await spaceOf(rt, "Launch", ana);
     await rt.call("tiers.choose", { tier: "expert" }, { actor: ana });
+    await rt.call("tiers.plansFirst", { on: true }, { actor: ana });
     const north = () =>
       rt.call("test.model", { actor: { kind: "agent", id: "north", for: ana }, agent: "north" });
     const chain = TIERS.expert.agents.north;
@@ -578,6 +606,7 @@ test("a plan that said which models it runs: the turn goes with its list, and ru
       model: chain,
       harnesses: ["h-claude", "h-chatgpt"],
       served: { "h-claude": ["opus-medium", "haiku"] },
+      plansFirst: true,
     });
     assertEquals(await asked(rt, launch), "opus-medium");
     assertEquals(await rt.call("test.plansFor", { actor: ana }), {
@@ -595,13 +624,16 @@ test("a plan that said which models it runs: the turn goes with its list, and ru
   }
 });
 
-test("a plan at its limit moves the call to the next plan, not to the API", async () => {
+test("a plan at its limit moves the call to the next entry: the next plan, where plans go first", async () => {
   const rt = await start({ plans: true });
   try {
     const launch = await spaceOf(rt, "Launch", ana);
     await rt.call("tiers.choose", { tier: "expert" }, { actor: ana });
     connected.ana = ["h-claude", "h-chatgpt"];
     limited.add("plan-opus");
+    // In the tier's order, the model's own API is next.
+    assertEquals(await asked(rt, launch), "opus");
+    await rt.call("tiers.plansFirst", { on: true }, { actor: ana });
     calls.length = 0;
     assertEquals(await asked(rt, launch), "plan-sol");
     assertEquals(calls.map((c) => c.model), ["plan-opus", "plan-sol"]);
@@ -614,6 +646,65 @@ test("a plan at its limit moves the call to the next plan, not to the API", asyn
       "h-claude/plan-opus",
       "engine_limit",
     ]);
+  } finally {
+    await rt.close();
+  }
+});
+
+test("a tier's fallbacks: on members' plans after any chain, only where the org says, never on credits", async () => {
+  const fallbacks = [{ model: "s/sol", effort: "high" }, "s/grok"];
+  const rt = await start({ plans: true, tiers: { expert: { ...TIERS.expert, fallbacks } } });
+  try {
+    const launch = await spaceOf(rt, "Launch", ana);
+    const east = { model: "s/sonnet", effort: "high" };
+    const model = (agent: string) =>
+      rt.call("test.model", { actor: { kind: "agent", id: agent, for: ana }, agent });
+    // East thinks with Sonnet; her plan is Grok's: off, the fallbacks aren't asked.
+    connected.ana = ["h-grok"];
+    assertEquals(await model("east"), { model: east, harnesses: ["h-grok"] });
+    assertEquals(await asked(rt, launch, "east"), "sonnet");
+    // On: after the chain's plans, before any credits; every agent's, one of no kind too.
+    await rt.call("tiers.plansFirst", { on: true }, { actor: ana });
+    const on = { harnesses: ["h-grok"], plansFirst: true, planFallbacks: fallbacks };
+    assertEquals(await model("east"), { model: east, ...on });
+    assertEquals(await model("maya"), { model: TIERS.expert.agents.north, ...on });
+    assertEquals(await asked(rt, launch, "east"), "plan-grok");
+    // Never on credits: with no plan of hers that runs one, the chain alone.
+    connected.ana = [];
+    assertEquals(await rt.call("models.check", { model: await model("east"), port: "llm" }), [
+      "s/sonnet",
+    ]);
+    // On ChatGPT, Sol at the fallback's effort.
+    connected.ana = ["h-chatgpt"];
+    calls.length = 0;
+    assertEquals(await asked(rt, launch, "east"), "plan-sol");
+    assertEquals(calls, [{ model: "plan-sol", effort: "high" }]);
+    // What the editor reads, and saves: in a new order, one it had keeps its effort.
+    const shown = async () =>
+      (await rt.query<Shown>("modelChoice.offered", {}, { actor: ana })).tiers[0];
+    assertEquals((await shown()).fallbacks, [
+      { id: "s/sol", name: "sol", effort: "high" },
+      { id: "s/grok", name: "grok" },
+    ]);
+    await rt.call("tiers.save", { tier: "expert", fallbacks: ["s/grok", "s/sol"] }, {
+      actor: ana,
+    });
+    assertEquals((await shown()).fallbacks, [
+      { id: "s/grok", name: "grok" },
+      { id: "s/sol", name: "sol", effort: "high" },
+    ]);
+    assertEquals((await shown()).changed, true);
+    // One no plan of the app's runs is refused; none at all is the org's to say.
+    assertEquals(
+      await refused(rt.call("tiers.save", { tier: "expert", fallbacks: ["s/x"] }, { actor: ana })),
+      "invalid",
+    );
+    await rt.call("tiers.save", { tier: "expert", fallbacks: [] }, { actor: ana });
+    assertEquals((await shown()).fallbacks, []);
+    assertEquals(await model("east"), { model: east, harnesses: ["h-chatgpt"], plansFirst: true });
+    // Back to the app's.
+    await rt.call("tiers.save", { tier: "expert", fallbacks: null }, { actor: ana });
+    assertEquals((await shown()).fallbacks?.length, 2);
   } finally {
     await rt.close();
   }
@@ -813,4 +904,28 @@ test("a tier with a model the app can't call stops the app starting", async () =
       ],
     });
   await assertRejects(() => bad({ north: "elsewhere/x" }), Error, `Tier "odd", north`);
+  // A fallback no plan of the app's runs.
+  await assertRejects(
+    () =>
+      createRuntime({
+        store: memoryStore(),
+        plugins: [
+          models,
+          chat,
+          ...access,
+          tiers,
+          definePlugin({
+            name: "app",
+            adapters: { llm: { s: script } },
+            resources: {
+              provider: { s: { adapter: "s" }, ...PLANS },
+              agents: { north: { instructions: "Hi.", model: "s/x" } },
+              tiers: { odd: { title: "Odd", agents: { north: "s/x" }, fallbacks: ["s/x"] } },
+            },
+          }),
+        ],
+      }),
+    Error,
+    `Tier "odd", fallbacks: No plan of the app's runs s/x`,
+  );
 });

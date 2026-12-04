@@ -9,15 +9,22 @@
  * - `tiers.cap` `{ tier?, fixed? }`: what the org's members may use, by its
  *   owners and admins: every tier (`tier: null`), tiers up to one (`tier`),
  *   or only the org's default (`fixed: true`).
+ * - `tiers.plansFirst` `{ on }`: whether members' subscriptions are used
+ *   whenever possible, by the org's owners and admins. Off (the default), a
+ *   turn runs the tier's models in order, each on the member's plans that
+ *   run it, then on credits. On, every model on their plans before any on
+ *   credits, then the tier's `fallbacks` on their plans only.
  * - `tiers.order` `{ tiers }`: the org's tiers in the order it wants them,
  *   lowest first, each once: where a cap stops.
- * - `tiers.save` `{ tier, title?, description?, kinds?, from? }`: an org's
- *   tier, by its owners and admins: its version of one of the app's, or a
- *   new one (`title`, its chains copied from `from`, else the tier in force).
- *   `kinds`: chains by kind of work (a list of models, tried in order; null:
- *   back to the app's there), each checked as an agent's model is, and each
- *   given the `maxTokens` and `effort` of the chain it replaces, where it
- *   takes it.
+ * - `tiers.save` `{ tier, title?, description?, kinds?, fallbacks?, from? }`:
+ *   an org's tier, by its owners and admins: its version of one of the
+ *   app's, or a new one (`title`, its chains copied from `from`, else the
+ *   tier in force). `kinds`: chains by kind of work (a list of models, tried
+ *   in order; null: back to the app's there), each checked as an agent's
+ *   model is, and each given the `maxTokens` and `effort` of the chain it
+ *   replaces, where it takes it. `fallbacks`: the models tried on members'
+ *   plans after any chain (null: back to the app's), each one a plan of the
+ *   app's runs; one it had keeps its settings.
  * - `tiers.remove` `{ tier }`: takes one of the app's away, or deletes one
  *   the org made; not the last. Wherever it was chosen, what's above applies.
  * - `tiers.restore` `{ tier }`: one of the app's back as the app has it.
@@ -26,10 +33,11 @@
  *
  * A change applies from each conversation's next reply.
  */
-import { type Context, defineAction, failure, inPerson, invalid } from "pairz";
+import { type Context, defineAction, failure, inPerson, invalid, type Resources } from "pairz";
 import { must, ORG } from "pairz/plugins/access/contract";
-import type { ModelRef } from "pairz/plugins/models/contract";
+import { type ModelRef, plansInOrder } from "pairz/plugins/models/contract";
 import type { ModelChoice } from "../collections/choice.ts";
+import { harnessesOf } from "../shared/plans.ts";
 import { orgTiersOf } from "../shared/shown.ts";
 import {
   aboveCap,
@@ -38,6 +46,7 @@ import {
   entryOf,
   ORG_CHOICE,
   personChoice,
+  primaryOf,
   settled,
   spaceChoice,
   type Template,
@@ -56,7 +65,7 @@ const templates = (ctx: Context) => ctx.as().db.collection<Template>("tierTempla
 
 /** Keeps a level's choice, or deletes it once it holds nothing (no tier, nor what members use). */
 async function keep(ctx: Context, had: ModelChoice | null, next: ModelChoice) {
-  if (!next.tier && !next.cap && !next.fixed) {
+  if (!next.tier && !next.cap && !next.fixed && !next.plansFirst) {
     if (had) await choices(ctx).deleteOne({ _id: next._id });
     return;
   }
@@ -170,6 +179,53 @@ export const capAction = defineAction({
   },
 });
 
+export const plansFirstAction = defineAction({
+  description: "Sets whether members' subscriptions are used whenever possible",
+  input: {
+    type: "object",
+    properties: {
+      /** Every model on a member's plans before any on credits, then the tier's fallbacks. */
+      on: { type: "boolean" },
+    },
+    required: ["on"],
+    additionalProperties: false,
+  },
+  allow: inPerson,
+  run: async (ctx, input) => {
+    await runsOrg(ctx, "choose how members' subscriptions are used");
+    const before = await choiceOf(ctx, ORG_CHOICE);
+    const next = { ...before, _id: ORG_CHOICE, at: new Date().toISOString() } as ModelChoice;
+    if (input.on) next.plansFirst = true;
+    else delete next.plansFirst;
+    await keep(ctx, before, next);
+    return { on: input.on };
+  },
+});
+
+/**
+ * Throws unless a plan of the app's runs `fallback` (a tier's fallbacks run
+ * on members' plans only), at the settings it's given. An app without plans
+ * never runs one: nothing to check.
+ */
+export async function checkFallback(
+  ctx: { resources: Resources; call<R>(action: string, input?: unknown): Promise<R> },
+  fallback: ModelRef,
+): Promise<void> {
+  const harnesses = plansInOrder(harnessesOf(ctx));
+  if (!harnesses.length) return;
+  await ctx.call("models.check", {
+    model: { model: [], harnesses, planFallbacks: [fallback] },
+    port: "llm",
+  }).catch((error) => {
+    const named = primaryOf(ctx, fallback)?.id ?? JSON.stringify(fallback);
+    throw invalid(
+      /No model chosen/.test((error as Error).message)
+        ? `No plan of the app's runs ${named}: a tier's fallbacks run on members' plans only.`
+        : (error as Error).message,
+    );
+  });
+}
+
 export const orderAction = defineAction({
   description: "Puts the org's tiers in order, lowest first",
   transaction: true,
@@ -219,6 +275,8 @@ export const saveAction = defineAction({
       description: { type: "string", maxLength: 200 },
       /** Chains by kind of work: models in order; null, back to the app's. */
       kinds: { type: "object", additionalProperties: { type: ["array", "null"], maxItems: 8 } },
+      /** Models tried on members' plans after any chain, in order; null, back to the app's. */
+      fallbacks: { type: ["array", "null"], maxItems: 8 },
       /** A new tier's chains, copied from this one. */
       from: { type: "string" },
     },
@@ -255,6 +313,15 @@ export const saveAction = defineAction({
       for (const model of list) await ctx.call("models.check", { model, port: "llm" });
       chains[kind] = await settled(ctx, list, entryOf(base, kind, kinds) ?? undefined);
     }
+    let fallbacks = making ? base?.fallbacks : had?.fallbacks;
+    if (input.fallbacks !== undefined) {
+      // One it had keeps its settings (its effort); a new one is as given.
+      const kept = new Map((tiers[name]?.fallbacks ?? []).map((f) => [primaryOf(ctx, f)?.id, f]));
+      fallbacks = input.fallbacks === null
+        ? undefined
+        : (input.fallbacks as ModelRef[]).map((f) => typeof f === "string" ? kept.get(f) ?? f : f);
+      for (const fallback of fallbacks ?? []) await checkFallback(ctx, fallback);
+    }
     const order = making
       ? Math.max(0, ...Object.values(tiers).map((t) => t.order ?? 0)) + 1
       : had?.order;
@@ -266,6 +333,7 @@ export const saveAction = defineAction({
         : {}),
       ...(order !== undefined ? { order } : {}),
       ...(Object.keys(chains).length ? { agents: chains } : {}),
+      ...(fallbacks ? { fallbacks } : {}),
       ...(making || had?.made ? { made: true } : {}),
       at: new Date().toISOString(),
     }, { upsert: true });

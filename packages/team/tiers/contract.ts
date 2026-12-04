@@ -6,8 +6,8 @@
  * reached by name: its collections (`modelChoice`, `tierTemplate`,
  * `tierKind`), its queries (`modelChoice.offered`, `modelChoice.agent`,
  * `modelChoice.harnesses`) and its Actions (`tiers.model`, `tiers.choose`,
- * `tiers.cap`, `tiers.save`, `tiers.order`, `tiers.remove`, `tiers.restore`,
- * `tiers.kind`).
+ * `tiers.cap`, `tiers.plansFirst`, `tiers.save`, `tiers.order`,
+ * `tiers.remove`, `tiers.restore`, `tiers.kind`).
  */
 export type { By, Choice, Kind, Tier } from "./shared/tiers.ts";
 export type { HarnessShown } from "./shared/plans.ts";

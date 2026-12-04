@@ -986,12 +986,15 @@ resources: {
   models (`claude-plan`, `chatgpt`): `harness: { order, serves, plan }`, where `serves` maps API ids
   (`"anthropic/claude-opus-5-5"`, or every one of a provider's, `"anthropic/*"`) to its own names
   (`"*"`: the same). A list given `harnesses` (a person's plans, in their order) runs each model on
-  those that serve it first, model by model, then its own entries:
+  those that serve it, then on its own provider, model by model:
   `{ model: [opus, sol], harnesses:
-  ["chatgpt"] }` tries `chatgpt/…sol`, then the Anthropic and
-  OpenAI APIs. An entry naming a plan stands for its model on plans only. `models.check` answers
-  what a list would try, in order. The tiers plugin gives each turn's chain its person's plans: see
-  [Agents on people's own plans](guides/agents-on-peoples-plans.md#plans-first).
+  ["chatgpt"] }` tries Anthropic's API, then `chatgpt/…sol`,
+  then OpenAI's. With `plansFirst: true`, every model on their plans before any API (`chatgpt/…sol`,
+  then the Anthropic and OpenAI APIs), and `planFallbacks` (models tried after the list on plans
+  only, never on an API) before the APIs. An entry naming a plan stands for its model on plans only.
+  `models.check` answers what a list would try, in order. The tiers plugin gives each turn's chain
+  its person's plans: see
+  [Agents on people's own plans](guides/agents-on-peoples-plans.md#a-tiers-models-on-peoples-plans).
 
 Action inputs name models and never carry keys, because inputs are recorded. A plugin adds an
 adapter under `adapters.llm`, `adapters.embeddings`, `adapters.transcription` or `adapters.image`,

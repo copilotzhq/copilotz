@@ -1,18 +1,22 @@
 /**
- * Plans first: a model list run on a person's plans before any API. A plan
- * is a provider with `harness` (Claude Code's `claude-plan`, ChatGPT's
- * `chatgpt`). Given the person's plans in order (the `harnesses` setting:
- * by their `order`, a maker's own plan before Cursor), and the models those
- * that said so run (`served`: each plan's own list, by its own names), a
- * list becomes:
+ * A model list on a person's plans. A plan is a provider with `harness`
+ * (Claude Code's `claude-plan`, ChatGPT's `chatgpt`). Given the person's
+ * plans in order (the `harnesses` setting: by their `order`, a maker's own
+ * plan before Cursor), and the models those that said so run (`served`:
+ * each plan's own list, by its own names), a list becomes:
  *
  * - each model it names, once, in its order: an API entry is its own model;
  *   one naming a plan (`claude-plan/…`) stands for the model that plan serves,
  *   on plans only;
- * - first, for each model, every plan of theirs that runs it, in their
- *   order, with the entry's settings (not its `options`, another protocol's)
- *   and the model's catalog entry;
- * - then the list's API entries, as listed.
+ * - for each model, every plan of theirs that runs it, in their order, with
+ *   the entry's settings (not its `options`, another protocol's) and the
+ *   model's catalog entry;
+ * - by default, in the list's order, model by model: a model on their plans,
+ *   then its API entry, then the next model. With `plansFirst`, every model
+ *   on their plans before any API entry, so a subscription pays for every
+ *   model it runs before credits do;
+ * - after the list, its `fallbacks` (`planFallbacks`), on their plans only,
+ *   never on an API: with `plansFirst`, before the list's API entries.
  *
  * A plan with a list runs a model its list has by the model's API name
  * (`gemini-4-neon`), or by that name and the entry's `effort`
@@ -76,37 +80,51 @@ function modelOf(plan: string, provider: Provider, id: string) {
   return all.length === 1 ? `${providerOf(all[0][0])}/${name}` : `${plan}/${name}`;
 }
 
-/** `found` (a list's models, in order) on `harnesses` first, by `served` where said: see above. */
-export function plansFirst(
+/**
+ * A person's plans, as a list goes with them: those they have, in the
+ * plans' order (`harnesses`), the models those that said so run (`served`),
+ * whether every plan goes before any API (`plansFirst`), and models tried
+ * after the list on plans only (`fallbacks`). See above.
+ */
+type Theirs = {
+  harnesses: string[];
+  served?: Record<string, string[]>;
+  plansFirst?: boolean;
+  fallbacks?: Choice[];
+};
+
+/** `found` (a list's models, in order) on the person's plans: see above. */
+export function withPlans(
   providers: Record<string, Provider | undefined>,
   found: Choice[],
-  harnesses: string[],
-  served: Record<string, string[]> = {},
+  { harnesses, served = {}, plansFirst, fallbacks = [] }: Theirs,
 ): Choice[] {
   const plans = harnesses.filter((name) => providers[name]?.harness);
-  const named = found.map((choice) => {
-    const plan = providers[providerOf(choice.id)]?.harness ? providerOf(choice.id) : undefined;
-    return {
-      ...choice,
-      model: plan ? modelOf(plan, providers[plan]!, choice.id) : choice.id,
-      plan,
-    };
-  });
   const seen = new Set<string>();
-  const first: Choice[] = [];
-  for (const { model, settings } of named) {
-    if (seen.has(model)) continue;
+  // Each entry, in order: its model on their plans (where the model first comes), then itself
+  // when it's an API's. A fallback is on plans only.
+  const steps = [
+    ...found.map((choice) => ({ choice, api: true })),
+    ...fallbacks.map((choice) => ({ choice, api: false })),
+  ].map(({ choice, api }) => {
+    const plan = providers[providerOf(choice.id)]?.harness ? providerOf(choice.id) : undefined;
+    const model = plan ? modelOf(plan, providers[plan]!, choice.id) : choice.id;
+    const first = !seen.has(model);
     seen.add(model);
-    const { options: _, catalog: __, ...kept } = settings;
+    const { options: _, catalog: __, ...kept } = choice.settings;
     // The model's catalog entry, when it's an API's: its efforts, limits and prices.
     const known = providers[providerOf(model)]?.harness ? {} : { catalog: model };
-    for (const plan of plans) {
-      const as = servedAs(plan, providers[plan], model, kept.effort, served[plan]);
-      if (as !== undefined) first.push({ id: `${plan}/${as}`, settings: { ...kept, ...known } });
-    }
-  }
-  const apis = named.filter((choice) => !choice.plan).map(({ id, settings }) => ({ id, settings }));
-  const out = [...first, ...apis];
+    const onPlans = first
+      ? plans.flatMap((name) => {
+        const as = servedAs(name, providers[name], model, kept.effort, served[name]);
+        return as === undefined ? [] : [{ id: `${name}/${as}`, settings: { ...kept, ...known } }];
+      })
+      : [];
+    return { onPlans, api: api && !plan ? [{ id: choice.id, settings: choice.settings }] : [] };
+  });
+  const out = plansFirst
+    ? [...steps.flatMap((step) => step.onPlans), ...steps.flatMap((step) => step.api)]
+    : steps.flatMap((step) => [...step.onPlans, ...step.api]);
   return out.length ? out : found;
 }
 

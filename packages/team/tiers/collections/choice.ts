@@ -1,10 +1,12 @@
 /**
  * Which tier applies where (`modelChoice`): the org's (`_id: "org"`, with
  * what its members may use: `cap`, the highest tier they may choose, or
- * `fixed`, only its default), a space's (`space:<id>`), a conversation's
+ * `fixed`, only its default; and `plansFirst`, their subscriptions used
+ * whenever possible), a space's (`space:<id>`), a conversation's
  * (`thread:<id>`) and a person's own default for new chats (`person:<id>`).
  * Each a tier by its name, never a copy: changing a tier moves everyone on
- * it. Changed only through `tiers.choose` and `tiers.cap`, which say who
+ * it. Changed only through `tiers.choose`, `tiers.cap` and
+ * `tiers.plansFirst`, which say who
  * may; read by `_id`, so a turn's asking costs what the owner has cached. A
  * person's choice saved when people ordered their plans may still hold
  * `harnesses`: nothing reads it, and their next choice drops it.
@@ -39,6 +41,12 @@ const choiceSchema = {
     cap: { type: "string" },
     /** The org's: its members use only its default; no space, conversation or person chooses. */
     fixed: { type: "boolean" },
+    /**
+     * The org's: every model of a chain on a member's plans before any on
+     * credits, then the tier's fallbacks on their plans; none: model by
+     * model, in the tier's order.
+     */
+    plansFirst: { type: "boolean" },
     at: { type: "string" },
   },
   required: ["at"],
@@ -52,6 +60,7 @@ export type ModelChoice = {
   tier?: string;
   cap?: string;
   fixed?: boolean;
+  plansFirst?: boolean;
   at: string;
 };
 

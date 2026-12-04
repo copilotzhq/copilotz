@@ -15,8 +15,8 @@
  *
  * With the person's plans (`plansFor`: those they can run now, in the plans'
  * order, and the models those that said so run), each chain is also priced
- * as their turns would run it: at the
- * first model it would try for them (`models.check`, plans first), one of
+ * as their turns would run it: at the first model it would try for them
+ * (`models.check`, as the org has members' plans used: `onPlans`), one of
  * their plans costing them nothing (`plan`), and a tier's price for them
  * (`yours`) beside the app's (`price`, which pages choosing for others show).
  */
@@ -24,7 +24,7 @@ import type { ReadContext } from "pairz";
 import type { ModelRef, OfferedModel, Provider } from "pairz/plugins/models/contract";
 import { agentsOf } from "pairz/plugins/agents/contract";
 import { personOf } from "pairz";
-import { type Plans, plansFor } from "./plans.ts";
+import { harnessesOf, type Plans, plansFor } from "./plans.ts";
 import {
   type By,
   type Choice,
@@ -33,6 +33,7 @@ import {
   kindOf,
   kindsIn,
   type Levels,
+  onPlans,
   ORG_CHOICE,
   type OrgKind,
   type OrgTier,
@@ -113,6 +114,8 @@ export type TierShown = {
   made?: true;
   /** Each kind of work's chain here, in the kinds' order. */
   kinds: { kind: string; model: ModelShown }[];
+  /** Its fallbacks on members' plans, in order: where the org uses them whenever possible. */
+  fallbacks?: { id: string; name: string; effort?: string }[];
 };
 
 /** A kind of work: its title, and the app's agents that do it. */
@@ -132,8 +135,12 @@ export type Shown = {
   removed: { name: string; title: string }[];
   /** The tier the org's plan gives, when the app has plans that say. */
   plan: string | null;
-  /** The org's default, and what its members may use: up to `cap`, or only the default (`fixed`). */
-  org: { tier: string | null; cap: string | null; fixed: boolean };
+  /**
+   * The org's default, and what its members may use: up to `cap`, or only the
+   * default (`fixed`); where the app has plans, whether members'
+   * subscriptions are used whenever possible (`plansFirst`).
+   */
+  org: { tier: string | null; cap: string | null; fixed: boolean; plansFirst?: boolean };
   space?: { tier: string | null };
   thread?: { tier: string | null };
   /** The person's own default for new chats. */
@@ -203,8 +210,11 @@ async function creditsOf(ctx: ReadContext): Promise<CreditsShown | null> {
   return await ctx.call<CreditsShown | null>(source.action, {}).catch(() => null);
 }
 
-/** A model for one of the app's agents: its price is that agent's part of a typical message. */
-type Use = { ref: ModelRef; agent: string };
+/**
+ * A model for one of the app's agents: its price is that agent's part of a
+ * typical message; how it goes with the person's plans (`onPlans`).
+ */
+type Use = { ref: ModelRef; agent: string; plans?: ReturnType<typeof onPlans> };
 
 /** Each model a ref tries, in order, each as `primaryOf` reads one. */
 const entriesOf = (ctx: ReadContext, ref: ModelRef) =>
@@ -213,6 +223,18 @@ const entriesOf = (ctx: ReadContext, ref: ModelRef) =>
     return found ? [found] : [];
   });
 
+/** What the models plugin offers of each model (its name, whether an org's key pays), each asked once. */
+async function offeredOf(ctx: ReadContext, ids: string[]) {
+  const unique = [...new Set(ids)];
+  const offered = await Promise.all(
+    unique.map((model) =>
+      ctx.call<{ model: OfferedModel | null }>("models.offered", { model })
+        .then((answer) => answer.model, () => null)
+    ),
+  );
+  return new Map(unique.map((id, i) => [id, offered[i]]));
+}
+
 /**
  * For each use, the plan of the person's (`theirs`) its chain would run on
  * first, as their turns try it (`models.check`), when it's a plan; each
@@ -220,17 +242,18 @@ const entriesOf = (ctx: ReadContext, ref: ModelRef) =>
  */
 async function planFirsts(ctx: ReadContext, uses: Use[], theirs: Plans) {
   const asked = new Map<string, Promise<string | undefined>>();
-  const firstOf = (ref: ModelRef) => {
-    const key = JSON.stringify(ref);
+  const firstOf = (use: Use) => {
+    const model = { model: use.ref, ...theirs, ...use.plans };
+    const key = JSON.stringify(model);
     let found = asked.get(key);
     if (!found) {
-      found = ctx.call<string[]>("models.check", { model: { model: ref, ...theirs }, port: "llm" })
+      found = ctx.call<string[]>("models.check", { model, port: "llm" })
         .then((tried) => tried[0], () => undefined);
       asked.set(key, found);
     }
     return found;
   };
-  const firsts = await Promise.all(uses.map((use) => firstOf(use.ref)));
+  const firsts = await Promise.all(uses.map(firstOf));
   return firsts.map((id) =>
     id && theirs.harnesses.includes(id.slice(0, id.indexOf("/"))) ? id : undefined
   );
@@ -253,14 +276,7 @@ async function modelsShown(
   const typical = typicalOf(ctx);
   const lists = uses.map((use) => entriesOf(ctx, use.ref));
   const firsts = theirs.harnesses.length ? planFirsts(ctx, uses, theirs) : undefined;
-  const ids = [...new Set(lists.flat().map((entry) => entry.id))];
-  const offered = await Promise.all(
-    ids.map((model) =>
-      ctx.call<{ model: OfferedModel | null }>("models.offered", { model })
-        .then((answer) => answer.model, () => null)
-    ),
-  );
-  const known = new Map(ids.map((id, i) => [id, offered[i]]));
+  const known = await offeredOf(ctx, lists.flat().map((entry) => entry.id));
   const declared = (ctx.resources.provider ?? {}) as Record<string, Provider>;
   // What one call is charged: each agent's (a plain reply's, without a measured message).
   const callOf = (agent: string) => {
@@ -357,12 +373,21 @@ export async function shownAt(
   const uses = list.flatMap(([, tier]) =>
     kindNames.flatMap((kind) => {
       const ref = entryOf(tier, kind, kinds);
-      return ref === undefined ? [] : [{ ref, agent: kinds[kind].base ?? kind }];
+      return ref === undefined
+        ? []
+        : [{ ref, agent: kinds[kind].base ?? kind, plans: onPlans(levels.org, tier) }];
     })
   );
   // The person's plans they can run now: what their turns go with.
   const theirs = person ? await plansFor(ctx) : { harnesses: [] };
-  const shown = await modelsShown(ctx, uses, theirs);
+  // Each tier's fallbacks on members' plans, by name.
+  const fallbacks = Object.fromEntries(
+    list.map(([name, tier]) => [name, entriesOf(ctx, tier.fallbacks ?? [])]),
+  );
+  const [shown, named] = await Promise.all([
+    modelsShown(ctx, uses, theirs),
+    offeredOf(ctx, Object.values(fallbacks).flat().map((entry) => entry.id)),
+  ]);
   let cursor = 0;
   const tiersShown: TierShown[] = list.map(([name, tier]) => {
     const own = kindNames.flatMap((kind) =>
@@ -383,6 +408,15 @@ export async function shownAt(
       ...(tier.changed ? { changed: true as const } : {}),
       ...(tier.made ? { made: true as const } : {}),
       kinds: own,
+      ...(tier.fallbacks
+        ? {
+          fallbacks: fallbacks[name].map((entry) => ({
+            id: entry.id,
+            name: named.get(entry.id)?.name ?? entry.id.slice(entry.id.indexOf("/") + 1),
+            ...(entry.effort ? { effort: entry.effort } : {}),
+          })),
+        }
+        : {}),
     };
   });
   const offered = (name?: string | null) => name && tiers[name] ? name : null;
@@ -412,6 +446,9 @@ export async function shownAt(
       tier: offered(levels.org?.tier),
       cap: offered(levels.org?.cap),
       fixed: levels.org?.fixed === true,
+      ...(Object.keys(harnessesOf(ctx)).length
+        ? { plansFirst: levels.org?.plansFirst === true }
+        : {}),
     },
     ...(where.space ? { space: { tier: offered(levels.space?.tier) } } : {}),
     ...(where.thread ? { thread: { tier: offered(levels.thread?.tier) } } : {}),

@@ -1,15 +1,16 @@
 /**
- * Plans first, native first: a model list given a person's plans
- * (`harnesses`, in order) runs each model on the plans that serve it
- * first, model by model in the list's order, and on the models' own
- * providers after every plan. A plan that said which models it runs
- * (`served`) runs one by its list: by the API's name, or with the entry's
- * effort; one without a list, by its `serves` map. An entry naming a plan
- * stands for its model, on plans only; a list left empty is tried as
+ * A model list given a person's plans (`harnesses`, in order) runs each
+ * model on the plans that serve it, then on its own provider, model by model
+ * in the list's order; with `plansFirst`, every model on their plans before
+ * any API, a maker's own plan before Cursor; and `planFallbacks` after the
+ * list, on plans only, never on an API. A plan that said which models it
+ * runs (`served`) runs one by its list: by the API's name, or with the
+ * entry's effort; one without a list, by its `serves` map. An entry naming a
+ * plan stands for its model, on plans only; a list left empty is tried as
  * written. `models.check` answers what a list would try, in order, and
  * `models.offered` with `plans` which plans run each model.
  */
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertRejects } from "@std/assert";
 import { createRuntime, defineAction, definePlugin } from "../../../runtime/mod.ts";
 import { memoryStore } from "../../../stores/memory/mod.ts";
 import models, {
@@ -64,33 +65,77 @@ const LUNA = "openai/gpt-6-luna";
 const HAIKU = "anthropic/claude-haiku-5-5";
 
 /** What a list tries for someone with these plans: each model, as `"provider/model"`. */
-const tried = (ref: ModelRef, harnesses: string[]) =>
-  resolve(resources, { model: ref, harnesses }).map((m) => m.id);
+const tried = (ref: ModelRef, harnesses: string[], more: Record<string, unknown> = {}) =>
+  resolve(resources, { model: ref, harnesses, ...more }).map((m) => m.id);
 
-test("plans first: each model on the person's plans that serve it, then the APIs", () => {
+/** The same, every model on their plans first (`plansFirst`). */
+const plansFirst = (ref: ModelRef, harnesses: string[]) =>
+  tried(ref, harnesses, { plansFirst: true });
+
+test("by default, the list's order: each model on the person's plans that run it, then its API", () => {
   const north = [OPUS, SOL];
-  assertEquals(tried(north, []), ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"]);
-  // Someone with only ChatGPT runs on it before Anthropic's API.
+  // Someone with only ChatGPT: Opus, first in the list, on Anthropic's API; then Sol on ChatGPT.
   assertEquals(tried(north, ["chatgpt"]), [
+    "anthropic/claude-opus-5-5",
+    "chatgpt/gpt-6.2-sol",
+    "openai/gpt-6.2-sol",
+  ]);
+  // Every plan of theirs that runs a model, in the plans' order, before that model's API.
+  const all = ["claude-plan", "chatgpt", "codex-plan", "grok-plan"];
+  assertEquals(tried([OPUS, SOL, "xai/grok-4.7"], all), [
+    "claude-plan/claude-opus-5-5",
+    "anthropic/claude-opus-5-5",
+    "chatgpt/gpt-6.2-sol",
+    "codex-plan/gpt-6.2-sol",
+    "openai/gpt-6.2-sol",
+    "grok-plan/grok-4.7",
+    "xai/grok-4.7",
+  ]);
+  // Cursor runs every maker's: after the maker's own plan, before the API, model by model.
+  assertEquals(tried([NEON, OPUS], ["claude-plan", "cursor-plan"]), [
+    "cursor-plan/gemini-4-neon",
+    "google/gemini-4-neon",
+    "claude-plan/claude-opus-5-5",
+    "cursor-plan/claude-opus-5-5",
+    "anthropic/claude-opus-5-5",
+  ]);
+  // A model only plans run (no API entry: the app has no key for it) is passed over by
+  // whoever hasn't the plan, and runs in its place for whoever has.
+  const planOnly = ["claude-plan/claude-opus-5-5", SOL];
+  assertEquals(tried(planOnly, ["chatgpt"]), ["chatgpt/gpt-6.2-sol", "openai/gpt-6.2-sol"]);
+  assertEquals(tried(planOnly, ["claude-plan", "chatgpt"]), [
+    "claude-plan/claude-opus-5-5",
+    "chatgpt/gpt-6.2-sol",
+    "openai/gpt-6.2-sol",
+  ]);
+  // Nobody's plans: the list as written.
+  assertEquals(tried(north, []), ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"]);
+});
+
+test("plans first (`plansFirst`): every model on the person's plans that serve it, then the APIs", () => {
+  const north = [OPUS, SOL];
+  assertEquals(plansFirst(north, []), ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"]);
+  // Someone with only ChatGPT runs on it before Anthropic's API.
+  assertEquals(plansFirst(north, ["chatgpt"]), [
     "chatgpt/gpt-6.2-sol",
     "anthropic/claude-opus-5-5",
     "openai/gpt-6.2-sol",
   ]);
-  assertEquals(tried(north, ["claude-plan"]), [
+  assertEquals(plansFirst(north, ["claude-plan"]), [
     "claude-plan/claude-opus-5-5",
     "anthropic/claude-opus-5-5",
     "openai/gpt-6.2-sol",
   ]);
   // The list's model order wins; the plans' order, as given, ranks those serving one model.
   const all = ["claude-plan", "chatgpt", "codex-plan", "grok-plan"];
-  assertEquals(tried(north, all), [
+  assertEquals(plansFirst(north, all), [
     "claude-plan/claude-opus-5-5",
     "chatgpt/gpt-6.2-sol",
     "codex-plan/gpt-6.2-sol",
     "anthropic/claude-opus-5-5",
     "openai/gpt-6.2-sol",
   ]);
-  assertEquals(tried(north, ["codex-plan", "chatgpt", "claude-plan"]), [
+  assertEquals(plansFirst(north, ["codex-plan", "chatgpt", "claude-plan"]), [
     "claude-plan/claude-opus-5-5",
     "codex-plan/gpt-6.2-sol",
     "chatgpt/gpt-6.2-sol",
@@ -98,7 +143,7 @@ test("plans first: each model on the person's plans that serve it, then the APIs
     "openai/gpt-6.2-sol",
   ]);
   // Grok, last in the list, runs before any API, never before an earlier model's plan.
-  assertEquals(tried([OPUS, SOL, "xai/grok-4.7"], all), [
+  assertEquals(plansFirst([OPUS, SOL, "xai/grok-4.7"], all), [
     "claude-plan/claude-opus-5-5",
     "chatgpt/gpt-6.2-sol",
     "codex-plan/gpt-6.2-sol",
@@ -108,19 +153,19 @@ test("plans first: each model on the person's plans that serve it, then the APIs
     "xai/grok-4.7",
   ]);
   // Everyday's builder: Luna first, on ChatGPT; Haiku next, on Claude.
-  assertEquals(tried([LUNA, HAIKU], ["claude-plan", "chatgpt"]), [
+  assertEquals(plansFirst([LUNA, HAIKU], ["claude-plan", "chatgpt"]), [
     "chatgpt/gpt-6-luna",
     "claude-plan/claude-haiku-5-5",
     "openai/gpt-6-luna",
     "anthropic/claude-haiku-5-5",
   ]);
   // A checker on Gemini: Antigravity serves it by the same name.
-  assertEquals(tried([NEON, OPUS], ["gemini-plan"]), [
+  assertEquals(plansFirst([NEON, OPUS], ["gemini-plan"]), [
     "gemini-plan/gemini-4-neon",
     "google/gemini-4-neon",
     "anthropic/claude-opus-5-5",
   ]);
-  assertEquals(tried([NEON, OPUS], ["claude-plan"]), [
+  assertEquals(plansFirst([NEON, OPUS], ["claude-plan"]), [
     "claude-plan/claude-opus-5-5",
     "google/gemini-4-neon",
     "anthropic/claude-opus-5-5",
@@ -137,8 +182,8 @@ test("a plan that said which models it runs: by the API's name, or with the entr
   // A plan whose list lacks the model is passed over: the next plan runs it first.
   assertEquals(on([NEON, OPUS], { "gemini-plan": agy, "cursor-plan": cursor }), [
     ["cursor-plan/gemini-4-neon", "google/gemini-4-neon"],
-    ["cursor-plan/claude-opus-5-5", "anthropic/claude-opus-5-5"],
     ["google/gemini-4-neon", "google/gemini-4-neon"],
+    ["cursor-plan/claude-opus-5-5", "anthropic/claude-opus-5-5"],
     ["anthropic/claude-opus-5-5", "anthropic/claude-opus-5-5"],
   ]);
   // Its name with the entry's effort: asked by that name, priced as the API's model.
@@ -172,7 +217,7 @@ test("a plan that said which models it runs: by the API's name, or with the entr
 });
 
 test("a plan's entry keeps the model's settings and its catalog entry, under its own name", () => {
-  const [onPlan, next] = resolve(resources, {
+  const [onPlan, , next] = resolve(resources, {
     model: [OPUS, { model: "anthropic/claude-sonnet-5-5", options: { beta: true } }],
     harnesses: ["claude-plan", "gemini-plan"],
   });
@@ -193,8 +238,8 @@ test("a plan's entry keeps the model's settings and its catalog entry, under its
   assertEquals(next.id, "claude-plan/claude-sonnet-5-5");
   // Aliases and settings around the list are followed as always.
   assertEquals(tried(["deep", { model: SOL, effort: "high" }], ["chatgpt"]), [
-    "chatgpt/gpt-6.2-sol",
     "anthropic/claude-opus-5-5",
+    "chatgpt/gpt-6.2-sol",
     "openai/gpt-6.2-sol",
   ]);
 });
@@ -209,6 +254,11 @@ test("a list that names plans: each stands for its model, on the person's plans 
     SOL,
   ];
   assertEquals(tried(written, ["chatgpt"]), [
+    "anthropic/claude-opus-5-5",
+    "chatgpt/gpt-6.2-sol",
+    "openai/gpt-6.2-sol",
+  ]);
+  assertEquals(plansFirst(written, ["chatgpt"]), [
     "chatgpt/gpt-6.2-sol",
     "anthropic/claude-opus-5-5",
     "openai/gpt-6.2-sol",
@@ -253,6 +303,41 @@ test("a list that names plans: each stands for its model, on the person's plans 
   ]);
 });
 
+test("fallbacks on plans: after the list, on the person's plans only, never on an API", () => {
+  // One model per maker; the checker's own is Gemini.
+  const planFallbacks = [OPUS, { ...SOL, effort: "high" }, NEON, "xai/grok-4.7"];
+  const checker = (harnesses: string[], more: Record<string, unknown> = { plansFirst: true }) =>
+    resolve(resources, { model: NEON, harnesses, planFallbacks, ...more })
+      .map((m) => [m.id, m.settings.effort ?? null]);
+  // Only ChatGPT: Sol on it before Gemini's API, at its own effort; no fallback on an API.
+  assertEquals(checker(["chatgpt"]), [
+    ["chatgpt/gpt-6.2-sol", "high"],
+    ["google/gemini-4-neon", "high"],
+  ]);
+  // A fallback the list already has isn't tried twice; each plan runs its maker's.
+  assertEquals(checker(["claude-plan", "gemini-plan", "grok-plan"]).map(([id]) => id), [
+    "gemini-plan/gemini-4-neon",
+    "claude-plan/claude-opus-5-5",
+    "grok-plan/grok-4.7",
+    "google/gemini-4-neon",
+  ]);
+  // Cursor runs every maker's: each fallback on it, then the list's API.
+  assertEquals(checker(["cursor-plan"]).map(([id]) => id), [
+    "cursor-plan/gemini-4-neon",
+    "cursor-plan/claude-opus-5-5",
+    "cursor-plan/gpt-6.2-sol",
+    "cursor-plan/grok-4.7",
+    "google/gemini-4-neon",
+  ]);
+  // No plans: the list alone.
+  assertEquals(checker([]), [["google/gemini-4-neon", "high"]]);
+  // In the list's order, they come after its last API.
+  assertEquals(checker(["chatgpt"], {}).map(([id]) => id), [
+    "google/gemini-4-neon",
+    "chatgpt/gpt-6.2-sol",
+  ]);
+});
+
 test("models.check answers what a list would try, in order", async () => {
   const rt = await createRuntime({
     store: memoryStore(),
@@ -264,7 +349,24 @@ test("models.check answers what a list would try, in order", async () => {
         model: { model: [OPUS, SOL], harnesses: ["chatgpt"] },
         port: "llm",
       }),
+      ["anthropic/claude-opus-5-5", "chatgpt/gpt-6.2-sol", "openai/gpt-6.2-sol"],
+    );
+    assertEquals(
+      await rt.call("models.check", {
+        model: { model: [OPUS, SOL], harnesses: ["chatgpt"], plansFirst: true },
+        port: "llm",
+      }),
       ["chatgpt/gpt-6.2-sol", "anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"],
+    );
+    // A fallback no plan of theirs runs leaves nothing: what a tier's fallbacks are checked by.
+    await assertRejects(
+      () =>
+        rt.call("models.check", {
+          model: { model: [], harnesses: ["claude-plan"], planFallbacks: [SOL] },
+          port: "llm",
+        }),
+      Error,
+      "No model chosen",
     );
     // And by the lists of the plans that said theirs.
     assertEquals(

@@ -1,6 +1,6 @@
 ---
 title: "Agents on people's own plans"
-description: "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, plans first in one order, Cursor's names for models, choosing a tier's models by how each is paid for, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
+description: "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, a tier's models on people's plans (in the tier's order, or subscriptions whenever possible, with a tier's fallbacks), Cursor's names for models, choosing a tier's models by how each is paid for, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
 section: Guides
 order: 6
 ---
@@ -48,9 +48,10 @@ in on a computer of theirs, when that computer is off, or when the plan's limit 
 then moves on at once: a person with no plan signed in costs the call no wait. Its uses are metered,
 tagged `paid: "subscription"`, at no cost to the app.
 
-## Plans first
+## A tier's models on people's plans
 
-With the tiers plugin, a tier names models, and each turn runs them on its person's plans first:
+With the tiers plugin, a tier names models, and each turn runs them on its person's plans where it
+can:
 
 ```ts
 tiers: {
@@ -61,12 +62,12 @@ tiers: {
 }
 ```
 
-For each model, in the chain's order, every plan of the person's that serves it comes first, in the
-plans' order; then the API entries, as the chain lists them. So a subscription pays for every model
-it runs, before any credits, with nothing for the person to set. Someone with only ChatGPT gets
-`chatgpt/gpt-6.2-sol`, then Anthropic's API, then OpenAI's; someone with Claude and ChatGPT gets
-`claude-plan/claude-opus-5-5`, `chatgpt/gpt-6.2-sol`, `codex-plan/gpt-6.2-sol`, then the APIs. A
-plan at its limit hands over to the next entry at once, so to the next plan while there is one.
+By default, the tier's order wins: model by model, in the chain's order, every plan of the person's
+that serves the model comes first, in the plans' order, then the model's API entry, then the next
+model. Someone with only ChatGPT gets Anthropic's API for Opus, then `chatgpt/gpt-6.2-sol`, then
+OpenAI's API; someone with Claude and ChatGPT gets `claude-plan/claude-opus-5-5`, Anthropic's API,
+`chatgpt/gpt-6.2-sol`, `codex-plan/gpt-6.2-sol`, then OpenAI's API. A plan at its limit hands over
+to the next entry at once.
 
 - **Which models a plan runs** is its own list, where it has one. Antigravity, Grok Build and Cursor
   list the models the person's plan runs, by their own names: the computer keeps each list
@@ -100,7 +101,44 @@ plan at its limit hands over to the next entry at once, so to the next plan whil
 - **An app without plans,** and a model list without `harnesses`, run as they did.
 
 `models.check` `{ model: { model: chain, harnesses, served }, port: "llm" }` answers what a chain
-would try, in order: a page prices the first (a plan at $0).
+would try, in order (with `plansFirst: true`, every plan first): a page prices the first (a plan at
+$0).
+
+### Subscriptions whenever possible
+
+An org that would rather spend its members' subscriptions than its credits says so: its owners and
+admins tick **Use members' subscriptions whenever possible** on the org's Agents page
+(`tiers.plansFirst { on: true }`, kept on the org's `modelChoice` as `plansFirst`; an org that never
+said is off). Then every model of the chain runs on the person's plans before any runs on credits:
+someone with only ChatGPT gets `chatgpt/gpt-6.2-sol` first, then Anthropic's API, then OpenAI's. The
+page warns what it costs: agents may end up on the same model, and lose what makes them
+complementary (one that checks the others' work does it best on another maker's model).
+
+On, a tier's `fallbacks` come into it: one model per maker, tried after any agent's chain, on the
+member's plans only, never on credits, so whichever subscription they have runs something before
+credits do. They count for every agent, those people made too.
+
+```ts
+tiers: {
+  expert: {
+    title: "Expert",
+    agents: { south: { model: "google/gemini-4-neon", effort: "high" } },
+    fallbacks: [
+      "anthropic/claude-opus-5-5",
+      { model: "openai/gpt-6.2-sol", effort: "high" },
+      "google/gemini-4-neon",
+      "xai/grok-4.7",
+    ],
+  },
+}
+```
+
+South, for someone with only ChatGPT, tries `chatgpt/gpt-6.2-sol` at high effort, then Google's API.
+Each fallback must be one a plan of the app's runs (else the app doesn't start, and `tiers.save`
+refuses it); an app without plans never uses them. In the tier editor they're one row under the
+kinds of work ("When a member's subscriptions run none of these"); `tiers.save` takes them
+(`fallbacks`, null for the app's), and one kept keeps its settings. A turn's chain goes with them as
+`{ model, harnesses, served?, plansFirst: true, planFallbacks? }`.
 
 ### Cursor's names for models
 
@@ -356,7 +394,8 @@ resources: {
 ## What a plan costs
 
 **The model.** Tiers price a typical message for the person looking, at the first model their turn
-would try: their plans first (`modelChoice.offered`).
+would try: in the tier's order, or their plans first where the org uses them whenever possible
+(`modelChoice.offered`).
 
 - On one of their plans, a kind of work costs them nothing (`ModelShown.plan`).
 - A tier says what it comes to for them (`TierShown.yours`) where a plan of theirs answers. The

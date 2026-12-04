@@ -37,7 +37,7 @@
 - **On the web,** a preview's menu publishes it under a name (a dialog that checks the name as it's
   typed and shows its addresses); a published one shows its addresses and its custom domains: add
   one, the records to make, check DNS, remove it. Their words are the app's (`computers.publish…`,
-  `computers.domain…`).
+  `computers.domain…`; in pt-BR in `ptBR`).
 
 ### Changed
 

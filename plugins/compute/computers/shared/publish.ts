@@ -59,6 +59,9 @@ export async function setVisibility(
   });
 }
 
+/** What a name another preview has (here, or another org) says. */
+const taken = (name: string) => `"${name}" is taken.`;
+
 /** Why `name` can't be published under here (for `label`, which may have it already), or nothing. */
 export async function nameTaken(
   ctx: Context,
@@ -70,8 +73,8 @@ export async function nameTaken(
   const problem = nameProblem(name, publish.reserved);
   if (problem) return problem;
   const here = await ctx.as().db.collection<Preview>("preview").findOne({ name });
-  if (here && here._id !== label) return `"${name}" is taken.`;
-  if (await hostsOf(ctx).nameFree?.(name) === false) return `"${name}" is taken.`;
+  if (here && here._id !== label) return taken(name);
+  if (await hostsOf(ctx).nameFree?.(name) === false) return taken(name);
   return undefined;
 }
 
@@ -85,7 +88,7 @@ export type Published = { label: string; name: string; urls: string[]; note?: st
  */
 export async function publish(ctx: Context, preview: Preview, name: string): Promise<Published> {
   const why = await nameTaken(ctx, name, preview._id);
-  if (why) throw fail(why, why.endsWith("is taken.") ? "conflict" : "invalid");
+  if (why) throw fail(why, why === taken(name) ? "conflict" : "invalid");
   const { domains } = settingsOf(ctx).publish!;
   const hosts = hostsOf(ctx);
   await hosts.claimName?.(name, { preview: preview._id });

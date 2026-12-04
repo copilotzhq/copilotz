@@ -42,6 +42,7 @@ import { say } from "./host-words.ts";
 import { type DisplayMode, openLink, setSurface } from "./surface.ts";
 import { ThemeContext } from "./theme/context.ts";
 import { themeCss, themeOf } from "./theme/css.ts";
+import { domClient } from "./dom-client.ts";
 
 export type WidgetOptions = {
   plugins: Plugins;
@@ -182,7 +183,7 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
   // React's DOM client, loaded here, in the page: it judges what the environment supports (its
   // input events among them) once, as it loads, so a module that imports this one where there's no
   // DOM yet (a server, a test) must not load it then.
-  const { createRoot } = await import("react-dom/client");
+  const { createRoot } = await domClient();
   const react = createRoot(options.root);
   const theme = themeOf(options.plugins);
   const css = themeCss(theme);

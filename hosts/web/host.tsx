@@ -46,6 +46,7 @@ import { UpdateReady } from "./update.tsx";
 import { reportLooking } from "./push.ts";
 import { say } from "./host-words.ts";
 import { setWords, wordsOf } from "./words.ts";
+import { domClient } from "./dom-client.ts";
 
 export type WebOptions = {
   plugins: Plugins;
@@ -176,7 +177,7 @@ export async function web(options: WebOptions): Promise<Client | undefined> {
   // React's DOM client, loaded here, in the page: it judges what the environment supports (its
   // input events among them) once, as it loads, so a module that imports this one where there's no
   // DOM yet (a server, a test) must not load it then.
-  const { createRoot } = await import("react-dom/client");
+  const { createRoot } = await domClient();
   const react = createRoot(options.root);
   // The app's words (its plugins' `words` resources) are what every front end says from the start.
   setWords(wordsOf(options.plugins));

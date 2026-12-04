@@ -7,7 +7,11 @@
  * the runtime a socket goes to (one per org). Deno and Bun run it too,
  * through their Node compatibility.
  */
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { assert, assertEquals, assertMatch } from "@std/assert";
 import {
   type Actor,
@@ -32,6 +36,18 @@ test("bundle: the page's code, split where it imports lazily, named for webPage"
   for (const name of Object.keys(code.files)) assertMatch(name, /^[\w.-]+\.js$/);
   const plain = await bundle(new URL("./page/page.tsx", import.meta.url), { minify: false });
   assert(String(plain.files["page.js"]).includes("A page"));
+});
+
+test("bundle: React's DOM client, split off, still draws (its CommonJS names come as a default)", async () => {
+  const code = await bundle(new URL("./page/dom-client.ts", import.meta.url), { minify: false });
+  const dir = mkdtempSync(join(tmpdir(), "bundle-"));
+  try {
+    for (const [name, text] of Object.entries(code.files)) writeFileSync(join(dir, name), text);
+    const page = await import(pathToFileURL(join(dir, code.entry)).href);
+    assertEquals(page.createRoot, "function");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("listen: the page and its code, sign-in, and a browser's socket, as its person", async () => {

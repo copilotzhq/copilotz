@@ -24,6 +24,18 @@
 
 ### Changed
 
+- **Staff's agents ask a computer's owner before every piece of work.** When platform staff (the
+  app's support access in a customer's org, with `@pairz/directory`) direct an agent on a computer
+  that isn't theirs, its owner is asked before every command, job, write, publish or destroy,
+  whatever the computer is set to ask (a cloud computer made with `approve: []` too) and whoever
+  answers there. The owner answers "Yes, this once" or "No". Nothing they allowed before (always,
+  for a conversation, for a routine) covers it, a "Yes, always" to another ask doesn't either, and
+  staff can't answer it. The agent tells staff it's waiting for the owner's yes, and the owner sees
+  the card wherever the app shows what agents ask them. On the computer's page, staff can look but
+  not change anything: its terminal, jobs, writes and uploads are refused, and so are making,
+  opening, publishing or taking away its previews and their custom domains. The org's own people
+  work as the computer says, as before. Before, an agent working for staff cloned a repository and
+  started a server on a customer's cloud computer set to ask nothing, and nobody was asked.
 - **A tier's order comes first now: the default runs a chain model by model.** Where the app has
   people's plans, a turn runs the tier's first model on the member's plans that run it, then on
   credits, then the next model the same way, so a tier's choice of models holds. Before, every model
@@ -43,6 +55,42 @@
 
 ### Fixed
 
+- **A computer owner's answer to staff's agent lets the turn go on.** When an agent worked for
+  platform staff and the computer's owner answered its ask, the conversation went on as the staff
+  person without their staff access, so the answer failed ("out of your reach") and the turn never
+  resumed. An ask now keeps that it's for staff (`approval.staff`), and the answer goes on as them.
+- **Agents on a Gemini plan can use the computer's tools, and a plan's CLI never refuses a tool in
+  silence.** Gemini's agent (Antigravity) asked before each of the agent's tools, and the program,
+  guessing from what it said a tool did, refused `pairz/terminal` (an `execute`): every computer
+  tool on a Gemini plan came back denied, nothing reached its person to approve, and the agent told
+  them to approve a request that never came. There's one approval system now, the app's:
+  - **The CLIs don't ask.** The program starts each with settings that allow the agent's tools by
+    its server's name and keep the CLI's own off: Antigravity's `mcp(pairz/*)` rule, Claude Code's
+    `--allowedTools mcp__pairz`, Codex's `default_tools_approval_mode = "approve"`, Grok Build's
+    `--always-approve` with no tools of its own, and Cursor's SDK, which runs tools without asking.
+  - **What one asks anyway** is answered by whose tool it is, never by its kind: one named exactly
+    as one of the session's tools with the agent's server (`pairz/terminal`, `mcp__pairz__terminal`,
+    in the request, or in the tool call a request names by its id alone), allowed; anything else,
+    refused. Antigravity titles its own command with the command, so a title that only starts with
+    the server's name (`pairz/../…`, `pairz:;curl …`) is refused. Claude Code's questions reach the
+    program now (`--permission-prompt-tool stdio`) instead of being denied unseen, and Codex's
+    asking to call the agent's server is a yes.
+  - **A refusal is never silent.** The model is told, where its CLI takes words, that the computer's
+    AI app blocked it and nobody can approve it; the answer says the same to the person, once per
+    tool and step; and the app counts it (`pairz.engine.refused`, by engine) and logs it. The
+    program says it as a new prompt event, `refused`, which an older app skips.
+  - **A wait and a block are told apart.** A tool waiting for a yes in a turn now adds that it's a
+    question on a card in the conversation, and that the agent goes on once it's answered.
+  - **Checked.** The suite replays each CLI's permission requests, as its vendor documents them or
+    as it was seen to send them, through the program, with no CLI or plan; and
+    `node scripts/engines-check.ts --from <root>` runs each signed-in CLI live, in a scratch copy of
+    its home, before a release is tagged.
+- **Pages work on older browsers again.** Since 1.0.0-rc.81 the web host calls
+  `Promise.withResolvers` as it starts (Chrome 119, Safari 17.4, Firefox 121), and pages also use
+  `AbortSignal.any` (Chrome 116): an older Chrome showed a blank page after sign-in. The web host
+  and the widget install both first where they're missing (`hosts/web/polyfills.ts`), and an app
+  that bundles the npm package (`pairz/web/node`'s `bundle`, Vite, webpack) keeps them: the
+  package's `sideEffects` names them, where `false` let a bundler drop the import.
 - **Your AI lists every plan the app has.** It listed only the plans that ran a model some tier
   named, so a plan whose models no tier had yet (Grok's, once Compass's tiers stopped naming Grok)
   disappeared, though connecting it is what makes its models free in the picker. Every plan shows

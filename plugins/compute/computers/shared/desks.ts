@@ -12,6 +12,7 @@ import { shareable } from "./engines.ts";
 import { folderFor } from "./folder.ts";
 import { wake } from "./wake.ts";
 import { must } from "../../../access/spaces/contract.ts";
+import { STAFF_LOOK, staffOn } from "./where.ts";
 
 /** A space's name for its folder: "personal" for someone's own, else its name. */
 async function nameOf(ctx: Context, space: string) {
@@ -77,9 +78,10 @@ export async function removeDesk(ctx: Context, desk: Desk) {
 
 /**
  * A desk a person works on directly (its panel, an upload), by id: only
- * where they may write in its space, and where its owner answers for it,
- * only its owner changes anything (`changes`). What changes something wakes
- * a computer that sleeps (a cloud computer): `woke` says whether it did
+ * where they may write in its space, and where its owner answers for it, or
+ * the person is platform staff and it isn't theirs (see `staffOn`), only its
+ * owner changes anything (`changes`). What changes something wakes a
+ * computer that sleeps (a cloud computer): `woke` says whether it did
  * (`false`: nothing wakes it, as a person's own computer that's off); one
  * that couldn't wake fails (`unavailable`, saying why).
  */
@@ -92,6 +94,9 @@ export async function personalDesk(
   const desk = await ctx.db.collection<Desk>("desk").findOne({ _id: id });
   if (!desk) throw Object.assign(new Error("No such computer here"), { code: "not_found" });
   await must(ctx, "write", desk.in, "You can't work in this space.");
+  // Staff change nothing on someone else's computer themselves: an agent can, step by step,
+  // once its owner says yes to each.
+  if (changes && staffOn(ctx.actor, desk)) throw forbidden(STAFF_LOOK);
   // Where its owner answers for it, nobody else changes anything on it without them.
   if (desk.answers === "owner" && desk.owner !== ctx.actor!.id && changes) {
     throw forbidden("Its owner keeps this computer's answers: only they work on it directly.");

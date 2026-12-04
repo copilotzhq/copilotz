@@ -6,11 +6,12 @@
  * It's only the engine: the agent's instructions are its whole system
  * prompt, it has none of its own tools (`--tools ""`), and the only MCP
  * server it reaches is the session's (the agent's tools, held there until
- * the plugin answers). Its home is its config dir (`CLAUDE_CONFIG_DIR`): a
- * sign-in of its own, and no settings, hooks, plugins, CLAUDE.md or memory
- * of the person's. A session is Claude Code's own (`--session-id`), so a
- * later process takes it up again (`--resume`): after the program
- * restarts, or after its process was stopped.
+ * the plugin answers), which it calls without asking (`--allowedTools`;
+ * what it asks anyway, `answerTo` answers). Its home is its config dir
+ * (`CLAUDE_CONFIG_DIR`): a sign-in of its own, and no settings, hooks,
+ * plugins, CLAUDE.md or memory of the person's. A session is Claude Code's
+ * own (`--session-id`), so a later process takes it up again (`--resume`):
+ * after the program restarts, or after its process was stopped.
  *
  * What it says as it goes becomes ACP updates: text and thinking as they
  * stream, a tool's call and its end (for show: the call itself reaches the
@@ -22,17 +23,21 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { access, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { OWN, signalGroup } from "../workloads/processes.ts";
+import { blocked } from "../../shared/workloads.ts";
+import { MCP_NAME } from "./mcp.ts";
+import { ours, shown } from "./permission.ts";
 import { agentError, rpcError } from "./rpc.ts";
-import type {
-  Adapter,
-  AgentFailure,
-  Ended,
-  LoadSessionParams,
-  McpServerParams,
-  NewSessionParams,
-  PromptParams,
-  PromptResponse,
-  SessionUpdate,
+import {
+  type Adapter,
+  type AgentFailure,
+  type Ended,
+  type LoadSessionParams,
+  type McpServerParams,
+  type NewSessionParams,
+  type PromptParams,
+  type PromptResponse,
+  REFUSED,
+  type SessionUpdate,
 } from "./types.ts";
 import { writeWhole } from "./write.ts";
 
@@ -117,6 +122,50 @@ const stopOf = (reason: unknown): PromptResponse["stopReason"] =>
 /** A tool's name without its MCP server's prefix (`mcp__<server>__`). */
 const bare = (name: string) => name.replace(/^mcp__[^_]+(?:_[^_]+)*?__/, "");
 
+/**
+ * What Claude Code may run, on its command line: none of its own tools
+ * (`--tools ""`, https://code.claude.com/docs/en/cli-reference), and every
+ * tool of the session's server without asking (`--allowedTools
+ * mcp__pairz`: "`mcp__puppeteer` matches any tool provided by the
+ * `puppeteer` server", https://code.claude.com/docs/en/permissions#mcp).
+ * What it would ask a person anyway, it asks the adapter (`answerTo`), as
+ * its SDKs have it ask (`--permission-prompt-tool stdio`): without one, a
+ * call that needs a yes "is denied unless something approves it"
+ * (https://code.claude.com/docs/en/headless), and the program never hears.
+ */
+export const PERMISSIONS = [
+  "--tools",
+  "",
+  "--allowedTools",
+  `mcp__${MCP_NAME}`,
+  "--permission-prompt-tool",
+  "stdio",
+];
+
+/**
+ * The answer to what Claude Code asks (a `control_request`): one of the
+ * agent's tools is allowed, by its server's name; any other is denied, the
+ * model told why in the deny's `message` ("Claude sees this message",
+ * https://code.claude.com/docs/en/agent-sdk/user-input), and `refused`
+ * hears which. What isn't a tool's permission isn't supported. The
+ * answer's `request_id` is the caller's to add.
+ */
+export function answerTo(request: Json, refused: (tool: string) => void): Json {
+  if (request?.subtype !== "can_use_tool") return { subtype: "error", error: "Not supported" };
+  if (ours(request.tool_name)) {
+    return {
+      subtype: "success",
+      response: { behavior: "allow", updatedInput: request.input ?? {} },
+    };
+  }
+  const tool = shown(request.tool_name);
+  refused(tool);
+  return {
+    subtype: "success",
+    response: { behavior: "deny", message: blocked("claude", tool) },
+  };
+}
+
 export const claude: Adapter = (options) => {
   const sessions = new Map<string, Session>();
   const heard = new Set<(method: string, params: unknown) => void>();
@@ -126,6 +175,12 @@ export const claude: Adapter = (options) => {
 
   const update = (session: Session, update: SessionUpdate) => {
     for (const handler of heard) handler("session/update", { sessionId: session.id, update });
+  };
+
+  /** Tells the client a tool Claude Code asked to use was refused. */
+  const refuse = (session: Session, tool: string) => {
+    options.log(`refused ${tool}`);
+    for (const handler of heard) handler(REFUSED, { sessionId: session.id, tool });
   };
 
   /** Sends a JSON line to its process. */
@@ -221,19 +276,11 @@ export const claude: Adapter = (options) => {
         if (turn && event.rate_limit_info?.status === "rejected") turn.failure = "limit";
         return;
       case "control_request": {
-        // What would ask a person: only the agent's tools are let through.
-        const request = event.request ?? {};
-        const prefix = `mcp__${session.server?.name}__`;
-        const response = request.subtype !== "can_use_tool"
-          ? { subtype: "error", request_id: event.request_id, error: "Not supported" }
-          : {
-            subtype: "success",
-            request_id: event.request_id,
-            response: session.server && String(request.tool_name ?? "").startsWith(prefix)
-              ? { behavior: "allow", updatedInput: request.input ?? {} }
-              : { behavior: "deny", message: "Only the agent's own tools run here" },
-          };
-        send(child, { type: "control_response", response });
+        const response = answerTo(event.request, (tool) => refuse(session, tool));
+        send(child, {
+          type: "control_response",
+          response: { ...response, request_id: event.request_id },
+        });
         return;
       }
       case "result": {
@@ -303,14 +350,12 @@ export const claude: Adapter = (options) => {
       "--include-partial-messages",
       "--system-prompt-file",
       prompt,
-      "--tools",
-      "",
       "--setting-sources",
       "",
       "--strict-mcp-config",
       "--mcp-config",
       config,
-      ...(server ? ["--allowedTools", `mcp__${server.name}`] : []),
+      ...PERMISSIONS,
       "--model",
       session.model,
       ...(session.saved ? ["--resume", session.id] : ["--session-id", session.id]),
@@ -473,7 +518,7 @@ export const claude: Adapter = (options) => {
       turn.timer = setTimeout(() => void stop(child), INTERRUPTING);
     },
     onNotification: (handler) => void heard.add(handler),
-    // It never asks the client anything.
+    // It never asks the client anything: a tool it asks to use is answered here (answerTo).
     onRequest: () => {},
     closed,
     async close() {

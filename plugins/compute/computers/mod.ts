@@ -9,10 +9,13 @@
  * routine, or always), asked as chat asks for everything (its `ask`): of the
  * person the agent works for, or the computer's owner when they keep that to
  * themselves. The agent's turn waits for it, and goes on once it's answered,
- * the call running then. What a job serves gets an address of its own
- * for the space's members (`computer.preview`, the `preview` tool), once the
- * app names a domain for previews (`computers: { previews }`: see
- * resources/previews.ts); published under a name (`computer.publish`, the
+ * the call running then. Work for platform staff on a computer that isn't
+ * theirs (an actor marked `staff`) is all asked, of its owner, once at a
+ * time, whatever the computer asks; and staff change nothing on it from its
+ * panel, its previews included (see shared/where.ts, `staffOn`). What a job serves gets an address
+ * of its own for the space's members (`computer.preview`, the `preview`
+ * tool), once the app names a domain for previews (`computers: { previews }`:
+ * see resources/previews.ts); published under a name (`computer.publish`, the
  * `publish` tool, which asks first), it's open to anyone at
  * `<name>.<domain>` on each of the app's publish domains (`computers:
  * { publish }`), kept running, and at custom domains of the org's own,

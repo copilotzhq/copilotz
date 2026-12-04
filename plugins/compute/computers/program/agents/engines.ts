@@ -10,8 +10,9 @@
  *   config dir (`CLAUDE_CONFIG_DIR`, whose sign-in is its own);
  * - `codex`: Codex, through our adapter (codex.ts), its home `CODEX_HOME`;
  * - `antigravity`: `agy acp`, a native ACP agent, its home its `HOME` (it
- *   has no other): its settings there deny every built-in tool. Its sign-in
- *   may be the system keyring's, shared with the person's own.
+ *   has no other): its settings there allow the agent's tools and deny
+ *   every built-in one (`SETTINGS`). Its sign-in may be the system
+ *   keyring's, shared with the person's own.
  * - `grok`: Grok Build, through our adapter (grok.ts), its home its `HOME`
  *   (with `GROK_HOME` in it: Grok reads the person's Claude Code and Cursor
  *   settings from their home too). It signs in with a device code.
@@ -56,6 +57,7 @@ import { claude } from "./claude.ts";
 import { codex } from "./codex.ts";
 import { CURSOR_RUNNER } from "./cursor-runner.ts";
 import { grok } from "./grok.ts";
+import { MCP_NAME } from "./mcp.ts";
 import { agentError, spawnPeer } from "./rpc.ts";
 import type { Engine, Peer, Ran } from "./types.ts";
 import { writeWhole } from "./write.ts";
@@ -86,9 +88,17 @@ const CREDENTIALS = [
   "CLAUDECODE",
 ];
 
-/** Antigravity's settings: none of its own tools (files, commands, the web). */
-const DENY_ALL = {
+/**
+ * Antigravity's settings: the agent's tools, every one of the session's
+ * server's, without asking (an MCP tool no rule names asks first, in ACP
+ * too: "actions that your rules already allow or deny don't prompt",
+ * https://antigravity.google/docs/ide/extensions/acp); none of its own
+ * (files, commands, the web). Rules are `mcp(server/*)`, `command(*)`…:
+ * https://antigravity.google/docs/permissions.
+ */
+export const SETTINGS = {
   permissions: {
+    allow: [`mcp(${MCP_NAME}/*)`],
     deny: [
       "read_file(*)",
       "write_file(*)",
@@ -162,7 +172,7 @@ export const ENGINES: Record<string, Engine> = {
     prepare: (home) =>
       writeWhole(
         join(home, ".gemini", "antigravity-cli", "settings.json"),
-        JSON.stringify(DENY_ALL, null, 2) + "\n",
+        JSON.stringify(SETTINGS, null, 2) + "\n",
       ),
     login: ["acp", "--login"],
   },

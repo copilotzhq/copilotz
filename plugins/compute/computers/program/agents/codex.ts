@@ -22,7 +22,8 @@
  * has is turned off. What's left of Codex's own are its tools for MCP
  * servers' resources (`list_mcp_resources`…), which no setting turns off:
  * they reach only the session's server, which has none. What Codex asks a
- * person anyway (an approval, a question) is declined. Its home is
+ * person anyway (an approval, a question) is answered here (`answerTo`):
+ * declined, but a call to the session's server. Its home is
  * `CODEX_HOME` (in `env`): a sign-in of its own, apart from the person's
  * own Codex.
  *
@@ -35,19 +36,23 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { VERSION } from "../version.ts";
 import { OWN, signalGroup } from "../workloads/processes.ts";
+import { blocked } from "../../shared/workloads.ts";
+import { MCP_NAME } from "./mcp.ts";
+import { shown } from "./permission.ts";
 import { agentError, rpcError, spawnPeer } from "./rpc.ts";
-import type {
-  Adapter,
-  AgentFailure,
-  Ended,
-  LoadSessionParams,
-  McpServerParams,
-  NewSessionParams,
-  Peer,
-  PromptParams,
-  PromptResponse,
-  SessionUpdate,
-  Usage,
+import {
+  type Adapter,
+  type AgentFailure,
+  type Ended,
+  type LoadSessionParams,
+  type McpServerParams,
+  type NewSessionParams,
+  type Peer,
+  type PromptParams,
+  type PromptResponse,
+  REFUSED,
+  type SessionUpdate,
+  type Usage,
 } from "./types.ts";
 import { writeWhole } from "./write.ts";
 
@@ -214,14 +219,70 @@ export function inputOf(prompt: unknown[]): unknown[] {
   });
 }
 
-/** What Codex asks a person, answered no: its own tools' approvals, questions, elicitations. */
-const DECLINED: Record<string, unknown> = {
-  "item/commandExecution/requestApproval": { decision: "decline" },
-  "item/fileChange/requestApproval": { decision: "decline" },
-  "mcpServer/elicitation/request": { action: "decline", content: null, _meta: null },
-  execCommandApproval: { decision: { denied: { rejection: "Only the agent's own tools run" } } },
-  applyPatchApproval: { decision: { denied: { rejection: "Only the agent's own tools run" } } },
+/** Codex's own tools, by the request that asks to use one, as a person reads that it was refused. */
+const ASKED: Record<string, string> = {
+  "item/commandExecution/requestApproval": "shell",
+  execCommandApproval: "shell",
+  "item/fileChange/requestApproval": "apply_patch",
+  applyPatchApproval: "apply_patch",
+  "item/permissions/requestApproval": "permissions",
+  "item/tool/requestUserInput": "request_user_input",
 };
+
+/**
+ * What Codex asks a person (`codex app-server`'s requests to its client,
+ * https://learn.chatgpt.com/docs/app-server), answered here. It shouldn't
+ * ask: its own tools are off (`LOCKED`), and the session's server's run
+ * without asking (`default_tools_approval_mode = "approve"`,
+ * https://learn.chatgpt.com/docs/config-file/config-reference). Asked
+ * anyway, an approval of a call to the session's server (an elicitation it
+ * names: the server itself never asks one) is a yes; anything else that
+ * asks for a person is declined, the model told why where Codex takes words
+ * (the older approvals' `rejection`), and `refused` hears which of its own
+ * tools it was. Undefined: refused as unsupported (a request with no answer
+ * that declines, or one that doesn't ask for a person: its tokens).
+ */
+export function answerTo(
+  method: string,
+  params: Json,
+  refused: (tool: string) => void,
+): unknown {
+  if (method === "mcpServer/elicitation/request" && params?.serverName === MCP_NAME) {
+    return { action: "accept", content: {}, _meta: null };
+  }
+  const tool = method === "mcpServer/elicitation/request"
+    ? shown(params?.serverName)
+    : ASKED[method];
+  if (!tool) return undefined;
+  refused(tool);
+  const no = blocked("codex", tool);
+  return ({
+    "item/commandExecution/requestApproval": { decision: "decline" },
+    "item/fileChange/requestApproval": { decision: "decline" },
+    "mcpServer/elicitation/request": { action: "decline", content: null, _meta: null },
+    execCommandApproval: { decision: { denied: { rejection: no } } },
+    applyPatchApproval: { decision: { denied: { rejection: no } } },
+  } as Record<string, unknown>)[method];
+}
+
+/**
+ * The session's MCP server, as a thread's config names it: its tools called
+ * directly (not from a code cell, nor found by searching) and without
+ * asking (`"approve"`: never asks,
+ * https://learn.chatgpt.com/docs/config-file/config-reference), whether a
+ * call may run being the plugin's to say; a held call waiting a day; and
+ * required: unreached, the thread doesn't start (no turn runs without the
+ * agent's tools).
+ */
+export const serverOf = (server: McpServerParams) => ({
+  url: server.url,
+  http_headers: Object.fromEntries(server.headers.map((h) => [h.name, h.value])),
+  omit_tools_from: ["code_mode", "deferred"],
+  default_tools_approval_mode: "approve",
+  tool_timeout_sec: HELD_SECONDS,
+  startup_timeout_sec: REACHING_SECONDS,
+  required: true,
+});
 
 /** A config value without its nulls (TOML has none), as Codex takes it back. */
 function defined(value: Json): Json {
@@ -427,11 +488,22 @@ export const codex: Adapter = (options) => {
     }
   };
 
-  /** What Codex asks: declined, all of it (only the agent's tools run, and they ask nobody). */
-  const decline = (method: string) => {
-    options.log(`declined Codex's ${method}`);
-    if (Object.hasOwn(DECLINED, method)) return Promise.resolve(DECLINED[method]);
-    return Promise.reject(rpcError(`Declined: ${method}`, undefined, -32601));
+  /**
+   * What Codex asks (answerTo): a call to the agent's tools, let; anything
+   * else declined (refused, the client told), or unsupported.
+   */
+  const ask = (method: string, params: Json) => {
+    const answer = answerTo(method, params, (tool) => {
+      for (const handler of heard) {
+        handler(REFUSED, { sessionId: params?.threadId ?? params?.conversationId, tool });
+      }
+    });
+    const allowed = (answer as Json)?.action === "accept";
+    options.log(`${allowed ? "allowed" : "declined"} Codex's ${method}`);
+    if (answer === undefined) {
+      return Promise.reject(rpcError(`Declined: ${method}`, undefined, -32601));
+    }
+    return Promise.resolve(answer);
   };
 
   /** Its catalog without models' own tools, written to its home: its path, or undefined. */
@@ -467,7 +539,7 @@ export const codex: Adapter = (options) => {
     );
     codexPeer = peer;
     peer.onNotification(hear);
-    peer.onRequest(decline);
+    peer.onRequest(ask);
     void peer.closed.then(end);
     await peer.request("initialize", {
       clientInfo: { name: "pairz", title: "Pairz", version: VERSION },
@@ -519,18 +591,7 @@ export const codex: Adapter = (options) => {
     const servers = (params.mcpServers ?? []).filter((s): s is McpServerParams =>
       s?.type === "http"
     );
-    const ours = Object.fromEntries(servers.map((server) => [server.name, {
-      url: server.url,
-      http_headers: Object.fromEntries(server.headers.map((h) => [h.name, h.value])),
-      // Called directly: not from a code cell, nor found by searching.
-      omit_tools_from: ["code_mode", "deferred"],
-      // Without asking: whether a call may run is the plugin's to say.
-      default_tools_approval_mode: "approve",
-      tool_timeout_sec: HELD_SECONDS,
-      startup_timeout_sec: REACHING_SECONDS,
-      // Unreached, the thread doesn't start: no turn runs without the agent's tools.
-      required: true,
-    }]));
+    const ours = Object.fromEntries(servers.map((server) => [server.name, serverOf(server)]));
     const others = await othersOff(peer, params.cwd, new Set(Object.keys(ours)));
     return {
       model: meta.model,
@@ -639,7 +700,7 @@ export const codex: Adapter = (options) => {
       interrupt(session, turn);
     },
     onNotification: (handler) => void heard.add(handler),
-    // It never asks the client anything: what Codex asks is declined here.
+    // It never asks the client anything: what Codex asks is answered here (answerTo).
     onRequest: () => {},
     closed,
     close,

@@ -31,6 +31,8 @@
  * await widget({ plugins: [brandTheme, bookingWeb], root: document.getElementById("app")! });
  * ```
  */
+// First: what older browsers lack and what follows calls.
+import "./polyfills.ts";
 import { type ReactNode, useLayoutEffect } from "react";
 import type { Answer, Remote } from "../../runtime/browsers.ts";
 import { type Client, connect, type Known } from "../../runtime/client.ts";

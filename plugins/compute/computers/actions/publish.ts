@@ -11,13 +11,21 @@
  * - `computer.publish.check` `{ name, label? }`: whether the name is free
  *   (for that preview), why not, and where it would be: `{ free, why?, urls }`.
  *
- * For whoever made the preview, or those who manage its space. An agent
- * publishes with its `publish` tool, which asks its person first.
+ * For whoever made the preview, or those who manage its space; never
+ * platform staff on a computer that isn't theirs. An agent publishes with
+ * its `publish` tool, which asks its person (or that computer's owner) first.
  */
 import { defineAction, people } from "../../../../runtime/mod.ts";
 import { fail } from "../shared/claims.ts";
 import { publishedUrls } from "../shared/hosts.ts";
-import { nameTaken, notAnAgent, previewToChange, publish, unpublish } from "../shared/publish.ts";
+import {
+  nameTaken,
+  notAnAgent,
+  notStaffOn,
+  previewToChange,
+  publish,
+  unpublish,
+} from "../shared/publish.ts";
 import { settingsOf } from "../shared/settings.ts";
 
 const label = { type: "string" } as const;
@@ -37,7 +45,9 @@ export const publishAction = defineAction({
     if (!settingsOf(ctx).publish) {
       throw fail("This app doesn't publish (the computers resource's publish).");
     }
-    return await publish(ctx, await previewToChange(ctx, input.label), input.name.toLowerCase());
+    const found = await previewToChange(ctx, input.label);
+    await notStaffOn(ctx, found.computer);
+    return await publish(ctx, found, input.name.toLowerCase());
   },
 });
 
@@ -52,6 +62,7 @@ export const unpublishAction = defineAction({
   allow: people,
   run: async (ctx, input) => {
     const found = await previewToChange(ctx, input.label);
+    await notStaffOn(ctx, found.computer);
     await unpublish(ctx, found);
     return { label: found._id, ...(found.name ? { unpublished: found.name } : {}) };
   },

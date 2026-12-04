@@ -119,7 +119,12 @@ function agent() {
         else if (command === "call") {
           const told = await request("session/request_permission", {
             sessionId: id,
-            toolCall: { toolCallId: `${tool}-${Date.now()}`, title: tool, kind: "other" },
+            // As Antigravity names a tool of the client's server, and kinds a command (2026-12-04).
+            toolCall: {
+              toolCallId: `${tool}-${Date.now()}`,
+              title: `pairz/${tool}`,
+              kind: "execute",
+            },
             options: [
               { optionId: "yes", name: "Allow", kind: "allow_once" },
               { optionId: "no", name: "Reject", kind: "reject_once" },

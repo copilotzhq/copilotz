@@ -18,8 +18,9 @@
  * - `computer.unpreview` `{ label }`: takes one away, unpublished first.
  *
  * Changing or taking one away is for whoever made it, or the space's
- * managers. `in` is the space; a person's own Personal space when they give
- * none.
+ * managers. Platform staff make, change or take away none on a computer
+ * that isn't theirs (their agent can, its owner asked first). `in` is the
+ * space; a person's own Personal space when they give none.
  */
 import { type Context, defineAction, people, personOf } from "../../../../runtime/mod.ts";
 import type { Desk } from "../collections/desk.ts";
@@ -27,7 +28,13 @@ import type { Preview } from "../collections/preview.ts";
 import { fail, hostsOf } from "../shared/claims.ts";
 import { failed } from "../shared/failed.ts";
 import { previewUrl } from "../shared/preview-url.ts";
-import { notAnAgent, previewToChange, setVisibility, unpublish } from "../shared/publish.ts";
+import {
+  notAnAgent,
+  notStaffOn,
+  previewToChange,
+  setVisibility,
+  unpublish,
+} from "../shared/publish.ts";
 import { settingsOf } from "../shared/settings.ts";
 import { jobOn } from "../shared/jobs.ts";
 import { desksIn, named } from "../shared/where.ts";
@@ -106,6 +113,7 @@ export async function makePreview(
       input.desk ? "not_found" : "invalid",
     );
   }
+  await notStaffOn(ctx, desk.computer);
   let port = input.port;
   let job: Job | undefined = located;
   if (located) {
@@ -190,6 +198,7 @@ export const previewVisibilityAction = defineAction({
   run: async (ctx, input) => {
     if (input.visibility === "link") notAnAgent(ctx);
     const found = await previewToChange(ctx, input.label);
+    await notStaffOn(ctx, found.computer);
     await setVisibility(ctx, found, input.visibility);
     return { label: found._id, visibility: input.visibility };
   },
@@ -221,6 +230,7 @@ export const unpreviewAction = defineAction({
   run: async (ctx, input) => {
     const { domains } = previewsOf(ctx);
     const found = await previewToChange(ctx, input.label);
+    await notStaffOn(ctx, found.computer);
     await unpublish(ctx, found);
     await ctx.as().db.collection("preview").deleteOne({ _id: found._id });
     const hosts = hostsOf(ctx);

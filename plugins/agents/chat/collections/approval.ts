@@ -28,6 +28,11 @@ const approvalSchema = {
     owner: { type: "string" },
     /** Whom the agent works for. */
     for: { type: "string" },
+    /**
+     * Whom it works for is in the org as platform staff (their actor is marked `staff`): an
+     * answer someone else gives goes on as theirs, as staff.
+     */
+    staff: { type: "boolean" },
     agent: { type: "string" },
     /** The conversation it's asked in, where it shows. */
     thread: { type: "string" },

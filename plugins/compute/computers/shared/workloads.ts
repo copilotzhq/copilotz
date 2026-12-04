@@ -447,6 +447,11 @@ export type EngineUsage = { input: number; output: number; cached?: number; cach
  * usage or rate limit), `model` (one the plan doesn't have), `stale` (the
  * session isn't this one anymore: start a fresh one), `lost` (its events
  * were dropped), `busy` (another prompt runs in it), or `failed`.
+ *
+ * `refused`: the engine asked to use a tool that isn't one of the agent's
+ * (its own shell, files, the web), and the program said no. The prompt goes
+ * on; the app tells the person, and counts it. An app before 1.0.0-rc.83
+ * skips it.
  */
 export type PromptEvent =
   & { i: number }
@@ -455,9 +460,31 @@ export type PromptEvent =
     /** An ACP `SessionUpdate`: text, thinking, a tool call's progress. */
     | { type: "update"; update: unknown }
     | { type: "call"; call: { id: string; name: string; arguments: unknown } }
+    | { type: "refused"; tool: string }
     | { type: "done"; stopReason: string; usage?: EngineUsage }
     | { type: "failed"; code: string; message: string }
   );
+
+/** Each engine's app, as people know it. */
+export const ENGINE_APPS: Record<string, string> = {
+  claude: "Claude Code",
+  codex: "Codex",
+  antigravity: "Antigravity",
+  grok: "Grok Build",
+  cursor: "Cursor",
+};
+
+/**
+ * What the model and its person are told of a tool its engine blocked (a
+ * `refused` one): who blocked it, and that nobody can approve it. A tool of
+ * the agent's that needs a yes says "Waiting for <person>'s yes…" instead
+ * (chat's `ask`): that one is a question on the person's card.
+ */
+export function blocked(engine: string, tool: string): string {
+  const app = ENGINE_APPS[engine] ?? engine;
+  return `${app}, the AI app on this computer, blocked "${tool.slice(0, 80)}", one of its own ` +
+    "tools: they're off there, and nobody can approve them. The agent's own tools still work.";
+}
 
 /** `computer.agents.cancel`: stops what the session is doing, and fails its held calls. */
 export type CancelInput = { session: string };

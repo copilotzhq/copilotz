@@ -15,6 +15,9 @@
  * it), and one that isn't signed in any more is passed over for the next at
  * once. While the step runs, the computer is touched every minute, and once
  * more when it ends: a running step is use, and it stays warm after it.
+ *
+ * A tool of its own the CLI asked to use, refused on the computer
+ * (`refused`), is counted (`pairz.engine.refused`, by engine) and logged.
  */
 import { defineAction, failure, people, personOf } from "../../../../runtime/mod.ts";
 import { originOf } from "../../../agents/chat/contract.ts";
@@ -139,6 +142,9 @@ export const engineAction = defineAction({
       });
       const limited = (computer.engines as Record<string, EngineSeen> | undefined)?.[engine]
         ?.limited;
+      const refusals = ctx.metrics.counter("pairz.engine.refused", {
+        description: "Tools of its own a plan's CLI asked to use, refused on the person's computer",
+      });
       for await (const event of lines(job.output)) {
         // Signed out there: calls stop going to it until it's signed in again.
         if (event.type === "failed" && event.code === "signed_out") {
@@ -149,6 +155,14 @@ export const engineAction = defineAction({
           await limitOf(ctx, computer._id, engine, new Date().toISOString());
         }
         if (event.type === "done" && limited) await limitOf(ctx, computer._id, engine);
+        // A tool of its own it asked for, refused there: counted, and on the log (the answer says it).
+        if (event.type === "refused") {
+          refusals.add(1, { engine });
+          console.warn(
+            `computers: ${engine} on ${computer._id} asked for ${JSON.stringify(event.tool)}: ` +
+              "refused",
+          );
+        }
         yield event;
       }
       await job.done;

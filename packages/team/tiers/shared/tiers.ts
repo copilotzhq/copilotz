@@ -20,6 +20,11 @@
  *   its default alone (`fixed`).
  * - **In order:** the app's tiers by their `order`, an org's own order over
  *   it (`tiers.order`); a cap is "up to" a tier in that order.
+ * - **On members' plans:** a turn runs each model of its chain on the
+ *   person's plans that run it, then on credits, model by model; where the
+ *   org uses their subscriptions whenever possible (`plansFirst`), every
+ *   model on their plans before any credits, then the tier's `fallbacks` on
+ *   their plans only (`onPlans`).
  */
 import type { Resources } from "pairz";
 import type { ModelRef } from "pairz/plugins/models/contract";
@@ -34,6 +39,13 @@ export type Tier = {
   order?: number;
   /** Each kind of work's chain, by kind, as an agent's `model` takes it. */
   agents: Record<string, ModelRef>;
+  /**
+   * Where the org uses members' subscriptions whenever possible: models
+   * tried after any agent's chain, on the member's plans only, never on
+   * credits; one per maker (`["anthropic/claude-opus-5-5",
+   * "openai/gpt-6.2-sol", …]`), each as a chain's entry (settings allowed).
+   */
+  fallbacks?: ModelRef[];
 };
 
 /** A tier as the org has it: the app's (as it is, or `changed`), or one the org `made`. */
@@ -46,6 +58,8 @@ export type Template = {
   description?: string;
   order?: number;
   agents?: Record<string, ModelRef>;
+  /** Its fallbacks on members' plans, over the app's. */
+  fallbacks?: ModelRef[];
   /** One of the app's the org took away. */
   off?: boolean;
   /** One the org made. */
@@ -67,9 +81,10 @@ export type OrgKind = {
 
 /**
  * What a level chose: a tier by its name; the org's also what its members
- * may use: tiers up to one (`cap`), or only its default (`fixed`).
+ * may use: tiers up to one (`cap`), or only its default (`fixed`); and
+ * whether their subscriptions are used whenever possible (`plansFirst`).
  */
-export type Choice = { tier?: string; cap?: string; fixed?: boolean };
+export type Choice = { tier?: string; cap?: string; fixed?: boolean; plansFirst?: boolean };
 
 /** Where a choice is kept. */
 export const ORG_CHOICE = "org";
@@ -154,7 +169,8 @@ export function tiersIn(
     const mine = kept.get(name);
     if (mine?.off) continue;
     const changed = !!mine && (Object.keys(mine.agents ?? {}).length > 0 ||
-      mine.title !== undefined || mine.description !== undefined);
+      mine.title !== undefined || mine.description !== undefined || !!mine.fallbacks);
+    const fallbacks = mine?.fallbacks ?? tier.fallbacks;
     out.push([name, {
       ...tier,
       // The org's place for it, over the app's.
@@ -162,6 +178,7 @@ export function tiersIn(
       ...(mine?.title ? { title: mine.title } : {}),
       ...(mine?.description !== undefined ? { description: mine.description } : {}),
       agents: { ...tier.agents, ...mine?.agents },
+      ...(fallbacks ? { fallbacks } : {}),
       app: true,
       ...(changed ? { changed: true } : {}),
     }]);
@@ -173,6 +190,7 @@ export function tiersIn(
       ...(mine.description ? { description: mine.description } : {}),
       order: mine.order ?? 1000,
       agents: { ...mine.agents },
+      ...(mine.fallbacks ? { fallbacks: mine.fallbacks } : {}),
       made: true,
     }]);
   }
@@ -216,6 +234,23 @@ export function tierIn(
   }
   const plan = offered(tiers, levels.plan) ?? Object.keys(tiers)[0];
   return plan ? { tier: plan, by: "plan" } : undefined;
+}
+
+/**
+ * How a tier's chains go with a member's plans, as the org says: where it
+ * uses their subscriptions whenever possible, every model on their plans
+ * first, then the tier's fallbacks on their plans only (the models plugin's
+ * `plansFirst` and `planFallbacks`); else nothing, model by model.
+ */
+export function onPlans(
+  org: Choice | null | undefined,
+  tier: Tier | undefined,
+): { plansFirst?: true; planFallbacks?: ModelRef[] } {
+  if (!org?.plansFirst) return {};
+  return {
+    plansFirst: true,
+    ...(tier?.fallbacks?.length ? { planFallbacks: tier.fallbacks } : {}),
+  };
 }
 
 /** Whether a tier is above the highest the org lets its members use (`cap`). */

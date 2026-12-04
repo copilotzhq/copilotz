@@ -1,6 +1,54 @@
-## Unreleased
+## 1.0.0-rc.83 — 2026-12-04
+
+### Added
+
+- **Members' subscriptions whenever possible: one switch for the org.** On the org's Agents page,
+  next to "Members can use", its owners and admins tick **Use members' subscriptions whenever
+  possible** (`tiers.plansFirst { on }`, kept on the org's `modelChoice` as `plansFirst`). On, every
+  model of an agent's chain runs on the member's plans before any runs on credits, as every turn did
+  before this release. The page warns, while it's on, that agents may end up on the same model and
+  lose what makes them complementary. `modelChoice.offered` says it (`org.plansFirst`, where the app
+  has plans), and prices a tier for the person looking as their turns run it.
+- **A tier's fallbacks on members' subscriptions.** A tier names `fallbacks`, one model per maker,
+  each as a chain's entry (`"anthropic/claude-opus-5-5"`, or `{ model, effort }`): with the switch
+  on, they're tried after any agent's chain (those people made too), on the member's plans only,
+  never on credits, before the chain's credits. The tier editor has them as one row under the kinds
+  of work ("When a member's subscriptions run none of these"); `tiers.save` takes them (`fallbacks`,
+  null for the app's; one kept keeps its settings), and refuses one no plan of the app's runs, as
+  the app's startup check does for its own tiers. An app without plans never uses them; a tier
+  without them has none.
+- **The models plugin: `plansFirst` and `planFallbacks`.** Beside `harnesses` and `served`, a model
+  list takes `plansFirst: true` (every model on the person's plans before any API) and
+  `planFallbacks` (models tried after the list on their plans only, never on an API). `models.check`
+  answers either.
+
+### Changed
+
+- **A tier's order comes first now: the default runs a chain model by model.** Where the app has
+  people's plans, a turn runs the tier's first model on the member's plans that run it, then on
+  credits, then the next model the same way, so a tier's choice of models holds. Before, every model
+  ran on their plans before any ran on credits (someone with only ChatGPT got GPT-6.2 Sol on it
+  before Opus on credits). An org that wants that turns the switch on (above); an org that never
+  said is off. A model list given `harnesses` without `plansFirst` runs the same way (`models.check`
+  too), and a plan at its limit hands over to the next entry: without the switch, the same model on
+  credits.
+- **Edited agents keep getting the app's new tools.** The org's version of one of the app's agents
+  keeps only what the org changed of its tools, `tools: { add, remove }`, so tools the app gives its
+  agents later (rc.82's `publish`, `save_file`, `send_file`) reach it, switched on in its editor.
+  `agent.update` still takes the whole list. An agent the org made keeps its own list.
+  - **An override saved before this release** kept its whole list: it reads as the app's tools plus
+    what the list has beyond them, nothing taken away, and is kept the new way on its next save. So
+    a tool the org took off one of the app's agents before rc.83 comes back once: take it off again
+    in the agent's editor.
 
 ### Fixed
+
+- **Your AI lists every plan the app has.** It listed only the plans that ran a model some tier
+  named, so a plan whose models no tier had yet (Grok's, once Compass's tiers stopped naming Grok)
+  disappeared, though connecting it is what makes its models free in the picker. Every plan shows
+  now, in the plans' order, each still tested on the first tier model it runs.
+- **`agent.known` shows the org's version of one of the app's agents over the app's,** with the
+  app's model and its tools, rather than without a model.
 
 - **Cursor's names for three more models.** `CURSOR_NAMES` gains `gemini-3-flash` (Google's
   `gemini-3-flash-preview`), `glm-5p3` and `glm-5p3-flash` (Z.ai's `glm-5.3`, `glm-5.3-flash`), read

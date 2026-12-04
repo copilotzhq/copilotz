@@ -73,7 +73,7 @@ Nothing to set: it works as it comes.
 
 The runtime doesn't start without [`chat`](chat.md) and [`spaces`](spaces.md): add them too.
 
-It ships in a package of its own, `@pairz/work@1.0.0-rc.82`, for `pairz` `1.0.0-rc.82`: install it
+It ships in a package of its own, `@pairz/work@1.0.0-rc.83`, for `pairz` `1.0.0-rc.83`: install it
 beside `pairz`.
 
 ## Listing

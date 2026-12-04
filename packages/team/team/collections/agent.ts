@@ -8,9 +8,11 @@
  * The org's team: one that belongs to the org itself (`in: "*"`) is the
  * org's own, its owners and admins change it, and it works in every space;
  * one with the name of one of the app's agents is the org's version of it
- * (what the org changed of it), and `off` there, the org took it off its
- * team. One the org made can work `like` one of the app's agents: it takes
- * that one's model, where the app chooses models (tiers).
+ * (what the org changed of it: of its tools, only those added and taken
+ * away, `{ add, remove }`, so tools the app adds later reach it), and `off`
+ * there, the org took it off its team. One the org made can work `like` one
+ * of the app's agents: it takes that one's model, where the app chooses
+ * models (tiers).
  *
  * Its queries:
  *
@@ -37,8 +39,26 @@ const agentSchema = {
     /** `"provider/model"` or an alias (see the models plugin). */
     model: { type: "string" },
     effort: { type: "string" },
-    /** Names of `tools` resources it may call, and `send_message` to talk to others. */
-    tools: { type: "array", items: { type: "string" } },
+    /**
+     * Names of `tools` resources it may call, and `send_message` to talk to
+     * others. The org's version of one of the app's keeps what it changed of
+     * the app's: those it added and took away (`{ add, remove }`); a whole
+     * list there, saved before rc.83, reads as the app's plus what it has
+     * beyond them, and is kept as changes when it's next saved.
+     */
+    tools: {
+      anyOf: [
+        { type: "array", items: { type: "string" } },
+        {
+          type: "object",
+          properties: {
+            add: { type: "array", items: { type: "string" } },
+            remove: { type: "array", items: { type: "string" } },
+          },
+          additionalProperties: false,
+        },
+      ],
+    },
     /** An emoji it's shown with. */
     icon: { type: "string" },
     /** Where it was made: who manage that space change it; `*`, the org's own. */
@@ -61,9 +81,11 @@ export const agent = defineCollection({
     known: {
       allow: people,
       run: async (agents, _, ctx) => {
-        const known: Record<string, Agent> = { ...agentsOf(ctx) };
-        for (const doc of await agents.find({}, { sort: { name: 1 } })) {
-          known[doc._id] = definitionOf(doc as AgentDoc);
+        const declared = agentsOf(ctx);
+        const known: Record<string, Agent> = { ...declared };
+        for (const doc of await agents.find({}, { sort: { name: 1 } }) as AgentDoc[]) {
+          // The org's version of one of the app's, over the app's.
+          known[doc._id] = { ...declared[doc._id], ...definitionOf(doc, declared[doc._id]) };
         }
         return known;
       },

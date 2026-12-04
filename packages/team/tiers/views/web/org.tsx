@@ -12,8 +12,11 @@
  *   the org can run, each saying how it's paid for), duplicate one into a
  *   new tier, make one from nothing, move one before or after another, take
  *   one away or put it back as it was, and say what members can use (all
- *   tiers, up to one, or only the default). On a plan of credits given once,
- *   a heavier default says how much faster it spends them.
+ *   tiers, up to one, or only the default). Where the app has plans, they
+ *   say whether members' subscriptions are used whenever possible (off: the
+ *   tier's order, model by model), and each tier's fallbacks on members'
+ *   subscriptions. On a plan of credits given once, a heavier default says
+ *   how much faster it spends them.
  * - **The team** (team.tsx): the agents every space starts with.
  *
  * Anyone else reads it, and is told who changes it. Everything shown is a
@@ -25,6 +28,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Dialog,
   EmptyState,
   Field,
@@ -267,6 +271,9 @@ export function OrgAgents(
         )
         : null}
       {may ? <MembersUse shown={shown} busy={busy} act={act} call={call} /> : null}
+      {may && shown.org.plansFirst !== undefined
+        ? <PlansFirst on={shown.org.plansFirst} busy={busy} act={act} call={call} />
+        : null}
       <SpendNote shown={shown} tier={current} />
       <Team shown={shown} team={team} may={may} org={org} tier={current} call={call} />
       <p className="tiers-foot">
@@ -340,6 +347,36 @@ function MembersUse(
         <option value="default">{say("capDefault")}</option>
       </Select>
       <span>{shown.org.fixed ? say("capDefaultNote") : say("capNote")}</span>
+    </div>
+  );
+}
+
+/**
+ * Whether members' subscriptions are used whenever possible
+ * (`tiers.plansFirst`): off, the tier's models in order, each on a member's
+ * subscription that runs it, else on credits; on, any model their
+ * subscriptions run before credits, then the tier's fallbacks, with what
+ * that may cost the team.
+ */
+function PlansFirst(
+  { on, busy, act, call }: {
+    on: boolean;
+    busy?: string;
+    act(key: string, work: () => Promise<unknown>): Promise<void>;
+    call: Call;
+  },
+): ReactNode {
+  return (
+    <div className="tiers-plans">
+      <Checkbox
+        label={say("plansFirstLabel")}
+        checked={on}
+        disabled={busy === "plansFirst"}
+        onChange={(e) =>
+          void act("plansFirst", () => call("tiers.plansFirst", { on: e.currentTarget.checked }))}
+      />
+      <span>{on ? say("plansFirstOn") : say("plansFirstOff")}</span>
+      {on ? <Notice tone="warning" icon="info">{say("plansFirstWarning")}</Notice> : null}
     </div>
   );
 }
@@ -530,10 +567,11 @@ const chainOf = (model?: ModelShown): Chain =>
  * falls back to (team's picker, `model.pick`, offering every model the org
  * can run, each saying how it's paid for: `members`, for an org of others,
  * that those without a model's plan fall back to the next), and adding a
- * kind of work of the org's own. Saved at once (`tiers.save`): only the
- * kinds changed.
+ * kind of work of the org's own; where the app has plans, the tier's
+ * fallbacks on members' subscriptions. Saved at once (`tiers.save`): only
+ * what changed.
  */
-function TierEditor(
+export function TierEditor(
   { shown, team, editing, members, call, onClose }: {
     shown: Shown;
     team?: TeamAgent[];
@@ -549,6 +587,7 @@ function TierEditor(
   const [title, setTitle] = useState(tier?.title ?? editing.title ?? "");
   const [description, setDescription] = useState(tier?.description ?? "");
   const [chains, setChains] = useState<Record<string, Chain>>({});
+  const [fallbacks, setFallbacks] = useState<Chain>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [adding, setAdding] = useState<{ title: string; base: string }>();
@@ -560,6 +599,7 @@ function TierEditor(
       known.set(k.model.id, k.model.name);
       for (const f of k.model.fallbacks ?? []) known.set(f.id, f.name);
     }
+    for (const f of t.fallbacks ?? []) known.set(f.id, f.name);
   }
   const nameOf = (id: string) => known.get(id) ?? names[id] ?? id.slice(id.indexOf("/") + 1);
   const chainFor = (kind: string) =>
@@ -580,6 +620,7 @@ function TierEditor(
           ? { description: description.trim() }
           : {}),
         ...(Object.keys(chains).length ? { kinds: chains } : {}),
+        ...(fallbacks ? { fallbacks } : {}),
       });
       onClose();
     } catch (e) {
@@ -675,6 +716,27 @@ function TierEditor(
             );
           })}
         </ol>
+        {shown.org.plansFirst !== undefined
+          ? (
+            <div className="tiers-kind">
+              <div className="tiers-kind-head">
+                <b>{say("planFallbacks")}</b>
+                {fallbacks ? <Badge variant="outline">{say("badgeChanged")}</Badge> : null}
+              </div>
+              <p className="tiers-kind-about">{say("planFallbacksAbout")}</p>
+              <ModelList
+                list={fallbacks ?? base?.fallbacks?.map((f) => f.id) ?? []}
+                from={0}
+                none={say("noPlanFallback")}
+                add={say("addPlanFallback")}
+                members={members}
+                nameOf={nameOf}
+                onName={(id, name) => setNames((had) => ({ ...had, [id]: name }))}
+                onChange={setFallbacks}
+              />
+            </div>
+          )
+          : null}
         {adding
           ? (
             <div className="tiers-kind-new">
@@ -731,11 +793,24 @@ function TierEditor(
   );
 }
 
-/**
- * A model chain, in the order it's tried: the model (team's picker), then
- * what's tried when it fails, each with Move up (the first of them up to the
- * model's place: "Try it first"), Move down and Remove, and Add a fallback.
- */
+/** A picker's hints that hand the model chosen to `onPick`, named until the page shows it. */
+const picking = (
+  members: boolean,
+  onName: (id: string, name: string) => void,
+  onPick: (model: string) => void,
+): ModelPick => ({
+  plans: members ? "members" : "mine",
+  onPick: (model: string) => {
+    onName(model, model.slice(model.indexOf("/") + 1));
+    onPick(model);
+    return Promise.resolve();
+  },
+});
+
+/** The most models a list holds: a chain's, or a tier's fallbacks. */
+const MOST = 8;
+
+/** A model chain, in the order it's tried: the model (team's picker), then its fallbacks. */
 function ChainEditor(
   { chain, members, nameOf, onName, onChange }: {
     chain: Chain;
@@ -747,29 +822,63 @@ function ChainEditor(
   },
 ): ReactNode {
   const [first, ...rest] = chain;
-  const pick = (onPick: (model: string) => void): ModelPick => ({
-    plans: members ? "members" : "mine",
-    onPick: (model: string) => {
-      onName(model, model.slice(model.indexOf("/") + 1));
-      onPick(model);
-      return Promise.resolve();
-    },
-  });
   return (
     <div className="tiers-chain">
       <LazyView
         kind="model.pick"
         item={{ value: first ?? "" }}
-        hints={pick((model) => onChange([model, ...rest.filter((id) => id !== model)]))}
+        hints={picking(
+          members,
+          onName,
+          (model) => onChange([model, ...rest.filter((id) => id !== model)]),
+        )}
         fallback={<Skeleton height={54} />}
       />
-      <div className="tiers-fallbacks">
-        <p className="tiers-fallbacks-head">{say("fallbacks")}</p>
-        {rest.length
-          ? (
-            <ol className="tiers-fallbacks-list">
-              {rest.map((id, i) => (
-                <li key={`${id}:${i}`}>
+      <ModelList
+        list={chain}
+        from={1}
+        head={say("fallbacks")}
+        none={say("noFallback")}
+        add={say("addFallback")}
+        members={members}
+        nameOf={nameOf}
+        onName={onName}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+/**
+ * A list's models from `from` on, in the order they're tried, each with Move
+ * up (a chain's first fallback up to the model's place: "Try it first"), Move
+ * down and Remove, and one more to add (team's picker).
+ */
+function ModelList(
+  { list, from, head, none, add, members, nameOf, onName, onChange }: {
+    list: Chain;
+    from: number;
+    head?: string;
+    /** What's said while there's none. */
+    none: string;
+    add: string;
+    members: boolean;
+    nameOf(id: string): string;
+    onName(id: string, name: string): void;
+    onChange(list: Chain): void;
+  },
+): ReactNode {
+  const shown = list.slice(from);
+  return (
+    <div className="tiers-fallbacks">
+      {head ? <p className="tiers-fallbacks-head">{head}</p> : null}
+      {shown.length
+        ? (
+          <ol className="tiers-fallbacks-list">
+            {shown.map((id, i) => {
+              const at = from + i;
+              return (
+                <li key={`${id}:${at}`}>
                   <span className="tiers-fallback-name">
                     <b>{nameOf(id)}</b>
                     <small>{providerSaid(id)}</small>
@@ -778,42 +887,48 @@ function ChainEditor(
                     label={say("tierMore", { tier: nameOf(id) })}
                     align="end"
                     items={[
-                      // In the chain, it's at i + 1: up to i, the model's place for the first.
-                      {
-                        label: i === 0 ? say("tryFirst") : say("moveUp"),
-                        onSelect: () => onChange(moved(chain, i + 1, i)),
-                      },
-                      ...(i < rest.length - 1
+                      ...(at > 0
+                        ? [{
+                          label: at === from ? say("tryFirst") : say("moveUp"),
+                          onSelect: () => onChange(moved(list, at, at - 1)),
+                        }]
+                        : []),
+                      ...(at < list.length - 1
                         ? [{
                           label: say("moveDown"),
-                          onSelect: () => onChange(moved(chain, i + 1, i + 2)),
+                          onSelect: () => onChange(moved(list, at, at + 1)),
                         }]
                         : []),
                       {
                         label: say("remove"),
                         icon: "trash" as const,
                         tone: "destructive" as const,
-                        onSelect: () => onChange([first, ...rest.filter((_, j) => j !== i)]),
+                        onSelect: () => onChange(list.filter((_, j) => j !== at)),
                       },
                     ]}
                   />
                 </li>
-              ))}
-            </ol>
-          )
-          : <p className="tiers-fallbacks-none">{say("noFallback")}</p>}
-        <LazyView
-          kind="model.pick"
-          item={{ value: "" }}
-          hints={{
-            ...pick((model) => onChange([first, ...rest.filter((id) => id !== model), model])),
-            look: "link",
-            label: say("addFallback"),
-            disabled: rest.length >= 7,
-          } satisfies ModelPick}
-          fallback={null}
-        />
-      </div>
+              );
+            })}
+          </ol>
+        )
+        : <p className="tiers-fallbacks-none">{none}</p>}
+      <LazyView
+        kind="model.pick"
+        item={{ value: "" }}
+        hints={{
+          ...picking(members, onName, (model) =>
+            onChange([
+              ...list.slice(0, from),
+              ...shown.filter((id) => id !== model),
+              model,
+            ])),
+          look: "link",
+          label: add,
+          disabled: list.length >= MOST,
+        } satisfies ModelPick}
+        fallback={null}
+      />
     </div>
   );
 }

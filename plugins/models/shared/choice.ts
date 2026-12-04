@@ -8,14 +8,15 @@
  *   it (`effort`, `maxTokens`, … by port). A list is tried in order. A name
  *   without a slash is an alias from `resources.model`.
  * - Given a person's plans (`harnesses`, and the models some said they run:
- *   `served`), a list runs on them first: see plans.ts.
+ *   `served`), each model of a list runs on them before its API, model by
+ *   model, or on every plan before any API (`plansFirst`): see plans.ts.
  * - The catalog (models.dev, snapshotted in `catalog.json`) fills in what a
  *   provider resource leaves out: its protocol and URL, and per model its
  *   cost, how its reasoning is controlled and its limits. It's loaded the
  *   first time it's needed (`loadCatalog`), not with the plugin.
  */
 import { invalid } from "../../../runtime/mod.ts";
-import { plansFirst } from "./plans.ts";
+import { withPlans } from "./plans.ts";
 import type { Endpoint } from "./provider.ts";
 
 /** USD per million tokens, by what `Usage` counts; `tiers` apply past a prompt size. */
@@ -181,10 +182,10 @@ export type ModelSettings = {
   input?: Media[];
   /**
    * A person's plans (providers with `harness`), in the plans' order: each
-   * model of the list runs on those that serve it first, model by model, and on
-   * the list's own providers after every plan. An entry naming one of them
-   * stands for its model, on plans only. Left with nothing, the list is tried
-   * as written.
+   * model of the list runs on those that serve it, then on its own provider,
+   * model by model in the list's order. An entry naming one of them stands
+   * for its model, on plans only. Left with nothing, the list is tried as
+   * written.
    */
   harnesses?: string[];
   /**
@@ -193,6 +194,14 @@ export type ModelSettings = {
    * plan here runs a model by its list, not its `serves` map (see plans.ts).
    */
   served?: Record<string, string[]>;
+  /** With `harnesses`: every model on their plans first, then the list's own providers. */
+  plansFirst?: boolean;
+  /**
+   * With `harnesses`: models tried after the list on their plans only, never
+   * on an API (one per maker, so whichever plans they have runs one); with
+   * `plansFirst`, before the list's own providers.
+   */
+  planFallbacks?: ModelRef;
   [setting: string]: unknown;
 };
 
@@ -279,12 +288,17 @@ function choices(
     return choices(resources, alias, {}, [...aliases, ref])
       .map((c) => ({ id: c.id, settings: over(c.settings, inherited) }));
   }
-  const { model, harnesses, served, ...settings } = ref;
+  const { model, harnesses, served, plansFirst, planFallbacks, ...settings } = ref;
   if (model === undefined) throw invalid("Model settings without a `model`");
-  const found = choices(resources, model, over(inherited, defined(settings)), aliases);
-  return Array.isArray(harnesses)
-    ? plansFirst((resources.provider ?? {}) as Record<string, Provider>, found, harnesses, served)
-    : found;
+  const outer = over(inherited, defined(settings));
+  const found = choices(resources, model, outer, aliases);
+  if (!Array.isArray(harnesses)) return found;
+  return withPlans((resources.provider ?? {}) as Record<string, Provider>, found, {
+    harnesses,
+    served,
+    plansFirst,
+    fallbacks: planFallbacks === undefined ? [] : choices(resources, planFallbacks, outer, aliases),
+  });
 }
 
 /** Looks a model up in the catalog: `"provider/model"`. */

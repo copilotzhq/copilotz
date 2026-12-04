@@ -4,7 +4,7 @@ A guide for coding agents (Claude Code, Codex, Cursor, Gemini) building an app w
 whole before you write code. The last section is for work on Pairz itself.
 
 It ships in the package (`node_modules/pairz/AGENTS.md`, and `@pairz/pairz` on JSR) and goes with
-`pairz@1.0.0-rc.82`. The [reading list](llms.txt) links to every docs page in the installed package.
+`pairz@1.0.0-rc.83`. The [reading list](llms.txt) links to every docs page in the installed package.
 The same pages are online at https://pairz.ai/llms.txt. When you're unsure of a name, fetch its page
 or read the package's types (`node_modules/pairz/**/*.d.ts`). Don't guess.
 
@@ -153,16 +153,19 @@ It runs on Node 24+, Deno 2.9+ and Bun.
 
 **Computers and plans**
 
-- Run a tier's models on each person's plans first → `harness` on a provider,
-  `modelChoice.harnesses`, `connectedPlans` →
-  [Plans first](docs/guides/agents-on-peoples-plans.md#plans-first).
+- Run a tier's models on each person's plans → `harness` on a provider, `modelChoice.harnesses`,
+  `connectedPlans` →
+  [A tier's models on people's plans](docs/guides/agents-on-peoples-plans.md#a-tiers-models-on-peoples-plans).
+- Use members' subscriptions whenever possible, with a tier's fallbacks on them →
+  `tiers.plansFirst`, a tier's `fallbacks` →
+  [Subscriptions whenever possible](docs/guides/agents-on-peoples-plans.md#subscriptions-whenever-possible).
 - Run a model a plan names its own way (Cursor's) → `serves` (`CURSOR_NAMES`) →
   [Cursor's names for models](docs/guides/agents-on-peoples-plans.md#cursors-names-for-models).
 - Offer a tier's models by how each is paid for → `models.offered` with `plans`, `model.pick`'s
   `plans` →
   [Choosing a tier's models](docs/guides/agents-on-peoples-plans.md#choosing-a-tiers-models).
 - See what a chain would try for someone → `models.check` with `harnesses` →
-  [Plans first](docs/guides/agents-on-peoples-plans.md#plans-first).
+  [A tier's models on people's plans](docs/guides/agents-on-peoples-plans.md#a-tiers-models-on-peoples-plans).
 - Run agents on a person's Grok plan → `grok-plan`, engine `grok` →
   [The providers](docs/guides/agents-on-peoples-plans.md#the-providers).
 - Run agents on a person's Cursor plan → `cursor-plan`, engine `cursor` (Cursor's SDK, with Node) →
@@ -240,7 +243,7 @@ Plugins reach each other only through the runtime, by name. One that builds on a
 Start on Node 24 or newer:
 
 ```sh
-npx pairz@1.0.0-rc.82 init orders
+npx pairz@1.0.0-rc.83 init orders
 cd orders
 npm run check
 npm run dev
@@ -259,7 +262,7 @@ for fields such as `requires`, `defaults` and `guard`, `lib/web/` for React comp
 names in `pairz-env.d.ts`. Commit that declaration and ignore `.pairz/build/`. The server imports
 `#pairz/plugins/<name>/mod.ts`, the browser `web.ts` and the terminal `terminal.ts` from the same
 folder. The starter's dev script watches declarations and the server. On Deno, the compiler entry is
-`deno run -A jsr:@pairz/pairz@1.0.0-rc.82/gen`.
+`deno run -A jsr:@pairz/pairz@1.0.0-rc.83/gen`.
 
 Existing plugins with a hand-written `mod.ts` keep their own assembly and explicit schemas. List
 them alongside generated plugins in `app.ts`. [The compiler](docs/guides/the-compiler.md).
@@ -270,7 +273,7 @@ line `@AGENTS.md` (Claude Code reads `CLAUDE.md`, and follows the import). Keep 
 ```markdown
 # AGENTS.md
 
-This app runs on Pairz (pairz@1.0.0-rc.82). Read node_modules/pairz/AGENTS.md first;
+This app runs on Pairz (pairz@1.0.0-rc.83). Read node_modules/pairz/AGENTS.md first;
 node_modules/pairz/llms.txt lists the installed guides.
 
 - `npm test` runs offline. Run `npm run build` after editing declarations. `npm run check` checks

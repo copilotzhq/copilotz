@@ -244,6 +244,7 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.addBackTier` | Add back {tier} |
 | `tiers.addFallback` | Add a fallback |
 | `tiers.addKind` | Add a kind of work |
+| `tiers.addPlanFallback` | Add a model |
 | `tiers.agentLine` | {model} · {kind} · on {tier} |
 | `tiers.asOrg` | As the org: {tier} |
 | `tiers.backToDefault` | Back to the default |
@@ -323,6 +324,7 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.noCredits` | {plan} gives this org no credits. |
 | `tiers.noCreditsMore` | Choose a plan or add credits for your agents to start working. |
 | `tiers.noFallback` | Nothing: if it fails, the reply fails. |
+| `tiers.noPlanFallback` | None: the agent's own models on credits. |
 | `tiers.notOnTeam` | Not on your team |
 | `tiers.nowMore` | Anyone can switch a chat's tier as they write, and spaces can set their own. |
 | `tiers.nowOrg` | New chats use {tier}, your org's default. |
@@ -337,6 +339,12 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.perReply` | a reply |
 | `tiers.pickCap` | Members can use up to {cap}. |
 | `tiers.pickLabel` | Tier: {tier}, {by} |
+| `tiers.planFallbacks` | When a member's subscriptions run none of these |
+| `tiers.planFallbacksAbout` | Tried after any agent's models, on members' subscriptions only, never on credits, while subscriptions are used whenever possible. One model per maker covers every subscription. |
+| `tiers.plansFirstLabel` | Use members' subscriptions whenever possible |
+| `tiers.plansFirstOff` | Off: each agent tries its models in the tier's order, on a member's subscription where one runs it, else on credits. |
+| `tiers.plansFirstOn` | On: any of an agent's models a member's subscription runs comes before credits, then the tier's fallbacks on their subscriptions. |
+| `tiers.plansFirstWarning` | Agents may end up on the same model and lose what makes them complementary: one that checks the others' work, for example, does it best on another maker's model. |
 | `tiers.pricedEach` | Priced as each model is |
 | `tiers.providerChatgpt` | your ChatGPT plan |
 | `tiers.recommended` | Recommended |

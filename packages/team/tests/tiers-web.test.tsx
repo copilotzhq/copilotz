@@ -1,15 +1,17 @@
 /**
  * Tiers on the web: a typical message in cents people compare, efforts and
  * who chose the tier in words; the org's tiers as cards, each kind of work's
- * model, the default marked, and changing them only for who may; the team
- * with each agent's kind and model; a space's default tier; and the credits
- * a tier goes through on Free.
+ * model, the default marked, and changing them only for who may; where the
+ * app has plans, the switch for members' subscriptions (a warning when on)
+ * and a tier's fallbacks on them in its editor; the team with each agent's
+ * kind and model; a space's default tier; and the credits a tier goes
+ * through on Free.
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Shown } from "../tiers/mod.ts";
-import { moved, OrgAgents, SpendNote } from "../tiers/views/web/org.tsx";
+import { moved, OrgAgents, SpendNote, TierEditor } from "../tiers/views/web/org.tsx";
 import { SpaceTier } from "../tiers/views/web/space.tsx";
 import { Team, type TeamAgent } from "../tiers/views/web/team.tsx";
 import {
@@ -164,6 +166,70 @@ test("the org's tiers: the default, each kind's model and fallbacks, and changin
     text(<OrgAgents shown={fixed} team={team} may={false} org="Acme" call={call} />),
     "Only the org's owners and admins change these, and every chat runs on the default.",
   );
+});
+
+test("members' subscriptions whenever possible: a switch where the app has plans, warned when on", () => {
+  const off = text(
+    <OrgAgents
+      shown={shown({ org: { tier: null, cap: null, fixed: false, plansFirst: false } })}
+      team={team}
+      may
+      org="Acme"
+      call={call}
+    />,
+  );
+  assertStringIncludes(off, "Use members' subscriptions whenever possible");
+  assertStringIncludes(off, "Off: each agent tries its models in the tier's order");
+  assertEquals(off.includes("lose what makes them complementary"), false);
+  const on = shown({ org: { tier: null, cap: null, fixed: false, plansFirst: true } });
+  const said = text(<OrgAgents shown={on} team={team} may org="Acme" call={call} />);
+  assertStringIncludes(said, "On: any of an agent's models a member's subscription runs");
+  assertStringIncludes(
+    said,
+    "Agents may end up on the same model and lose what makes them complementary",
+  );
+  // An app without plans, or someone who doesn't run the org: no switch.
+  assertEquals(
+    text(<OrgAgents shown={shown()} team={team} may org="Acme" call={call} />)
+      .includes("subscriptions whenever possible"),
+    false,
+  );
+  assertEquals(
+    text(<OrgAgents shown={on} team={team} may={false} org="Acme" call={call} />)
+      .includes("subscriptions whenever possible"),
+    false,
+  );
+});
+
+test("a tier's fallbacks on members' subscriptions: a row in its editor, where the app has plans", () => {
+  const fallbacks = [
+    { id: "a/opus", name: "Claude Opus 5.5" },
+    { id: "openai/sol", name: "GPT-6.2 Sol", effort: "high" },
+  ];
+  const plans = shown({ org: { tier: null, cap: null, fixed: false, plansFirst: true } });
+  plans.tiers[1] = { ...plans.tiers[1], fallbacks };
+  const editor = (on: Shown) =>
+    text(
+      <TierEditor
+        shown={on}
+        editing={{ name: "expert" }}
+        members
+        call={call}
+        onClose={() => {}}
+      />,
+    );
+  const row = editor(plans);
+  assertStringIncludes(row, "When a member's subscriptions run none of these");
+  assertStringIncludes(row, "on members' subscriptions only, never on credits");
+  assertStringIncludes(row, "Claude Opus 5.5");
+  assertStringIncludes(row, "GPT-6.2 Sol");
+  // None yet: said so.
+  assertStringIncludes(
+    editor({ ...plans, tiers: [plans.tiers[0], { ...plans.tiers[1], fallbacks: undefined }] }),
+    "None: the agent's own models on credits.",
+  );
+  // An app without plans has none to set.
+  assertEquals(editor(shown()).includes("When a member's subscriptions"), false);
 });
 
 test("a chain in the order it's tried: a fallback moves up to first, and back down", () => {

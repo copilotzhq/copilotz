@@ -13,14 +13,17 @@
  * the plans its person has connected now, in the plans' order, and the
  * models those that said so run: `{ model: chain, harnesses, served? }`
  * (none for a turn that's nobody's), and the models plugin runs each model
- * on them first (see shared/plans.ts). Asking which they have is one read
- * per plugin that keeps plans, beside the rest.
+ * on them before its API, model by model (see shared/plans.ts). Where the
+ * org uses members' subscriptions whenever possible (its `plansFirst`),
+ * every model on their plans first, then the tier's `fallbacks` on their
+ * plans only: `{ …, plansFirst: true, planFallbacks? }`. Asking which they
+ * have is one read per plugin that keeps plans, beside the rest.
  */
 import { defineAction, personOf } from "pairz";
 import { connectedOf } from "pairz/plugins/models/contract";
 import { harnessesOf, plansOf } from "../shared/plans.ts";
 import { levelsOf, orgTiersOf } from "../shared/shown.ts";
-import { entryOf, kindOf, tierIn } from "../shared/tiers.ts";
+import { entryOf, kindOf, onPlans, tierIn } from "../shared/tiers.ts";
 
 export const modelAction = defineAction({
   description: "The model chain an agent thinks with in a conversation",
@@ -50,10 +53,11 @@ export const modelAction = defineAction({
       plans && person ? connectedOf(ctx) : new Map<string, string[] | undefined>(),
     ]);
     const inForce = tierIn(tiers, levels);
+    const tier = inForce ? tiers[inForce.tier] : undefined;
     const kind = kindOf(ctx, input.agent, undefined, kinds);
-    const chain = entryOf(inForce ? tiers[inForce.tier] : undefined, kind, kinds);
+    const chain = entryOf(tier, kind, kinds);
     if (chain === undefined) return null;
     if (!plans) return chain;
-    return { model: chain, ...plansOf(ctx, connected) };
+    return { model: chain, ...plansOf(ctx, connected), ...onPlans(levels.org, tier) };
   },
 });

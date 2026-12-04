@@ -3,8 +3,8 @@
  * adapter and settings), for a port. Other plugins' startup checks ask it
  * about the models they're configured with, so a mistake stops the runtime
  * from starting. For `llm`, it answers the models a choice would try, in
- * order (`"provider/model"`): with a person's plans (`harnesses`), theirs
- * first.
+ * order (`"provider/model"`): with a person's plans (`harnesses`), each
+ * model on theirs before its API, or every plan first (`plansFirst`).
  *
  * `models.efforts` `{ model }`: the efforts the catalog says a model takes
  * (`none` first when its reasoning can be turned off), `[]` when it doesn't

@@ -27,16 +27,19 @@
  * - **Every turn:** chat asks `tiers.model` through its `agentModel` resource,
  *   for every agent, with the kind it works like. A change applies from each
  *   conversation's next reply.
- * - **Plans first:** where the app has people's plans (providers with
+ * - **On people's plans:** where the app has people's plans (providers with
  *   `harness`: Claude Code, ChatGPT…), a turn's chain goes with the plans its
  *   person has connected now (each `connectedPlans` source says), in one
  *   order for everyone (theirs: a maker's own plan before Cursor;
- *   `modelChoice.harnesses` lists them), and each model runs on those that
- *   serve it before any API, so a subscription pays for every model it runs,
- *   before credits: by the models a plan said it runs, where it said
- *   (`served`). A tier names models; an entry naming a plan (`claude-plan/…`)
- *   stands for its model on plans only. `plansFor` (shared/plans.ts) is what
- *   a turn goes with, and `models.check` what a chain would try.
+ *   `modelChoice.harnesses` lists them), by the models a plan said it runs,
+ *   where it said (`served`). The tier's models run in its order, each on
+ *   their plans that run it, then on credits. An org that wants members'
+ *   subscriptions used whenever possible says so (`tiers.plansFirst`): every
+ *   model on their plans before any on credits, then the tier's `fallbacks`
+ *   (one model per maker) on their plans only. A tier names models; an
+ *   entry naming a plan (`claude-plan/…`) stands for its model on plans
+ *   only. `plansFor` (shared/plans.ts) is what a turn goes with, and
+ *   `models.check` what a chain would try.
  *
  * Its queries (`modelChoice.offered`, `modelChoice.agent`) show the tiers
  * with what a typical message comes to at the org's prices (the app's
@@ -63,6 +66,8 @@
  *           north: [{ model: "anthropic/claude-opus-5-5", effort: "medium" }, "openai/gpt-6.1-sol"],
  *           east: { model: "anthropic/claude-sonnet-5-5", effort: "high" },
  *         },
+ *         // On members' plans only, where the org uses them whenever possible.
+ *         fallbacks: ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"],
  *       },
  *     },
  *   },
@@ -72,9 +77,11 @@
 import { definePlugin, type Plugin } from "pairz";
 import {
   capAction,
+  checkFallback,
   chooseAction,
   kindAction,
   orderAction,
+  plansFirstAction,
   removeAction,
   restoreAction,
   saveAction,
@@ -95,6 +102,7 @@ export const tiers: Plugin = definePlugin({
     "tiers.model": modelAction,
     "tiers.choose": chooseAction,
     "tiers.cap": capAction,
+    "tiers.plansFirst": plansFirstAction,
     "tiers.save": saveAction,
     "tiers.order": orderAction,
     "tiers.remove": removeAction,
@@ -105,7 +113,7 @@ export const tiers: Plugin = definePlugin({
     // Chat asks it which model chain each agent thinks with.
     agentModel: { tiers: { action: "tiers.model" } },
   },
-  // Every tier has a title, and models that can be called as configured.
+  // Every tier has a title, models that can be called as configured, and fallbacks a plan runs.
   async check(merged) {
     for (const [name, tier] of Object.entries(appTiersOf(merged))) {
       if (!tier.title) throw new Error(`Tier "${name}" has no title`);
@@ -115,6 +123,11 @@ export const tiers: Plugin = definePlugin({
         } catch (error) {
           throw new Error(`Tier "${name}", ${kind}: ${(error as Error).message}`);
         }
+      }
+      for (const fallback of tier.fallbacks ?? []) {
+        await checkFallback(merged, fallback).catch((error) => {
+          throw new Error(`Tier "${name}", fallbacks: ${(error as Error).message}`);
+        });
       }
     }
   },

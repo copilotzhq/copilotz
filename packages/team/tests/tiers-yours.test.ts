@@ -1,9 +1,10 @@
 /**
  * What a typical reply comes to for the person looking, with their plans: each kind's chain
- * priced at the first model it would try for them (its plans first, as a turn of theirs goes),
- * one of their plans costing them nothing (`plan`, `yours`). What it costs on the app's models
- * (`price`) stays, for pages that choose for others. By plan set: none, ChatGPT only, Claude
- * only, both; and a plan that said which models it runs, by its list.
+ * priced at the first model it would try for them (as a turn of theirs goes: the tier's order,
+ * or every plan first where the org says), one of their plans costing them nothing (`plan`,
+ * `yours`). What it costs on the app's models (`price`) stays, for pages that choose for others.
+ * By plan set: none, ChatGPT only, Claude only, both; and a plan that said which models it runs,
+ * by its list.
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import {
@@ -123,26 +124,26 @@ test("by plan set: none, ChatGPT only, Claude only, both; the app's price stays"
 
     connected = ["h-chatgpt"];
     const chatgpt = await everyday(rt);
-    // Plans first, through the chain: North's Haiku has no plan of hers, its next model has.
+    // The tier's order: North's Haiku, first, has no plan of hers: on credits.
     assertEquals(plans(chatgpt), {
-      north: "h-chatgpt/plan-luna",
+      north: null,
       east: "h-chatgpt/plan-luna",
       west: null,
       south: "h-chatgpt/plan-sol",
     });
-    // A reply's price is the kinds' average: only West's Opus costs her anything.
-    assertAlmostEquals(chatgpt.yours!, priceOf("west") / 4, 1e-12);
+    // A reply's price is the kinds' average: North's Haiku and West's Opus cost her.
+    assertAlmostEquals(chatgpt.yours!, (priceOf("north") + priceOf("west")) / 4, 1e-12);
     assertEquals(chatgpt.price, price);
 
     connected = ["h-claude"];
     const claude = await everyday(rt);
     assertEquals(plans(claude), {
       north: "h-claude/plan-haiku",
-      east: "h-claude/plan-haiku",
+      east: null,
       west: "h-claude/plan-opus",
       south: null,
     });
-    assertAlmostEquals(claude.yours!, priceOf("south") / 4, 1e-12);
+    assertAlmostEquals(claude.yours!, (priceOf("east") + priceOf("south")) / 4, 1e-12);
 
     connected = ["h-claude", "h-chatgpt"];
     const both = await everyday(rt);
@@ -158,6 +159,18 @@ test("by plan set: none, ChatGPT only, Claude only, both; the app's price stays"
       (priceOf("north") + priceOf("east") + priceOf("south")) / 4,
       1e-12,
     );
+
+    // Subscriptions whenever possible: through the chain, North's next model is on her plan.
+    await rt.call("tiers.plansFirst", { on: true }, { actor: ana });
+    connected = ["h-chatgpt"];
+    const first = await everyday(rt);
+    assertEquals(plans(first), {
+      north: "h-chatgpt/plan-luna",
+      east: "h-chatgpt/plan-luna",
+      west: null,
+      south: "h-chatgpt/plan-sol",
+    });
+    assertAlmostEquals(first.yours!, priceOf("west") / 4, 1e-12);
   } finally {
     await rt.close();
   }

@@ -28,7 +28,6 @@
  */
 import { type ReactNode, useLayoutEffect } from "react";
 import { preconnect, preinit, preload } from "react-dom";
-import { createRoot } from "react-dom/client";
 import { type Client, connect } from "../../runtime/client.ts";
 import type { Observation, Plugins } from "../../runtime/mod.ts";
 import { registerWorker } from "./install.ts";
@@ -174,6 +173,10 @@ async function waysToSignIn(): Promise<Ways> {
 export async function web(options: WebOptions): Promise<Client | undefined> {
   // What this browser kept under the name before 1.0 is read under the name now.
   moveKept();
+  // React's DOM client, loaded here, in the page: it judges what the environment supports (its
+  // input events among them) once, as it loads, so a module that imports this one where there's no
+  // DOM yet (a server, a test) must not load it then.
+  const { createRoot } = await import("react-dom/client");
   const react = createRoot(options.root);
   // The app's words (its plugins' `words` resources) are what every front end says from the start.
   setWords(wordsOf(options.plugins));

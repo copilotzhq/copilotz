@@ -32,7 +32,6 @@
  * ```
  */
 import { type ReactNode, useLayoutEffect } from "react";
-import { createRoot } from "react-dom/client";
 import type { Answer, Remote } from "../../runtime/browsers.ts";
 import { type Client, connect, type Known } from "../../runtime/client.ts";
 import type { Observation, Plugins, Viewer } from "../../runtime/mod.ts";
@@ -180,6 +179,10 @@ function Painted(): null {
 }
 
 export async function widget(options: WidgetOptions): Promise<Client | undefined> {
+  // React's DOM client, loaded here, in the page: it judges what the environment supports (its
+  // input events among them) once, as it loads, so a module that imports this one where there's no
+  // DOM yet (a server, a test) must not load it then.
+  const { createRoot } = await import("react-dom/client");
   const react = createRoot(options.root);
   const theme = themeOf(options.plugins);
   const css = themeCss(theme);

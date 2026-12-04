@@ -28,7 +28,7 @@ export type Recorded = {
   expect: { allowed: true } | { allowed: false; tool: string };
 };
 
-const ACP_OPTIONS = [
+export const ACP_OPTIONS = [
   { optionId: "allow", name: "Allow", kind: "allow_once" },
   { optionId: "always", name: "Always allow", kind: "allow_always" },
   { optionId: "deny", name: "Deny", kind: "reject_once" },

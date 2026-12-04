@@ -67,11 +67,13 @@
     its server's name and keep the CLI's own off: Antigravity's `mcp(pairz/*)` rule, Claude Code's
     `--allowedTools mcp__pairz`, Codex's `default_tools_approval_mode = "approve"`, Grok Build's
     `--always-approve` with no tools of its own, and Cursor's SDK, which runs tools without asking.
-  - **What one asks anyway** is answered by whose tool it is, never by its kind: one named with the
-    agent's server (`pairz/…`, `mcp__pairz__…`, in the request or in the tool call it names by id),
-    allowed; anything else, refused. Claude Code's questions reach the program now
-    (`--permission-prompt-tool stdio`) instead of being denied unseen, and Codex's asking to call
-    the agent's server is a yes.
+  - **What one asks anyway** is answered by whose tool it is, never by its kind: one named exactly
+    as one of the session's tools with the agent's server (`pairz/terminal`, `mcp__pairz__terminal`,
+    in the request, or in the tool call a request names by its id alone), allowed; anything else,
+    refused. Antigravity titles its own command with the command, so a title that only starts with
+    the server's name (`pairz/../…`, `pairz:;curl …`) is refused. Claude Code's questions reach the
+    program now (`--permission-prompt-tool stdio`) instead of being denied unseen, and Codex's
+    asking to call the agent's server is a yes.
   - **A refusal is never silent.** The model is told, where its CLI takes words, that the computer's
     AI app blocked it and nobody can approve it; the answer says the same to the person, once per
     tool and step; and the app counts it (`pairz.engine.refused`, by engine) and logs it. The

@@ -289,7 +289,7 @@ export function createSessions(options: SessionsOptions): Sessions {
       const prompt = session?.prompting ? session.prompt : undefined;
       if (prompt && !prompt.ended) emit(prompt, { type: "refused", tool });
     };
-    const permissions = permits(refuse);
+    const permissions = permits(new Set(input.tools.map((tool) => tool.name)), refuse);
     peer.onRequest((method, params) => {
       if (method === "session/request_permission") {
         return Promise.resolve(permissions.answer(params));

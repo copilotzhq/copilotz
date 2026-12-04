@@ -379,8 +379,9 @@ server, `pairz`) by the server's name, and keep the CLI's own tools off:
 | Cursor      | its SDK runs tool calls without asking                            | `tools: ["mcp"]`                      |
 
 What a CLI asks anyway is answered by whose tool it is, never by what it says the tool does. One
-named with the agent's server (`pairz/terminal`, `mcp__pairz__terminal`) is allowed. Anything else
-is refused, and never silently:
+named exactly as one of the agent's tools with its server (`pairz/terminal`, `mcp__pairz__terminal`)
+is allowed. Anything else is refused, and never silently (Antigravity titles its own command with
+the command, so `pairz/../…` is refused too):
 
 - The model is told, where the CLI takes words with a refusal (Claude Code, Codex's older
   approvals), that the computer's AI app blocked it and nobody can approve it.

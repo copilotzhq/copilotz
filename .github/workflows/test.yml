@@ -1,6 +1,9 @@
 # The same suite on every runtime Pairz supports, against PostgreSQL (with
 # pgvector), PGlite, SQLite and memory stores; Node's also on Windows, where the
-# computer program runs too (macOS is checked on a Mac before tagging). It runs on
+# computer program runs too (macOS is checked on a Mac before tagging). Each
+# runtime's test files are split across machines (shards) that run side by side,
+# so a run takes about as long as its slowest shard; checks that look at the
+# whole tree (format, types, the packages) run once, beside them. It runs on
 # every push to main (a merged pull request), once for each commit, and a release
 # publishes only a commit whose run here passed (publish.yml checks it). On demand
 # (Actions → Test → Run workflow) it's only for seeing a CI-only failure again while
@@ -19,15 +22,61 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # What looks at the whole tree: once.
+  checks:
+    name: deno (format, types, JSR packages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: |
+          deno fmt --check
+          deno task check
+          deno publish --dry-run
+          for dir in packages/*/; do (cd "$dir" && deno publish --dry-run); done
+
+  npm:
+    name: node (npm packages, built, installed together from their tarballs, used)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: |
+          npm run build
+          node scripts/npm/smoke.ts
+          node scripts/npm/shims.ts --smoke
+
+  # The tests, each runtime's files in shards: Node's by its own `--test-shard`, Deno's and
+  # Bun's by every n-th file of the same list (Deno's `exclude` left out, as `deno test` does).
   test:
-    name: ${{ matrix.runtime }}
+    name: ${{ matrix.runtime }} ${{ matrix.shard }}/${{ matrix.of }}
     strategy:
       fail-fast: false
       matrix:
-        runtime: [deno, node, bun]
+        include:
+          - { runtime: deno, shard: 1, of: 3 }
+          - { runtime: deno, shard: 2, of: 3 }
+          - { runtime: deno, shard: 3, of: 3 }
+          - { runtime: node, shard: 1, of: 4 }
+          - { runtime: node, shard: 2, of: 4 }
+          - { runtime: node, shard: 3, of: 4 }
+          - { runtime: node, shard: 4, of: 4 }
+          - { runtime: bun, shard: 1, of: 2 }
+          - { runtime: bun, shard: 2, of: 2 }
     runs-on: ubuntu-latest
     # A test that hangs fails here, instead of holding a runner for GitHub's 6 hours.
-    timeout-minutes: 40
+    timeout-minutes: 25
     services:
       postgres:
         image: pgvector/pgvector:pg17
@@ -39,6 +88,8 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       PAIRZ_TEST_POSTGRES_URL: postgres://postgres:postgres@localhost:5432/pairz_test
+      SHARD: ${{ matrix.shard }}
+      OF: ${{ matrix.of }}
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
@@ -52,28 +103,26 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         if: matrix.runtime == 'bun'
       - run: npm ci
-      - name: Format, types, tests, and the JSR packages
+      - name: Deno's tests, this shard's files
         if: matrix.runtime == 'deno'
         run: |
-          deno fmt --check
-          deno task check
-          deno task test
-          deno publish --dry-run
-          for dir in packages/*/; do (cd "$dir" && deno publish --dry-run); done
-      - name: Tests, and the npm packages (built, installed together from their tarballs, used)
+          files=$(git ls-files '*.test.ts' '*.test.tsx' | grep -v '^testing/fixtures/compiler/' |
+            awk -v n="$OF" -v k="$SHARD" '(NR - 1) % n == k - 1')
+          deno test -A --unstable-no-legacy-abort $files
+      - name: Node's tests, this shard's files
         if: matrix.runtime == 'node'
-        run: |
-          npm test
-          npm run build
-          node scripts/npm/smoke.ts
-          node scripts/npm/shims.ts --smoke
-      - run: bun test --timeout 60000
+        run: node --test --test-concurrency=1 --test-shard="$SHARD/$OF" "**/*.test.ts"
+      - name: Bun's tests, this shard's files
         if: matrix.runtime == 'bun'
+        run: |
+          files=$(git ls-files '*.test.ts' '*.test.tsx' | grep -v '^testing/fixtures/compiler/' |
+            awk -v n="$OF" -v k="$SHARD" '(NR - 1) % n == k - 1 { print "./" $0 }')
+          bun test --timeout 60000 $files
 
   # Node on the desktops people run the computer program on. GitHub runs service
   # containers on Linux only, so these run without PostgreSQL (its tests skip).
   node:
-    name: node (${{ matrix.os }})
+    name: node (${{ matrix.os }}) ${{ matrix.shard }}/4
     strategy:
       fail-fast: false
       matrix:
@@ -81,15 +130,16 @@ jobs:
         # GitHub's macOS runners can queue for longer than the rest of the run takes.
         # os: [macos-latest, windows-latest]
         os: [windows-latest]
+        shard: [1, 2, 3, 4]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
-      - run: npm test
+      - run: node --test --test-concurrency=1 --test-shard="${{ matrix.shard }}/4" "**/*.test.ts"
         if: runner.os != 'Windows'
       # Every test file but these, which can't run on Windows yet. Each finds files by
       # `new URL(…, import.meta.url).pathname`, which is "/D:/…" there, not a path:
@@ -97,7 +147,7 @@ jobs:
       # - testing/boundaries.test.ts, testing/styles.test.ts: the tree they read;
       # - runtime/tests/runtime.test.ts: the remote executor it starts (one test of many).
       # The computer program's tests mark what's POSIX-only themselves.
-      - name: npm test, on Windows
+      - name: npm test, on Windows, this shard's files
         if: runner.os == 'Windows'
         shell: bash
         env:
@@ -107,4 +157,4 @@ jobs:
             runtime/tests/runtime.test.ts
         run: |
           files=$(git ls-files '*.test.ts' | grep -vxF -f <(printf '%s\n' "$NOT_YET" | sed '/^$/d'))
-          node --test --test-concurrency=1 $files
+          node --test --test-concurrency=1 --test-shard="${{ matrix.shard }}/4" $files

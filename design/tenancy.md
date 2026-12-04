@@ -170,7 +170,16 @@ before it decides an upgrade (Oxian 0.23.4), so the org's runtime can be opened 
   - **Finance** is a member who also sees what the whole org used (the usage plugin's `usage.org`
     and `usage.activity`), as owners and admins do. Everyone else sees their own.
 - **Platform staff,** for now, have the same access in every org. Everything they do is recorded as
-  theirs in the org's event log and shows in its activity.
+  theirs in the org's event log and shows in its activity. Their session in an org marks them
+  (`staff: true` on the person's actor), and so does every agent's work for them.
+  - **On a computer that isn't theirs, its owner says yes to everything** (since 1.0.0-rc.83). An
+    agent working for staff asks the computer's owner before every command, job, write, publish or
+    destroy, whatever the computer is set to ask (`approve`, even `[]`) and whoever answers there
+    (`answers`). Only "yes, this once" or "no": nothing its owner let before (always, in a
+    conversation, for a routine) covers it, and staff can't answer it. The agent tells staff it
+    waits for the owner's yes; the owner sees the card where the app shows what agents ask them.
+    From the computer's page, staff look but change nothing (its terminal, jobs, writes and uploads
+    are refused). The org's own people, admins included, work as the computer says.
 - **Agents** are unchanged. They act for whoever asked, narrowed to the conversation's space, even
   when that person is an admin.
 

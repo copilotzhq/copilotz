@@ -24,6 +24,17 @@
 
 ### Changed
 
+- **Staff's agents ask a computer's owner before every piece of work.** When platform staff (the
+  app's support access in a customer's org, with `@pairz/directory`) direct an agent on a computer
+  that isn't theirs, its owner is asked before every command, job, write, publish or destroy,
+  whatever the computer is set to ask (a cloud computer made with `approve: []` too) and whoever
+  answers there. The owner answers "Yes, this once" or "No". Nothing they allowed before (always,
+  for a conversation, for a routine) covers it, a "Yes, always" to another ask doesn't either, and
+  staff can't answer it. The agent tells staff it's waiting for the owner's yes, and the owner sees
+  the card wherever the app shows what agents ask them. On the computer's page, staff can look but
+  not change anything: its terminal, jobs, writes and uploads are refused. The org's own people work
+  as the computer says, as before. Before, an agent working for staff cloned a repository and
+  started a server on a customer's cloud computer set to ask nothing, and nobody was asked.
 - **A tier's order comes first now: the default runs a chain model by model.** Where the app has
   people's plans, a turn runs the tier's first model on the member's plans that run it, then on
   credits, then the next model the same way, so a tier's choice of models holds. Before, every model
@@ -43,6 +54,10 @@
 
 ### Fixed
 
+- **A computer owner's answer to staff's agent lets the turn go on.** When an agent worked for
+  platform staff and the computer's owner answered its ask, the conversation went on as the staff
+  person without their staff access, so the answer failed ("out of your reach") and the turn never
+  resumed. An ask now keeps that it's for staff (`approval.staff`), and the answer goes on as them.
 - **Agents on a Gemini plan can use the computer's tools, and a plan's CLI never refuses a tool in
   silence.** Gemini's agent (Antigravity) asked before each of the agent's tools, and the program,
   guessing from what it said a tool did, refused `pairz/terminal` (an `execute`): every computer

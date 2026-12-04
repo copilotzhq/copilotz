@@ -16,7 +16,7 @@
  * - **Asked elsewhere** (a model outside, over MCP): it says what it waits
  *   for, one request for the same thing however often it's asked.
  */
-import type { Context } from "../../../../runtime/mod.ts";
+import { type Context, principalOf } from "../../../../runtime/mod.ts";
 import { nameOf, namesFor } from "../../../access/spaces/contract.ts";
 import type { Answer, Approval } from "../collections/approval.ts";
 import type { Grant } from "../collections/grant.ts";
@@ -117,8 +117,10 @@ export async function ask<A extends Ask>(
   const names = await namesFor(ctx, [a.owner, a.for, ...(ctx.answer ? [ctx.answer.from] : [])]);
   const owner = nameOf(a.owner, names);
   if (mine?.status === "denied") return `No: ${owner} said no to ${doing}: ${a.detail}`;
-  // What it waits for, with what set it going (a routine): its answer goes on as part of that run.
-  const kept = { ...asking, ...(origin ? { origin } : {}) };
+  // What it waits for, with what set it going (a routine): its answer goes on as part of that run;
+  // and whether it's for staff, so it goes on as theirs (see `told`).
+  const staff = principalOf(ctx.actor)?.staff === true;
+  const kept = { ...asking, ...(origin ? { origin } : {}), ...(staff ? { staff } : {}) };
   if (turn) {
     if (mine && ctx.answer) {
       // Answered, but not with a yes (a reply typed to the question): it doesn't run.
@@ -162,13 +164,16 @@ export async function ask<A extends Ask>(
  * The answer, in the conversation, as part of what set it going: a reply to
  * the agent's question, when its turn waits on it (it goes on from there).
  * It's for whom the agent was working: where someone else answers (a
- * computer's owner), the message is that person's, saying who did.
+ * computer's owner), the message is that person's (as staff, when they're
+ * in the org as staff), saying who did.
  */
 export async function told(ctx: Context, asked: Approval, text: string): Promise<void> {
   const me = ctx.actor!.id;
   // In the conversation's space, wherever it was answered from.
   const by = ctx.as({
-    ...(asked.for === me ? ctx.actor! : { kind: "person", id: asked.for }),
+    ...(asked.for === me
+      ? ctx.actor!
+      : { kind: "person", id: asked.for, ...(asked.staff ? { staff: true } : {}) }),
     ...(asked.origin ? { origin: asked.origin } : {}),
     in: asked.in,
   });
@@ -248,9 +253,10 @@ export async function letOrigin(ctx: Context, l: Letting): Promise<void> {
   const approvals = ctx.db.collection<Approval>("approval");
   const waiting = await approvals.find({ ...scope, status: "pending" });
   for (const asked of waiting) {
+    // Only what can be let for its routine (not what's asked every time).
     if (
       !asked.origin || originKey(asked.origin) !== key || asked.origin.rev !== l.origin.rev ||
-      !await asking(ctx, asked)
+      !asked.answers.includes("origin") || !await asking(ctx, asked)
     ) continue;
     await approvals.updateOne({ _id: asked._id }, {
       $set: { status: "allowed", grant: "origin", decided: now },

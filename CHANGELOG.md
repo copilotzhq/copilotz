@@ -39,13 +39,14 @@
   `computer.publish.check { name, label? }` says whether a name is free, and where it'd be.
 - **Who may open a preview changes in place.** `computer.preview.visibility { label, visibility }`:
   its address stays (before, a new link was made). A published one stays open to anyone.
-- **Custom domains.** `domain.claim { host, name }` gives the DNS records to make: the TXT record
-  `_pairz.<host>` with a token, and its CNAME where the app says (`publish.cname`).
-  `domain.verify { host }` looks the TXT record up (the `dns` adapter: DNS over HTTPS, Cloudflare's
-  resolver, by default) and, found, serves the host for the name: claimed at the directory, and
-  given to the app's TLS where it has one (a `customHostnames` resource, `{ add, remove }`, which
-  Compass fills with Cloudflare for SaaS's custom hostnames). `domain.remove { host }` and
-  `domain.list { in? }`. Unpublishing a name takes its domains with it.
+- **Custom domains.** Offered where the app says where a domain points (`publish.cname`); without it
+  `domain.claim` refuses and the page doesn't show them. `domain.claim { host, name }` gives the DNS
+  records to make: the TXT record `_pairz.<host>` with a token, and its CNAME where the app says
+  (`publish.cname`). `domain.verify { host }` looks the TXT record up (the `dns` adapter: DNS over
+  HTTPS, Cloudflare's resolver, by default) and, found, serves the host for the name: claimed at the
+  directory, and given to the app's TLS where it has one (a `customHostnames` resource,
+  `{ add, remove }`, which Compass fills with Cloudflare for SaaS's custom hostnames).
+  `domain.remove { host }` and `domain.list { in? }`. Unpublishing a name takes its domains with it.
 - **A published app keeps running.** Publishing marks its job kept (`computer.jobs.keep`, new in the
   computer program). A kept job that ends on its own is started again as the same job, after a
   second, then twice as long each time it ends again, up to a minute; once it's stayed up a minute,

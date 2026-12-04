@@ -12,7 +12,9 @@
  *   of every space the asker reaches.
  *
  * For those who may change the published preview: who made it, or who
- * manages its space. People only: agents don't add domains.
+ * manages its space. People only: agents don't add domains. Only where the
+ * app says where a domain points (`publish.cname`): without it, `claim`
+ * refuses and the page doesn't offer them.
  */
 import { type Context, defineAction, people, personOf } from "../../../../runtime/mod.ts";
 import type { Domain } from "../collections/domain.ts";
@@ -64,6 +66,10 @@ export const domainClaimAction = defineAction({
   allow: people,
   run: async (ctx, input) => {
     inPeople(ctx);
+    // Where a domain points is the app's to say: without it, there are no custom domains.
+    if (!settingsOf(ctx).publish?.cname) {
+      throw fail("Custom domains aren't offered here.", "unavailable");
+    }
     const preview = await publishedAs(ctx, input.name.toLowerCase());
     const domain = await claimDomain(ctx, preview, input.host, personOf(ctx.actor)!);
     return { domain, records: recordsOf(ctx, domain) };

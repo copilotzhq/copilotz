@@ -97,7 +97,18 @@ type World = {
  * conversation there with the assistant, and the app on two preview domains
  * and two publish domains, its own host named.
  */
-async function setup(fn: (world: World) => Promise<void>, more: Plugin[] = []) {
+/** The app's publishing settings in these tests: where a custom domain points, too. */
+const PUBLISH = {
+  domains: ["apps.test", "more.test"],
+  reserved: ["acme"],
+  cname: "edge.apps.test",
+};
+
+async function setup(
+  fn: (world: World) => Promise<void>,
+  more: Plugin[] = [],
+  publish: Record<string, unknown> = PUBLISH,
+) {
   const topic = `publish-test.${crypto.randomUUID()}`;
   const app = definePlugin({
     name: "app",
@@ -114,11 +125,7 @@ async function setup(fn: (world: World) => Promise<void>, more: Plugin[] = []) {
       },
       computers: {
         previews: { domains: ["preview.test", "old.test"], key: "the-key", app: APP },
-        publish: {
-          domains: ["apps.test", "more.test"],
-          reserved: ["acme"],
-          cname: "edge.apps.test",
-        },
+        publish,
       },
     },
     actions: {
@@ -505,6 +512,22 @@ test("a custom domain answers for a name once its TXT record is found, until it'
     );
     assertEquals(removed, ["shop.example.com", "blog.example.com"]);
   }, [extras]);
+});
+
+test("without where a domain points (publish.cname), the app offers no custom domains", async () => {
+  const { cname: _, ...without } = PUBLISH;
+  await setup(
+    async ({ rt, preview }) => {
+      const { label } = await preview();
+      await rt.call("computer.publish", { label, name: "shop" }, { actor: ana });
+      let said = "";
+      await rt.call("domain.claim", { host: "shop.example.com", name: "shop" }, { actor: ana })
+        .catch((error: Error) => said = error.message);
+      assertEquals(said, "Custom domains aren't offered here.");
+    },
+    [],
+    without,
+  );
 });
 
 test("where many orgs are served, labels and names are claimed as names: one across the app", async () => {

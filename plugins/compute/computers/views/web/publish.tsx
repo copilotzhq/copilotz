@@ -147,7 +147,7 @@ export function Published({ preview, call }: { preview: Preview; call: Call }): 
           </li>
         ))}
       </ul>
-      <Domains preview={preview} call={call} />
+      {preview.publishing?.cname ? <Domains preview={preview} call={call} /> : null}
     </div>
   );
 }

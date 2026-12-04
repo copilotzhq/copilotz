@@ -1,9 +1,9 @@
 /**
- * Usage across an org, for those who run it, where the app serves many orgs.
- * `usage.totals` gives a person their own usage; these give an org's owners
- * and admins (and platform staff) everyone's, after asking the org who's
- * calling (spaces' `org.me`). Anyone else gets their own, as `usage.totals`
- * gives it. Each says whose it is (`all`).
+ * Usage across an org, where the app serves many orgs. `usage.totals` gives a
+ * person their own usage; these give an org's owners, admins and finance
+ * (and platform staff) everyone's, after asking the org who's calling
+ * (spaces' `org.me`). Anyone else gets their own, as `usage.totals` gives
+ * it. Each says whose it is (`all`).
  *
  * - `usage.org`: totals as `usage.totals` sums them (`{ filter, by, units }`):
  *   by day or month, category (agents, computers, apps), space
@@ -28,12 +28,12 @@ import type { UsageRecord } from "../collections/usage.ts";
 import { named } from "../shared/names.ts";
 import { categoriesOf, rollupsOf } from "../shared/settings.ts";
 import { priceOnly, totals, UNITS } from "../shared/totals.ts";
-import { runsOrg } from "../../../access/spaces/contract.ts";
+import { seesOrgUsage } from "../../../access/spaces/contract.ts";
 
 /**
- * What the caller sees: everyone's (`all`) when they run the org (an owner or
- * an admin there, or platform staff), and costs only as staff. Anyone else
- * sees their own: `mine` is the filter that keeps them to it.
+ * What the caller sees: everyone's (`all`) when they see the org's (an owner,
+ * an admin or finance there, or platform staff), and costs only as staff.
+ * Anyone else sees their own: `mine` is the filter that keeps them to it.
  */
 export async function sight(
   ctx: Context,
@@ -42,7 +42,7 @@ export async function sight(
     // An app without org roles has nobody who runs one.
     .catch(() => undefined);
   const staff = me?.staff === true;
-  const all = staff || runsOrg(me?.role);
+  const all = staff || seesOrgUsage(me?.role);
   const person = personOf(ctx.actor);
   if (!all && !person) throw forbidden("Only people see usage.");
   return { all, costs: staff, mine: all ? {} : { "tags.person": person! } };
@@ -51,7 +51,8 @@ export async function sight(
 const filter = { type: "object" } as const;
 
 export const orgUsageAction = defineAction({
-  description: "Usage totals across the whole org, for its owners and admins; your own for others",
+  description:
+    "Usage totals across the whole org, for its owners, admins and finance; your own for others",
   record: false,
   input: {
     type: "object",

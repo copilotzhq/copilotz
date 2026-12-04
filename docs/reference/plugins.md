@@ -22,6 +22,10 @@ same, as data.
   `Authorization: Bearer <key>`.
 - [`api-web`](plugins/api-web.md): The developer API's web front end, for the browser.
 - [`chat`](plugins/chat.md): Chat: threads where people and agents talk.
+- [`chat-channels`](plugins/chat-channels.md): Channels, ready made: a page's plugin that shows a
+  space's threads as channels (Slack-like) instead of chats (ChatGPT-like).
+- [`chat-channels-pt-br`](plugins/chat-channels-pt-br.md): The same, in Brazilian Portuguese: after
+  `ptBR` and `chatChannels`, so it has the last word.
 - [`chat-terminal`](plugins/chat-terminal.md): Chat's terminal front end, for the process that draws
   the terminal.
 - [`chat-web`](plugins/chat-web.md): Chat's web front end, for the browser: home (a new chat), how a
@@ -64,6 +68,11 @@ same, as data.
   agents, made from its OpenAPI 3 spec.
 - [`password-sign-in`](plugins/password-sign-in.md): Password sign-in: people sign in by an
   identifier (a username, a badge number, a CPF) and a password, with the identity plugin.
+- [`push`](plugins/push.md): Push notifications (Web Push): the app reaches a person on their
+  devices when something waits on them, the app closed or out of sight.
+- [`push-web`](plugins/push-web.md): Push notifications' web front end, for the browser:
+  Notifications (`/notifications`), in the person's menu, where they turn them on for this device
+  and off for any of theirs.
 - [`routines`](plugins/routines.md): Routines: a message sent to an agent on a schedule, in a space
   ("every weekday at 9:00, ask @researcher for the news on X").
 - [`routines-web`](plugins/routines-web.md): Routines' web front end, for the browser.

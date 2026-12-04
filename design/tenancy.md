@@ -162,11 +162,13 @@ before it decides an upgrade (Oxian 0.23.4), so the org's runtime can be opened 
 
 ## Roles
 
-- **In an org:** owner, admin, member, guest.
+- **In an org:** owner, admin, finance, member, guest.
   - **Owners and admins have owner access to everything in the org,** as in Google Workspace: every
     space (Personal spaces included), conversation, agent, computer and memory. That lets them
     manage what someone leaves behind and hand it over. Members are told so in the app.
   - Members reach the spaces they're members of; guests only those they were invited to.
+  - **Finance** is a member who also sees what the whole org used (the usage plugin's `usage.org`
+    and `usage.activity`), as owners and admins do. Everyone else sees their own.
 - **Platform staff,** for now, have the same access in every org. Everything they do is recorded as
   theirs in the org's event log and shows in its activity.
 - **Agents** are unchanged. They act for whoever asked, narrowed to the conversation's space, even

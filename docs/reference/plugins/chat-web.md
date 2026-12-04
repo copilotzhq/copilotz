@@ -29,16 +29,26 @@ Nobody calls it: it has no Actions, tools or routes.
 
 Its Views show on the web.
 
-- **On the web:** `chat.asks`, `chat.moving`, `chat.notes`, `chat.palette`, `chat.waiting`,
-  `chat.waiting.rail`, `chats`, `chats.archived`, `chats.recent`, `file`, `home`, `new-thread`,
-  `new-thread.rail`, `web.live`, `web.message`, `web.thread`.
+- **On the web:** `chat.asks`, `chat.moving`, `chat.notes`, `chat.palette`, `chat.replies`,
+  `chat.waiting`, `chat.waiting.rail`, `chats`, `chats.archived`, `chats.others`, `chats.recent`,
+  `file`, `home`, `new-thread`, `new-thread.rail`, `web.live`, `web.message`, `web.thread`.
 - **What it adds to resources:** `conversation` (`asks`), `palette` (`chats`), `sidebar` (`asks`,
   `start`), `spaceSidebar` (`chats`), `spaceTabs` (`chats`), `suggestions` (`draft`, `explain`,
   `names`, `week`).
 
 ## What it needs
 
-Nothing to set. It reads `agentSources`, `agents`, `askViews`, `composerControls`, `composerNotes`,
+You set it in `resources.threads`: 3 settings are required.
+
+| Setting           | Type                           | Required | What it is                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threads.create`  | `"header" \| "list" \| "none"` | yes      | Where a person makes one: `"header"` (the sidebar's top, a chat's header, a space's header, home: today), `"list"` ("Add" in a space's list of them, and its header), `"none"` (agents and Actions only).                                    |
+| `threads.named`   | `boolean`                      | yes      | Whether one is named before it opens (and so listed as a channel: `thread.channel`).                                                                                                                                                         |
+| `threads.landing` | `"new" \| "last"`              | yes      | What home opens on: `"new"` (a fresh composer: today), or `"last"` (in the space it's in, the thread last opened on this device there, else the latest channel, else the space's starter, made then).                                        |
+| `threads.starter` | `string`                       | no       | The thread every space starts with, by its title (`"general"`): none by default.                                                                                                                                                             |
+| `threads.replies` | `"inline" \| "folded"`         | no       | Where a thread hanging from a message shows (a subthread): `"inline"`, its messages beside the conversation's (today), or `"folded"`, under the message as "3 replies", opened beside it, with "Reply in thread" on every message (Slack's). |
+
+It also reads `agentSources`, `agents`, `askViews`, `composerControls`, `composerNotes`,
 `conversation`, `home`, `refusals`, `suggestions`, `toolViews` and `welcome`, resource kinds the app
 and other plugins fill.
 
@@ -50,4 +60,6 @@ It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 
-It keeps every listing rule.
+It breaks 1 listing rule as it is:
+
+- Setting "threads" (ThreadsSettings) isn't in its contract.

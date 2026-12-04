@@ -36,11 +36,11 @@ Its named queries read for callers, as the rules let them:
 
 Of its 7 Actions, people and agents may call 3; contacts and someone signed out may call none.
 
-| Action           | Person | Agent | Contact | Anyone | Key | What it does                                                                                                                                                               |
-| ---------------- | ------ | ----- | ------- | ------ | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `usage.activity` | yes    | yes   | no      | no     | yes | What was done, newest first (agents' turns, computers' sessions, apps' days), with what each was charged: everyone's for the org's owners and admins, your own for others. |
-| `usage.org`      | yes    | yes   | no      | no     | yes | Usage totals across the whole org, for its owners and admins; your own for others.                                                                                         |
-| `usage.quote`    | yes    | yes   | no      | no     | yes | What a use would be charged now (its price), without recording it.                                                                                                         |
+| Action           | Person | Agent | Contact | Anyone | Key | What it does                                                                                                                                                                        |
+| ---------------- | ------ | ----- | ------- | ------ | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `usage.activity` | yes    | yes   | no      | no     | yes | What was done, newest first (agents' turns, computers' sessions, apps' days), with what each was charged: everyone's for the org's owners, admins and finance, your own for others. |
+| `usage.org`      | yes    | yes   | no      | no     | yes | Usage totals across the whole org, for its owners, admins and finance; your own for others.                                                                                         |
+| `usage.quote`    | yes    | yes   | no      | no     | yes | What a use would be charged now (its price), without recording it.                                                                                                                  |
 
 An agent works for a person, and calls what both may. A key calls only what its scope names.
 

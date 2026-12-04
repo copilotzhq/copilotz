@@ -1,17 +1,23 @@
 /**
  * Plans first, native first: a model list given a person's plans
- * (`harnesses`, in their order) runs each model on the plans that serve it
+ * (`harnesses`, in order) runs each model on the plans that serve it
  * first, model by model in the list's order, and on the models' own
  * providers after every plan. A plan that said which models it runs
  * (`served`) runs one by its list: by the API's name, or with the entry's
  * effort; one without a list, by its `serves` map. An entry naming a plan
  * stands for its model, on plans only; a list left empty is tried as
- * written. `models.check` answers what a list would try, in order.
+ * written. `models.check` answers what a list would try, in order, and
+ * `models.offered` with `plans` which plans run each model.
  */
 import { assertEquals } from "@std/assert";
-import { createRuntime, definePlugin } from "../../../runtime/mod.ts";
+import { createRuntime, defineAction, definePlugin } from "../../../runtime/mod.ts";
 import { memoryStore } from "../../../stores/memory/mod.ts";
-import models, { type ModelRef, type Provider } from "../mod.ts";
+import models, {
+  type ModelRef,
+  type OfferedModel,
+  type OfferedProvider,
+  type Provider,
+} from "../mod.ts";
 import { loadCatalog, resolve } from "../shared/choice.ts";
 import { test } from "../../../testing/mod.ts";
 
@@ -75,7 +81,7 @@ test("plans first: each model on the person's plans that serve it, then the APIs
     "anthropic/claude-opus-5-5",
     "openai/gpt-6.2-sol",
   ]);
-  // The list's model order wins; the person's order ranks the plans serving one model.
+  // The list's model order wins; the plans' order, as given, ranks those serving one model.
   const all = ["claude-plan", "chatgpt", "codex-plan", "grok-plan"];
   assertEquals(tried(north, all), [
     "claude-plan/claude-opus-5-5",
@@ -151,6 +157,18 @@ test("a plan that said which models it runs: by the API's name, or with the entr
     ["cursor-plan/gemini-4-neon-high", "google/gemini-4-neon"],
     ["google/gemini-4-neon", "google/gemini-4-neon"],
   ]);
+  // Its list has the model by the name its map gives it (a table of the plan's own names).
+  const sonnet = { model: "anthropic/claude-sonnet-5-5", effort: "high" };
+  assertEquals(on(sonnet, { "gemini-plan": ["sonnet-thinking"], "cursor-plan": [] }), [
+    ["gemini-plan/sonnet-thinking", "anthropic/claude-sonnet-5-5"],
+    ["anthropic/claude-sonnet-5-5", "anthropic/claude-sonnet-5-5"],
+  ]);
+  // The API's name comes first, the effort before each.
+  assertEquals(
+    on(sonnet, { "gemini-plan": ["sonnet-thinking", "claude-sonnet-5-5-high"], "cursor-plan": [] })
+      .map(([id]) => id),
+    ["gemini-plan/claude-sonnet-5-5-high", "anthropic/claude-sonnet-5-5"],
+  );
 });
 
 test("a plan's entry keeps the model's settings and its catalog entry, under its own name", () => {
@@ -260,6 +278,105 @@ test("models.check answers what a list would try, in order", async () => {
       }),
       ["cursor-plan/gemini-4-neon", "google/gemini-4-neon"],
     );
+  } finally {
+    await rt.close();
+  }
+});
+
+test("models.offered with plans: each model says the plans that run it, and the asker's", async () => {
+  // Cursor names one of Google's models its own way, and has a model of its own.
+  const cursor = plan(
+    60,
+    {
+      "anthropic/*": "*",
+      "google/*": "*",
+      "google/gemini-3.1-pro-preview": "gemini-3.1-pro",
+      "cursor-plan/composer-2.5": "composer-2.5",
+    },
+    "Cursor",
+    false,
+  );
+  const connected: Record<string, unknown[]> = {
+    ana: ["claude-plan", { plan: "cursor-plan", models: ["gemini-3.1-pro", "grok-4.7-fast"] }],
+  };
+  const rt = await createRuntime({
+    store: memoryStore(),
+    plugins: [
+      models,
+      definePlugin({
+        name: "app",
+        actions: {
+          "test.plans": defineAction({
+            record: false,
+            run: (ctx) => connected[ctx.actor?.id ?? ""] ?? [],
+          }),
+        },
+        resources: {
+          // Anthropic on a key; Google without one, only on plans.
+          provider: {
+            anthropic: { apiKey: "a" },
+            google: {},
+            "claude-plan": provider["claude-plan"],
+            "cursor-plan": cursor,
+          },
+          connectedPlans: { test: { action: "test.plans" } },
+        },
+      }),
+    ],
+  });
+  type Listing = { providers: OfferedProvider[] };
+  type Models = { models: OfferedModel[] };
+  const as = (id: string) => ({ actor: { kind: "person" as const, id } });
+  try {
+    // The makers, with the plans that run their models; a plan is no provider, but for its own.
+    const listed = await rt.call<Listing>("models.offered", { plans: true }, as("ana"));
+    assertEquals(listed.providers.map((p) => [p.id, p.ready, p.plans, p.yours]), [
+      ["anthropic", true, ["Claude", "Cursor"], ["Claude", "Cursor"]],
+      ["google", false, ["Cursor"], ["Cursor"]],
+      ["cursor-plan", false, ["Cursor"], ["Cursor"]],
+    ]);
+    const opus = (await rt.call<Models>("models.offered", {
+      provider: "anthropic",
+      plans: true,
+    }, as("ana"))).models.find((m) => m.id === "anthropic/claude-opus-5-5")!;
+    // Her Cursor's list hasn't Opus: by her list, only Claude runs it.
+    assertEquals([opus.ready, opus.plans, opus.yours], [true, ["Claude"], "Claude"]);
+    // Her Cursor runs Gemini 3.1 Pro by its own name; Google's other models, not on her list.
+    const google = (await rt.call<Models>("models.offered", {
+      provider: "google",
+      plans: true,
+    }, as("ana"))).models;
+    const pro = google.find((m) => m.id === "google/gemini-3.1-pro-preview")!;
+    const neon = google.find((m) => m.id === "google/gemini-4-neon")!;
+    assertEquals([pro.ready, pro.plans, pro.yours], [false, ["Cursor"], "Cursor"]);
+    assertEquals([neon.plans, neon.yours], [undefined, undefined]);
+    // Cursor's own: the table's, and what her list has that's no maker's model.
+    const own = (who: string) =>
+      rt.call<Models>("models.offered", { provider: "cursor-plan", plans: true }, as(who));
+    assertEquals((await own("ana")).models.map((m) => [m.id, m.name, m.yours]), [
+      ["cursor-plan/composer-2.5", "Composer 2.5", "Cursor"],
+      ["cursor-plan/grok-4.7-fast", "Grok 4.7 Fast", "Cursor"],
+    ]);
+    // Someone with no plan: Cursor's map, its own model, and nothing of theirs.
+    assertEquals((await own("bob")).models.map((m) => [m.id, m.plans, m.yours]), [
+      ["cursor-plan/composer-2.5", ["Cursor"], undefined],
+    ]);
+    const neonForBob = await rt.call<{ model: OfferedModel }>("models.offered", {
+      model: "google/gemini-4-neon",
+      plans: true,
+    }, as("bob"));
+    assertEquals([neonForBob.model.plans, neonForBob.model.yours], [["Cursor"], undefined]);
+    // A plan's own model, named, wherever it's asked for.
+    assertEquals(
+      (await rt.call<{ model: OfferedModel }>("models.offered", {
+        model: "cursor-plan/composer-2.5",
+      }, as("bob"))).model.name,
+      "Composer 2.5",
+    );
+    // Without `plans`, as before: the plans are providers like any other.
+    const plain = await rt.call<Listing>("models.offered", {}, as("ana"));
+    assertEquals(plain.providers.map((p) => p.id).includes("claude-plan"), true);
+    assertEquals(plain.providers.some((p) => p.plans), false);
   } finally {
     await rt.close();
   }

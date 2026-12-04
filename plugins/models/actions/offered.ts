@@ -9,6 +9,14 @@
  * - `{ search }`: providers and models whose words match.
  * - `{ model }`: one model, `"provider/model"`, to show what's chosen.
  *
+ * With `plans: true`, as a model people's turns run on their plans first (a
+ * tier's): each maker's model says which of the app's plans run it (`plans`,
+ * as people know them: "Claude", "Cursor"), and the first of the asker's
+ * connected plans that does (`yours`: it costs them nothing). A plan isn't a
+ * provider of its own there, since its models are their makers'; a plan's
+ * own models are (Cursor's Composer: its `serves` map's `<plan>/<name>`
+ * entries, and what the asker's plan lists that's no maker's model).
+ *
  * A model's `price` is what this org would be charged (`usage.quotes`, when
  * there's a ledger). One that runs on the org's own key (`ownKey`) is its
  * provider's to charge, so it shows the catalog's.
@@ -26,6 +34,8 @@ import {
   type ModelKeys,
   type Provider,
 } from "../shared/choice.ts";
+import { connectedOf, plansInOrder, servedAs } from "../shared/plans.ts";
+import { EFFORTS } from "../shared/types.ts";
 
 /** Most models a search answers. */
 const FOUND = 50;
@@ -41,6 +51,10 @@ export type OfferedProvider = {
   hint?: string;
   /** What to know before choosing it. */
   note?: string;
+  /** With `plans`: the app's plans that run its models, as people know them ("Claude"). */
+  plans?: string[];
+  /** With `plans`: those of them the asker has connected. */
+  yours?: string[];
 };
 
 export type OfferedModel = {
@@ -58,7 +72,12 @@ export type OfferedModel = {
   /** It runs on a key of the org's own: its provider charges for it, not the app. */
   ownKey?: boolean;
   released?: string;
+  /** A key covers it: the app's, or the org's own. */
   ready: boolean;
+  /** With `plans`: the app's plans that run it, as people know them ("Claude", "Cursor"). */
+  plans?: string[];
+  /** With `plans`: the asker's connected plan that runs it first, at no cost to them. */
+  yours?: string;
 };
 
 const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -97,6 +116,137 @@ const shownModel = (
 const newest = (a: OfferedModel, b: OfferedModel) =>
   (b.released ?? "").localeCompare(a.released ?? "") || a.name.localeCompare(b.name);
 
+/** A plan's own name, as people would say it: `composer-2.5` is "Composer 2.5". */
+const said = (name: string) =>
+  name.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+
+/** A plan's own model (no maker's), which only its plan runs and nothing prices. */
+const ownModel = (plan: string, name: string, declared: Record<string, Provider>) => ({
+  id: `${plan}/${name}`,
+  provider: plan,
+  from: titled(plan, declared[plan]),
+  name: said(name),
+  ready: false,
+});
+
+/** The app's plans and the asker's, as `plans: true` labels models with them. */
+type Plans = {
+  /** Each plan's provider, in their order. */
+  names: string[];
+  declared: Record<string, Provider>;
+  /** The asker's connected plans, each with the models its list stands for (none: by its map). */
+  theirs: Map<string, Set<string> | undefined>;
+};
+
+/**
+ * The model a plan's own name stands for: the one its map names so (Cursor's
+ * table), else one of a maker's it serves by that name, with an effort after
+ * it or not (`gemini-4-hydrogen-high`), else the plan's own
+ * (`cursor-plan/composer-2.5`).
+ */
+function standsFor(plan: string, declared: Record<string, Provider>, name: string): string {
+  const serves = Object.entries(declared[plan]?.harness?.serves ?? {});
+  const named = serves.find(([model, as]) => !model.endsWith("/*") && as === name);
+  if (named) return named[0];
+  const effort = EFFORTS.find((level) => name.endsWith(`-${level}`));
+  const names = [name, ...(effort ? [name.slice(0, -effort.length - 1)] : [])];
+  for (const [model] of serves.filter(([model]) => model.endsWith("/*"))) {
+    const maker = model.slice(0, -2);
+    const models = listedIn(maker, declared[maker])?.models ?? {};
+    const found = names.find((n) => Object.hasOwn(models, n));
+    if (found) return `${maker}/${found}`;
+  }
+  return `${plan}/${name}`;
+}
+
+/** The app's plans, and those the asker has connected now (asked as them). */
+async function plansNow(ctx: Context, declared: Record<string, Provider>): Promise<Plans> {
+  const names = plansInOrder(declared);
+  const connected = names.length ? await connectedOf(ctx) : new Map<string, string[]>();
+  return {
+    names,
+    declared,
+    theirs: new Map(
+      names.filter((name) => connected.has(name)).map((name) => {
+        const list = connected.get(name);
+        return [name, list && new Set(list.map((own) => standsFor(name, declared, own)))];
+      }),
+    ),
+  };
+}
+
+/** Whether a plan runs a model: by the asker's list of it, where they have one, else its map. */
+const runsOn = (plans: Plans, plan: string, model: string) =>
+  model.startsWith(`${plan}/`) ||
+  (plans.theirs.get(plan)?.has(model) ??
+    servedAs(plan, plans.declared[plan], model, undefined) !== undefined);
+
+/** The plans people know plan providers as, each once: "Claude", "ChatGPT". */
+const knownAs = (plans: Plans, names: string[]) => [
+  ...new Set(names.map((name) => plans.declared[name].harness!.plan)),
+];
+
+/** A model with the plans that run it, and the asker's that runs it first. */
+function labelled(plans: Plans, model: OfferedModel): OfferedModel {
+  const runs = plans.names.filter((plan) => runsOn(plans, plan, model.id));
+  const yours = runs.find((plan) => plans.theirs.has(plan));
+  return runs.length
+    ? {
+      ...model,
+      plans: knownAs(plans, runs),
+      ...(yours ? { yours: knownAs(plans, [yours])[0] } : {}),
+    }
+    : model;
+}
+
+/** A plan's own models (no maker's): its map's `<plan>/<name>` entries, and the asker's list's. */
+const ownOf = (plans: Plans, plan: string): string[] =>
+  [
+    ...new Set([
+      ...Object.keys(plans.declared[plan].harness?.serves ?? {}),
+      ...(plans.theirs.get(plan) ?? []),
+    ]),
+  ].filter((model) => model.startsWith(`${plan}/`)).map((model) => model.slice(plan.length + 1));
+
+/**
+ * The providers to offer for a model people's turns run on plans first: the
+ * makers (no plan), each with the plans that run its models, and the asker's
+ * of them; then each plan with models of its own, as one.
+ */
+function withPlans(plans: Plans, providers: OfferedProvider[]): OfferedProvider[] {
+  /** A provider with the plans in `runs`, and those of them the asker has. */
+  const marked = <P extends OfferedProvider>(p: P, runs: string[]): P => {
+    const mine = runs.filter((plan) => plans.theirs.has(plan));
+    return runs.length
+      ? {
+        ...p,
+        plans: knownAs(plans, runs),
+        ...(mine.length ? { yours: knownAs(plans, mine) } : {}),
+      }
+      : p;
+  };
+  const makers = providers.filter((p) => !plans.declared[p.id]?.harness).map((p) =>
+    marked(
+      p,
+      plans.names.filter((plan) =>
+        Object.keys(plans.declared[plan].harness?.serves ?? {}).some((model) =>
+          model.startsWith(`${p.id}/`)
+        )
+      ),
+    )
+  );
+  const own = plans.names.filter((plan) => ownOf(plans, plan).length).map((plan) =>
+    marked({
+      id: plan,
+      name: titled(plan, plans.declared[plan]),
+      models: ownOf(plans, plan).length,
+      ready: false,
+      keyed: false,
+    }, [plan])
+  );
+  return [...makers, ...own];
+}
+
 const SAMPLE = 1000;
 
 /**
@@ -113,7 +263,9 @@ async function atPrices(
     const app = declared[m.provider];
     return !!known.get(m.provider)?.hint || !(app?.apiKey || app?.headers);
   };
-  const charged = ctx.resources.usage ? models.filter((m) => !own(m) && m.price) : [];
+  // A plan's own models: its person's plan pays, and nothing prices them here.
+  const priced = models.filter((m) => !(declared[m.provider]?.harness && !m.price));
+  const charged = ctx.resources.usage ? priced.filter((m) => !own(m) && m.price) : [];
   const quoted = charged.length
     ? await ctx.call<(number | null)[]>("usage.quotes", {
       uses: charged.flatMap((m) => {
@@ -134,6 +286,7 @@ async function atPrices(
   const prices = new Map(charged.map((m, i) => [m.id, [quoted[2 * i], quoted[2 * i + 1]]]));
   return models.map((m) => {
     const price = prices.get(m.id);
+    if (!priced.includes(m)) return m;
     if (!price) return own(m) ? { ...m, ownKey: true } : m;
     const { price: _list, ...rest } = m;
     return price[0] === null || price[1] === null ? rest : {
@@ -191,6 +344,8 @@ export const offered = defineAction({
       provider: { type: "string" },
       search: { type: "string", maxLength: 100 },
       model: { type: "string" },
+      /** As a model people's turns run on their plans first: each with the plans that run it. */
+      plans: { type: "boolean" },
     },
     additionalProperties: false,
   },
@@ -198,14 +353,20 @@ export const offered = defineAction({
   run: async (ctx, input) => {
     await loadCatalog();
     const declared = (ctx.resources.provider ?? {}) as Record<string, Provider>;
-    const providers = await providersOf(ctx);
+    const plans = input.plans ? await plansNow(ctx, declared) : undefined;
+    const all = await providersOf(ctx);
+    const providers = plans ? withPlans(plans, all) : all;
     const known = new Map(providers.map((p) => [p.id, p]));
+    const label = (models: OfferedModel[]) =>
+      plans ? models.map((m) => labelled(plans, m)) : models;
     const modelsOf = (id: string): OfferedModel[] =>
-      Object.entries(listedIn(id, declared[id])?.models ?? {})
-        .filter(([, info]) => usable(info))
-        .map(([name, info]) =>
-          shownModel(id, titled(id, declared[id]), name, info, !!known.get(id)?.ready)
-        );
+      plans && declared[id]?.harness
+        ? ownOf(plans, id).map((name) => ownModel(id, name, declared))
+        : Object.entries(listedIn(id, declared[id])?.models ?? {})
+          .filter(([, info]) => usable(info))
+          .map(([name, info]) =>
+            shownModel(id, titled(id, declared[id]), name, info, !!known.get(id)?.ready)
+          );
 
     if (input.model) {
       const slash = input.model.indexOf("/");
@@ -214,30 +375,35 @@ export const offered = defineAction({
       const info = listedIn(id, declared[id])?.models[name];
       const shown = info
         ? shownModel(id, titled(id, declared[id]), name, info, !!known.get(id)?.ready)
+        : declared[id]?.harness
+        ? ownModel(id, name, declared)
         : null;
       return {
         provider: known.get(id) ?? null,
-        model: shown && (await atPrices(ctx, known, [shown]))[0],
+        model: shown && label(await atPrices(ctx, known, [shown]))[0],
       };
     }
     if (input.provider) {
       return {
         provider: known.get(input.provider) ?? null,
-        models: await atPrices(ctx, known, modelsOf(input.provider).sort(newest)),
+        models: label(await atPrices(ctx, known, modelsOf(input.provider).sort(newest))),
       };
     }
     const words = fold(input.search ?? "").split(/\s+/).filter(Boolean);
     if (words.length) {
-      const models = providers.flatMap((p) =>
-        modelsOf(p.id).filter((m) => has(words, `${p.name} ${p.id} ${m.name} ${m.id}`))
+      const models = label(
+        providers.flatMap((p) =>
+          modelsOf(p.id).filter((m) => has(words, `${p.name} ${p.id} ${m.name} ${m.id}`))
+        ),
       );
+      // Those that can be used first (a key, or the asker's plan), then the newest.
+      const now = (m: OfferedModel) => Number(m.ready || !!m.yours);
       return {
         providers: providers.filter((p) => has(words, `${p.name} ${p.id}`)),
-        // Those that can be used first, then the newest.
         models: await atPrices(
           ctx,
           known,
-          models.sort((a, b) => Number(b.ready) - Number(a.ready) || newest(a, b)).slice(0, FOUND),
+          models.sort((a, b) => now(b) - now(a) || newest(a, b)).slice(0, FOUND),
         ),
       };
     }

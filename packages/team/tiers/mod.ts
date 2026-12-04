@@ -19,21 +19,24 @@
  * - **Which tier, first that applies:** the conversation's, the person's own
  *   default for new chats, the space's, the org's, then the tier the org's
  *   plan gives (the `planTier` resource, which credits fills)
- *   (`tiers.choose`; `modelChoice`, by name, never copies). The org can cap
- *   what its members choose (`tiers.cap`); its owners and admins aren't
- *   bound by it, and its budget bounds what anyone spends.
+ *   (`tiers.choose`; `modelChoice`, by name, never copies). The org says
+ *   what its members may use (`tiers.cap`): every tier, tiers up to one
+ *   (its owners and admins aren't bound by that), or only its default
+ *   (every chat runs on it). Its budget bounds what anyone spends. Its
+ *   tiers' order is its own to change (`tiers.order`).
  * - **Every turn:** chat asks `tiers.model` through its `agentModel` resource,
  *   for every agent, with the kind it works like. A change applies from each
  *   conversation's next reply.
  * - **Plans first:** where the app has people's plans (providers with
  *   `harness`: Claude Code, ChatGPT…), a turn's chain goes with the plans its
- *   person has connected now (each `connectedPlans` source says), in their
- *   order (`tiers.harnesses`; `modelChoice.harnesses` lists them), and each
- *   model runs on those that serve it before any API: by the models a plan
- *   said it runs, where it said (`served`). A tier names models;
- *   an entry naming a plan (`claude-plan/…`) stands for its model on plans
- *   only. `plansFor` (shared/plans.ts) is what a turn goes with, and
- *   `models.check` what a chain would try.
+ *   person has connected now (each `connectedPlans` source says), in one
+ *   order for everyone (theirs: a maker's own plan before Cursor;
+ *   `modelChoice.harnesses` lists them), and each model runs on those that
+ *   serve it before any API, so a subscription pays for every model it runs,
+ *   before credits: by the models a plan said it runs, where it said
+ *   (`served`). A tier names models; an entry naming a plan (`claude-plan/…`)
+ *   stands for its model on plans only. `plansFor` (shared/plans.ts) is what
+ *   a turn goes with, and `models.check` what a chain would try.
  *
  * Its queries (`modelChoice.offered`, `modelChoice.agent`) show the tiers
  * with what a typical message comes to at the org's prices (the app's
@@ -70,8 +73,8 @@ import { definePlugin, type Plugin } from "pairz";
 import {
   capAction,
   chooseAction,
-  harnessesAction,
   kindAction,
+  orderAction,
   removeAction,
   restoreAction,
   saveAction,
@@ -93,10 +96,10 @@ export const tiers: Plugin = definePlugin({
     "tiers.choose": chooseAction,
     "tiers.cap": capAction,
     "tiers.save": saveAction,
+    "tiers.order": orderAction,
     "tiers.remove": removeAction,
     "tiers.restore": restoreAction,
     "tiers.kind": kindAction,
-    "tiers.harnesses": harnessesAction,
   },
   resources: {
     // Chat asks it which model chain each agent thinks with.

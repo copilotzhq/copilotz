@@ -4,8 +4,9 @@
  * - **The org page's Agents section** (the web shell's `orgSettings`, at
  *   `/org?tab=models`): the tiers as cards, each with what a typical message
  *   comes to and each kind of work's model; making one the default,
- *   customizing one (each kind's model and fallbacks), making new ones,
- *   taking them away, the members' cap; and the org's team under them.
+ *   customizing one (each kind's models, in the order they're tried, any of
+ *   them first), making new ones, putting them in order, taking them away,
+ *   what members can use; and the org's team under them.
  * - **Beside the send button** (chat's `composerControls`): the tier a chat
  *   runs on, to switch it there, or on home the person's default.
  * - **On a space's Members tab** (spaces' `spaceAgents`): the tier new chats
@@ -16,10 +17,10 @@
  * - **For team's front end** (`agentKinds`): where to read the kinds of work,
  *   so making an agent asks for its kind instead of a model.
  * - **For computers' front end** (`planList`): the plans Your AI shows, from
- *   `modelChoice.harnesses` in the person's order, and saving their order
- *   with `tiers.harnesses`.
+ *   `modelChoice.harnesses`, in the plans' order.
  *
- * Models are chosen with team's picker (`model.pick`). Add it beside them:
+ * Models are chosen with team's picker (`model.pick`, with `plans`: each
+ * model saying how it's paid for). Add it beside them:
  *
  * ```ts
  * await web({ plugins: [webShell, chatWeb, spacesWeb, teamWeb, tiersWeb], root });
@@ -48,14 +49,14 @@ export const tiersWeb: Plugin = definePlugin({
         view: "tiers.org",
         icon: "sparkles",
         order: 22,
-        roles: ["owner", "admin", "member"],
+        roles: ["owner", "admin", "finance", "member"],
       },
     },
     spaceAgents: { tiers: { view: "tiers.space", row: "tiers.agent", order: 10 } },
     composerControls: { tiers: { view: "tiers.composer", order: 10 } },
     agentKinds: { query: "modelChoice.offered" },
-    // Your AI's plans: the app's, in the person's order, and saving their order (computers' front end).
-    planList: { query: "modelChoice.harnesses", order: "tiers.harnesses" },
+    // Your AI's plans: those the app's tiers run on, and the person's (computers' front end).
+    planList: { query: "modelChoice.harnesses" },
     // Chat's welcome, for who runs the org: choosing its tier as they start.
     welcome: {
       tiers: {

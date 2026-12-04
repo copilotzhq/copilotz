@@ -10,7 +10,7 @@ const inviteSchema = {
   properties: {
     org: { type: "string" },
     email: { type: "string" },
-    role: { type: "string", enum: ["admin", "member", "guest"] },
+    role: { type: "string", enum: ["admin", "finance", "member", "guest"] },
     /** Who sent it, and their name, for the invited to see. */
     by: { type: "string" },
     from: { type: "string" },

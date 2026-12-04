@@ -36,8 +36,8 @@ Its Views show on the web.
 
 ## What it needs
 
-Nothing to set. It reads `names`, `spaceAgents`, `spaceInvite`, `spaceMembers`, `spaceSidebar` and
-`spaceTabs`, resource kinds the app and other plugins fill.
+Nothing to set. It reads `names`, `spaceAgents`, `spaceInvite`, `spaceMembers`, `spaceSidebar`,
+`spaceTabs` and `threads`, resource kinds the app and other plugins fill.
 
 ## What it requires
 

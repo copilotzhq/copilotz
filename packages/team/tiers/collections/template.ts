@@ -1,9 +1,10 @@
 /**
  * The org's tiers, as it keeps them (`tierTemplate`, one per tier, by its
- * name): its version of one of the app's (kinds' chains changed, a title, or
- * `off`: taken away), or one it made (`made`, whole). Changed only through
- * `tiers.save`, `tiers.remove` and `tiers.restore`, by the org's owners and
- * admins; everyone in the org reads them, through `modelChoice.offered`.
+ * name): its version of one of the app's (kinds' chains changed, a title, its
+ * place among them, or `off`: taken away), or one it made (`made`, whole).
+ * Changed only through `tiers.save`, `tiers.order`, `tiers.remove` and
+ * `tiers.restore`, by the org's owners and admins; everyone in the org reads
+ * them, through `modelChoice.offered`.
  */
 import { defineCollection } from "pairz";
 

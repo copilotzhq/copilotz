@@ -2,8 +2,8 @@
  * A person's plans, as Your AI and the connect flow show them, in plain
  * functions: the plans the app uses, each with its ways in (a CLI on a
  * computer, or a sign-in on the server), from the app's tiers when it has
- * them (the `planList` resource: their list, in the person's order) or
- * else every plan the app has; how a plan stands for the person (a card's
+ * them (the `planList` resource: their list, in the plans' order) or else
+ * every plan the app has; how a plan stands for the person (a card's
  * state: ready on a computer or the server, with its backup; off on the
  * computers it's signed in on; its account to sign in again; not connected); a computer as
  * a plan needs it (shared with others' agents, reachable); and a CLI's
@@ -53,14 +53,14 @@ export type Way = {
   connected?: boolean;
 };
 
-/** A plan, and its ways in, in the person's order. */
+/** A plan, and its ways in, in the plans' order. */
 export type PlanShown = { plan: string; ways: Way[] };
 
 /**
  * A plan as the app's tiers list them (`planList`'s query, the tiers'
- * `modelChoice.harnesses`: the plans the app uses, in the person's order,
- * each marked connected or not), as far as the web reads it: its provider
- * (`name`), and the first model the app's chains use on it (`model`).
+ * `modelChoice.harnesses`: the plans the app uses and those the person has,
+ * in the plans' order, each marked connected or not), as far as the web
+ * reads it: its provider (`name`), and the first model it runs (`model`).
  */
 export type Listed = {
   name: string;
@@ -72,11 +72,10 @@ export type Listed = {
 
 /**
  * The `planList` resource: the query that lists the plans the app uses, in
- * the person's order (`<collection>.<query>`), and the Action that saves
- * their order, `{ harnesses: string[] | null }` (null: the app's own). The tiers
- * front end gives it; without it, every plan the app has shows, in its order.
+ * the plans' order (`<collection>.<query>`). The tiers front end gives it;
+ * without it, every plan the app has shows, in its order.
  */
-export type PlanList = { query: string; order?: string };
+export type PlanList = { query: string };
 
 /**
  * The plans to show, each with its ways in that this front end can connect:

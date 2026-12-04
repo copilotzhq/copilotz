@@ -19,8 +19,8 @@
  *    days and conversations' upkeep, newest first; a turn opens to its
  *    model calls.
  *
- * Its owners and admins see everyone's (`usage.org`, `usage.activity`), or
- * just theirs; anyone else, their own. Every amount is a price: what people
+ * Its owners, admins and finance see everyone's (`usage.org`,
+ * `usage.activity`), or just theirs; anyone else, their own. Every amount is a price: what people
  * are charged (a call on the org's own key or a connected plan says so,
  * rather than $0). Platform staff alone see what it cost too, and so the
  * margin (the answers say so: `costs`), in the staff colour.
@@ -43,7 +43,7 @@ import {
   Tabs,
   Time,
 } from "../../../../../hosts/web/mod.ts";
-import { runs, type Standing } from "../../../../interfaces/web/contract.ts";
+import { seesOrgUsage, type Standing } from "../../../../interfaces/web/contract.ts";
 import type { ActivityCall, ActivityItem } from "../../actions/activity.ts";
 import { type Series, StackedChart } from "./chart.tsx";
 import {
@@ -144,7 +144,7 @@ const merged = (chips: Chip[]): Filter => Object.assign({}, ...chips.map((c) => 
 function Usage(
   { org, standing, me, call }: { org?: Org; standing: Standing; me?: string; call: Call },
 ): ReactNode {
-  const manage = runs(standing);
+  const manage = seesOrgUsage(standing);
   const personal = org?.kind === "personal";
   const now = Date.now();
   const [billing, setBilling] = useState<Billing | null>();
@@ -675,7 +675,7 @@ export function Headline(
           : spent.saved < 0
           ? <span className="usage-dot">{say("cachingCost", { amount: usd(-spent.saved) })}</span>
           : null}
-        {manage && billing
+        {manage && billing?.runs
           ? (
             <a className="usage-billing" href="/org?tab=billing">
               {say("billing")} <span aria-hidden="true">→</span>

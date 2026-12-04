@@ -4,7 +4,8 @@
  * - Above its agents (kind `tiers.space`, item `{ _id }`, the space): the
  *   tier new chats here start on, and for its managers a choice of every
  *   tier, each with what a typical message comes to, or the org's default
- *   again. Anyone still switches a chat's own as they write.
+ *   again. Anyone still switches a chat's own as they write; where the org
+ *   uses only its default, nobody does, and there's nothing to choose.
  * - On each agent (kind `tiers.agent`, item `{ _id }`, the agent): its model
  *   here, its kind of work and the tier ("Claude Haiku 5.5 · Checks · on
  *   Everyday"). Models are the tiers', by kind of work: none is picked here.
@@ -46,8 +47,9 @@ export function SpaceTier(
   const [error, setError] = useState<string>();
   const title = (name?: string | null) => shown.tiers.find((t) => t.name === name)?.title;
   const above = shown.org.tier ?? shown.plan ?? shown.tiers[0]?.name;
-  const here = shown.space?.tier ?? above;
-  const said = shown.space?.tier
+  const fixed = shown.org.fixed;
+  const here = fixed ? above : shown.space?.tier ?? above;
+  const said = shown.space?.tier && !fixed
     ? say("spaceChosen", { tier: title(above) ?? "" })
     : say("spaceAsOrg");
   const choose = async (tier: string) => {
@@ -69,10 +71,12 @@ export function SpaceTier(
       <div className="tiers-space-text">
         <b>{say("spaceStartsOn", { tier: title(here) ?? "" })}</b>
         <span>
-          {said} {say("spaceSwitch")} {manage ? "" : say("spaceManagers")}
+          {fixed
+            ? <>{said} {say("capDefaultNote")}</>
+            : <>{said} {say("spaceSwitch")} {manage ? "" : say("spaceManagers")}</>}
         </span>
       </div>
-      {manage
+      {manage && !fixed
         ? (
           <Select
             size="sm"

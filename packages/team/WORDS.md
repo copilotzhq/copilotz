@@ -49,6 +49,7 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `team.createNamed` | Create {name} |
 | `team.createNewAgent` | Create a new agent |
 | `team.createNewAgentBody` | Say what it should do; it can write its own instructions. |
+| `team.credits` | Credits |
 | `team.deleteButton` | Delete {name} |
 | `team.deleteChats` | {bold} with what it said. |
 | `team.deleteChatsBold` | Chats it was in stay as they are, |
@@ -158,6 +159,10 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `team.orgKey` | This org's key {hint} |
 | `team.orgsTeam` | Your org's team |
 | `team.otherEmoji` | Other |
+| `team.paidConnect` | Connect {plans} to use |
+| `team.paidCredits` | Credits · {price} |
+| `team.paidFallBack` | Members without {plans} fall back to the next model |
+| `team.paidYours` | Your {plan} · $0 |
 | `team.paletteAgents` | Agents |
 | `team.paletteCreate` | Create |
 | `team.paletteThisAgent` | This agent |
@@ -224,6 +229,7 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `team.youAreDefaultName` | Maya |
 | `team.youArePlaceholder` | You are {name}. You… |
 | `team.yourKey` | Your key |
+| `team.yourPlan` | Your {plan} |
 
 ## tiers
 
@@ -257,9 +263,12 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.bySpace` | this space's default |
 | `tiers.byThread` | chosen for this chat |
 | `tiers.cancel` | Cancel |
-| `tiers.capAny` | Any tier |
-| `tiers.capLabel` | Members can choose up to |
+| `tiers.capAll` | All tiers |
+| `tiers.capDefault` | Only the default |
+| `tiers.capDefaultNote` | Every chat runs on the default: nobody switches a chat's or a space's tier. |
+| `tiers.capLabel` | Members can use |
 | `tiers.capNote` | Owners and admins can always use any of them. |
+| `tiers.capUpTo` | Up to {tier} |
 | `tiers.changeAnyTime` | You can change it any time. |
 | `tiers.chatRunsDefault` | This chat runs on its default. |
 | `tiers.chatRunsOn` | This chat runs on {tier} from its next reply. |
@@ -296,6 +305,8 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.forPlaceholder` | Strong judgment, quick checks. |
 | `tiers.makeDefault` | Make it the default |
 | `tiers.messages` | one: {count} message / other: {count} messages |
+| `tiers.moveAfter` | Move after {tier} |
+| `tiers.moveBefore` | Move before {tier} |
 | `tiers.moveDown` | Move down |
 | `tiers.moveUp` | Move up |
 | `tiers.name` | Name |
@@ -317,6 +328,7 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.nowOrg` | New chats use {tier}, your org's default. |
 | `tiers.nowPlan` | New chats use {tier}, your plan's default. |
 | `tiers.onlyRunners` | Only {org}'s owners and admins change these. You can switch a chat's tier as you write. |
+| `tiers.onlyRunnersFixed` | Only the org's owners and admins change these, and every chat runs on the default. |
 | `tiers.onlyRunnersHere` | Only the org's owners and admins change these. You can switch a chat's tier as you write. |
 | `tiers.onPlans` | on your plans · model $0 |
 | `tiers.onTier` | {model} on {tier} |
@@ -353,5 +365,6 @@ Generated: `deno run -A packages/team/tests/words.ts`.
 | `tiers.tierModels` | {tier}'s models |
 | `tiers.tierMore` | {tier}: more |
 | `tiers.tiersLabel` | Tiers |
+| `tiers.tryFirst` | Try it first |
 | `tiers.underTenth` | under 0.1¢ |
 | `tiers.undo` | Undo |

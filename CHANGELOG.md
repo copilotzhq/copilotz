@@ -89,6 +89,45 @@
 - Another instance of the directory may answer an old claim for up to a minute after a change.
 - Two people of one org publishing the same new name at the same moment may both succeed; the last
   one has it.
+- **The tier editor offers every model the org can run, each saying how it's paid for.** Team's
+  picker with `plans` (`model.pick`'s hint; the tier editor sets it) asks `models.offered` with
+  `plans: true`: each maker's model says the app's plans that run it (`plans`: "Claude", "Cursor")
+  and the first of the asker's connected plans that does (`yours`). It reads "Your Claude · $0", or
+  "Credits · …" where a key covers it, or, for a model only plans run, "Members without Claude or
+  Cursor fall back to the next model" (it can be chosen for a tier) or, in a person's own org,
+  "Connect Claude to use". The plans aren't providers of their own there; a plan's own models are
+  (Cursor's Composer, and what the asker's Cursor lists that's no maker's model).
+- **Any model can be first in a tier.** A fallback moves up to the model's place ("Try it first").
+- **An org puts its tiers in its own order.** `tiers.order` `{ tiers }` (each of the org's tiers,
+  once, lowest first), and "Move before"/"Move after" on a tier's card: a new tier goes anywhere,
+  not only last. A cap is "up to" a tier in that order. Back to the original keeps a tier's place.
+- **"Members can use": all tiers, up to one, or only the default.** One select on the org's Agents
+  page, `tiers.cap` `{ tier }` or `{ fixed: true }`. Only the default: every chat runs on the org's
+  default, and nobody chooses one for a space, a conversation or themselves (`tiers.choose` below
+  the org fails `forbidden`, for owners and admins too, until it's changed); the composer says the
+  tier with nothing to switch. `Shown.org.fixed` says so.
+- **Cursor's names for models.** A plan's `serves` map can name a model its own way, and a plan with
+  a list now runs a model by that name too (the API's name first). Cursor's table, `CURSOR_NAMES`,
+  goes into `cursor-plan`'s map: `gemini-3.1-pro` is `google/gemini-3.1-pro-preview`, and
+  `composer-2.5` is Cursor's own.
+- **A finance role.** An org's `finance` people are members who also see what the whole org used
+  (`usage.org`, `usage.activity`, the Usage section's everyone), as owners and admins do; everyone
+  else sees their own, by model and day. It runs nothing: Billing stays with owners and admins.
+  `seesOrgUsage` (spaces' contract, and the web shell's for a standing) says who does.
+
+### Changed
+
+- **Subscriptions pay automatically, in one order.** A turn runs each model on the person's plans
+  that run it, in the plans' own order (a maker's plan before Cursor's), before any credits. There's
+  no order for a person to keep.
+- **Your AI shows a connected plan that runs none of the tiers' models** (Cursor's, say), tested on
+  the first model it lists, instead of hiding it.
+
+### Removed
+
+- **A person's order of their plans.** `tiers.harnesses`, `modelChoice`'s `harnesses`, and Your AI's
+  "Use my plans in this order" are gone, with `planList`'s `order`. A person's choice saved with an
+  order still reads (its order passed over), and their next choice drops it.
 
 ## 1.0.0-rc.81 — 2026-12-03
 

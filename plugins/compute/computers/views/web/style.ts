@@ -623,17 +623,9 @@ a.preview-url:hover { text-decoration: underline; text-underline-offset: 3px; }
 .plan-output > summary:hover { color: var(--foreground); }
 .plan-output > .plan-output-code { margin: 0 10px 10px; }
 .plan-output-code .pairz-code-body { font-size: 12px; }
-/* Your plans: a card's state, the order; Your computers; the connect flow */
+/* Your plans: a card's state; Your computers; the connect flow */
 .plan-about[data-tone=success] { color: var(--success-text); }
 .plan-about[data-tone=warning] { color: var(--warning-text); }
-.plans-order { display: grid; gap: 8px; margin-top: 6px; }
-.plans-order h3 { margin: 0; font-size: 15px; font-weight: 650; }
-.plans-order-list { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
-.plans-order-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px;
-  padding: 6px 8px 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
-.plans-order-n { color: var(--muted-foreground); font-size: 13px; font-variant-numeric: tabular-nums; }
-.plans-order-name { min-width: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 560; }
-.plans-order-up { transform: rotate(180deg); }
 .yours-list { list-style: none; display: grid; margin: 0; padding: 0; border: 1px solid var(--border);
   border-radius: var(--radius-xl); background: var(--card); }
 .yours-computer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px;

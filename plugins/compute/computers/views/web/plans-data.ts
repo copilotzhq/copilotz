@@ -5,8 +5,8 @@
  * computer the app keeps (cloud computers) and whether they can make one,
  * the accounts that pay for models and the person's own (when the app has
  * the accounts plugin, whose front end links Your AI), and the plans the
- * app uses (the `planList` resource's query, in the person's order; without
- * it, every plan the app has). Undefined until it's all there.
+ * app uses (the `planList` resource's query; without it, every plan the app
+ * has), in the plans' order. Undefined until it's all there.
  */
 import type { ReactNode } from "react";
 import type { ViewContext } from "../../../../../runtime/mod.ts";
@@ -33,8 +33,6 @@ export type PlansData = {
   kindOf: Record<string, Kind>;
   accounts: Account[];
   plans: PlanShown[];
-  /** The resource that lists the plans, and saves their order, when the app's tiers give it. */
-  list?: PlanList;
   /** The person's Personal space: a computer made or connected for plans goes there. */
   personal?: string;
 };
@@ -89,7 +87,6 @@ export function plansData(ctx: ViewContext<ReactNode>): PlansData | undefined {
     kindOf,
     accounts,
     plans: plansOf(listed ?? undefined, providers),
-    ...(list ? { list } : {}),
     ...(spaces.find((s) => s.kind === "personal")
       ? { personal: spaces.find((s) => s.kind === "personal")!._id }
       : {}),

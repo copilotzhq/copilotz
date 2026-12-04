@@ -306,7 +306,7 @@
         {
           "title": "Agents on people's own plans",
           "slug": "guides/agents-on-peoples-plans",
-          "description": "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, plans first and in the person's order, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
+          "description": "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, plans first in one order, Cursor's names for models, choosing a tier's models by how each is paid for, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
         },
         {
           "title": "A public MCP server: docs and data for anyone",
@@ -407,6 +407,16 @@
           "title": "chat",
           "slug": "reference/plugins/chat",
           "description": "Chat: threads where people and agents talk."
+        },
+        {
+          "title": "chat-channels",
+          "slug": "reference/plugins/chat-channels",
+          "description": "Channels, ready made: a page's plugin that shows a space's threads as channels (Slack-like) instead of chats (ChatGPT-like)."
+        },
+        {
+          "title": "chat-channels-pt-br",
+          "slug": "reference/plugins/chat-channels-pt-br",
+          "description": "The same, in Brazilian Portuguese: after `ptBR` and `chatChannels`, so it has the last word."
         },
         {
           "title": "chat-terminal",
@@ -552,6 +562,16 @@
           "title": "password-sign-in",
           "slug": "reference/plugins/password-sign-in",
           "description": "Password sign-in: people sign in by an identifier (a username, a badge number, a CPF) and a password, with the identity plugin."
+        },
+        {
+          "title": "push",
+          "slug": "reference/plugins/push",
+          "description": "Push notifications (Web Push): the app reaches a person on their devices when something waits on them, the app closed or out of sight."
+        },
+        {
+          "title": "push-web",
+          "slug": "reference/plugins/push-web",
+          "description": "Push notifications' web front end, for the browser: Notifications (`/notifications`), in the person's menu, where they turn them on for this device and off for any of theirs."
         },
         {
           "title": "routines",

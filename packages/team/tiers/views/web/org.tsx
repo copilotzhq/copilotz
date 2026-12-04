@@ -3,15 +3,17 @@
  * shell's `orgSettings`, at `/org?tab=models`): how hard they think, then who
  * they are.
  *
- * - **The tiers**, as cards side by side: each its name, what it's good for,
- *   what a typical message comes to at this org's prices and how far the
- *   plan's credits go, and each kind of work's model; the org's default
- *   outlined. Owners and admins make one the default in a click (Undo right
- *   after), customize one (a dialog: each kind of work's model and what it
- *   falls back to, its name), duplicate one into a new tier, make one from
- *   nothing, take one away or put it back as it was, and set the highest
- *   tier members may choose. On a plan of credits given once, a heavier
- *   default says how much faster it spends them.
+ * - **The tiers**, as cards side by side, in the org's order: each its name,
+ *   what it's good for, what a typical message comes to at this org's prices
+ *   and how far the plan's credits go, and each kind of work's model; the
+ *   org's default outlined. Owners and admins make one the default in a
+ *   click (Undo right after), customize one (a dialog: each kind of work's
+ *   models in the order they're tried, any of them first, from every model
+ *   the org can run, each saying how it's paid for), duplicate one into a
+ *   new tier, make one from nothing, move one before or after another, take
+ *   one away or put it back as it was, and say what members can use (all
+ *   tiers, up to one, or only the default). On a plan of credits given once,
+ *   a heavier default says how much faster it spends them.
  * - **The team** (team.tsx): the agents every space starts with.
  *
  * Anyone else reads it, and is told who changes it. Everything shown is a
@@ -76,6 +78,7 @@ export const tiersOrgView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
             team={team?.agents}
             may={may}
             org={org?.kind === "personal" ? undefined : org?.name}
+            personal={org?.kind === "personal"}
             call={ctx.call}
           />
         )
@@ -103,12 +106,14 @@ type Done = { said: string; tier: string | null };
 type Editing = { name?: string; from?: string; title?: string };
 
 export function OrgAgents(
-  { shown, team, may, org, call }: {
+  { shown, team, may, org, personal, call }: {
     shown: Shown;
     team?: TeamAgent[];
     may: boolean;
     /** The org's name; none for a person's own. */
     org?: string;
+    /** A person's own org: its tiers' models are theirs alone. */
+    personal?: boolean;
     call: Call;
   },
 ): ReactNode {
@@ -158,7 +163,7 @@ export function OrgAgents(
       <div className="tiers-now">
         <p>
           {say.nodes(shown.org.tier ? "nowOrg" : "nowPlan", { tier: <b>{title(current)}</b> })}{" "}
-          {say("nowMore")}
+          {shown.org.fixed ? say("capDefaultNote") : say("nowMore")}
         </p>
         {may && shown.org.tier && shown.plan && shown.org.tier !== shown.plan
           ? (
@@ -196,11 +201,15 @@ export function OrgAgents(
       {error ? <Notice tone="destructive" role="alert">{error}</Notice> : null}
       {may ? null : (
         <Notice tone="neutral" icon="lock">
-          {org ? say("onlyRunners", { org }) : say("onlyRunnersHere")}
+          {shown.org.fixed
+            ? say("onlyRunnersFixed")
+            : org
+            ? say("onlyRunners", { org })
+            : say("onlyRunnersHere")}
         </Notice>
       )}
       <ul className="tiers-cards" aria-label={say("tiersLabel")}>
-        {shown.tiers.map((tier) => (
+        {shown.tiers.map((tier, i) => (
           <TierCard
             key={tier.name}
             tier={tier}
@@ -208,6 +217,12 @@ export function OrgAgents(
             current={tier.name === current}
             may={may}
             busy={busy}
+            onMove={(by) =>
+              void act(
+                tier.name,
+                () =>
+                  call("tiers.order", { tiers: moved(shown.tiers.map((t) => t.name), i, i + by) }),
+              )}
             onChoose={() => void choose(tier.name)}
             onEdit={() => setEditing({ name: tier.name })}
             onCopy={() =>
@@ -251,25 +266,7 @@ export function OrgAgents(
           </p>
         )
         : null}
-      {may
-        ? (
-          <div className="tiers-cap">
-            <label htmlFor="tiers-cap">{say("capLabel")}</label>
-            <Select
-              id="tiers-cap"
-              size="sm"
-              value={shown.org.cap ?? ""}
-              disabled={busy === "cap"}
-              onChange={(e) =>
-                void act("cap", () => call("tiers.cap", { tier: e.target.value || null }))}
-            >
-              <option value="">{say("capAny")}</option>
-              {shown.tiers.map((t) => <option key={t.name} value={t.name}>{t.title}</option>)}
-            </Select>
-            <span>{say("capNote")}</span>
-          </div>
-        )
-        : null}
+      {may ? <MembersUse shown={shown} busy={busy} act={act} call={call} /> : null}
       <SpendNote shown={shown} tier={current} />
       <Team shown={shown} team={team} may={may} org={org} tier={current} call={call} />
       <p className="tiers-foot">
@@ -285,11 +282,64 @@ export function OrgAgents(
             shown={shown}
             team={team}
             editing={editing}
+            members={!personal}
             call={call}
             onClose={() => setEditing(undefined)}
           />
         )
         : null}
+    </div>
+  );
+}
+
+/** A list with one entry moved from `from` to `to`. */
+export function moved<T>(list: T[], from: number, to: number): T[] {
+  const next = [...list];
+  const [one] = next.splice(from, 1);
+  next.splice(to, 0, one);
+  return next;
+}
+
+/**
+ * What the org's members can use, in one choice: every tier, tiers up to
+ * one (in the org's order), or only the org's default (`tiers.cap`).
+ */
+function MembersUse(
+  { shown, busy, act, call }: {
+    shown: Shown;
+    busy?: string;
+    act(key: string, work: () => Promise<unknown>): Promise<void>;
+    call: Call;
+  },
+): ReactNode {
+  // Up to the last is every tier.
+  const cap = shown.org.cap !== shown.tiers.at(-1)?.name ? shown.org.cap : null;
+  const value = shown.org.fixed ? "default" : cap ? `up:${cap}` : "all";
+  const set = (next: string) =>
+    act("cap", () =>
+      call(
+        "tiers.cap",
+        next === "default"
+          ? { fixed: true }
+          : { tier: next.startsWith("up:") ? next.slice(3) : null },
+      ));
+  return (
+    <div className="tiers-cap">
+      <label htmlFor="tiers-cap">{say("capLabel")}</label>
+      <Select
+        id="tiers-cap"
+        size="sm"
+        value={value}
+        disabled={busy === "cap"}
+        onChange={(e) => void set(e.target.value)}
+      >
+        <option value="all">{say("capAll")}</option>
+        {shown.tiers.slice(0, -1).map((t) => (
+          <option key={t.name} value={`up:${t.name}`}>{say("capUpTo", { tier: t.title })}</option>
+        ))}
+        <option value="default">{say("capDefault")}</option>
+      </Select>
+      <span>{shown.org.fixed ? say("capDefaultNote") : say("capNote")}</span>
     </div>
   );
 }
@@ -338,7 +388,7 @@ export function SpendNote(
 
 /** A tier: what it's for, what a message comes to, each kind of work's model, and choosing it. */
 export function TierCard(
-  { tier, shown, current, may, busy, onChoose, onEdit, onCopy, onRemove, onRestore }: {
+  { tier, shown, current, may, busy, onChoose, onEdit, onCopy, onMove, onRemove, onRestore }: {
     tier: TierShown;
     shown: Shown;
     /** It's the org's default. */
@@ -348,6 +398,8 @@ export function TierCard(
     onChoose(): void;
     onEdit(): void;
     onCopy(): void;
+    /** Moves it before the one before it (-1), or after the one after it (1). */
+    onMove?(by: -1 | 1): void;
     onRemove(): void;
     onRestore(): void;
   },
@@ -355,9 +407,26 @@ export function TierCard(
   const price = perReply(tier.price);
   const goes = creditsGo(shown.credits, tier.price, shown.per);
   const kindTitle = (kind: string) => shown.kinds.find((k) => k.kind === kind)?.title ?? kind;
+  const at = shown.tiers.findIndex((t) => t.name === tier.name);
+  const before = shown.tiers[at - 1];
+  const after = shown.tiers[at + 1];
   const items: (MenuItem | "separator")[] = [
     { label: say("customize"), icon: "pencil", onSelect: onEdit },
     { label: say("duplicate"), icon: "copy", onSelect: onCopy },
+    ...(onMove && before
+      ? [{
+        label: say("moveBefore", { tier: before.title }),
+        icon: "chevron-left" as const,
+        onSelect: () => onMove(-1),
+      }]
+      : []),
+    ...(onMove && after
+      ? [{
+        label: say("moveAfter", { tier: after.title }),
+        icon: "chevron" as const,
+        onSelect: () => onMove(1),
+      }]
+      : []),
     ...(tier.changed
       ? [{ label: say("backToOriginal"), icon: "restore" as const, onSelect: onRestore }]
       : []),
@@ -458,14 +527,18 @@ const chainOf = (model?: ModelShown): Chain =>
 /**
  * Customizing a tier, or making one (a dialog): its name and what it's for,
  * then each kind of work, with the agents that do it, its model and what it
- * falls back to (team's picker, `model.pick`), and adding a kind of work of
- * the org's own. Saved at once (`tiers.save`): only the kinds changed.
+ * falls back to (team's picker, `model.pick`, offering every model the org
+ * can run, each saying how it's paid for: `members`, for an org of others,
+ * that those without a model's plan fall back to the next), and adding a
+ * kind of work of the org's own. Saved at once (`tiers.save`): only the
+ * kinds changed.
  */
 function TierEditor(
-  { shown, team, editing, call, onClose }: {
+  { shown, team, editing, members, call, onClose }: {
     shown: Shown;
     team?: TeamAgent[];
     editing: Editing;
+    members: boolean;
     call: Call;
     onClose(): void;
   },
@@ -593,6 +666,7 @@ function TierEditor(
                 </div>
                 <ChainEditor
                   chain={chain}
+                  members={members}
                   nameOf={nameOf}
                   onName={(id, name) => setNames((had) => ({ ...had, [id]: name }))}
                   onChange={(next) => set(kind.kind, next)}
@@ -658,25 +732,23 @@ function TierEditor(
 }
 
 /**
- * A model chain: the model (team's picker), then what's tried when it fails,
- * each with Move up, Move down and Remove, and Add a fallback.
+ * A model chain, in the order it's tried: the model (team's picker), then
+ * what's tried when it fails, each with Move up (the first of them up to the
+ * model's place: "Try it first"), Move down and Remove, and Add a fallback.
  */
 function ChainEditor(
-  { chain, nameOf, onName, onChange }: {
+  { chain, members, nameOf, onName, onChange }: {
     chain: Chain;
+    /** For an org of others: a model of a plan they don't all have is theirs to fall back from. */
+    members: boolean;
     nameOf(id: string): string;
     onName(id: string, name: string): void;
     onChange(chain: Chain): void;
   },
 ): ReactNode {
   const [first, ...rest] = chain;
-  const moved = (from: number, to: number) => {
-    const next = [...rest];
-    const [one] = next.splice(from, 1);
-    next.splice(to, 0, one);
-    return [first, ...next];
-  };
   const pick = (onPick: (model: string) => void): ModelPick => ({
+    plans: members ? "members" : "mine",
     onPick: (model: string) => {
       onName(model, model.slice(model.indexOf("/") + 1));
       onPick(model);
@@ -706,11 +778,16 @@ function ChainEditor(
                     label={say("tierMore", { tier: nameOf(id) })}
                     align="end"
                     items={[
-                      ...(i > 0
-                        ? [{ label: say("moveUp"), onSelect: () => onChange(moved(i, i - 1)) }]
-                        : []),
+                      // In the chain, it's at i + 1: up to i, the model's place for the first.
+                      {
+                        label: i === 0 ? say("tryFirst") : say("moveUp"),
+                        onSelect: () => onChange(moved(chain, i + 1, i)),
+                      },
                       ...(i < rest.length - 1
-                        ? [{ label: say("moveDown"), onSelect: () => onChange(moved(i, i + 1)) }]
+                        ? [{
+                          label: say("moveDown"),
+                          onSelect: () => onChange(moved(chain, i + 1, i + 2)),
+                        }]
                         : []),
                       {
                         label: say("remove"),

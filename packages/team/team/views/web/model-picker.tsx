@@ -7,6 +7,13 @@
  * then one's models, newest first, with what each costs and can do. A provider
  * without a key asks for one: the org's owners and admins add it here
  * (`modelKey.set`), and it's never shown again; anyone else is told whom to ask.
+ *
+ * For a model people's turns run on their plans first (a tier's, `plans`),
+ * it offers every model the org can run, each saying how it's paid for the
+ * person looking: "Your Claude · $0" where a subscription of theirs runs it,
+ * "Credits" where a key covers it, and for a model only plans run, "Members
+ * without Claude fall back to the next model" (`members`: an org's tier, so
+ * it can be chosen) or "Connect Claude to use" (`mine`: their own).
  */
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -23,9 +30,44 @@ import {
   Skeleton,
 } from "pairz/web";
 import type { OfferedModel, OfferedProvider } from "pairz/plugins/models/contract";
+import { formatList } from "pairz/web/words";
 import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
+
+/**
+ * Whose model it is, where turns run on people's plans first: `members` (an
+ * org's tier, whose members without a model's plan fall back from it), or
+ * `mine` (the person's own, which needs their plan).
+ */
+export type Paid = "members" | "mine";
+
+/** Whether a model can be chosen: a key covers it, or a plan runs it that's theirs, or members'. */
+export const choosable = (model: OfferedModel, plans?: Paid): boolean =>
+  model.ready || (!!plans && (!!model.yours || (plans === "members" && !!model.plans?.length)));
+
+/** Whether a provider has models to choose now, as `choosable` says of one. */
+const reachable = (provider: OfferedProvider, plans?: Paid): boolean =>
+  provider.ready ||
+  (!!plans && (!!provider.yours?.length || (plans === "members" && !!provider.plans?.length)));
+
+/**
+ * How a model is paid for, for the person looking, where turns run on plans
+ * first: their subscription ("Your Claude · $0"), else credits, at its price,
+ * else, for a model only plans run, who falls back or what to connect.
+ */
+export function paidSaid(model: OfferedModel, plans: Paid): string | undefined {
+  if (model.yours) return say("paidYours", { plan: model.yours });
+  if (model.ready) {
+    const cost = priced(model);
+    return model.ownKey ? cost : cost ? say("paidCredits", { price: cost }) : say("credits");
+  }
+  if (!model.plans?.length) return undefined;
+  const names = formatList(model.plans, "disjunction");
+  return plans === "members"
+    ? say("paidFallBack", { plans: names })
+    : say("paidConnect", { plans: names });
+}
 
 /** How long after typing it searches. */
 const TYPING_MS = 180;
@@ -82,7 +124,7 @@ function abilities(model: OfferedModel): string[] {
 }
 
 export function ModelPicker(
-  { value, onChange, call, disabled, id, look = "field", label }: {
+  { value, onChange, call, disabled, id, look = "field", label, plans }: {
     value: string;
     onChange(model: string): void;
     call: Call;
@@ -91,6 +133,8 @@ export function ModelPicker(
     /** A field showing what's chosen (the default), or a small button saying `label` ("Change"). */
     look?: "field" | "link";
     label?: string;
+    /** Turns run on people's plans first: whose model it is (see the module's doc). */
+    plans?: Paid;
   },
 ): ReactNode {
   const [open, setOpen] = useState(false);
@@ -102,11 +146,15 @@ export function ModelPicker(
     if (!value || look === "link") return setChosen(undefined);
     call<{ model: OfferedModel | null; provider: OfferedProvider | null }>("models.offered", {
       model: value,
+      ...(plans ? { plans: true } : {}),
     }).then(setChosen, () => setChosen(undefined));
-  }, [value, call, look]);
+  }, [value, call, look, plans]);
   useEffect(load, [load]);
-  // Known and not ready: nothing can reach it until its key is added.
-  const stuck = chosen?.provider && !chosen.provider.ready;
+  // Known and not ready: nothing can reach it until its key is added (or, on plans, theirs).
+  const stuck = plans
+    ? !!chosen?.model && !choosable(chosen.model, plans)
+    : chosen?.provider && !chosen.provider.ready;
+  const line = chosen?.model && (plans ? paidSaid(chosen.model, plans) : priced(chosen.model));
   const dialog = open
     ? createPortal(
       <Dialog
@@ -121,6 +169,7 @@ export function ModelPicker(
         <Choosing
           value={value}
           call={call}
+          plans={plans}
           onChoose={(model) => {
             onChange(model);
             setOpen(false);
@@ -161,11 +210,13 @@ export function ModelPicker(
         <span className="model-chosen-text">
           <b>{chosen?.model?.name ?? (value || say("chooseModel"))}</b>
           <span>
-            {chosen?.provider?.name}
-            {chosen?.model && priced(chosen.model) ? ` · ${priced(chosen.model)}` : ""}
+            {chosen?.model?.from ?? chosen?.provider?.name}
+            {line ? ` · ${line}` : ""}
           </span>
         </span>
-        {stuck ? <Badge tone="warning">{say("needsKey")}</Badge> : null}
+        {stuck && !chosen?.model?.plans?.length
+          ? <Badge tone="warning">{say("needsKey")}</Badge>
+          : null}
         <Icon name="selector" size={16} />
       </button>
       {/* Outside the page: the form this is in mustn't hear what's typed or pressed in it. */}
@@ -179,32 +230,38 @@ type Found = { providers: OfferedProvider[]; models: OfferedModel[] };
 
 /** What's in the dialog: the search, then what it found, the providers, or one provider. */
 function Choosing(
-  { value, call, onChoose }: { value: string; call: Call; onChoose(model: string): void },
+  { value, call, plans, onChoose }: {
+    value: string;
+    call: Call;
+    plans?: Paid;
+    onChoose(model: string): void;
+  },
 ): ReactNode {
   const [listing, setListing] = useState<Listing>();
   const [typed, setTyped] = useState("");
   const [found, setFound] = useState<Found>();
   const [at, setAt] = useState<string>();
   const [error, setError] = useState<string>();
+  const asked = plans ? { plans: true } : {};
   const list = useCallback(() => {
-    call<Listing>("models.offered", {}).then(setListing, (e) => setError(message(e)));
-  }, [call]);
+    call<Listing>("models.offered", { ...asked }).then(setListing, (e) => setError(message(e)));
+  }, [call, plans]);
   useEffect(list, [list]);
 
   // The last search asked is the one that shows.
-  const asked = useRef(0);
+  const last = useRef(0);
   useEffect(() => {
     const search = typed.trim();
-    const mine = ++asked.current;
+    const mine = ++last.current;
     if (!search) return setFound(undefined);
     const timer = setTimeout(() => {
-      call<Found>("models.offered", { search }).then(
-        (answer) => mine === asked.current && setFound(answer),
-        (e) => mine === asked.current && setError(message(e)),
+      call<Found>("models.offered", { search, ...asked }).then(
+        (answer) => mine === last.current && setFound(answer),
+        (e) => mine === last.current && setError(message(e)),
       );
     }, TYPING_MS);
     return () => clearTimeout(timer);
-  }, [typed, call]);
+  }, [typed, call, plans]);
 
   if (at) {
     return (
@@ -212,6 +269,7 @@ function Choosing(
         id={at}
         value={value}
         call={call}
+        plans={plans}
         may={!!listing?.set}
         onBack={() => {
           setAt(undefined);
@@ -233,8 +291,16 @@ function Choosing(
       />
       {error ? <Notice tone="destructive" role="alert">{error}</Notice> : null}
       {typed.trim()
-        ? <Results found={found} value={value} onProvider={setAt} onChoose={onChoose} />
-        : <Providers listing={listing} onProvider={setAt} />}
+        ? (
+          <Results
+            found={found}
+            value={value}
+            plans={plans}
+            onProvider={setAt}
+            onChoose={onChoose}
+          />
+        )
+        : <Providers listing={listing} plans={plans} onProvider={setAt} />}
     </div>
   );
 }
@@ -258,20 +324,28 @@ function ProviderRow(
             {provider.note ? ` · ${provider.note}` : ""}
           </span>
         </span>
-        {provider.hint ? <Badge tone="primary">{say("yourKey")}</Badge> : null}
+        {provider.hint
+          ? <Badge tone="primary">{say("yourKey")}</Badge>
+          : provider.yours?.length
+          ? <Badge tone="primary">{say("yourPlan", { plan: provider.yours[0] })}</Badge>
+          : null}
         <Icon name="chevron" size={15} />
       </button>
     </li>
   );
 }
 
-/** The providers: those that can be used now, then those that take a key. */
+/** The providers: those that can be used now (a key, or a plan), then those that take a key. */
 export function Providers(
-  { listing, onProvider }: { listing?: Listing; onProvider(id: string): void },
+  { listing, plans, onProvider }: {
+    listing?: Listing;
+    plans?: Paid;
+    onProvider(id: string): void;
+  },
 ): ReactNode {
   if (!listing) return <Loading />;
-  const ready = listing.providers.filter((p) => p.ready);
-  const others = listing.providers.filter((p) => !p.ready);
+  const ready = listing.providers.filter((p) => reachable(p, plans));
+  const others = listing.providers.filter((p) => !reachable(p, plans));
   return (
     <div className="model-groups">
       {ready.length
@@ -311,21 +385,22 @@ export function Providers(
 }
 
 export function ModelRow(
-  { model, value, withProvider, onChoose }: {
+  { model, value, withProvider, plans, onChoose }: {
     model: OfferedModel;
     value: string;
     /** Who it's from, where several providers' are listed. */
     withProvider?: string;
+    plans?: Paid;
     onChoose(): void;
   },
 ): ReactNode {
-  const cost = priced(model);
+  const cost = plans ? paidSaid(model, plans) : priced(model);
   return (
     <li>
       <button
         type="button"
         className="model-row model-row-model"
-        disabled={!model.ready}
+        disabled={!choosable(model, plans)}
         aria-current={model.id === value || undefined}
         onClick={onChoose}
       >
@@ -341,9 +416,10 @@ export function ModelRow(
 }
 
 export function Results(
-  { found, value, onProvider, onChoose }: {
+  { found, value, plans, onProvider, onChoose }: {
     found?: Found;
     value: string;
+    plans?: Paid;
     onProvider(id: string): void;
     onChoose(model: string): void;
   },
@@ -376,13 +452,14 @@ export function Results(
             <h3 className="model-group">{say("models")}</h3>
             <ul className="model-list">
               {found.models.map((m) =>
-                m.ready
+                choosable(m, plans) || m.plans?.length
                   ? (
                     <ModelRow
                       key={m.id}
                       model={m}
                       value={value}
                       withProvider={m.from}
+                      plans={plans}
                       onChoose={() => onChoose(m.id)}
                     />
                   )
@@ -413,10 +490,11 @@ export function Results(
 
 /** One provider: its key, if it takes one, and its models. */
 function ProviderModels(
-  { id, value, call, may, onBack, onChoose }: {
+  { id, value, call, plans, may, onBack, onChoose }: {
     id: string;
     value: string;
     call: Call;
+    plans?: Paid;
     may: boolean;
     onBack(): void;
     onChoose(model: string): void;
@@ -429,8 +507,9 @@ function ProviderModels(
   const load = useCallback(() => {
     call<{ provider: OfferedProvider | null; models: OfferedModel[] }>("models.offered", {
       provider: id,
+      ...(plans ? { plans: true } : {}),
     }).then(setShown, (e) => setError(message(e)));
-  }, [id, call]);
+  }, [id, call, plans]);
   useEffect(load, [load]);
   const provider = shown?.provider;
   return (
@@ -452,6 +531,7 @@ function ProviderModels(
                 key={m.id}
                 model={m}
                 value={value}
+                plans={plans}
                 onChoose={() => onChoose(m.id)}
               />
             ))}

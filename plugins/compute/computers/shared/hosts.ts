@@ -11,7 +11,7 @@
 import { schemeOf } from "./preview-url.ts";
 
 /** A preview's label. */
-export const LABEL = /^[a-z0-9]{10}-preview$/;
+export const LABEL: RegExp = /^[a-z0-9]{10}-preview$/;
 
 /** Words no name may be, whatever the app adds. */
 const RESERVED = new Set([

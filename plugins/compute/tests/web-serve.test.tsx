@@ -19,7 +19,8 @@ import { AddChoices, AddDialog } from "../computers/views/web/add.tsx";
 import { Desks } from "../computers/views/web/desks.tsx";
 import { jobActionsOf, kindsOf } from "../computers/views/web/kinds.ts";
 import { JobServe, Previews, type Served } from "../computers/views/web/serve.tsx";
-import { addressesOf, PublishDialog, typedName } from "../computers/views/web/publish.tsx";
+import { PublishDialog, typedName } from "../computers/views/web/publish.tsx";
+import { publishedUrls } from "../computers/shared/hosts.ts";
 import { stepView } from "../computers/views/web/step.tsx";
 import { test } from "../../../testing/mod.ts";
 
@@ -271,7 +272,7 @@ test("a published preview: its addresses on each domain, and its custom domains,
 
 test("the publish dialog: a name as it's typed, and where it'll be on each domain", () => {
   assertEquals(typedName("My Shop_2!"), "myshop2");
-  assertEquals(addressesOf("shop", ["pairz.app", "apps.localhost:8790"]), [
+  assertEquals(publishedUrls("shop", ["pairz.app", "apps.localhost:8790"]), [
     "https://shop.pairz.app/",
     "http://shop.apps.localhost:8790/",
   ]);

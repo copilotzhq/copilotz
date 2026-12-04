@@ -19,6 +19,7 @@ import {
 } from "../../../../../hosts/web/mod.ts";
 import type { Domain } from "../../collections/domain.ts";
 import type { Preview } from "../../collections/preview.ts";
+import { publishedUrls } from "../../shared/hosts.ts";
 import { shown } from "./previews.ts";
 import { say } from "./words.ts";
 
@@ -27,10 +28,6 @@ type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 /** A name as it's typed: lowercase, only what a name may have. */
 export const typedName = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
-
-/** The addresses a name would have, one on each of the app's publish domains. */
-export const addressesOf = (name: string, domains: string[]): string[] =>
-  domains.map((d) => `${/^(.+\.)?localhost(:\d+)?$/.test(d) ? "http" : "https"}://${name}.${d}/`);
 
 /** What the check says of a name: free, or why not; nothing while it's asked. */
 type Checked = { name: string; free: boolean; why?: string };
@@ -77,7 +74,7 @@ export function PublishDialog(
       setBusy(false);
     }
   };
-  const addresses = addressesOf(name || "name", preview.publishing?.domains ?? []);
+  const addresses = publishedUrls(name || "name", preview.publishing?.domains ?? []);
   return (
     <Dialog
       open

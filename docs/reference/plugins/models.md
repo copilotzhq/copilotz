@@ -52,8 +52,8 @@ It has no Views: it shows nowhere on its own.
 
 ## What it needs
 
-Nothing to set. It reads `connectedPlans`, `model`, `modelKeys`, `modelUse`, `provider` and `usage`,
-resource kinds the app and other plugins fill.
+Nothing to set. It reads `connectedPlans`, `model`, `modelKeys`, `modelUse`, `provider`, `spending`
+and `usage`, resource kinds the app and other plugins fill.
 
 ## What it requires
 

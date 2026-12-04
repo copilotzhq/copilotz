@@ -76,6 +76,15 @@ const HOP = new Set([
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+/** An `Origin` header's host, or "" when it isn't a URL (`null`, say). */
+const hostOf = (origin: string) => {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return "";
+  }
+};
+
 const text = (status: number, said: string, headers: Record<string, string> = {}) =>
   new Response(said, {
     status,
@@ -397,6 +406,12 @@ async function servePreview(request: Request, ctx: RouteContext): Promise<Respon
   if (url.pathname === LANDING) return await land(url, host, settings);
   // A published name, or a custom domain for one, is open to anyone.
   if (found.own && preview.visibility !== "link") {
+    // A socket has no CORS, and the cookie is sent from any page on the same site (another
+    // preview, say): one opened from another host's page isn't let in.
+    const origin = request.headers.get("origin");
+    if (upgrading(request) && origin && hostOf(origin) !== host) {
+      return text(403, "This preview's sockets open only from its own pages.");
+    }
     let allowed = false;
     for (const cookie of cookiesOf(request, COOKIE)) {
       const pass = await verify(settings.key, cookie, "cookie", host);

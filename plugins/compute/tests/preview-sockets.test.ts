@@ -72,10 +72,11 @@ async function opened(at: string, host: string, path: string) {
 }
 
 /** An upgrade asked of the app directly: its answer, never a socket. */
-const upgradeAt = (rt: Runtime, url: string) =>
+const upgradeAt = (rt: Runtime, url: string, more: Record<string, string> = {}) =>
   rt.fetch(
     new Request(url, {
       headers: {
+        ...more,
         upgrade: "websocket",
         connection: "Upgrade",
         "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==",
@@ -174,6 +175,12 @@ test("a preview carries WebSockets, both ways, and keeps its computer awake mean
     const refused = await upgradeAt(rt, `${members.url}hmr`);
     assertEquals(refused.status, 302);
     await refused.body?.cancel();
+    // Opened from another host's page (another preview, same site: the cookie would go): refused.
+    const elsewhere = await upgradeAt(rt, `${members.url}hmr`, {
+      origin: "https://other1234-preview.example.test",
+    });
+    assertEquals(elsewhere.status, 403);
+    await elsewhere.body?.cancel();
 
     // Offline: it says so (a socket doesn't wake it).
     await computer.worker.stop();

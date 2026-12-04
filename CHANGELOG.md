@@ -9,7 +9,9 @@
   code and reason) go through, over the computer's own connection (`computer.ws`), each side reading
   only as fast as the other sends on. While a socket is open, its computer is kept awake (the
   `computerWake` hook's `touch`, every minute). Who may open it is asked as for a page, once, as it
-  opens: a member's cookie, or anyone for a `link` preview.
+  opens: a member's cookie, or anyone for a `link` preview. A members' preview's socket opens only
+  from its own pages (its `Origin`; another host's page gets 403), since a socket has no CORS and
+  the cookie goes from any page on the same site.
   - **Update the computer program.** A computer whose program doesn't serve `computer.ws` (its
     `info.serves` doesn't list it) answers a socket with a 501 that says to update it. A computer
     updates itself when the app offers a newer release. One that's offline answers 503: a socket
@@ -26,11 +28,6 @@
   uses Oxian's `upgradeWebSocket` keeps working under `listen`. The voice relay and
   `examples/web-node/routes.ts` use `upgrade()` now.
 
-### Fixed
-
-- **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
-  route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
-  takes it with `ctx.upgrade()` now.
 - **Publishing is a preview made public under a name.** `computer.publish { label, name }` puts a
   preview at `https://<name>.<domain>/` on each of the app's publish domains (`computers.publish`
   `{ domains, reserved?, cname? }`: `["pairz.app", "copilotz.app"]`, the same app on all, no
@@ -68,27 +65,6 @@
   one, the records to make, check DNS, remove it. Their words are the app's (`computers.publish…`,
   `computers.domain…`; in pt-BR in `ptBR`).
 
-### Changed
-
-- **Preview domains are a list.** `computers.previews.domains` (the first is where new previews go);
-  `domain`, a string, keeps working as a list of one. Every preview's label answers on every preview
-  domain, so `…-preview.copilotz.app` links keep working beside `pairz.dev`. Where many orgs are
-  served, a preview's label is claimed as a name (`claimName`) rather than one host; previews made
-  before are claimed that way once, as a deploy first starts (`computer.claimNames`).
-- **The directory claims names.** `host.claim` takes `<name>.*`: that first label on every domain, a
-  host's own claim coming first. An org's `directory` resource gains `claimName`, `releaseName` and
-  `nameFree` (`host.free`).
-- Published names and custom domains reach the app on hosts other than its own, so they need the
-  app's own hosts named (`hosts`), as an app serving many orgs has.
-
-### Known limits
-
-- A custom domain at a zone's apex needs a DNS provider that flattens a CNAME there (or an ALIAS); a
-  domain stays the org's that verified it until it's removed, even if its DNS moves.
-- Unpublishing leaves the job kept; stop it, or start it again without `keep`, to let it go.
-- Another instance of the directory may answer an old claim for up to a minute after a change.
-- Two people of one org publishing the same new name at the same moment may both succeed; the last
-  one has it.
 - **The tier editor offers every model the org can run, each saying how it's paid for.** Team's
   picker with `plans` (`model.pick`'s hint; the tier editor sets it) asks `models.offered` with
   `plans: true`: each maker's model says the app's plans that run it (`plans`: "Claude", "Cursor")
@@ -117,6 +93,17 @@
 
 ### Changed
 
+- **Preview domains are a list.** `computers.previews.domains` (the first is where new previews go);
+  `domain`, a string, keeps working as a list of one. Every preview's label answers on every preview
+  domain, so `…-preview.copilotz.app` links keep working beside `pairz.dev`. Where many orgs are
+  served, a preview's label is claimed as a name (`claimName`) rather than one host; previews made
+  before are claimed that way once, as a deploy first starts (`computer.claimNames`).
+- **The directory claims names.** `host.claim` takes `<name>.*`: that first label on every domain, a
+  host's own claim coming first. An org's `directory` resource gains `claimName`, `releaseName` and
+  `nameFree` (`host.free`).
+- Published names and custom domains reach the app on hosts other than its own, so they need the
+  app's own hosts named (`hosts`), as an app serving many orgs has.
+
 - **Subscriptions pay automatically, in one order.** A turn runs each model on the person's plans
   that run it, in the plans' own order (a maker's plan before Cursor's), before any credits. There's
   no order for a person to keep.
@@ -128,6 +115,21 @@
 - **A person's order of their plans.** `tiers.harnesses`, `modelChoice`'s `harnesses`, and Your AI's
   "Use my plans in this order" are gone, with `planList`'s `order`. A person's choice saved with an
   order still reads (its order passed over), and their next choice drops it.
+
+### Fixed
+
+- **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
+  route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
+  takes it with `ctx.upgrade()` now.
+
+### Known limits
+
+- A custom domain at a zone's apex needs a DNS provider that flattens a CNAME there (or an ALIAS); a
+  domain stays the org's that verified it until it's removed, even if its DNS moves.
+- Unpublishing leaves the job kept; stop it, or start it again without `keep`, to let it go.
+- Another instance of the directory may answer an old claim for up to a minute after a change.
+- Two people of one org publishing the same new name at the same moment may both succeed; the last
+  one has it.
 
 ## 1.0.0-rc.81 — 2026-12-03
 

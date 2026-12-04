@@ -36,8 +36,8 @@ It answers 1 route over HTTP:
 It has no Views: it shows nowhere on its own.
 
 - **What it adds to resources:** `cookies` (`names`, `suffix`), `directory` (`cancel`, `claimCode`,
-  `claimHost`, `invite`, `invites`, `leave`, `releaseHost`, `rename`), `org` (`base`, `id`, `kind`,
-  `name`), `page` (`base`).
+  `claimHost`, `claimName`, `invite`, `invites`, `leave`, `nameFree`, `releaseHost`, `releaseName`,
+  `rename`), `org` (`base`, `id`, `kind`, `name`), `page` (`base`).
 
 ## What it needs
 

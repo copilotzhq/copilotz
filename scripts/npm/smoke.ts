@@ -10,7 +10,8 @@
  * - **Every entry point** loads on Node, and the app and all of them
  *   type-check against the package's declarations (`skipLibCheck: false`).
  * - **The browser's code** bundles from the installed package
- *   (`pairz/web/node`'s `bundle`), split as on Deno.
+ *   (`pairz/web/node`'s `bundle`), split as on Deno, the web host's
+ *   polyfills kept (the package's `sideEffects`).
  * - **The product packages** built beside it (`dist/packages/<name>/`, by
  *   `npm run build`), when there are: packed and installed with it, together,
  *   from their tarballs; an org's runtime with a plugin of each (a board, an
@@ -191,6 +192,11 @@ const BUNDLE = `import { bundle } from "pairz/web/node";
 const code = await bundle(new URL("./browser.tsx", import.meta.url));
 const sizes = Object.entries(code.files).map(([name, text]) => \`\${name} \${Math.round(text.length / 1024)} KB\`);
 if (Object.keys(code.files).length < 2) throw new Error("the browser's code wasn't split");
+// The web host's polyfills are imported for their effects alone: a bundler that drops them leaves
+// older browsers a blank page.
+if (!/\\.withResolvers\\s*=(?!=)/.test(Object.values(code.files).join("\\n"))) {
+  throw new Error("the browser's code lost the web host's polyfills (Promise.withResolvers)");
+}
 console.log(\`  \${code.entry}: \${sizes.join(", ")}\`);
 `;
 

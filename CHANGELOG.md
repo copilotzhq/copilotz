@@ -87,7 +87,9 @@
 - **Pages work on older browsers again.** Since 1.0.0-rc.81 the web host calls
   `Promise.withResolvers` as it starts (Chrome 119, Safari 17.4, Firefox 121), and pages also use
   `AbortSignal.any` (Chrome 116): an older Chrome showed a blank page after sign-in. The web host
-  and the widget install both first where they're missing (`hosts/web/polyfills.ts`).
+  and the widget install both first where they're missing (`hosts/web/polyfills.ts`), and an app
+  that bundles the npm package (`pairz/web/node`'s `bundle`, Vite, webpack) keeps them: the
+  package's `sideEffects` names them, where `false` let a bundler drop the import.
 - **Your AI lists every plan the app has.** It listed only the plans that ran a model some tier
   named, so a plan whose models no tier had yet (Grok's, once Compass's tiers stopped naming Grok)
   disappeared, though connecting it is what makes its models free in the picker. Every plan shows

@@ -319,7 +319,8 @@ async function buildCore(out: string) {
     license: "MIT",
     type: "module",
     engines: root.engines,
-    sideEffects: false,
+    // Imported for what it does alone (`import "./polyfills.js"`): a bundler keeps it.
+    sideEffects: ["./hosts/web/polyfills.js"],
     bin: { pairz: js(deno.exports["./gen"]) },
     types: types(deno.exports["."]),
     exports: {

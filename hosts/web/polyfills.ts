@@ -4,7 +4,8 @@
  * missing. `Promise.withResolvers` (Chrome 119, Safari 17.4, Firefox 121)
  * and `AbortSignal.any` (Chrome 116, Safari 17.4, Firefox 124); servers have
  * both. Installed only where missing, and only these two: see
- * tests/polyfills.test.ts.
+ * tests/polyfills.test.ts. Imported for its effects alone, so the npm
+ * package's `sideEffects` names it (scripts/npm/build.ts): a bundler keeps it.
  */
 type Resolvers<T> = {
   promise: Promise<T>;

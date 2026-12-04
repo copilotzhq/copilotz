@@ -1,4 +1,4 @@
-import { defineAction } from "copilotz";
+import { defineAction } from "pairz";
 
 export default defineAction({
   input: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },

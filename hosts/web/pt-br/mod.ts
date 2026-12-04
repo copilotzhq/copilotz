@@ -1,12 +1,12 @@
 /**
- * Brazilian Portuguese for the web, out of the box (`copilotz/web/pt-br`): a
- * plugin of the page's whose `words` say every word Copilotz's web front ends
+ * Brazilian Portuguese for the web, out of the box (`pairz/web/pt-br`): a
+ * plugin of the page's whose `words` say every word Pairz's web front ends
  * show (chat, spaces, the shell, memory, usage, Your AI and its plans, the palette,
  * the toolkit, the host: every key of hosts/web/WORDS.md), and whose `signInPage` says the
- * sign-in page's, with Copilotz's pitch beside the form in Portuguese.
+ * sign-in page's, with Pairz's pitch beside the form in Portuguese.
  *
  * ```ts
- * import { ptBR } from "copilotz/web/pt-br";
+ * import { ptBR } from "pairz/web/pt-br";
  * await web({ root, plugins: [ptBR, webShell, chatWeb, spacesWeb, brand] });
  * // server: page: { title: "Exemplo", lang: "pt-BR", code }
  * ```
@@ -15,7 +15,7 @@
  * order, so what comes after it has the last word (a phrase the app says its
  * own way, its own pitch). The page's `lang` (the server's `page` resource)
  * is what dates, numbers and plurals follow. Not here: the product packages'
- * front ends (`@copilotz/directory`, `@copilotz/team`, `@copilotz/work`, each
+ * front ends (`@pairz/directory`, `@pairz/team`, `@pairz/work`, each
  * with its WORDS.md) and what the server says (emailSignIn's messages).
  */
 import { definePlugin, type Plugin } from "../../../runtime/mod.ts";

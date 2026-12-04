@@ -4,7 +4,7 @@
  * theirs when they sign in, and accepting one makes them belong, with the
  * invitation's role for their first entering. All are the system's.
  */
-import { defineAction, failure } from "copilotz";
+import { defineAction, failure } from "pairz";
 import type { Invite } from "../collections/invite.ts";
 import type { Org } from "../collections/org.ts";
 

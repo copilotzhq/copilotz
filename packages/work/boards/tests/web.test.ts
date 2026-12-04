@@ -6,7 +6,7 @@
  * use, and cards by column with moves on their way shown where they go.
  */
 import assert from "node:assert/strict";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 import type { Board, Card } from "../contract.ts";
 import {
   byColumn,

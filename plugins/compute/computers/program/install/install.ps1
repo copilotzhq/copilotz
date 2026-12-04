@@ -1,12 +1,12 @@
-# Installs the Copilotz computer program on Windows, and connects this machine to an app. In
+# Installs the Pairz computer program on Windows, and connects this machine to an app. In
 # PowerShell (Windows PowerShell 5.1 or PowerShell 7):
 #
 #   & ([scriptblock]::Create((irm https://app.example.com/computer/download/install.ps1))) https://app.example.com -Code K7Q-4MZ
 #
-# (-Folder <name>: the folder its spaces go in, under ~\Copilotz, as the app's command says.)
+# (-Folder <name>: the folder its spaces go in, under ~\Computer, as the app's command says.)
 #
 # It downloads the binary from the app's /computer/download/ (or -From <base>, where the release
-# is), checks its SHA-256 against the release's manifest, puts it in %LOCALAPPDATA%\Copilotz\bin
+# is), checks its SHA-256 against the release's manifest, puts it in %LOCALAPPDATA%\Computer\bin
 # (and that on your PATH), then runs `computer install <app> --code <code>`: connected, the
 # computer runs in the background, and starts when you log in. `computer uninstall` stops that.
 # Run it again to update.
@@ -28,7 +28,7 @@ if (-not $base.EndsWith('/')) { $base += '/' }
 # x64, which Windows on Arm runs too.
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne 'AMD64' -and $arch -ne 'ARM64') { throw "No build for $arch yet" }
-$file = 'copilotz-computer-windows-x64.exe'
+$file = 'computer-windows-x64.exe'
 
 $manifest = Invoke-RestMethod -UseBasicParsing -Uri ($base + 'manifest.json')
 # Served as text (or bytes, as releases serve files), it's still JSON.
@@ -36,14 +36,14 @@ if ($manifest -is [string]) { $manifest = $manifest | ConvertFrom-Json }
 $binary = $manifest.binaries | Where-Object { $_.file -eq $file } | Select-Object -First 1
 if (-not $binary) { throw "The release at $base has no $file" }
 
-$dir = Join-Path $env:LOCALAPPDATA 'Copilotz\bin'
+$dir = Join-Path $env:LOCALAPPDATA 'Computer\bin'
 $exe = Join-Path $dir 'computer.exe'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Write-Host "Copilotz computer $($manifest.version) for Windows (x64)"
+Write-Host "Pairz computer $($manifest.version) for Windows (x64)"
 
 $sha = { param($path) (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant() }
 if ((Test-Path -LiteralPath $exe) -and ((& $sha $exe) -eq $binary.sha256)) {
-  Write-Host '  already installed: %LOCALAPPDATA%\Copilotz\bin\computer.exe'
+  Write-Host '  already installed: %LOCALAPPDATA%\Computer\bin\computer.exe'
 } else {
   Write-Host "  downloading $file..."
   $next = Join-Path $dir ".computer-$([guid]::NewGuid().ToString('N').Substring(0, 8)).exe"
@@ -59,7 +59,7 @@ if ((Test-Path -LiteralPath $exe) -and ((& $sha $exe) -eq $binary.sha256)) {
   } finally {
     if (Test-Path -LiteralPath $next) { Remove-Item -LiteralPath $next -Force }
   }
-  Write-Host '  installed: %LOCALAPPDATA%\Copilotz\bin\computer.exe'
+  Write-Host '  installed: %LOCALAPPDATA%\Computer\bin\computer.exe'
 }
 
 $userPath = "$([Environment]::GetEnvironmentVariable('Path', 'User'))"

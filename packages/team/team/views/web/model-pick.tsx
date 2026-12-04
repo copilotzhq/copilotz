@@ -12,8 +12,8 @@
  * ```
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { message } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { message } from "pairz/web";
 import { ModelPicker } from "./model-picker.tsx";
 import { STYLE } from "./style.ts";
 
@@ -34,7 +34,7 @@ export const modelPickView = (
   ctx: ViewContext<ReactNode>,
 ): ReactNode => (
   <>
-    <style href="team-web" precedence="copilotz">{STYLE}</style>
+    <style href="team-web" precedence="pairz">{STYLE}</style>
     <Pick value={item.value ?? ""} pick={ctx.hints as ModelPick} call={ctx.call} />
   </>
 );

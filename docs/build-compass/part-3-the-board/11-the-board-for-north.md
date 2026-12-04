@@ -161,14 +161,13 @@ list_boards, read_board, create_board, create_card, update_card, move_card
 `tests/tools.test.ts` runs a scripted model (the `script` adapter of Chapter 6) that calls
 `create_card` then `read_board`, and checks what it read back; another checks that tools can't reach
 a board in another conversation's space. And `tests/parity.test.ts` runs the same Actions and tool
-calls on Copilotz's boards (on Copilotz's identity and spaces) and on yours, and compares every
-answer.
+calls on Pairz's boards (on Pairz's identity and spaces) and on yours, and compares every answer.
 
 ## What you have now
 
 Compass: an agent of your own, spaces, and a board that people and agents share, every change on the
 record, shown in the browser, the terminal and the model's prompt. Every plugin besides the agentic
-core is yours, with the same contract as Copilotz's.
+core is yours, with the same contract as Pairz's.
 
 From here, the course continues with the rest of Compass's plugins: documents with versions and
 merges, history that keeps long conversations within the prompt (Processors and Views together),

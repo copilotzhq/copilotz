@@ -13,7 +13,7 @@ The terminal plugin: a command line's data, built from the same primitives as ev
 every process has.
 
 ```ts
-import { terminalPlugin } from "copilotz/plugins/interfaces";
+import { terminalPlugin } from "pairz/plugins/interfaces";
 ```
 
 ## What it keeps
@@ -55,7 +55,7 @@ Nothing to set: it works as it comes.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

@@ -1,16 +1,16 @@
 /**
- * Every plugin Copilotz exports, by the layer it ships in (agreed for 1.0):
+ * Every plugin Pairz exports, by the layer it ships in (agreed for 1.0):
  *
- * - **standard:** with `copilotz` itself;
+ * - **standard:** with `pairz` itself;
  * - **package:** in a product package of its own, in this repository
- *   (`packages/<name>`, `@copilotz/<name>`: see design/plugins.md);
+ *   (`packages/<name>`, `@pairz/<name>`: see design/plugins.md);
  * - **private:** an app's own, never on the public pages (none now: hosted
- *   computers and apps went to Compass, which Copilotz doesn't export).
+ *   computers and apps went to Compass, which Pairz doesn't export).
  *
- * Plugins are found in the entry points (Copilotz's `deno.json`'s `exports`,
+ * Plugins are found in the entry points (Pairz's `deno.json`'s `exports`,
  * and each package's): a plugin no layer names stops the docs from being
  * made, so none goes missing, and one exported where its layer doesn't say
- * (a package's by Copilotz) stops them too. A function that makes a plugin (`openapi`) is described
+ * (a package's by Pairz) stops them too. A function that makes a plugin (`openapi`) is described
  * as an example makes it.
  */
 import type { Plugin } from "../../runtime/mod.ts";
@@ -29,10 +29,10 @@ export type Placed = {
 };
 
 const standard: Placed = { layer: "standard" };
-const work: Placed = { layer: "package", package: "@copilotz/work" };
-const directory: Placed = { layer: "package", package: "@copilotz/directory" };
-const billing: Placed = { layer: "package", package: "@copilotz/billing" };
-const team: Placed = { layer: "package", package: "@copilotz/team" };
+const work: Placed = { layer: "package", package: "@pairz/work" };
+const directory: Placed = { layer: "package", package: "@pairz/directory" };
+const billing: Placed = { layer: "package", package: "@pairz/billing" };
+const team: Placed = { layer: "package", package: "@pairz/team" };
 
 /** A small API, for the example `openapi` plugin. */
 const TRIPS = {
@@ -75,7 +75,7 @@ export const LAYERS: Record<string, Placed | "skip"> = {
       "## Mail in tests: the capture adapter",
       "",
       'Send invoices and receipts with `ctx.call("email.send", { to, subject, text, html, attachments })`.',
-      "For tests, import `captureEmail` from `copilotz/plugins/access/email`. Register the mailbox",
+      "For tests, import `captureEmail` from `pairz/plugins/access/email`. Register the mailbox",
       "as an adapter and select it with the email resource:",
       "",
       "```ts",

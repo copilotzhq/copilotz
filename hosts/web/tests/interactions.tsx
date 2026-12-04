@@ -85,7 +85,7 @@ test("positional PDF widths follow the columns in each downloaded invoice", () =
     document.querySelector<HTMLElement>('[role="menu"]')!.hidePopover = () => {};
     const toggle = (index: number) =>
       act(() =>
-        document.querySelectorAll<HTMLInputElement>(".copilotz-table-columns input")[index].click()
+        document.querySelectorAll<HTMLInputElement>(".pairz-table-columns input")[index].click()
       );
     const amountAt = async (x: number) => {
       await act(() => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
@@ -174,7 +174,7 @@ test("hiding sales columns keeps PDF widths and alignment with their fields", ()
     document.querySelector<HTMLElement>('[role="menu"]')!.hidePopover = () => {};
     const toggle = (index: number) =>
       act(() =>
-        document.querySelectorAll<HTMLInputElement>(".copilotz-table-columns input")[index].click()
+        document.querySelectorAll<HTMLInputElement>(".pairz-table-columns input")[index].click()
       );
     const check = async (showId: boolean, showQty: boolean) => {
       await act(() => document.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());

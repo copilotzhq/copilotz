@@ -25,7 +25,7 @@ export const STYLE = `
 .mem-text .mem-star { margin-right: 6px; }
 .mem-card footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px;
   color: var(--muted-foreground); font-size: 12.5px; }
-.mem-card .copilotz-time { font-size: 12.5px; }
+.mem-card .pairz-time { font-size: 12.5px; }
 .mem-source { margin-left: auto; font-size: 12.5px; }
 .mem-none { margin: 28px 0; color: var(--muted-foreground); text-align: center; }
 .mem-empty { margin-top: 56px; }

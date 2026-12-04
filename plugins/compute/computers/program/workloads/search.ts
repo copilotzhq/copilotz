@@ -4,7 +4,7 @@
  * back into the real ones. When the fetch is turned away (or the page has no
  * results), the same search goes through the browser, if there is one.
  *
- * The fetch says what it is (`copilotz-computer/<version>`), over HTTP/1.1
+ * The fetch says what it is (`pairz-computer/<version>`), over HTTP/1.1
  * with `node:http(s)`. DuckDuckGo turned away every search Deno's `fetch`
  * sent, whatever user agent it gave (its HTTP/2 and TLS give it away),
  * while the same POST over `node:https` came back with results under Deno,
@@ -12,12 +12,12 @@
  */
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import process from "node:process";
 import type { SearchInput, SearchResult } from "../../shared/workloads.ts";
 import { VERSION } from "../version.ts";
 import { fail } from "./answer.ts";
+import { envVar } from "../../../../../runtime/legacy-env.ts";
 
-/** Where searches go, unless `COPILOTZ_SEARCH_URL` (or an option) says otherwise. */
+/** Where searches go, unless `PAIRZ_SEARCH_URL` (or an option) says otherwise. */
 export const SEARCH_URL = "https://html.duckduckgo.com/html/";
 
 /** The same search in the browser: its results, and whether it was turned away there too. */
@@ -27,7 +27,7 @@ export type BrowserSearch = (
 ) => Promise<{ results: SearchResult[]; blocked: boolean }>;
 
 /** Who the fetch says it is: itself, not a browser it isn't. */
-export const AGENT = `copilotz-computer/${VERSION}`;
+export const AGENT = `pairz-computer/${VERSION}`;
 
 /** The most of a page it reads. */
 const MOST = 2 * 1024 * 1024;
@@ -143,7 +143,7 @@ export async function search(
   const query = typeof input.query === "string" ? input.query.trim() : "";
   if (!query) fail("query is required");
   const limit = Number.isInteger(input.limit) ? Math.max(1, Math.min(input.limit!, 25)) : 8;
-  const url = options.url ?? process.env.COPILOTZ_SEARCH_URL ?? SEARCH_URL;
+  const url = options.url ?? envVar("PAIRZ_SEARCH_URL") ?? SEARCH_URL;
   const signal = AbortSignal.any([
     AbortSignal.timeout(20_000),
     ...options.signal ? [options.signal] : [],

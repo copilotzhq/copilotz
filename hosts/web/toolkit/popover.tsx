@@ -47,15 +47,15 @@ export type PopoverTrigger = {
 const SHEET = sheet(
   "popover",
   `
-.copilotz-popover { width: var(--popover-width, 300px); max-width: calc(100vw - 16px);
+.pairz-popover { width: var(--popover-width, 300px); max-width: calc(100vw - 16px);
   max-height: min(560px, calc(100dvh - 24px)); padding: var(--popover-padding, 6px); overflow: auto;
   overscroll-behavior: contain; border: 1px solid var(--popover-border-color, var(--border));
   border-radius: var(--popover-radius, var(--radius-xl)); background: var(--popover);
   color: var(--popover-foreground); box-shadow: var(--popover-shadow, var(--shadow-lg)); scrollbar-width: thin; }
-.copilotz-popover:popover-open { animation: copilotz-popover .15s cubic-bezier(.2, .8, .2, 1); }
-.copilotz-popover[data-side=top]:popover-open { animation-name: copilotz-popover-up; }
-@keyframes copilotz-popover { from { opacity: 0; transform: translateY(-4px) scale(.985); } }
-@keyframes copilotz-popover-up { from { opacity: 0; transform: translateY(4px) scale(.985); } }
+.pairz-popover:popover-open { animation: pairz-popover .15s cubic-bezier(.2, .8, .2, 1); }
+.pairz-popover[data-side=top]:popover-open { animation-name: pairz-popover-up; }
+@keyframes pairz-popover { from { opacity: 0; transform: translateY(-4px) scale(.985); } }
+@keyframes pairz-popover-up { from { opacity: 0; transform: translateY(4px) scale(.985); } }
 `,
 );
 
@@ -144,7 +144,7 @@ export function Popover(
         popover="auto"
         role="dialog"
         aria-label={label}
-        className={cx("copilotz-popover copilotz-anchored", className)}
+        className={cx("pairz-popover pairz-anchored", className)}
         style={width ? { "--popover-width": `${width}px` } as Record<string, string> : undefined}
         onToggle={toggled}
         onKeyDown={keys}

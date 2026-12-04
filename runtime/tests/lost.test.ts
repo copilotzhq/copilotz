@@ -24,7 +24,7 @@ import { sqliteStore } from "../../stores/sql/sqlite/mod.ts";
 import { postgresPool, postgresStore } from "../../stores/sql/postgres/mod.ts";
 import { env, tempFile, test } from "../../testing/mod.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 
 /** One database, opened as two processes would: each `open` a store of its own on it. */
 type Shared = { open(): Promise<Store>; close(): Promise<void> };
@@ -216,7 +216,7 @@ each(
       assertStringIncludes(lost.message, "another owner holds the store");
       assertStringIncludes(lost.message, "at epoch 2");
       assertStringIncludes(lost.message, "It held epoch 1, and stopped serving");
-      assertEquals(lines, [`copilotz: ${lost.message}`]);
+      assertEquals(lines, [`pairz: ${lost.message}`]);
       await refusesEverything(first);
       // Callers in the process are refused as plainly.
       await assertRejects(() => first.call("message.add", { text: "x" }), Error, "fenced");

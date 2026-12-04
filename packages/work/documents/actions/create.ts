@@ -3,7 +3,7 @@
  * rules say), its first version: a title ("Untitled" until they name it)
  * and, if they start from something, its text.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { keyOf, LIMIT, TITLE, UNTITLED } from "../shared/text.ts";
 import { create, plainly } from "../shared/write.ts";
 

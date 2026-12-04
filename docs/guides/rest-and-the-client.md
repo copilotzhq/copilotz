@@ -137,11 +137,11 @@ Each plugin's [reference page](../reference/plugins.md) says who may call each o
 
 ## The client
 
-The client, `connect` from `copilotz`, is spelled like plugin code's `ctx.db.collection`. It works
-over the socket or over HTTP, and only how `app` is made differs:
+The client, `connect` from `pairz`, is spelled like plugin code's `ctx.db.collection`. It works over
+the socket or over HTTP, and only how `app` is made differs:
 
 ```ts
-import { connect } from "copilotz";
+import { connect } from "pairz";
 
 const app = await connect("https://app.example.com", { key: env.APP_KEY }); // the socket
 // const app = await connect("https://app.example.com", { key: env.APP_KEY, over: "http" });

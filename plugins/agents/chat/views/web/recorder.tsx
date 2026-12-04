@@ -103,7 +103,7 @@ export function Recorder(
             : (
               <span className="voice-rec-limit">
                 <span aria-hidden="true">/ {clock(LIMIT)}</span>
-                <span className="copilotz-sr">{say("ofMinutes", { count: LIMIT / 60_000 })}</span>
+                <span className="pairz-sr">{say("ofMinutes", { count: LIMIT / 60_000 })}</span>
               </span>
             )}
         </span>
@@ -140,7 +140,7 @@ export function Recorder(
           />
         </span>
       </div>
-      <p className="copilotz-sr" aria-live="polite">
+      <p className="pairz-sr" aria-live="polite">
         {phase === "starting" ? say("startingMicSr") : say("recordingSr")}
       </p>
     </div>

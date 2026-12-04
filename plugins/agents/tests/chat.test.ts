@@ -35,7 +35,7 @@ type Move = string | { text?: string; send?: Record<string, unknown>[]; use?: st
 /** An agent's next move, from the conversation it sees (`last` is its latest message). */
 type Script = (seen: { messages: LlmMessage[]; last: LlmMessage; turn: number }) => Move;
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const stores: Record<string, () => Store | Promise<Store>> = {
   memory: memoryStore,
   sqlite: () => sqliteStore({ path: tempFile(".sqlite") }),

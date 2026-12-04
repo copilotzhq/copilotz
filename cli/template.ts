@@ -1,21 +1,21 @@
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
-/** The files of a new app, pinned to the version of Copilotz that made it. */
+/** The files of a new app, pinned to the version of Pairz that made it. */
 export function template(version: string): Record<string, string> {
   return {
     "package.json": json({
       name: "orders-app",
       private: true,
       type: "module",
-      imports: { "#copilotz/*": "./.copilotz/build/*" },
+      imports: { "#pairz/*": "./.pairz/build/*" },
       scripts: {
-        dev: "copilotz gen && node dev.ts",
-        start: "copilotz gen && node --import ./tsx.ts server.ts",
-        build: "copilotz gen && tsc --noEmit",
+        dev: "pairz gen && node dev.ts",
+        start: "pairz gen && node --import ./tsx.ts server.ts",
+        build: "pairz gen && tsc --noEmit",
         test: 'node --import ./tsx.ts --test "tests/*.test.ts"',
-        check: "copilotz gen --check && tsc --noEmit && eslint . && prettier --check . && npm test",
+        check: "pairz gen --check && tsc --noEmit && eslint . && prettier --check . && npm test",
       },
-      dependencies: { copilotz: version, react: "^19.3.1", "react-dom": "^19.3.1" },
+      dependencies: { pairz: version, react: "^19.3.1", "react-dom": "^19.3.1" },
       devDependencies: {
         "@types/node": "^24.0.0",
         "@types/react": "^19.3.0",
@@ -42,33 +42,33 @@ export function template(version: string): Record<string, string> {
     "skipLibCheck": true,
     "types": ["node", "react"]
   },
-  "include": ["**/*.ts", "**/*.tsx", ".copilotz/build/**/*.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".pairz/build/**/*.ts"]
 }
 `,
     "eslint.config.js": `import tseslint from "typescript-eslint";
 
 export default [
-  { ignores: [".copilotz/**", "copilotz-env.d.ts"] },
+  { ignores: [".pairz/**", "pairz-env.d.ts"] },
   ...tseslint.configs.recommended,
   { rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }] } },
 ];
 `,
     ".prettierrc.json": json({ printWidth: 100 }),
-    ".prettierignore": ".copilotz/\ncopilotz-env.d.ts\npackage-lock.json\n",
-    ".gitignore": "node_modules/\n.copilotz/build/\n.env\n",
-    "app.ts": `import { identity } from "copilotz/plugins/access/identity";
-import { devSignIn } from "copilotz/plugins/access/dev";
-import orders from "#copilotz/plugins/orders/mod.ts";
+    ".prettierignore": ".pairz/\npairz-env.d.ts\npackage-lock.json\n",
+    ".gitignore": "node_modules/\n.pairz/build/\n.env\n",
+    "app.ts": `import { identity } from "pairz/plugins/access/identity";
+import { devSignIn } from "pairz/plugins/access/dev";
+import orders from "#pairz/plugins/orders/mod.ts";
 
 export function plugins() {
   return [identity, devSignIn, orders];
 }
 `,
-    "plugins/orders/plugin.ts": `import { people, type Plugin } from "copilotz";
+    "plugins/orders/plugin.ts": `import { people, type Plugin } from "pairz";
 
 export default { defaults: { allow: people } } satisfies Partial<Plugin>;
 `,
-    "plugins/orders/collections/order.ts": `import { defineCollection } from "copilotz";
+    "plugins/orders/collections/order.ts": `import { defineCollection } from "pairz";
 
 type Order = { shipped: boolean };
 
@@ -78,7 +78,7 @@ export default defineCollection<Order>({
   },
 });
 `,
-    "plugins/orders/actions/order.ship.ts": `import { defineAction, failure } from "copilotz";
+    "plugins/orders/actions/order.ship.ts": `import { defineAction, failure } from "pairz";
 
 export default defineAction({
   description: "Ship a pending order",
@@ -90,8 +90,8 @@ export default defineAction({
   },
 });
 `,
-    "plugins/orders/views/web/web.shell.tsx": `import type { ViewContext } from "copilotz";
-import { Page, Text } from "copilotz/web";
+    "plugins/orders/views/web/web.shell.tsx": `import type { ViewContext } from "pairz";
+import { Page, Text } from "pairz/web";
 
 export default function orders(_: unknown, ctx: ViewContext) {
   const pending = ctx.db.collection("order").query<number>("pending");
@@ -102,19 +102,19 @@ export default function orders(_: unknown, ctx: ViewContext) {
   );
 }
 `,
-    "front.ts": `import orders from "#copilotz/plugins/orders/web.ts";
+    "front.ts": `import orders from "#pairz/plugins/orders/web.ts";
 
 export const plugins = [orders];
 `,
-    "browser.tsx": `import { web } from "copilotz/web";
+    "browser.tsx": `import { web } from "pairz/web";
 import { plugins } from "./front.ts";
 
 await web({ root: document.getElementById("app")!, plugins });
 `,
-    "server.ts": `import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { bundle, listen } from "copilotz/web/node";
-import { webPage } from "copilotz/web/server";
+    "server.ts": `import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { bundle, listen } from "pairz/web/node";
+import { webPage } from "pairz/web/server";
 import { plugins } from "./app.ts";
 
 const page = definePlugin({
@@ -149,7 +149,7 @@ export const load: LoadHook = async (url, context, next) => {
 import { fileURLToPath } from "node:url";
 
 const children = [
-  spawn(process.execPath, [fileURLToPath(import.meta.resolve("copilotz/gen")), "gen", "--watch"], {
+  spawn(process.execPath, [fileURLToPath(import.meta.resolve("pairz/gen")), "gen", "--watch"], {
     stdio: "inherit",
   }),
   spawn(
@@ -174,8 +174,8 @@ for (const child of children) {
 `,
     "tests/orders.test.ts": `import assert from "node:assert/strict";
 import { test } from "node:test";
-import { describe } from "copilotz/describe";
-import orders from "#copilotz/plugins/orders/mod.ts";
+import { describe } from "pairz/describe";
+import orders from "#pairz/plugins/orders/mod.ts";
 
 test("orders describes itself without problems", async () => {
   assert.deepEqual((await describe(orders)).listing.problems, []);

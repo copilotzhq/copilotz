@@ -9,8 +9,8 @@ function version(): string {
   if (url.protocol === "file:") {
     return JSON.parse(readFileSync(new URL("../package.json", url), "utf8")).version;
   }
-  const match = /\/@copilotz\/copilotz\/(?:v)?([^/]+)\//.exec(url.pathname);
-  if (!match) throw new Error(`Cannot read the Copilotz version from ${url}`);
+  const match = /\/@pairz\/pairz\/(?:v)?([^/]+)\//.exec(url.pathname);
+  if (!match) throw new Error(`Cannot read the Pairz version from ${url}`);
   return match[1];
 }
 
@@ -25,7 +25,7 @@ export function init(root: string): void {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, body, { flag: "wx" });
   }
-  if (!existsSync(join(root, "node_modules", "copilotz"))) {
+  if (!existsSync(join(root, "node_modules", "pairz"))) {
     const npm = process.platform === "win32" ? "npm.cmd" : "npm";
     const result = spawnSync(npm, ["install"], {
       cwd: root,
@@ -33,7 +33,7 @@ export function init(root: string): void {
       shell: process.platform === "win32",
     });
     if (result.status !== 0) {
-      throw new Error(`Install the app's dependencies in ${root}, then run copilotz gen.`, {
+      throw new Error(`Install the app's dependencies in ${root}, then run pairz gen.`, {
         cause: result.error,
       });
     }

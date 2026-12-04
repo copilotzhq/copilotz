@@ -1,29 +1,33 @@
-# Publishes a Copilotz 1.x release. Pushing a tag `v1.*` (`v1.0.0-rc.1`,
+# Publishes a Pairz 1.x release. Pushing a tag `v1.*` (`v1.0.0-rc.1`,
 # `v1.0.0`, `v1.2.3`) checks that it names the version deno.json,
 # package.json, the computer program and every product package (each
-# packages/<name>: its deno.json, its package.json and the Copilotz it
+# packages/<name>: its deno.json, its package.json and the Pairz it
 # imports) say, checks that the tagged commit is on main and that its Test run
 # there passed (waiting while it runs), then makes the tag's GitHub
 # release with the computer program (its binaries, install scripts and
 # manifest: built on a Mac, or, when the program is the same as the last
 # release's, that release's, so computers don't update to what they have;
 # `scripts/computer/build.ts --reuse`), and then publishes that version to JSR
-# (`@copilotz/copilotz`, then each `@copilotz/<name>`) and to npm (`copilotz`,
-# then each `@copilotz/<name>`, built from the sources, with provenance), both
+# (`@pairz/pairz`, then each `@pairz/<name>`) and to npm (`pairz`,
+# then each `@pairz/<name>`, built from the sources, with provenance), both
 # through GitHub's OIDC: no token. On npm that is trusted publishing: each
 # package's settings trust this repository's publish.yml. A version already on
 # npm (published by hand) is left as it is. A version with a pre-release part
-# (`-rc.1`) goes to npm's `next` tag, so `npm install copilotz` keeps the last
+# (`-rc.1`) goes to npm's `next` tag, so `npm install pairz` keeps the last
 # stable one. The package's `computerDownloads()` reads its own release, so
 # it's published after it. Nothing else publishes: not a push, not a pull
 # request, not a tag outside 1.x.
 #
-# Every package's npm tarball (`copilotz-<version>.tgz`, `copilotz-<name>-<version>.tgz`) is
+# Every package's npm tarball (`pairz-<version>.tgz`, `pairz-<name>-<version>.tgz`) is
 # attached to the release before anything is published, so an app installs them from the
-# release's URLs whatever the registries say. The product packages publish after Copilotz, each
+# release's URLs whatever the registries say. The product packages publish after Pairz, each
 # on its own: one a registry doesn't know yet (its first version is the maintainer's, by hand,
 # and the registry is told to trust this workflow), or one that fails, is said in the log and
-# holds up neither Copilotz, nor the release, nor the others.
+# holds up neither Pairz, nor the release, nor the others.
+#
+# The names Pairz's packages had before its rename publish last, on each registry, at the same
+# version: each is a re-export of its new package (scripts/npm/shims.ts), so apps that import them
+# keep working through 1.x. Each publishes on its own, as the product packages do.
 name: Publish
 
 on:
@@ -45,6 +49,14 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
     steps:
+      # The packages name this repository (their downloads, their repository): from anywhere
+      # else, they'd point at nothing.
+      - name: The repository is pairzhq/pairz
+        run: |
+          if [ "$GITHUB_REPOSITORY" != "pairzhq/pairz" ]; then
+            echo "::error::this is $GITHUB_REPOSITORY: Pairz publishes from pairzhq/pairz only (the packages' download and repository URLs name it)"
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - id: version
         run: |
@@ -56,13 +68,13 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME, deno.json $deno, package.json $npm, the computer program $program: they must agree"
             exit 1
           fi
-          # Each product package, in lockstep: its deno.json, its package.json, the Copilotz it imports.
+          # Each product package, in lockstep: its deno.json, its package.json, the Pairz it imports.
           for dir in packages/*/; do
             [ -f "$dir/deno.json" ] || continue
-            said="$(jq -r .version "$dir/deno.json") $(jq -r .version "$dir/package.json") $(jq -r '.imports.copilotz // "none"' "$dir/deno.json" | sed 's|^jsr:@copilotz/copilotz@||')"
+            said="$(jq -r .version "$dir/deno.json") $(jq -r .version "$dir/package.json") $(jq -r '.imports.pairz // "none"' "$dir/deno.json" | sed 's|^jsr:@pairz/pairz@||')"
             for one in $said; do
               if [ "$one" != "$version" ]; then
-                echo "::error::tag $GITHUB_REF_NAME, ${dir%/} says $said (deno.json, package.json, its copilotz): they must agree (node scripts/version.ts $version)"
+                echo "::error::tag $GITHUB_REF_NAME, ${dir%/} says $said (deno.json, package.json, its pairz): they must agree (node scripts/version.ts $version)"
                 exit 1
               fi
             done
@@ -146,7 +158,7 @@ jobs:
             awk -v heading="## $VERSION " 'index($0, heading) == 1 { on = 1; next } on && /^## / { exit } on' \
               CHANGELOG.md > "$RUNNER_TEMP/notes.md"
             [ -s "$RUNNER_TEMP/notes.md" ] || echo "See CHANGELOG.md." > "$RUNNER_TEMP/notes.md"
-            gh release create "$TAG" --verify-tag --title "Copilotz $VERSION" \
+            gh release create "$TAG" --verify-tag --title "Pairz $VERSION" \
               --notes-file "$RUNNER_TEMP/notes.md" \
               $([ "${{ needs.version.outputs.tag }}" = next ] && echo --prerelease)
           fi
@@ -166,8 +178,8 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno publish
-      # Each product package, after Copilotz, which it imports at this version. JSR publishes one
-      # it knows and that's linked to this repository (jsr.io: create it under @copilotz, link the
+      # Each product package, after Pairz, which it imports at this version. JSR publishes one
+      # it knows and that's linked to this repository (jsr.io: create it under @pairz, link the
       # repository in its settings); else it's said, and skipped. One failing holds up no other.
       - name: The product packages
         continue-on-error: true
@@ -183,12 +195,32 @@ jobs:
               continue
             fi
             if (cd "$dir" && deno publish); then continue; fi
-            if ! curl -sf "https://api.jsr.io/scopes/copilotz/packages/${name#@copilotz/}" -o /dev/null; then
-              echo "::notice::$name isn't on JSR yet: create it under @copilotz on jsr.io and link it to this repository; the next release publishes it"
+            if ! curl -sf "https://api.jsr.io/scopes/pairz/packages/${name#@pairz/}" -o /dev/null; then
+              echo "::notice::$name isn't on JSR yet: create it under @pairz on jsr.io and link it to this repository; the next release publishes it"
             else
               echo "::warning::$name@$VERSION wasn't published to JSR (is it linked to this repository on jsr.io?)"
             fi
             failed="$failed $name"
+          done
+          if [ -n "$failed" ]; then echo "::warning::not on JSR at $VERSION:$failed"; exit 1; fi
+      # The old names, after the packages they re-export, from a folder outside this workspace.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # A failure shows (the job fails, after everything else is published): never silently.
+      - name: The old names
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node scripts/npm/shims.ts --out="$RUNNER_TEMP/shims"
+          failed=""
+          for dir in "$RUNNER_TEMP"/shims/jsr/*/; do
+            name=$(jq -r .name "$dir/deno.json")
+            if curl -sf "https://jsr.io/$name/meta.json" | jq -e --arg v "$VERSION" '.versions[$v]' > /dev/null; then
+              echo "::notice::$name@$VERSION is on JSR already"
+              continue
+            fi
+            (cd "$dir" && deno publish) || failed="$failed $name"
           done
           if [ -n "$failed" ]; then echo "::warning::not on JSR at $VERSION:$failed"; exit 1; fi
 
@@ -211,29 +243,29 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      # Copilotz and every product package, built from the sources, installed together from their
+      # Pairz and every product package, built from the sources, installed together from their
       # tarballs and used there.
       - run: npm ci && npm run build && node scripts/npm/smoke.ts
       - name: Every package's tarball, on the release
         run: |
           mkdir -p dist/tarballs
           # Each path starts with ./: npm takes a bare `dist/npm` for the GitHub repository dist/npm.
-          for dir in ./dist/npm ./dist/packages/*/; do
+          for dir in ./dist/npm ./dist/packages/*/ ./dist/shims/npm/*/; do
             npm pack "$dir" --pack-destination dist/tarballs
           done
           gh release upload "$TAG" dist/tarballs/*.tgz --clobber
       - id: npm
         name: Whether npm has this version already
         run: |
-          if npm view "copilotz@$VERSION" version > /dev/null 2>&1; then
-            echo "::notice::copilotz@$VERSION is on npm already"
+          if npm view "pairz@$VERSION" version > /dev/null 2>&1; then
+            echo "::notice::pairz@$VERSION is on npm already"
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
       # Trusted publishing (npm 11.5.1 or later, as Node 24 has): no token, provenance included.
       - if: steps.npm.outputs.published != 'true'
         run: npm publish --access public --tag "$DIST_TAG"
         working-directory: dist/npm
-      # Each product package, after Copilotz, its peer at this version. npm publishes one it has
+      # Each product package, after Pairz, its peer at this version. npm publishes one it has
       # (its first version is published by hand, from the release's tarball, and its settings then
       # trust this workflow); else it's said, and skipped. One failing holds up no other.
       - name: The product packages
@@ -242,11 +274,25 @@ jobs:
           failed=""
           for dir in dist/packages/*/; do
             name=$(jq -r .name "$dir/package.json")
-            tarball="copilotz-${name#@copilotz/}-$VERSION.tgz"
+            tarball="pairz-${name#@pairz/}-$VERSION.tgz"
             if ! npm view "$name" name > /dev/null 2>&1; then
               echo "::notice::$name isn't on npm yet: publish its first version by hand (npm publish $tarball --access public --tag $DIST_TAG, the release's), then trust this repository's publish.yml in its settings; skipped"
               continue
             fi
+            if npm view "$name@$VERSION" version > /dev/null 2>&1; then
+              echo "::notice::$name@$VERSION is on npm already"
+              continue
+            fi
+            (cd "$dir" && npm publish --access public --tag "$DIST_TAG") || failed="$failed $name"
+          done
+          if [ -n "$failed" ]; then echo "::warning::not on npm at $VERSION:$failed"; exit 1; fi
+      # The old names (npm run build made them), after the packages they re-export. A failure
+      # shows (the job fails, after everything else is published): never silently.
+      - name: The old names
+        run: |
+          failed=""
+          for dir in dist/shims/npm/*/; do
+            name=$(jq -r .name "$dir/package.json")
             if npm view "$name@$VERSION" version > /dev/null 2>&1; then
               echo "::notice::$name@$VERSION is on npm already"
               continue

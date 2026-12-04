@@ -7,7 +7,7 @@
  * person turned them off (or there's no display); a search turned away by
  * fetch goes through it; and nothing is left running once the computer stops.
  * Skipped without Chrome or Chromium on the machine. A shown window opens only
- * with COPILOTZ_TEST_HEADED=1.
+ * with PAIRZ_TEST_HEADED=1.
  */
 import { assert, assertEquals, assertNotEquals, assertStringIncludes } from "@std/assert";
 import { execFileSync } from "node:child_process";
@@ -127,7 +127,7 @@ test({
     try {
       await setup(async ({ work, root }) => {
         const real = realpathSync(root);
-        browsers = join(real, ".copilotz", "browser");
+        browsers = join(real, ".computer", "browser");
         const browse = (who: string, actions: Record<string, unknown>[]) =>
           work<Result>(WORK.browser, { scope: scope(who), actions });
         const page = `${server.url}/`;
@@ -223,7 +223,7 @@ test({
     let browsers = "";
     try {
       await setup(async ({ work, root }) => {
-        browsers = join(realpathSync(root), ".copilotz", "browser");
+        browsers = join(realpathSync(root), ".computer", "browser");
         const profile = profilePath(realpathSync(root), "alpha", "agent:a");
         const browse = (who: string, actions: Record<string, unknown>[]) =>
           work<Result>(WORK.browser, { scope: scope(who), actions });
@@ -360,7 +360,7 @@ test({
   ignore: !chrome,
   fn: async () => {
     await setup(async ({ work, root }) => {
-      const browsers = join(realpathSync(root), ".copilotz", "browser");
+      const browsers = join(realpathSync(root), ".computer", "browser");
       const browse = (input: Record<string, unknown>) =>
         work<Result>(WORK.browser, { scope: scope("agent:a"), ...input });
       const shown = await browse({ actions: [{ action: "read" }], window: "shown" });
@@ -405,7 +405,7 @@ test({
     } finally {
       await Promise.all([one.close(), two.close()]);
     }
-    assertEquals(running(join(root, ".copilotz")), []);
+    assertEquals(running(join(root, ".computer")), []);
   },
 });
 
@@ -433,19 +433,19 @@ test("who's profile is a plain folder name of its own", () => {
   }
   assertEquals(
     profilePath("/root", "alpha", "agent:assistant"),
-    join("/root", ".copilotz", "browser", "alpha", name),
+    join("/root", ".computer", "browser", "alpha", name),
   );
 });
 
 test({
   name: "shown on the person's screen and hidden again: the same profile, the same page",
-  ignore: !chrome || env("COPILOTZ_TEST_HEADED") !== "1",
+  ignore: !chrome || env("PAIRZ_TEST_HEADED") !== "1",
   fn: async () => {
     const { server, url } = await site();
     let browsers = "";
     try {
       await setup(async ({ work, root }) => {
-        browsers = join(realpathSync(root), ".copilotz", "browser");
+        browsers = join(realpathSync(root), ".computer", "browser");
         const profile = profilePath(realpathSync(root), "alpha", "agent:a");
         const browse = (actions: Record<string, unknown>[], window?: string) =>
           work<Result>(WORK.browser, { scope: scope("agent:a"), actions, window });
@@ -469,7 +469,7 @@ test({
         const [line] = chromeOn(profile);
         assert(!line.includes("--headless"), line);
         assertStringIncludes(line, "--mute-audio");
-        assertStringIncludes(line, "--window-name=Copilotz");
+        assertStringIncludes(line, "--window-name=Pairz");
         assertStringIncludes(String(shown.results[0].text), "lasting=1");
         assertStringIncludes(String(shown.results[0].text), "session=1");
         const [kept, agent] = shown.results[1].result as string[];

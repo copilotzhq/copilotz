@@ -42,7 +42,7 @@ export const orgAboutView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
   };
   return (
     <>
-      <style href="spaces-web" precedence="copilotz">{STYLE}</style>
+      <style href="spaces-web" precedence="pairz">{STYLE}</style>
       <About org={org} standing={standing} call={ctx.call} />
     </>
   );

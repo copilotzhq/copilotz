@@ -1,3 +1,3 @@
-import { people } from "copilotz";
+import { people } from "pairz";
 
 export default { requires: ["manual"], defaults: { allow: people } };

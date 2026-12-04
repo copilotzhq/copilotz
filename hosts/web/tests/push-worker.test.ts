@@ -93,7 +93,7 @@ test("a tap moves an open window of the app there, or opens one", async () => {
   });
   const open = run([{ url: "https://app.example.com/" }]);
   await open.fire("notificationclick", notification("https://app.example.com/chat/t1"));
-  assertEquals(open.told, [{ type: "copilotz:open", url: "https://app.example.com/chat/t1" }]);
+  assertEquals(open.told, [{ type: "pairz:open", url: "https://app.example.com/chat/t1" }]);
   assertEquals(open.opened, []);
   const closed = run();
   await closed.fire("notificationclick", notification("https://app.example.com/chat/t1"));

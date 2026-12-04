@@ -57,7 +57,7 @@ const verify = (dir: string) =>
   );
 const tsc = (dir: string, fails = false) =>
   run(dir, "node", [join(root, "node_modules/typescript/bin/tsc"), "--noEmit"], fails);
-const host = ".copilotz/build/plugins/orders";
+const host = ".pairz/build/plugins/orders";
 
 test("gen assembles each host and gets the names of the composed app, including hand-written plugins", () => {
   const dir = app();
@@ -68,8 +68,8 @@ test("gen assembles each host and gets the names of the composed app, including 
       read(fixture, "snapshots/" + entry + ".snap"),
     );
   }
-  assert.equal(read(dir, "copilotz-env.d.ts"), read(fixture, "snapshots/names.snap"));
-  assert.ok(!existsSync(join(dir, ".copilotz/build/plugins/manual")));
+  assert.equal(read(dir, "pairz-env.d.ts"), read(fixture, "snapshots/names.snap"));
+  assert.ok(!existsSync(join(dir, ".pairz/build/plugins/manual")));
   assert.equal(
     specifier("..\\..\\plugins\\orders\\actions\\order.ship.ts"),
     "../../plugins/orders/actions/order.ship.ts",
@@ -78,7 +78,7 @@ test("gen assembles each host and gets the names of the composed app, including 
   verify(dir);
   writeFileSync(
     join(dir, "typo.ts"),
-    'import type { Runtime } from "copilotz";\ndeclare const r: Runtime;\nr.call("oder.ship");\n',
+    'import type { Runtime } from "pairz";\ndeclare const r: Runtime;\nr.call("oder.ship");\n',
   );
   assert.match(tsc(dir, true), /oder.ship/);
 });
@@ -86,12 +86,12 @@ test("gen assembles each host and gets the names of the composed app, including 
 test("check catches stale, missing and extra output without writing, and reports invalid input files", () => {
   const dir = app();
   gen(dir);
-  const names = read(dir, "copilotz-env.d.ts");
-  writeFileSync(join(dir, "copilotz-env.d.ts"), "// old");
-  assert.match(gen(dir, ["--check"], true), /copilotz-env.d.ts/);
-  assert.equal(read(dir, "copilotz-env.d.ts"), "// old");
+  const names = read(dir, "pairz-env.d.ts");
+  writeFileSync(join(dir, "pairz-env.d.ts"), "// old");
+  assert.match(gen(dir, ["--check"], true), /pairz-env.d.ts/);
+  assert.equal(read(dir, "pairz-env.d.ts"), "// old");
   gen(dir);
-  assert.equal(read(dir, "copilotz-env.d.ts"), names);
+  assert.equal(read(dir, "pairz-env.d.ts"), names);
   rmSync(join(dir, host, "web.ts"));
   assert.match(gen(dir, ["--check"], true), /web.ts/);
   assert.ok(!existsSync(join(dir, host, "web.ts")));
@@ -145,11 +145,11 @@ test("eject keeps the app's imports working and gen leaves both hand-written plu
   const path = "plugins/orders/mod.ts";
   assert.match(read(dir, path), /from "\.\/actions\/order.ship.ts"/);
   assert.ok(!existsSync(join(dir, host)));
-  const names = statSync(join(dir, "copilotz-env.d.ts")).mtimeMs;
+  const names = statSync(join(dir, "pairz-env.d.ts")).mtimeMs;
   const ejected = statSync(join(dir, path)).mtimeMs;
   gen(dir);
   gen(dir, ["--check"]);
-  assert.equal(statSync(join(dir, "copilotz-env.d.ts")).mtimeMs, names);
+  assert.equal(statSync(join(dir, "pairz-env.d.ts")).mtimeMs, names);
   assert.equal(statSync(join(dir, path)).mtimeMs, ejected);
   tsc(dir);
   verify(dir);
@@ -159,7 +159,7 @@ test("watch reloads the app's imported collection when its query changes", async
   const dir = app();
   const child = spawn(process.execPath, [...args, "gen", "--watch"], { cwd: dir, stdio: "ignore" });
   const exited = new Promise((resolve) => child.once("exit", resolve));
-  const waitFor = async (word: string, output = "copilotz-env.d.ts") => {
+  const waitFor = async (word: string, output = "pairz-env.d.ts") => {
     const file = join(dir, output);
     const until = Date.now() + 12000;
     while (Date.now() < until) {
@@ -198,7 +198,7 @@ test("init uses the linked local package offline and makes a working checked Typ
 
 test("the npm entry dispatches through a symlink on early Node 24 and stays inert on import", () => {
   const dir = app(false);
-  const entry = join(dir, "copilotz.ts");
+  const entry = join(dir, "pairz.ts");
   // Windows npm uses a command shim, while POSIX uses a file symlink.
   const bin = process.platform === "win32" ? cli : entry;
   if (bin === entry) symlinkSync(cli, entry, "file");
@@ -217,7 +217,7 @@ test("the npm entry dispatches through a symlink on early Node 24 and stays iner
   );
   assert.match(
     run(dir, "node", ["--import", pathToFileURL(hook).href, bin, "unknown"], true),
-    /Usage: copilotz/,
+    /Usage: pairz/,
   );
   const importer = join(dir, "import.mjs");
   writeFileSync(

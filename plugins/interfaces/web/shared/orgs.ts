@@ -2,7 +2,7 @@
  * Orgs in the shell: the person's standing in the org they're in (spaces'
  * `org.me`), a role and what it lets, the shape of the org page's sections
  * (the `orgSettings` resource), and the `orgs` slot, which the front end
- * that knows the app's orgs fills (`@copilotz/directory`'s `directoryWeb`):
+ * that knows the app's orgs fills (`@pairz/directory`'s `directoryWeb`):
  * the shell knows none itself.
  */
 import type { IconName, PaletteGroup } from "../../../../hosts/web/mod.ts";
@@ -92,7 +92,7 @@ type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 /**
  * The `orgs` resource: where the app serves many orgs, what the shell shows of
  * where the person is among them, filled by the front end that knows them
- * (`@copilotz/directory`'s `directoryWeb`). The shell draws it when it's there;
+ * (`@pairz/directory`'s `directoryWeb`). The shell draws it when it's there;
  * without it, there's no switcher, and nothing of orgs in the menu or the palette.
  *
  * - `switcher`: a View at the top of the sidebar, beside the app's mark (in

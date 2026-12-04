@@ -46,7 +46,7 @@ export const keysView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): R
   const keys = ctx.db.collection<ApiKey>("api_key").query<ApiKey[]>("mine", { in: id }).value;
   const space = ctx.db.collection<Space>("space").findOne({ _id: id }).value;
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="api-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="api-web" precedence="pairz">{STYLE}</style>;
   if (keys === undefined || space === undefined) {
     return (
       <div className="api-tab" aria-busy="true">

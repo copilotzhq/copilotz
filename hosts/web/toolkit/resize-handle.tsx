@@ -19,11 +19,11 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "resize-handle",
   `
-.copilotz-resize { position: relative; z-index: 3; flex: none; align-self: stretch; width: 9px; margin: 0 -4px;
+.pairz-resize { position: relative; z-index: 3; flex: none; align-self: stretch; width: 9px; margin: 0 -4px;
   padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; outline: none; }
-.copilotz-resize::after { content: ""; position: absolute; inset: 0 4px; background: var(--border);
+.pairz-resize::after { content: ""; position: absolute; inset: 0 4px; background: var(--border);
   transition: background-color .15s, inset .15s; }
-.copilotz-resize:hover::after, .copilotz-resize:focus-visible::after, .copilotz-resize[data-held]::after {
+.pairz-resize:hover::after, .pairz-resize:focus-visible::after, .pairz-resize[data-held]::after {
   inset: 0 3px; background: var(--ring); }
 `,
 );
@@ -89,7 +89,7 @@ export function ResizeHandle(
         aria-valuemin={min}
         aria-valuemax={max}
         tabIndex={0}
-        className={cx("copilotz-resize", className)}
+        className={cx("pairz-resize", className)}
         data-held={holding || undefined}
         onPointerDown={down}
         onPointerMove={move}

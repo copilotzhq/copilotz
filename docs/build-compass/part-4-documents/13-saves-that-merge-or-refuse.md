@@ -79,9 +79,9 @@ export function merge(base: string, mine: string, theirs: string): string | unde
 A stretch only one side changed takes that side's lines; a stretch both changed the same way takes
 them once; a stretch both changed differently (the same line, lines added in the same place, or a
 line one changed and the other removed) is a clash, and there's no merge. Changes next to each
-other, not over each other, merge. It's pure: no database, so it's tested on its own. Copilotz's
-merge works the same way and also returns the clashing parts, for its side-by-side conflict screen;
-yours says only whether it merged, which is all the Action and your simpler page need.
+other, not over each other, merge. It's pure: no database, so it's tested on its own. Pairz's merge
+works the same way and also returns the clashing parts, for its side-by-side conflict screen; yours
+says only whether it merged, which is all the Action and your simpler page need.
 
 A title is merged whole, the same way: whichever side changed it wins (`mergeField`).
 
@@ -132,9 +132,9 @@ transaction that read the document, so nothing can land between the read and the
 
 ### Who has it open
 
-Who has a document open is state that matters only while it's true. Copilotz's collections can be
-kept out of the store: `durable: false` keeps one in the runtime's memory, its writes record no
-events, and it's gone on restart (`collections/document-presence.ts`):
+Who has a document open is state that matters only while it's true. Pairz's collections can be kept
+out of the store: `durable: false` keeps one in the runtime's memory, its writes record no events,
+and it's gone on restart (`collections/document-presence.ts`):
 
 ```ts
 export const documentPresence = defineCollection({
@@ -193,7 +193,7 @@ and its entry goes once it's older than `STALE_MS` (90 seconds), the next time a
 anything about that document.
 
 The collection lives in spaces too, with `write: "read"` in the `shared` resource: saying you're
-there takes only reading the document. In Copilotz's spaces, `write` names the verb that changing a
+there takes only reading the document. In Pairz's spaces, `write` names the verb that changing a
 shared collection's documents needs; your spaces' rule now reads it too (`shared/rules.ts`):
 
 ```ts

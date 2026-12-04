@@ -115,12 +115,12 @@ provider, by changing one line in the app, not the agent.
 
 ### In every space
 
-All four say `default: true`. In Copilotz's spaces, that's what makes an app agent join every new
+All four say `default: true`. In Pairz's spaces, that's what makes an app agent join every new
 space; your spaces already seat every app agent, and still pick the first default, North, to answer
-a space's new chats. What changed is the order `space.roster` lists them in. Copilotz's lists the
-app's defaults first, then the rest, each group by name; yours listed the answering agent first.
-With one agent nobody could tell; with four, the parity test against Copilotz's spaces does. So
-`actions/roster.ts` now orders them as Copilotz does, and says who answers separately:
+a space's new chats. What changed is the order `space.roster` lists them in. Pairz's lists the app's
+defaults first, then the rest, each group by name; yours listed the answering agent first. With one
+agent nobody could tell; with four, the parity test against Pairz's spaces does. So
+`actions/roster.ts` now orders them as Pairz does, and says who answers separately:
 
 ```ts
 const declared = (ctx.resources.agents ?? {}) as Record<string, { default?: boolean }>;
@@ -166,7 +166,7 @@ is in the conversation, with East's description.
 
 ## Check it
 
-`plugins/compass/tests/team.test.ts`: every space's roster lists the four, in Copilotz's order, with
+`plugins/compass/tests/team.test.ts`: every space's roster lists the four, in Pairz's order, with
 North answering its new chats (`space.roster`, and `thread.agents`, which front ends ask); each
 one's prompt is its own instructions, then the charter; and a message naming `@east @south` goes to
 both, and both answer.
@@ -174,8 +174,8 @@ both, and both answer.
 ## Also in this chapter
 
 - `plugins/spaces/tests/spaces.test.ts`: the roster test uses the team instead of a test agent of
-  its own, and expects Copilotz's order.
-- `plugins/spaces/tests/parity.test.ts`: Copilotz's spaces now lists all four.
+  its own, and expects Pairz's order.
+- `plugins/spaces/tests/parity.test.ts`: Pairz's spaces now lists all four.
 - `plugins/compass/resources/charter.ts` and `mod.ts`: their doc comments.
 
 `git diff lesson-6.4 lesson-7.1` shows every change.

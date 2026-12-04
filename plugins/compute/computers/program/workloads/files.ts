@@ -36,11 +36,12 @@ import {
   type Written,
 } from "../../shared/workloads.ts";
 import { fail } from "./answer.ts";
+import { ownDir } from "../legacy-paths.ts";
 import type { Spaces } from "./spaces.ts";
 import { failedLine, jsonLine, splitHead } from "./streams.ts";
 
 /** Where a file sent in parts is kept until its last part: the program's own, under the root. */
-const UPLOADS = [".copilotz", "uploads"];
+const UPLOADS = "uploads";
 /** An upload's id, as a part names it: plain, so it's only ever a file's name. */
 const UPLOAD_ID = /^[A-Za-z0-9_-]{8,64}$/;
 /** How long parts nobody finished are kept. */
@@ -299,7 +300,7 @@ export function createFiles(spaces: Spaces) {
           temporary = temporaryFor(real);
           file = await open(temporary, "wx");
         } else {
-          const kept = join(spaces.root, ...UPLOADS);
+          const kept = join(ownDir(spaces.root), UPLOADS);
           temporary = join(kept, `${head.scope!.folder}.${upload.id}`);
           if (first) {
             await mkdir(kept, { recursive: true });

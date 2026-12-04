@@ -6,7 +6,7 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "kbd",
   `
-.copilotz-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 19px;
+.pairz-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 19px;
   padding: 0 5px; border: 1px solid var(--input); border-radius: var(--radius-xs);
   background: color-mix(in oklab, var(--muted) 50%, var(--background)); color: var(--muted-foreground);
   font: 600 10.5px/1 var(--font-sans); white-space: nowrap; }
@@ -19,7 +19,7 @@ export function Kbd(
   return (
     <>
       {SHEET}
-      <kbd className={cx("copilotz-kbd", className)}>{children}</kbd>
+      <kbd className={cx("pairz-kbd", className)}>{children}</kbd>
     </>
   );
 }

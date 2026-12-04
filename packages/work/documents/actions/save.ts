@@ -7,8 +7,8 @@
  * `conflict`, saying who saved what's there now, and nothing is written.
  * The same title and text as now saves nothing (`unchanged`).
  */
-import { defineAction, people } from "copilotz";
-import { namesFor } from "copilotz/plugins/access/contract";
+import { defineAction, people } from "pairz";
+import { namesFor } from "pairz/plugins/access/contract";
 import { type DocumentVersion, versionId } from "../collections/document-version.ts";
 import { merge, mergeField } from "../shared/merge.ts";
 import { keyOf, LIMIT, TITLE, UNTITLED } from "../shared/text.ts";

@@ -122,7 +122,7 @@ const request = (path: string, asked: Asked = {}) =>
         ...(asked.cookie ? { cookie: asked.cookie } : {}),
         ...(asked.from === false
           ? {}
-          : { "x-copilotz-front": FRONT, "cf-connecting-ip": asked.from ?? "203.0.113.7" }),
+          : { "x-pairz-front": FRONT, "cf-connecting-ip": asked.from ?? "203.0.113.7" }),
         ...asked.headers,
       },
       body: JSON.stringify(asked.body ?? {}),
@@ -718,7 +718,7 @@ test("without the web page, the page's paths are 404s; the routes of plugins sti
         ["GET", "/app/app.js"],
         ["GET", "/manifest.webmanifest"],
         ["GET", "/sw.js"],
-        ["GET", "/assets/copilotz/fonts.css"],
+        ["GET", "/assets/pairz/fonts.css"],
         ["GET", "/somewhere"],
         ["POST", "/signin/google"],
       ] as const

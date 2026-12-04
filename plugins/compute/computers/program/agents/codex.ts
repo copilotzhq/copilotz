@@ -304,7 +304,7 @@ export const codex: Adapter = (options) => {
   const meta = (turn: Turn) => {
     const { input, output, cached, cacheWrite } = turn.usage;
     return {
-      copilotz: {
+      pairz: {
         usage: {
           input,
           output,
@@ -447,7 +447,7 @@ export const codex: Adapter = (options) => {
       options.log("couldn't read Codex's models: they keep their own tools");
       return undefined;
     }
-    const path = join(options.home, "copilotz-models.json");
+    const path = join(options.home, "pairz-models.json");
     await writeWhole(path, JSON.stringify(locked));
     return path;
   };
@@ -470,7 +470,7 @@ export const codex: Adapter = (options) => {
     peer.onRequest(decline);
     void peer.closed.then(end);
     await peer.request("initialize", {
-      clientInfo: { name: "copilotz", title: "Copilotz", version: VERSION },
+      clientInfo: { name: "pairz", title: "Pairz", version: VERSION },
       // Its experimental fields: a thread's own instructions (`baseInstructions`).
       capabilities: { experimentalApi: true, requestAttestation: false },
     });
@@ -509,9 +509,9 @@ export const codex: Adapter = (options) => {
 
   /** A session's thread: its params checked, with its MCP server, and the home's others off. */
   const threadOf = async (peer: Peer, params: NewSessionParams): Promise<Thread> => {
-    const meta = params?._meta?.copilotz;
+    const meta = params?._meta?.pairz;
     if (typeof meta?.instructions !== "string" || typeof meta.model !== "string") {
-      throw rpcError("_meta.copilotz needs the instructions and model", undefined, -32602);
+      throw rpcError("_meta.pairz needs the instructions and model", undefined, -32602);
     }
     if (typeof params.cwd !== "string" || !params.cwd) {
       throw rpcError("cwd is required", undefined, -32602);

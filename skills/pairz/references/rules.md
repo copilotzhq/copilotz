@@ -2,7 +2,7 @@
 
 [SKILL.md](../SKILL.md) lists them in a line each. Here is why each one holds, and what it looks
 like in code. The installed version's AGENTS.md ("Rules: do this, not that", in
-`node_modules/copilotz/AGENTS.md`) is the source of truth: where this file differs, follow it.
+`node_modules/pairz/AGENTS.md`) is the source of truth: where this file differs, follow it.
 
 ## Plain saves are collection writes; Actions are for business logic
 
@@ -41,7 +41,7 @@ on that one path. The REST API, the socket, a View or another plugin's Action re
 without it, and for an agent `ctx.actor.id` is the agent's own id anyway.
 
 To keep a collection changing only through its Actions, refuse writes from outside (`direct`: the
-REST API, a browser's socket) in a `guard`, as Copilotz's boards and documents do. See
+REST API, a browser's socket) in a `guard`, as Pairz's boards and documents do. See
 [the walkthrough](plugin-walkthrough.md), step 3.
 
 ## Who may call an Action or named query
@@ -79,7 +79,7 @@ renders.
 ## Errors for callers are public failures
 
 ```ts
-import { failure } from "copilotz";
+import { failure } from "pairz";
 
 throw failure("not_found", `No task ${task} here.`, { public: true });
 ```
@@ -121,7 +121,7 @@ an event in the transaction, and let the other plugin's Processor react, idempot
 `personOf(ctx.actor)` is the person whose work this is, the one acting or the one an agent works
 for. `ctx.actor.id` is the agent's own id when an agent acts. Where the work is, is `ctx.in`, and a
 tool works where its chat is. A tool that takes a space as input checks it with `workIn`, from
-`copilotz/plugins/agents/contract`.
+`pairz/plugins/agents/contract`.
 
 ## Going past the actor's reach is a named grant
 
@@ -129,7 +129,7 @@ Trusted code that must do what its actor couldn't acts as a named grant, and the
 `via` whose work it was:
 
 ```ts
-import { grant } from "copilotz";
+import { grant } from "pairz";
 
 const slots = await ctx.as(grant("availability")).call("slots.all", { in: ctx.in });
 ```
@@ -185,7 +185,7 @@ outside service from doing it twice if the call is retried before it returned.
 
 ## Online
 
-`devSignIn` is for this machine only: Copilotz won't start it with a public origin. Keep the `links`
+`devSignIn` is for this machine only: Pairz won't start it with a public origin. Keep the `links`
 secret (32 bytes or more) the same across restarts, or MCP conversations start over.
 
 ## What people often get wrong

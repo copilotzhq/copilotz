@@ -18,7 +18,7 @@ import {
   message,
   Select,
   Textarea,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Column } from "../../contract.ts";
 import { stageOf } from "../../shared/columns.ts";
 import { Sheet } from "./card-sheet.tsx";

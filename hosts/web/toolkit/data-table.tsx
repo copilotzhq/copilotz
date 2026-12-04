@@ -98,73 +98,73 @@ const LINE = "var(--table-border-color, var(--border))";
 const SHEET = sheet(
   "data-table",
   `
-.copilotz-table { min-width: 0; font-size: var(--table-font-size, 14px); }
-.copilotz-table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--table-toolbar-gap, 8px);
+.pairz-table { min-width: 0; font-size: var(--table-font-size, 14px); }
+.pairz-table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--table-toolbar-gap, 8px);
   margin-bottom: var(--table-toolbar-margin, 12px); }
-.copilotz-table-actions, .copilotz-table-tools { display: flex; flex-wrap: wrap; align-items: center;
+.pairz-table-actions, .pairz-table-tools { display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--table-toolbar-gap, 8px); }
-.copilotz-table-actions:empty { display: none; }
-.copilotz-table-tools { margin-inline-start: auto; }
-.copilotz-table-search { width: var(--table-search-width, 220px); max-width: 100%; }
+.pairz-table-actions:empty { display: none; }
+.pairz-table-tools { margin-inline-start: auto; }
+.pairz-table-search { width: var(--table-search-width, 220px); max-width: 100%; }
 @media (max-width: 560px) {
-  .copilotz-table-tools { flex: 1 1 100%; }
-  .copilotz-table-search { flex: 1 1 auto; width: auto; }
+  .pairz-table-tools { flex: 1 1 100%; }
+  .pairz-table-search { flex: 1 1 auto; width: auto; }
 }
-.copilotz-table-box { position: relative; overflow-x: auto; border: 1px solid ${LINE}; border-radius: var(--table-radius, var(--radius-lg));
+.pairz-table-box { position: relative; overflow-x: auto; border: 1px solid ${LINE}; border-radius: var(--table-radius, var(--radius-lg));
   background: var(--table-background, var(--card)); }
-.copilotz-table-grid { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0;
+.pairz-table-grid { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0;
   color: var(--card-foreground); line-height: 1.45; }
-.copilotz-table-grid th, .copilotz-table-grid td { padding: ${CELL}; border-top: var(--table-row-border-width, 1px) solid ${LINE};
+.pairz-table-grid th, .pairz-table-grid td { padding: ${CELL}; border-top: var(--table-row-border-width, 1px) solid ${LINE};
   text-align: start; vertical-align: middle; }
-.copilotz-table-grid tr > :is(th, td) + :is(th, td) {
+.pairz-table-grid tr > :is(th, td) + :is(th, td) {
   border-inline-start: var(--table-column-border-width, 0px) solid ${LINE}; }
-.copilotz-table-grid thead th { border-top: 0;
+.pairz-table-grid thead th { border-top: 0;
   background: var(--table-head-background, color-mix(in oklab, var(--muted) 70%, var(--card)));
   color: var(--table-head-foreground, var(--muted-foreground)); font-size: var(--table-head-font-size, 12.5px);
   font-weight: var(--table-head-font-weight, 600); white-space: nowrap; vertical-align: bottom; }
-.copilotz-table-fixed { table-layout: fixed; }
+.pairz-table-fixed { table-layout: fixed; }
 /* Fields in cells fill their column and shrink with it (a Select's minimum goes too). */
-.copilotz-table-grid td :is(.copilotz-input, .copilotz-input-group, .copilotz-select, .copilotz-picker,
-  .copilotz-textarea, .copilotz-tags-input, .copilotz-file-input) { box-sizing: border-box; width: 100%; min-width: 0; }
-.copilotz-table-grid td :is(.copilotz-select, .copilotz-picker) { min-width: 0; }
-.copilotz-table-grid thead th.copilotz-table-sortable { padding: 0; }
-.copilotz-table-sort { display: flex; align-items: center; gap: 4px; width: 100%; margin: 0; padding: ${CELL};
+.pairz-table-grid td :is(.pairz-input, .pairz-input-group, .pairz-select, .pairz-picker,
+  .pairz-textarea, .pairz-tags-input, .pairz-file-input) { box-sizing: border-box; width: 100%; min-width: 0; }
+.pairz-table-grid td :is(.pairz-select, .pairz-picker) { min-width: 0; }
+.pairz-table-grid thead th.pairz-table-sortable { padding: 0; }
+.pairz-table-sort { display: flex; align-items: center; gap: 4px; width: 100%; margin: 0; padding: ${CELL};
   border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
-.copilotz-table-sort:hover, th[aria-sort] > .copilotz-table-sort { color: var(--foreground); }
-.copilotz-table-sort:focus-visible { outline-offset: -2px; }
-.copilotz-table-sort > .copilotz-icon { opacity: 0; transition: opacity .15s, transform .15s; }
-.copilotz-table-sort:hover > .copilotz-icon, .copilotz-table-sort:focus-visible > .copilotz-icon { opacity: .55; }
-th[aria-sort] > .copilotz-table-sort > .copilotz-icon { opacity: 1; }
-th[aria-sort=ascending] > .copilotz-table-sort > .copilotz-icon { transform: rotate(180deg); }
-.copilotz-table-grid tbody > tr.copilotz-table-stripe { background: var(--table-stripe, transparent); }
-.copilotz-table-grid tbody > tr[data-row]:hover {
+.pairz-table-sort:hover, th[aria-sort] > .pairz-table-sort { color: var(--foreground); }
+.pairz-table-sort:focus-visible { outline-offset: -2px; }
+.pairz-table-sort > .pairz-icon { opacity: 0; transition: opacity .15s, transform .15s; }
+.pairz-table-sort:hover > .pairz-icon, .pairz-table-sort:focus-visible > .pairz-icon { opacity: .55; }
+th[aria-sort] > .pairz-table-sort > .pairz-icon { opacity: 1; }
+th[aria-sort=ascending] > .pairz-table-sort > .pairz-icon { transform: rotate(180deg); }
+.pairz-table-grid tbody > tr.pairz-table-stripe { background: var(--table-stripe, transparent); }
+.pairz-table-grid tbody > tr[data-row]:hover {
   background: var(--table-hover, color-mix(in oklab, var(--muted) 55%, transparent)); }
-.copilotz-table-grid tbody > tr.copilotz-table-selected { background: var(--table-selected, var(--primary-soft)); }
-.copilotz-table-grid .copilotz-table-control { width: 44px; padding-block: 0; text-align: center; }
-.copilotz-table-control > .copilotz-checkbox { vertical-align: middle; }
-.copilotz-table-control > .copilotz-checkbox > input { margin: 0; }
-.copilotz-table-expand { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0;
+.pairz-table-grid tbody > tr.pairz-table-selected { background: var(--table-selected, var(--primary-soft)); }
+.pairz-table-grid .pairz-table-control { width: 44px; padding-block: 0; text-align: center; }
+.pairz-table-control > .pairz-checkbox { vertical-align: middle; }
+.pairz-table-control > .pairz-checkbox > input { margin: 0; }
+.pairz-table-expand { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0;
   border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted-foreground); cursor: pointer; }
-.copilotz-table-expand:hover { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-table-expand > .copilotz-icon { transition: transform .15s; }
-.copilotz-table-expand[aria-expanded=true] > .copilotz-icon { transform: rotate(90deg); }
-.copilotz-table-grid tbody > tr.copilotz-table-detail > td { padding: var(--table-detail-padding, 12px 16px);
+.pairz-table-expand:hover { background: var(--accent); color: var(--accent-foreground); }
+.pairz-table-expand > .pairz-icon { transition: transform .15s; }
+.pairz-table-expand[aria-expanded=true] > .pairz-icon { transform: rotate(90deg); }
+.pairz-table-grid tbody > tr.pairz-table-detail > td { padding: var(--table-detail-padding, 12px 16px);
   background: color-mix(in oklab, var(--muted) 40%, var(--card)); }
-.copilotz-table-grid td.copilotz-table-empty { padding: var(--table-empty-padding, 32px 12px); text-align: center;
+.pairz-table-grid td.pairz-table-empty { padding: var(--table-empty-padding, 32px 12px); text-align: center;
   color: var(--muted-foreground); }
-.copilotz-table-loading { display: inline-flex; align-items: center; gap: 8px; }
-.copilotz-table-grid .copilotz-table-right { text-align: end; }
-.copilotz-table-grid .copilotz-table-center { text-align: center; }
-.copilotz-table-right > .copilotz-table-sort { justify-content: flex-end; }
-.copilotz-table-center > .copilotz-table-sort { justify-content: center; }
-.copilotz-table-number { font-variant-numeric: tabular-nums; }
-.copilotz-table-grid .copilotz-table-nowrap { white-space: nowrap; }
-.copilotz-table-grid td a:not([class]) { color: var(--primary-text); text-underline-offset: 2px; }
-.copilotz-table-grid tfoot td { font-weight: 600; }
-.copilotz-table-columns { display: grid; gap: 2px; padding: 4px; }
-.copilotz-table-columns > .copilotz-checkbox { padding: 5px 6px; border-radius: var(--radius-sm); }
-.copilotz-table-columns > .copilotz-checkbox:hover { background: var(--accent); }
-@media (pointer: coarse) { .copilotz-table-expand { width: 40px; height: 40px; } }
+.pairz-table-loading { display: inline-flex; align-items: center; gap: 8px; }
+.pairz-table-grid .pairz-table-right { text-align: end; }
+.pairz-table-grid .pairz-table-center { text-align: center; }
+.pairz-table-right > .pairz-table-sort { justify-content: flex-end; }
+.pairz-table-center > .pairz-table-sort { justify-content: center; }
+.pairz-table-number { font-variant-numeric: tabular-nums; }
+.pairz-table-grid .pairz-table-nowrap { white-space: nowrap; }
+.pairz-table-grid td a:not([class]) { color: var(--primary-text); text-underline-offset: 2px; }
+.pairz-table-grid tfoot td { font-weight: 600; }
+.pairz-table-columns { display: grid; gap: 2px; padding: 4px; }
+.pairz-table-columns > .pairz-checkbox { padding: 5px 6px; border-radius: var(--radius-sm); }
+.pairz-table-columns > .pairz-checkbox:hover { background: var(--accent); }
+@media (pointer: coarse) { .pairz-table-expand { width: 40px; height: 40px; } }
 `,
 );
 
@@ -186,19 +186,19 @@ export const OWN_CLICK = [
   "[role=combobox]",
   "[role=spinbutton]",
   "[contenteditable=true]",
-  ".copilotz-input",
-  ".copilotz-input-group",
-  ".copilotz-select",
-  ".copilotz-textarea",
-  ".copilotz-tags-input",
-  ".copilotz-file-input",
-  ".copilotz-picker",
+  ".pairz-input",
+  ".pairz-input-group",
+  ".pairz-select",
+  ".pairz-textarea",
+  ".pairz-tags-input",
+  ".pairz-file-input",
+  ".pairz-picker",
 ].join(", ");
 
 /** Whether a click lands on something of its own in the row: a link, a button, a field. */
 const ownClick = (event: MouseEvent) => !!(event.target as Element).closest?.(OWN_CLICK);
 
-const ALIGN = { left: undefined, right: "copilotz-table-right", center: "copilotz-table-center" };
+const ALIGN = { left: undefined, right: "pairz-table-right", center: "pairz-table-center" };
 
 type DataTableProps<R> = {
   columns: Column<R>[];
@@ -406,8 +406,8 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
   const cellClass = (column: Column<R>) =>
     cx(
       ALIGN[column.align ?? "left"],
-      column.numeric && "copilotz-table-number",
-      column.nowrap && "copilotz-table-nowrap",
+      column.numeric && "pairz-table-number",
+      column.nowrap && "pairz-table-nowrap",
       column.className,
     );
   const width = (column: Column<R>) =>
@@ -419,23 +419,23 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
       (chooseColumns && titled.length > 1) || formats.length > 0);
 
   return (
-    <div className={cx("copilotz-table", props.className)}>
+    <div className={cx("pairz-table", props.className)}>
       {SHEET}
       {showsToolbar
         ? (
-          <div className="copilotz-table-toolbar">
-            <div className="copilotz-table-actions">
+          <div className="pairz-table-toolbar">
+            <div className="pairz-table-actions">
               {props.toolbarContent}
               {actions?.(selected, clear)}
             </div>
-            <div className="copilotz-table-tools">
+            <div className="pairz-table-tools">
               {search
                 ? (
                   <Input
                     size="sm"
                     icon="search"
                     type="search"
-                    className="copilotz-table-search"
+                    className="pairz-table-search"
                     placeholder={say("search")}
                     aria-label={say("search")}
                     value={typed}
@@ -453,7 +453,7 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
                       <Button {...open} size="sm" icon="eye">{say("columns")}</Button>
                     )}
                   >
-                    <div className="copilotz-table-columns">
+                    <div className="pairz-table-columns">
                       {titled.map((column) => {
                         const on = shown[column.key] ?? !column.hidden;
                         return (
@@ -494,10 +494,10 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
           </div>
         )
         : null}
-      <div className="copilotz-table-box">
+      <div className="pairz-table-box">
         <table
           id={props.id}
-          className={cx("copilotz-table-grid", props.layout === "fixed" && "copilotz-table-fixed")}
+          className={cx("pairz-table-grid", props.layout === "fixed" && "pairz-table-fixed")}
           aria-label={props.label}
           aria-busy={props.loading || undefined}
         >
@@ -505,14 +505,14 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
             <tr>
               {toggles
                 ? (
-                  <th className="copilotz-table-control" scope="col">
-                    <span className="copilotz-sr">{say("showDetails")}</span>
+                  <th className="pairz-table-control" scope="col">
+                    <span className="pairz-sr">{say("showDetails")}</span>
                   </th>
                 )
                 : null}
               {selectable
                 ? (
-                  <th className="copilotz-table-control" scope="col">
+                  <th className="pairz-table-control" scope="col">
                     <Checkbox
                       aria-label={say("selectAll")}
                       checked={all}
@@ -539,18 +539,18 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
                     scope="col"
                     data-field={column.key}
                     style={width(column)}
-                    className={cx(sortable && "copilotz-table-sortable", cellClass(column))}
+                    className={cx(sortable && "pairz-table-sortable", cellClass(column))}
                     aria-sort={sorted && sortable
                       ? state.order === "asc" ? "ascending" : "descending"
                       : undefined}
                   >
                     {isLinks(column as Column<unknown>)
-                      ? <span className="copilotz-sr">{column.label ?? column.key}</span>
+                      ? <span className="pairz-sr">{column.label ?? column.key}</span>
                       : sortable
                       ? (
                         <button
                           type="button"
-                          className="copilotz-table-sort"
+                          className="pairz-table-sort"
                           onClick={() => setState(sortedBy(state, column.key))}
                         >
                           {column.title}
@@ -567,8 +567,8 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
             {props.loading
               ? (
                 <tr>
-                  <td className="copilotz-table-empty" colSpan={span}>
-                    <span className="copilotz-table-loading">
+                  <td className="pairz-table-empty" colSpan={span}>
+                    <span className="pairz-table-loading">
                       <Spinner size={14} />
                       {say("loadingRows")}
                     </span>
@@ -578,7 +578,7 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
               : page.length === 0
               ? (
                 <tr>
-                  <td className="copilotz-table-empty" colSpan={span}>
+                  <td className="pairz-table-empty" colSpan={span}>
                     {props.empty ?? say("noRows")}
                   </td>
                 </tr>
@@ -597,8 +597,8 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
                     <tr
                       data-row=""
                       className={cx(
-                        index % 2 === 0 && "copilotz-table-stripe",
-                        on && "copilotz-table-selected",
+                        index % 2 === 0 && "pairz-table-stripe",
+                        on && "pairz-table-selected",
                       )}
                       onClick={(event) => {
                         if (selectable && !ownClick(event)) tick(key, !on);
@@ -606,10 +606,10 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
                     >
                       {toggles
                         ? (
-                          <td className="copilotz-table-control">
+                          <td className="pairz-table-control">
                             <button
                               type="button"
-                              className="copilotz-table-expand"
+                              className="pairz-table-expand"
                               aria-expanded={open}
                               aria-controls={open ? detailId : undefined}
                               aria-label={say(open ? "hideDetails" : "showDetails")}
@@ -625,7 +625,7 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
                         : null}
                       {selectable
                         ? (
-                          <td className="copilotz-table-control">
+                          <td className="pairz-table-control">
                             <Checkbox
                               aria-label={say("selectRow")}
                               checked={on}
@@ -642,7 +642,7 @@ export function DataTable<R>(props: DataTableProps<R>): ReactNode {
                     </tr>
                     {open
                       ? (
-                        <tr id={detailId} className="copilotz-table-detail">
+                        <tr id={detailId} className="pairz-table-detail">
                           <td colSpan={span}>{props.detail!(row)}</td>
                         </tr>
                       )

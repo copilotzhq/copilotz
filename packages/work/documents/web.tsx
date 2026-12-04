@@ -14,7 +14,7 @@
  * await web({ plugins: [webShell, chatWeb, spacesWeb, documentsWeb], root });
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { historyView, versionView } from "./views/web/history.tsx";
 import { documentsView, readView } from "./views/web/list.tsx";
 import { documentView } from "./views/web/page.tsx";

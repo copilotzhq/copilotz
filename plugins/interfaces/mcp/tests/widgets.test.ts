@@ -146,12 +146,12 @@ test("tools say who calls them and which template draws them; resources are the 
     >;
     assert("_grant" in writeProps);
     assertEquals(writeProps._reads?.items?.type, "object");
-    const readProps = by("copilotz_read").inputSchema.properties as Record<
+    const readProps = by("pairz_read").inputSchema.properties as Record<
       string,
       { items?: { type?: string } }
     >;
     assertEquals(readProps.reads?.items?.type, "object");
-    assertEquals(by("copilotz_read")._meta!.ui, { visibility: ["app"] });
+    assertEquals(by("pairz_read")._meta!.ui, { visibility: ["app"] });
     assertEquals(by("search")._meta!.ui, { visibility: ["model", "app"] });
 
     const init = await s.legacy("initialize", { protocolVersion: "2025-11-25" });
@@ -203,7 +203,7 @@ test("without the app's widgets: no template, and nothing only widgets call is l
     const tools = res(await s.legacy("tools/list")).tools as Tool[];
     const names = tools.map((t) => t.name);
     assert(names.includes("show_card"));
-    assert(!names.includes("write_card") && !names.includes("copilotz_read"));
+    assert(!names.includes("write_card") && !names.includes("pairz_read"));
     assertEquals(tools.find((t) => t.name === "show_card")!._meta!.ui, undefined);
     assertEquals(err(await s.legacy("resources/list")).code, -32601);
     const refused = await s.call("write_card", { chat: "x", text: "a" }, { session: "s1" });
@@ -216,7 +216,7 @@ test("a tool drawn by a widget answers what it draws in _meta, its reads already
     const shown = await s.call("show_card", { text: "Hello" }, { session: "s1" });
     const result = res(shown);
     assertEquals(said(shown), "A card is shown.");
-    const widget = result._meta["copilotz/widget"];
+    const widget = result._meta["pairz/widget"];
     assertEquals(widget.view, "card.widget");
     assertEquals([widget.item.name, JSON.parse(widget.item.output)], ["show_card", {
       shown: "Hello",
@@ -225,7 +225,7 @@ test("a tool drawn by a widget answers what it draws in _meta, its reads already
     assertEquals(widget.viewer.kind, "contact");
     assertMatch(widget.grant, /^g2\.c-[0-9a-f]{24}\.[0-9a-z]+\.[0-9a-f]{32}$/);
     assertEquals(widget.tools, { "card.write": "write_card" });
-    assertEquals(widget.read, "copilotz_read");
+    assertEquals(widget.read, "pairz_read");
     // What the View read, answered as the contact, without private fields.
     const [[key, answer]] = widget.reads;
     assertStringIncludes(key, "mine");
@@ -239,9 +239,9 @@ test("a tool drawn by a widget answers what it draws in _meta, its reads already
 test("what only widgets call is refused to the model: no grant, a forged one, another conversation's", async () => {
   await setup(async (s) => {
     const first = await s.call("show_card", { text: "Hello" }, { session: "s1" });
-    const { grant, hints } = res(first)._meta["copilotz/widget"];
+    const { grant, hints } = res(first)._meta["pairz/widget"];
     const other = await s.call("show_card", { text: "Theirs" }, { session: "s2" });
-    const theirs = res(other)._meta["copilotz/widget"];
+    const theirs = res(other)._meta["pairz/widget"];
     const write = (input: Record<string, unknown>, session = "s1") =>
       s.call("write_card", { chat: hints.thread, text: "By hand", ...input }, { session });
 
@@ -257,7 +257,7 @@ test("what only widgets call is refused to the model: no grant, a forged one, an
     // Another conversation's widget, naming this chat with its own grant: the rules say no.
     const stranger = await write({ _grant: theirs.grant }, "s2");
     assertEquals(res(stranger).isError, true);
-    assertEquals(res(stranger)._meta["copilotz/error"].code, "forbidden");
+    assertEquals(res(stranger)._meta["pairz/error"].code, "forbidden");
     // Its own widget: the Action runs as the contact; its result is for the widget alone.
     const done = await write({
       _grant: grant,
@@ -271,32 +271,32 @@ test("what only widgets call is refused to the model: no grant, a forged one, an
       }],
     });
     assertEquals(said(done), "Done in the widget.");
-    assertEquals(res(done)._meta["copilotz/result"].written, "By hand");
-    assertEquals(res(done)._meta["copilotz/reads"], [["k", {
+    assertEquals(res(done)._meta["pairz/result"].written, "By hand");
+    assertEquals(res(done)._meta["pairz/reads"], [["k", {
       value: { _id: hints.thread, chat: hints.thread, text: "By hand" },
     }]]);
     assert(!JSON.stringify(res(done).content).includes("for the widget only"));
     // A refusal's words go to the widget alone; what a model may read says only it didn't go.
     const no = await write({ _grant: grant, text: "no" });
     assertEquals(said(no), "It didn't go through in the widget.");
-    assertEquals(res(no)._meta["copilotz/error"], { message: "Not that card.", code: "refused" });
+    assertEquals(res(no)._meta["pairz/error"], { message: "Not that card.", code: "refused" });
     // Each reply brings a new grant, good as the first.
-    assertMatch(res(done)._meta["copilotz/grant"], /^g2\./);
+    assertMatch(res(done)._meta["pairz/grant"], /^g2\./);
   }, { line, plugins: [cards], widgets: widgets() });
 });
 
 test("the widgets' read tool: queries as the contact, with the grant; nothing read directly", async () => {
   await setup(async (s) => {
     const first = await s.call("show_card", { text: "Hello" }, { session: "s1" });
-    const { grant, hints } = res(first)._meta["copilotz/widget"];
+    const { grant, hints } = res(first)._meta["pairz/widget"];
     const reads = [
       { key: "a", read: { collection: "card", query: "mine", params: { chat: hints.thread } } },
       { key: "b", read: { op: { op: "find", collection: "card", filter: {} } } },
     ];
-    const none = await s.call("copilotz_read", { reads }, { session: "s1" });
+    const none = await s.call("pairz_read", { reads }, { session: "s1" });
     assertEquals(res(none).isError, true);
-    const read = await s.call("copilotz_read", { reads, _grant: grant }, { session: "s1" });
-    const answers = new Map(res(read)._meta["copilotz/reads"]);
+    const read = await s.call("pairz_read", { reads, _grant: grant }, { session: "s1" });
+    const answers = new Map(res(read)._meta["pairz/reads"]);
     assertEquals((answers.get("a") as { value: { text: string } }).value.text, "Hello");
     assertEquals((answers.get("b") as { error: { code: string } }).error.code, "forbidden");
   }, { line, plugins: [cards], widgets: widgets() });
@@ -343,7 +343,7 @@ test("a template that can't be made: the line goes on without widgets, its tools
 test("a grant is the conversation's alone: named with it on a line without handles, and only for hours", async () => {
   await setup(async (s) => {
     const first = await s.call("show_card", { text: "Hello" }, { session: "s1" });
-    const { grant, hints } = res(first)._meta["copilotz/widget"];
+    const { grant, hints } = res(first)._meta["pairz/widget"];
     const write = (o: { session?: string } = {}, extra: Record<string, unknown> = {}) =>
       s.call("write_card", { chat: hints.thread, text: "By hand", _grant: grant, ...extra }, o);
     // A grant alone, naming no conversation: refused where ChatGPT names every one.
@@ -366,7 +366,7 @@ test("a grant is the conversation's alone: named with it on a line without handl
 test("a widget call runs once by its own id, whatever the request's; the template is read a few times a minute", async () => {
   await setup(async (s) => {
     const first = await s.call("show_card", { text: "Hello" }, { session: "s1" });
-    const { grant, hints } = res(first)._meta["copilotz/widget"];
+    const { grant, hints } = res(first)._meta["pairz/widget"];
     const write = (text: string, call: string) =>
       s.call("write_card", { chat: hints.thread, text, _grant: grant, _call: call }, {
         session: "s1",
@@ -376,20 +376,20 @@ test("a widget call runs once by its own id, whatever the request's; the templat
     await write("one", "tap-aaaaaaaa");
     await write("two", "tap-bbbbbbbb");
     const after = res(
-      await s.call("copilotz_read", {
+      await s.call("pairz_read", {
         reads: [{
           key: "k",
           read: { collection: "card", query: "mine", params: { chat: hints.thread } },
         }],
         _grant: grant,
       }, { session: "s1" }),
-    )._meta["copilotz/reads"];
+    )._meta["pairz/reads"];
     assertEquals(after[0][1].value.text, "two");
     // A retry of the same tap (its id, its input) is answered from the first: it ran once.
-    const once = res(await write("two", "tap-bbbbbbbb"))._meta["copilotz/result"].n;
-    const twice = res(await write("two", "tap-bbbbbbbb"))._meta["copilotz/result"].n;
+    const once = res(await write("two", "tap-bbbbbbbb"))._meta["pairz/result"].n;
+    const twice = res(await write("two", "tap-bbbbbbbb"))._meta["pairz/result"].n;
     assertEquals(once, twice);
-    assertEquals(res(await write("two", "tap-cccccccc"))._meta["copilotz/result"].n, twice + 1);
+    assertEquals(res(await write("two", "tap-cccccccc"))._meta["pairz/result"].n, twice + 1);
     // The template, past a few reads a minute from one address: busy.
     const uri = res(await s.legacy("resources/list")).resources[0].uri;
     let refused = 0;

@@ -10,7 +10,11 @@
 const encoder = new TextEncoder();
 const keys = new Map<string, Promise<CryptoKey>>();
 
-async function derive(secret: string): Promise<CryptoKey> {
+/** What the key is stretched with: now, and before 1.0 (opened with, never sealed with again). */
+const INFO = "environment v1";
+const INFO_BEFORE = "copilotz environment v1"; // legacy name: what secrets were sealed with before 1.0
+
+async function derive(secret: string, info: string): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey("raw", encoder.encode(secret), "HKDF", false, [
     "deriveKey",
   ]);
@@ -19,7 +23,7 @@ async function derive(secret: string): Promise<CryptoKey> {
       name: "HKDF",
       hash: "SHA-256",
       salt: new Uint8Array(32),
-      info: encoder.encode("copilotz environment v1"),
+      info: encoder.encode(info),
     },
     base,
     { name: "AES-GCM", length: 256 },
@@ -28,9 +32,10 @@ async function derive(secret: string): Promise<CryptoKey> {
   );
 }
 
-const keyOf = (secret: string) => {
-  if (!keys.has(secret)) keys.set(secret, derive(secret));
-  return keys.get(secret)!;
+const keyOf = (secret: string, info = INFO) => {
+  const id = `${info}\n${secret}`;
+  if (!keys.has(id)) keys.set(id, derive(secret, info));
+  return keys.get(id)!;
 };
 
 const base64url = (bytes: Uint8Array) => {
@@ -61,14 +66,18 @@ export async function unseal(key: string | undefined, id: string, kept: string):
     Object.assign(new Error(message), { code: "unavailable" });
   if (version !== "v1" || !iv || !sealed) throw unavailable("This secret holds no value");
   if (!key) throw unavailable("This secret is sealed, and the app has no key for it");
-  try {
-    const opened = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: fromBase64url(iv), additionalData: encoder.encode(id) },
-      await keyOf(key),
-      fromBase64url(sealed),
-    );
-    return new TextDecoder().decode(opened);
-  } catch {
-    throw unavailable("This secret can't be opened with the app's key");
+  // Sealed as now, or as before 1.0: the next write seals it as now.
+  for (const info of [INFO, INFO_BEFORE]) {
+    try {
+      const opened = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: fromBase64url(iv), additionalData: encoder.encode(id) },
+        await keyOf(key, info),
+        fromBase64url(sealed),
+      );
+      return new TextDecoder().decode(opened);
+    } catch {
+      // Another key: the next, or none.
+    }
   }
+  throw unavailable("This secret can't be opened with the app's key");
 }

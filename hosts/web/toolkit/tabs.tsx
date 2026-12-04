@@ -39,33 +39,33 @@ export type Tab<T extends string> = {
 const SHEET = sheet(
   "tabs",
   `
-.copilotz-tabs { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; overflow-x: auto;
+.pairz-tabs { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; overflow-x: auto;
   scrollbar-width: none; }
-.copilotz-tab { display: inline-flex; text-decoration: none; align-items: center; gap: 6px; flex: none;
+.pairz-tab { display: inline-flex; text-decoration: none; align-items: center; gap: 6px; flex: none;
   height: var(--tabs-tab-height, 34px); padding: var(--tabs-tab-padding, 0 12px);
   border: 0; border-radius: var(--tabs-tab-radius, var(--radius-md)); background: transparent;
   color: var(--tabs-tab-color, var(--muted-foreground));
   font-size: var(--tabs-tab-font-size, 13.5px); font-weight: var(--tabs-tab-font-weight, 560);
   white-space: nowrap; cursor: pointer;
   transition: background-color .15s, color .15s, box-shadow .15s, border-color .15s; }
-.copilotz-tab:hover { color: var(--tabs-tab-hover-color, var(--foreground)); }
-.copilotz-tab:focus-visible { outline-offset: -1px; }
-.copilotz-tab-count { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
-.copilotz-tabs-segmented { padding: var(--tabs-segmented-padding, 3px);
+.pairz-tab:hover { color: var(--tabs-tab-hover-color, var(--foreground)); }
+.pairz-tab:focus-visible { outline-offset: -1px; }
+.pairz-tab-count { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pairz-tabs-segmented { padding: var(--tabs-segmented-padding, 3px);
   border-radius: var(--tabs-segmented-radius, var(--radius-lg)); background: var(--tabs-segmented-background, var(--muted)); }
-.copilotz-tabs-segmented .copilotz-tab[aria-selected=true] { background: var(--card); color: var(--card-foreground);
+.pairz-tabs-segmented .pairz-tab[aria-selected=true] { background: var(--card); color: var(--card-foreground);
   box-shadow: var(--tabs-segmented-shadow, var(--shadow-sm)); }
-.copilotz-tabs-line { gap: var(--tabs-line-gap, 6px); border-bottom: 1px solid var(--border); }
-.copilotz-tabs-line .copilotz-tab { height: var(--tabs-line-tab-height, 40px); padding: var(--tabs-line-tab-padding, 0 6px);
+.pairz-tabs-line { gap: var(--tabs-line-gap, 6px); border-bottom: 1px solid var(--border); }
+.pairz-tabs-line .pairz-tab { height: var(--tabs-line-tab-height, 40px); padding: var(--tabs-line-tab-padding, 0 6px);
   border-radius: var(--tabs-line-tab-radius, 0); border-style: solid;
   border-width: var(--tabs-line-tab-border-width, 0 0 2px); border-color: transparent; margin-bottom: -1px; }
-.copilotz-tabs-line .copilotz-tab:hover { background: var(--tabs-line-hover-background, transparent);
+.pairz-tabs-line .pairz-tab:hover { background: var(--tabs-line-hover-background, transparent);
   border-color: var(--tabs-line-hover-border-color, transparent); }
-.copilotz-tabs-line .copilotz-tab[aria-selected=true] { color: var(--tabs-selected-color, var(--foreground));
+.pairz-tabs-line .pairz-tab[aria-selected=true] { color: var(--tabs-selected-color, var(--foreground));
   background: var(--tabs-line-selected-background, transparent);
   border-color: var(--tabs-line-selected-border-color, transparent transparent var(--primary)); }
-.copilotz-tabs-justified { display: flex; width: 100%; }
-.copilotz-tabs-justified .copilotz-tab { flex: 1 1 0; justify-content: center; }
+.pairz-tabs-justified { display: flex; width: 100%; }
+.pairz-tabs-justified .pairz-tab { flex: 1 1 0; justify-content: center; }
 `,
 );
 
@@ -116,9 +116,9 @@ export function Tabs<T extends string>(
       role="tablist"
       aria-label={label}
       className={cx(
-        "copilotz-tabs",
-        `copilotz-tabs-${variant}`,
-        justified && "copilotz-tabs-justified",
+        "pairz-tabs",
+        `pairz-tabs-${variant}`,
+        justified && "pairz-tabs-justified",
         className,
       )}
       onKeyDown={keys}
@@ -128,7 +128,7 @@ export function Tabs<T extends string>(
         const current = tab.value === value;
         const own = {
           role: "tab",
-          className: "copilotz-tab",
+          className: "pairz-tab",
           "data-value": tab.value,
           "aria-selected": current,
           "aria-controls": panel,
@@ -139,9 +139,7 @@ export function Tabs<T extends string>(
           <>
             {iconOf(tab.icon, 15)}
             {tab.label}
-            {tab.count !== undefined
-              ? <span className="copilotz-tab-count">{tab.count}</span>
-              : null}
+            {tab.count !== undefined ? <span className="pairz-tab-count">{tab.count}</span> : null}
           </>
         );
         return tab.href !== undefined

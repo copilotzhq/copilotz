@@ -20,7 +20,7 @@ export const STYLE = `
   min-height: 68px; padding: 10px 92px 10px 10px; border-radius: var(--radius-lg); color: inherit;
   text-decoration: none; transition: background-color .12s; }
 .routines-row:hover { background: var(--accent); cursor: pointer; }
-.routines-row[data-quiet] .routines-row-link, .routines-row[data-quiet] .copilotz-avatar { opacity: .62; }
+.routines-row[data-quiet] .routines-row-link, .routines-row[data-quiet] .pairz-avatar { opacity: .62; }
 .routines-row-text { display: grid; gap: 3px; min-width: 0; }
 .routines-row-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
 .routines-row-link { overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
@@ -36,7 +36,7 @@ export const STYLE = `
 .routines-row-last { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px;
   color: inherit; text-decoration: none; }
 a.routines-row-last:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
-.routines-row-last .copilotz-icon { opacity: .7; }
+.routines-row-last .pairz-icon { opacity: .7; }
 .routines-row-last[data-tone=failed] { color: var(--warning-text); }
 .routines-row-last[data-tone=forbidden] { color: var(--destructive-text); }
 .routines-row-soon { display: none; color: var(--secondary-foreground); font-size: 12.5px; }
@@ -58,7 +58,7 @@ a.routines-row-last:hover { color: var(--foreground); text-decoration: underline
 .routines-example span:last-child { color: var(--muted-foreground); font-size: 13px; line-height: 1.45; }
 .routines-compact { gap: 12px; }
 .routines-compact .routines-row { grid-template-columns: minmax(0, 1fr); min-height: 56px; padding: 8px 76px 8px 10px; }
-.routines-compact .routines-row > .copilotz-avatar, .routines-compact .routines-row-next { display: none; }
+.routines-compact .routines-row > .pairz-avatar, .routines-compact .routines-row-next { display: none; }
 .routines-compact .routines-examples { grid-template-columns: 1fr; }
 @container routines (max-width: 560px) {
   .routines-row { grid-template-columns: 32px minmax(0, 1fr); padding-right: 84px; }
@@ -112,12 +112,12 @@ a.routines-row-last:hover { color: var(--foreground); text-decoration: underline
 .picker-kind:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .picker-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; }
 .picker-row > label { display: grid; gap: 5px; color: var(--muted-foreground); font-size: 12.5px; font-weight: 560; }
-.picker-time .copilotz-input { width: 132px; }
-.picker-at .copilotz-input { width: 220px; }
+.picker-time .pairz-input { width: 132px; }
+.picker-at .pairz-input { width: 220px; }
 .picker-zone { flex: 1 1 220px; min-width: 0; }
-.picker-zone .copilotz-select { width: 100%; }
+.picker-zone .pairz-select { width: 100%; }
 .picker-cron { flex: 1 1 220px; }
-.picker-cron .copilotz-input input { font-family: var(--font-mono); font-size: 14px; }
+.picker-cron .pairz-input input { font-family: var(--font-mono); font-size: 14px; }
 .picker-days { display: flex; gap: 4px; }
 .picker-day { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border);
   border-radius: var(--radius-full); background: var(--card); color: var(--secondary-foreground); font: inherit;
@@ -126,14 +126,14 @@ a.routines-row-last:hover { color: var(--foreground); text-decoration: underline
 .picker-day[aria-pressed=true] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 .picker-day:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .picker-every { display: inline-flex; align-items: center; gap: 8px; color: var(--secondary-foreground); font-size: 14px; }
-.picker-every .copilotz-select { width: 84px; }
+.picker-every .pairz-select { width: 84px; }
 .picker-help { margin: 0; color: var(--muted-foreground); font-size: 12.5px; }
 .picker-help code { font: 500 12px var(--font-mono); }
 .picker-says { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--card);
   border: 1px solid var(--border); }
 .picker-says[data-bad] { border-color: var(--destructive-border); background: var(--destructive-soft); }
 .picker-says-what { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; font-size: 14px; }
-.picker-says-what .copilotz-icon { color: var(--primary-text); }
+.picker-says-what .pairz-icon { color: var(--primary-text); }
 .picker-says[data-bad] .picker-says-what { color: var(--destructive-text); font-weight: 560; }
 .picker-says-next { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
 .picker-says-next li { padding: 3px 10px; border-radius: var(--radius-full); background: var(--muted);
@@ -170,7 +170,7 @@ a.routines-row-last:hover { color: var(--foreground); text-decoration: underline
 .routine-run-mark[data-outcome=forbidden] { background: var(--destructive-soft); color: var(--destructive-text); }
 .routine-run-text { display: grid; gap: 2px; min-width: 0; font-size: 13.5px; }
 .routine-run-text span { color: var(--muted-foreground); font-size: 12.5px; overflow-wrap: anywhere; }
-.routine-run-text .copilotz-time { font-size: 12.5px; }
+.routine-run-text .pairz-time { font-size: 12.5px; }
 .routine-missing { display: grid; min-height: 60vh; place-items: center; padding: 24px; }
 .routine-loading { display: grid; gap: 14px; }
 .routine-edit-card { padding: 20px 22px 22px; }

@@ -20,9 +20,10 @@ import {
   type Table,
   TABLES,
 } from "./layout.ts";
+import { defaultSchema } from "./legacy.ts";
 import { type PostgresPool, postgresPool } from "./pool.ts";
 
-/** Where tenants are: a schema (default "copilotz"), reached by a shared pool or a URL. */
+/** Where tenants are: a schema (default "app"), reached by a shared pool or a URL. */
 export type Location =
   & ({ pool: PostgresPool; url?: undefined } | { url: string; pool?: undefined })
   & { schema?: string };
@@ -37,7 +38,6 @@ const error = (message: string, code: string) => Object.assign(new Error(message
  * database) and its schema, at the layout.
  */
 async function reach(at: Location, near?: { url: string; pool: PostgresPool }) {
-  const schema = at.schema ?? "copilotz";
   // The same URL is the same database, but every `:memory:` is a new one.
   const reuse = near && at.url !== undefined && at.url === near.url &&
     /^(postgres|file)/.test(at.url);
@@ -45,6 +45,7 @@ async function reach(at: Location, near?: { url: string; pool: PostgresPool }) {
     (reuse ? near.pool : await postgresPool({ url: at.url!, writes: 1, reads: 1 }));
   const done = () => (at.pool || reuse ? Promise.resolve() : pool.close());
   try {
+    const schema = at.schema ?? await defaultSchema(pool);
     return { pool, schema, layout: await prepare(pool, schema), done };
   } catch (failure) {
     await done();
@@ -266,9 +267,9 @@ export async function copyTenant(
 export async function dropTenant(
   options: Location & { tenant: string; batch?: number },
 ): Promise<Counts> {
-  const schema = options.schema ?? "copilotz";
   const pool = options.pool ?? await postgresPool({ url: options.url!, writes: 1, reads: 1 });
   try {
+    const schema = options.schema ?? await defaultSchema(pool);
     const counts = Object.fromEntries(TABLES.map((table) => [table, 0])) as Counts;
     // Nothing to drop where nothing was made.
     const { rows: [made] } = await pool.writes.query(`SELECT to_regclass($1) IS NOT NULL AS made`, [
@@ -346,7 +347,7 @@ async function* script(options: Location & { tenant: string; into?: string }) {
         .join(" OR ");
       const check = `BEGIN IF ${taken} THEN RAISE EXCEPTION 'The schema already holds tenant %', ` +
         `${T}; END IF; END`;
-      yield `-- Copilotz tenant ${JSON.stringify(options.tenant)}, from schema ` +
+      yield `-- Pairz tenant ${JSON.stringify(options.tenant)}, from schema ` +
         `${JSON.stringify(at.schema)}: its rows in one snapshot, as of ` +
         `${new Date().toISOString()}.\n` +
         `SET client_encoding = 'UTF8';\nBEGIN;\nDO ${constant(check)};\n`;

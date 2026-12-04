@@ -5,7 +5,7 @@
  * days (rollups), and the close itself.
  *
  *   deno run -A examples/ledger-bench.ts sqlite 1000000
- *   deno run -A examples/ledger-bench.ts postgres 1000000   (COPILOTZ_TEST_POSTGRES_URL)
+ *   deno run -A examples/ledger-bench.ts postgres 1000000   (PAIRZ_TEST_POSTGRES_URL)
  *
  * Needs disk: about 650 MB per million records (1.3 GB on Postgres). The
  * SQLite file and the Postgres schema are removed at the end.
@@ -23,6 +23,7 @@
  */
 import { rmSync } from "node:fs";
 import { createRuntime, defineAction, definePlugin } from "../runtime/mod.ts";
+import { envVar } from "../runtime/legacy-env.ts";
 import { sqliteStore } from "../stores/sql/sqlite/mod.ts";
 import { postgresStore } from "../stores/sql/postgres/mod.ts";
 import { usagePlugin } from "../plugins/billing/mod.ts";
@@ -61,7 +62,7 @@ const which = Deno.args[0];
 const sizes = Deno.args.slice(1).map(Number);
 const path = Deno.makeTempFileSync({ suffix: ".sqlite" });
 const store = which === "sqlite" ? await sqliteStore({ path }) : await postgresStore({
-  url: Deno.env.get("COPILOTZ_TEST_POSTGRES_URL")!,
+  url: envVar("PAIRZ_TEST_POSTGRES_URL")!,
   schema: `tb_${crypto.randomUUID().slice(0, 8)}`,
 });
 // Closing the store drops the Postgres schema: the runtime closes it.

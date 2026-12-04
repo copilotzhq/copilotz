@@ -2,7 +2,7 @@
  * `document.delete`: a document gone, with every version of it and who had
  * it open, by someone who may change it (the rules say). In one commit.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { fail, load, plainly } from "../shared/write.ts";
 
 export const deleteAction = defineAction({

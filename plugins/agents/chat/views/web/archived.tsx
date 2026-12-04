@@ -26,7 +26,7 @@ export const archivedView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   }).value;
   const compact = ctx.hints.mode === "panel";
   const search = typeof ctx.hints.search === "string" ? ctx.hints.search.trim() : "";
-  const style = <style href="chat-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="chat-web" precedence="pairz">{STYLE}</style>;
   if (threads === undefined) {
     return (
       <ul className="chats-list" aria-busy="true">

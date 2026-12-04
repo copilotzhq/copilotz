@@ -10,7 +10,7 @@ import { sqliteStore } from "../sql/sqlite/mod.ts";
 import { postgresStore } from "../sql/postgres/mod.ts";
 import { env, tempFile, temporary, test } from "../../testing/mod.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 const schema = () => `t_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const ROUNDS = Number(env("PULL_RACE_ROUNDS") ?? 40);
 

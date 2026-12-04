@@ -32,6 +32,7 @@ import { createRoot } from "react-dom/client";
 import { type Client, connect } from "../../runtime/client.ts";
 import type { Observation, Plugins } from "../../runtime/mod.ts";
 import { registerWorker } from "./install.ts";
+import { moveKept } from "./toolkit/kept.ts";
 import { Going, Part } from "./part.tsx";
 import { screens } from "./screens.ts";
 import { followViewer, session, type Shown, viewerOf } from "./session.ts";
@@ -86,7 +87,7 @@ let follow: ((path: string, replace?: boolean) => void) | undefined;
 
 /** Once the host's own look is in the page, the server's first-paint copy goes. */
 function Painted(): null {
-  useLayoutEffect(() => document.getElementById("copilotz-first-paint")?.remove(), []);
+  useLayoutEffect(() => document.getElementById("pairz-first-paint")?.remove(), []);
   return null;
 }
 
@@ -108,7 +109,7 @@ export async function signOut(): Promise<void> {
 }
 
 const config = () =>
-  JSON.parse(document.getElementById("copilotz-config")?.textContent ?? "{}") as {
+  JSON.parse(document.getElementById("pairz-config")?.textContent ?? "{}") as {
     /** Where the app is under its host, when not the root (an org's, `/o/<org>`). */
     base?: string;
   };
@@ -171,6 +172,8 @@ async function waysToSignIn(): Promise<Ways> {
 }
 
 export async function web(options: WebOptions): Promise<Client | undefined> {
+  // What this browser kept under the name before 1.0 is read under the name now.
+  moveKept();
   const react = createRoot(options.root);
   // The app's words (its plugins' `words` resources) are what every front end says from the start.
   setWords(wordsOf(options.plugins));
@@ -183,13 +186,13 @@ export async function web(options: WebOptions): Promise<Client | undefined> {
   }
   if (fonts) {
     if (fromGoogle(fonts)) preconnect("https://fonts.gstatic.com", { crossOrigin: "anonymous" });
-    preinit(fonts, { as: "style", precedence: "copilotz-fonts" });
+    preinit(fonts, { as: "style", precedence: "pairz-fonts" });
   }
   const draw = (root: ReactNode, going = false) =>
     react.render(
       <ThemeContext value={theme}>
-        <style href="copilotz-theme" precedence="copilotz">{css}</style>
-        <style href="copilotz-base" precedence="copilotz">{BASE}</style>
+        <style href="pairz-theme" precedence="pairz">{css}</style>
+        <style href="pairz-base" precedence="pairz">{BASE}</style>
         <Painted />
         {root}
         {going ? <Going /> : null}

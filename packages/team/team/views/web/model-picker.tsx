@@ -21,8 +21,8 @@ import {
   message,
   Notice,
   Skeleton,
-} from "copilotz/web";
-import type { OfferedModel, OfferedProvider } from "copilotz/plugins/models/contract";
+} from "pairz/web";
+import type { OfferedModel, OfferedProvider } from "pairz/plugins/models/contract";
 import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;

@@ -25,7 +25,7 @@ what was booked, and by which way in.
 
 ## The solution
 
-Copilotz's `mcp` plugin turns a few lines of settings into an MCP server.
+Pairz's `mcp` plugin turns a few lines of settings into an MCP server.
 
 ### The server
 
@@ -77,7 +77,7 @@ const local = new URL(origin).hostname === "127.0.0.1";
 ```
 
 `devSignIn` signs in anyone on this machine by name. With a public origin it would let in anyone a
-tunnel forwards, so Copilotz won't start with both, and the server leaves it out.
+tunnel forwards, so Pairz won't start with both, and the server leaves it out.
 
 ### A conversation is a contact
 

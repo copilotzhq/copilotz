@@ -5,7 +5,7 @@
  * person and what's live:
  *
  * - **The code** (`/app/<chunk>.js`, named by its content) and the host's
- *   own files (`/assets/copilotz/`: fonts, icons) come from the worker's
+ *   own files (`/assets/pairz/`: fonts, icons) come from the worker's
  *   cache once fetched, and the entry (`/app/<entry>`), the page and
  *   everything else from the network, so a reload always runs the latest;
  *   the cache answers only when the network can't (offline), and a page it
@@ -68,7 +68,7 @@ export function precacheOf(theme: Theme | undefined): string[] {
 }
 
 /** The app's web app manifest: its name, colours and icons, from the theme. */
-export function manifestOf(theme: Theme | undefined, title = "Copilotz") {
+export function manifestOf(theme: Theme | undefined, title = "Pairz") {
   const mark = theme ? pictureOf(theme.logo?.mark) : undefined;
   const png = theme ? ownPath(theme.logo?.icon) : undefined;
   const background = plainColour(theme?.light?.background) ?? "#ffffff";
@@ -140,7 +140,7 @@ function offlinePage(theme: Theme | undefined, title: string) {
  * loads), the code's directory, and the offline page.
  */
 export function workerOf(
-  { version, code, entry, precache, theme, title = "Copilotz" }: {
+  { version, code, entry, precache, theme, title = "Pairz" }: {
     version: string;
     /** Where the code is served (`/app/`). */
     code: string;
@@ -167,7 +167,7 @@ export function workerOf(
     version.replace(/[^\w.-]/g, "")
   }): see hosts/web/pwa.ts.
 const CONFIG = ${config};
-const CACHE = "copilotz-" + CONFIG.version;
+const CACHE = "pairz-" + CONFIG.version;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CONFIG.precache)).catch(() => {}));
@@ -176,7 +176,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith("copilotz-") && key !== CACHE) await caches.delete(key);
+      if (key.startsWith("pairz-") && key !== CACHE) await caches.delete(key);
+      if (key.startsWith("copilotz-")) await caches.delete(key); // legacy name: a worker's before 1.0
     }
     await self.clients.claim();
   })());
@@ -184,7 +185,9 @@ self.addEventListener("activate", (event) => {
 
 // The page moves to a new version when the person says so.
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "copilotz:update") self.skipWaiting();
+  // A page of a version before 1.0 asks under the name then.
+  const type = event.data && event.data.type;
+  if (type === "pairz:update" || type === "copilotz:update") self.skipWaiting(); // legacy name
 });
 
 /** From the network, kept for when it can't be reached; the cache answers then. */
@@ -271,7 +274,7 @@ self.addEventListener("notificationclick", (event) => {
     if (mine) {
       const focused = await mine.focus();
       if (focused) {
-        focused.postMessage({ type: "copilotz:open", url });
+        focused.postMessage({ type: "pairz:open", url });
         return;
       }
     }

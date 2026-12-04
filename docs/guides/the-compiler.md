@@ -1,6 +1,6 @@
 ---
 title: "The compiler: plugins from folders"
-description: "Start an app with copilotz init. Generate plugin entry points, Action inputs and collection schemas from TypeScript. Get checked names, watch for changes, check the build or take over a plugin by hand."
+description: "Start an app with pairz init. Generate plugin entry points, Action inputs and collection schemas from TypeScript. Get checked names, watch for changes, check the build or take over a plugin by hand."
 section: Guides
 order: 10
 ---
@@ -16,17 +16,17 @@ TypeScript modules.
 On Node 24 or newer:
 
 ```sh
-npx copilotz@1.0.0-rc.64 init orders
+npx pairz@1.0.0-rc.81 init orders
 cd orders
 npm run dev
 ```
 
-`copilotz init [dir]` uses an empty directory (the current one by default), installs the app's npm
+`pairz init [dir]` uses an empty directory (the current one by default), installs the app's npm
 dependencies and runs the compiler. Open the address the server prints and sign in by name on this
 machine. The example shows how many orders await shipment. It uses an in-memory store.
 
 `npm test` checks the example plugin with `describe()`. `npm run check` runs, in order:
-`copilotz gen --check` (the generated files are current), `tsc --noEmit` (with `noUnusedLocals` and
+`pairz gen --check` (the generated files are current), `tsc --noEmit` (with `noUnusedLocals` and
 `noUnusedParameters` in `tsconfig.json`), `eslint .` (`typescript-eslint`'s recommended rules, and
 `@typescript-eslint/no-unused-vars` as an error; a parameter starting with `_` may go unused),
 `prettier --check .` and `npm test`. ESLint and Prettier belong to the app. `npm run build`
@@ -61,7 +61,7 @@ folder, a missing default export or two files giving the same host View its name
 Give the orders plugin a shared caller rule in `plugins/orders/plugin.ts`:
 
 ```ts
-import { people, type Plugin } from "copilotz";
+import { people, type Plugin } from "pairz";
 
 export default { defaults: { allow: people } } satisfies Partial<Plugin>;
 ```
@@ -69,7 +69,7 @@ export default { defaults: { allow: people } } satisfies Partial<Plugin>;
 Then `plugins/orders/collections/order.ts` declares the document and the query the screen reads:
 
 ```ts
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 type Order = { shipped: boolean };
 
@@ -86,7 +86,7 @@ Give the second parameter of `run` a type. In `plugins/orders/actions/order.plac
 an order may only be placed for an existing customer:
 
 ```ts
-import { defineAction, failure, people } from "copilotz";
+import { defineAction, failure, people } from "pairz";
 
 export default defineAction({
   description: "Place an order for a customer.",
@@ -107,10 +107,10 @@ export default defineAction({
 ```
 
 Install `typescript` as a devDependency (`npm install -D typescript` or
-`deno add --dev npm:typescript`). Run `copilotz gen` after changing the type. It writes a closed
-object schema in the plugin's `mod.ts`. Here `customerId` and `quantity` are required, `note` is
-optional, and a quantity below one is refused. A tool sees the words on `customerId` when it lists
-the Action. The runtime uses this same schema for calls from code, REST and MCP.
+`deno add --dev npm:typescript`). Run `pairz gen` after changing the type. It writes a closed object
+schema in the plugin's `mod.ts`. Here `customerId` and `quantity` are required, `note` is optional,
+and a quantity below one is refused. A tool sees the words on `customerId` when it lists the Action.
+The runtime uses this same schema for calls from code, REST and MCP.
 
 If an inline `allow` reads the input, put it after `run` so TypeScript can infer its parameter. To
 put `allow` first, supply the input type explicitly, for example `defineAction<PlaceOrder>(...)`,
@@ -167,7 +167,7 @@ In `plugins/orders/collections/order.ts`, give `defineCollection` the type of on
 imported interface works too.
 
 ```ts
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 interface Order {
   /** The customer placing the order. */
@@ -198,50 +198,48 @@ An explicit `schema` takes precedence. Use `defineCollection({ schema })` and `I
 to share an existing schema, or to write a plugin by hand. Starting a type-only collection without
 its generated schema reports the collection name and how to fix it.
 
-Run `copilotz gen --check` to catch a type edit that changes either generated schema. A conversion
+Run `pairz gen --check` to catch a type edit that changes either generated schema. A conversion
 failure names the source file and field and leaves the build alone. Ejecting writes the current
 schemas into the plugin's own `mod.ts`. After ejection, maintain those schemas there.
 
 ## Load a plugin
 
-The compiler writes `mod.ts`, `web.ts` and `terminal.ts` into `.copilotz/build/plugins/<name>/`.
-Keep `.copilotz/build/` in `.gitignore`. In an existing app, add the package import to
-`package.json`:
+The compiler writes `mod.ts`, `web.ts` and `terminal.ts` into `.pairz/build/plugins/<name>/`. Keep
+`.pairz/build/` in `.gitignore`. In an existing app, add the package import to `package.json`:
 
 ```json
-{ "imports": { "#copilotz/*": "./.copilotz/build/*" } }
+{ "imports": { "#pairz/*": "./.pairz/build/*" } }
 ```
 
 The app still sets the order in `app.ts`:
 
 ```ts
-import orders from "#copilotz/plugins/orders/mod.ts";
+import orders from "#pairz/plugins/orders/mod.ts";
 
 export function plugins() {
   return [orders];
 }
 ```
 
-The browser imports `#copilotz/plugins/orders/web.ts`, the terminal
-`#copilotz/plugins/orders/terminal.ts`. Each loads only that host's declarations. The compiler
-itself loads the declaration modules and calls `plugins()` with no settings. Put browser work in the
-View or its handlers. Node loads the app's `tsx.ts` loader when present. Bun and Deno load TSX
-directly.
+The browser imports `#pairz/plugins/orders/web.ts`, the terminal
+`#pairz/plugins/orders/terminal.ts`. Each loads only that host's declarations. The compiler itself
+loads the declaration modules and calls `plugins()` with no settings. Put browser work in the View
+or its handlers. Node loads the app's `tsx.ts` loader when present. Bun and Deno load TSX directly.
 
-Run `npx copilotz gen` in an npm app. On Deno the entry is
-`deno run -A jsr:@copilotz/copilotz@1.0.0-rc.64/gen`. Pass `--check`, `--watch`, `--eject` or
-`init [dir]` after the entry. A JSR app maps `copilotz` to the same JSR version in `deno.json`; it
-uses the same `package.json` imports for generated modules.
+Run `npx pairz gen` in an npm app. On Deno the entry is
+`deno run -A jsr:@pairz/pairz@1.0.0-rc.81/gen`. Pass `--check`, `--watch`, `--eject` or `init [dir]`
+after the entry. A JSR app maps `pairz` to the same JSR version in `deno.json`; it uses the same
+`package.json` imports for generated modules.
 
 ## Typed names
 
-Commit `copilotz-env.d.ts` at the root. It augments `AppNames` in `copilotz` with the Actions,
+Commit `pairz-env.d.ts` at the root. It augments `AppNames` in `pairz` with the Actions,
 collections, queries and Views in the merged registry, including those of installed plugins.
 Generated host Views also complete in the editor. A TypeScript app includes the file in its project.
 For `deno check`, include it in `compilerOptions.types` in `deno.json`.
 
 ```ts
-import type { Runtime, ViewContext } from "copilotz";
+import type { Runtime, ViewContext } from "pairz";
 
 export function pending(runtime: Runtime, view: ViewContext) {
   view.db.collection("order").query("pending");
@@ -256,17 +254,17 @@ one at runtime. Apps without the declaration keep their string parameters.
 
 ## Watch and check
 
-`copilotz gen --watch` generates once and watches plugin declarations, local TypeScript files and
+`pairz gen --watch` generates once and watches plugin declarations, local TypeScript files and
 project settings. The starter's `npm run dev` runs it beside the server with Node's TSX loader and
 `--watch`.
 
-`copilotz gen --check` compares the expected files with the build directory and the committed
+`pairz gen --check` compares the expected files with the build directory and the committed
 declaration. It exits with a failure on drift and leaves the files as it found them. On a fresh
 checkout the build directory is absent. In CI, install dependencies, then run:
 
 ```sh
 npm run build
-git diff --exit-code -- copilotz-env.d.ts
+git diff --exit-code -- pairz-env.d.ts
 npm run check
 ```
 
@@ -275,7 +273,7 @@ npm run check
 A plugin with its own `mod.ts` uses its own assembly. Import it as usual and list it beside
 generated plugins in `app.ts`. Its declarations still contribute typed names if the app loads it.
 
-To take over the orders plugin, run `npx copilotz gen --eject orders`. It writes the three entry
-points in `plugins/orders/` with local imports and gives that plugin a specific mapping in
-`package.json`. Existing `#copilotz` imports keep working. Commit these files and the regenerated
-names. `--eject` with no plugin takes over all generated plugins.
+To take over the orders plugin, run `npx pairz gen --eject orders`. It writes the three entry points
+in `plugins/orders/` with local imports and gives that plugin a specific mapping in `package.json`.
+Existing `#pairz` imports keep working. Commit these files and the regenerated names. `--eject` with
+no plugin takes over all generated plugins.

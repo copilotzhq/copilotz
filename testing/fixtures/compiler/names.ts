@@ -1,4 +1,4 @@
-import type { Client, Context, Runtime, ViewContext } from "copilotz";
+import type { Client, Context, Runtime, ViewContext } from "pairz";
 
 export function caller(runtime: Runtime, ctx: Context, view: ViewContext, client: Client) {
   runtime.call("order.ship");

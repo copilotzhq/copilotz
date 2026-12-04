@@ -8,18 +8,8 @@
  * Live: what others and agents change shows at once.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Menu,
-  message,
-  Notice,
-  Page,
-  Skeleton,
-  Title,
-} from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Badge, Button, EmptyState, Menu, message, Notice, Page, Skeleton, Title } from "pairz/web";
 import type { Board } from "../../contract.ts";
 import { boardPath, boardsTab } from "../../contract.ts";
 import { BoardAbout, boardMenu, BoardName, DeleteBoard, NewBoard } from "./board-head.tsx";
@@ -30,7 +20,7 @@ import { STYLE } from "./style.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
-const style = <style href="boards-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="boards-web" precedence="pairz">{STYLE}</style>;
 
 export const boardPageView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const id = item._id ?? "";
@@ -278,7 +268,7 @@ function BoardScreen(
         />
       }
       leading={
-        <span className="copilotz-page-icon">
+        <span className="pairz-page-icon">
           <Glyph name="board" size={20} />
         </span>
       }

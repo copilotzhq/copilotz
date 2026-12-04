@@ -13,7 +13,7 @@ The directory plugin, and what each org's runtime gets of it: `directory.member(
 shared/member.ts), with the org as `org.info` says it.
 
 ```ts
-import { directory } from "@copilotz/directory";
+import { directory } from "@pairz/directory";
 ```
 
 ## What it keeps
@@ -46,22 +46,22 @@ and the system. Nobody outside does.
 
 It answers 14 routes over HTTP:
 
-| Method    | Path                        |
-| --------- | --------------------------- |
-| ANY       | `*://*:*/*`                 |
-| ANY       | `/*`                        |
-| GET       | `/__copilotz/hosts/resolve` |
-| GET, POST | `/console/codes`            |
-| POST      | `/console/codes/revoke`     |
-| GET       | `/console/orgs`             |
-| GET, POST | `/console/orgs/:org`        |
-| GET, POST | `/console/orgs/:org/:what`  |
-| ANY       | `/o/:org`                   |
-| ANY       | `/o/:org/*`                 |
-| GET, POST | `/orgs`                     |
-| POST      | `/orgs/enter`               |
-| POST      | `/orgs/invites/answer`      |
-| POST      | `/signout`                  |
+| Method    | Path                       |
+| --------- | -------------------------- |
+| ANY       | `*://*:*/*`                |
+| ANY       | `/*`                       |
+| GET       | `/__pairz/hosts/resolve`   |
+| GET, POST | `/console/codes`           |
+| POST      | `/console/codes/revoke`    |
+| GET       | `/console/orgs`            |
+| GET, POST | `/console/orgs/:org`       |
+| GET, POST | `/console/orgs/:org/:what` |
+| ANY       | `/o/:org`                  |
+| ANY       | `/o/:org/*`                |
+| GET, POST | `/orgs`                    |
+| POST      | `/orgs/enter`              |
+| POST      | `/orgs/invites/answer`     |
+| POST      | `/signout`                 |
 
 ## Where it shows
 
@@ -87,8 +87,8 @@ It also reads `caller`, resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships in a package of its own, `@copilotz/directory@1.0.0-rc.66`, for `copilotz` `1.0.0-rc.66`:
-install it beside `copilotz`.
+It ships in a package of its own, `@pairz/directory@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install
+it beside `pairz`.
 
 ## Listing
 
@@ -96,7 +96,7 @@ It breaks 14 listing rules as it is:
 
 - Route "_://_:_/_" takes whole hosts, not paths under /directory.
 - Route "/*" isn't under /directory.
-- Route "/__copilotz/hosts/resolve" isn't under /directory.
+- Route "/__pairz/hosts/resolve" isn't under /directory.
 - Route "/console/codes" isn't under /directory.
 - Route "/console/codes/revoke" isn't under /directory.
 - Route "/console/orgs" isn't under /directory.

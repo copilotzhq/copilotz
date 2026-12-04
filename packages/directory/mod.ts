@@ -1,5 +1,5 @@
 /**
- * The directory (`@copilotz/directory`), for apps that serve many orgs behind
+ * The directory (`@pairz/directory`), for apps that serve many orgs behind
  * one address (see design/tenancy.md): a runtime of its own, beside identity and the ways to
  * sign in, in front of every org's. It knows who signs in (the identity
  * plugin's people, by their sign-in method), which orgs each belongs to,
@@ -20,7 +20,7 @@
  *   first when a page needs it to; for someone signed in nowhere, the
  *   lobby (`directory.lobby`: the sign-in page);
  * - a host an org claimed (with the app's own named, `hosts`): that
- *   org's routes by host alone; `GET /__copilotz/hosts/resolve` says whose
+ *   org's routes by host alone; `GET /__pairz/hosts/resolve` says whose
  *   a host is, for the app's front.
  *
  * Its own: `GET /orgs`, `POST /orgs`, `POST /orgs/enter`, `POST
@@ -33,8 +33,8 @@
  * again.
  *
  * ```ts
- * import { identity, googleSignIn } from "copilotz/plugins/access";
- * import { directory } from "@copilotz/directory";
+ * import { identity, googleSignIn } from "pairz/plugins/access";
+ * import { directory } from "@pairz/directory";
  *
  * const dir = await createRuntime({ store, plugins: [identity, googleSignIn, directory,
  *   definePlugin({ name: "d", resources: {
@@ -48,12 +48,12 @@
  * Deno.serve(dir.fetch);
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { answerInviteRoute, enterOrgRoute, orgsRoute } from "./routes/orgs.ts";
 import { signOutRoute } from "./routes/signout.ts";
 import { codesRoute, consoleOrgsRoute, operateRoute, revokeCodeRoute } from "./routes/console.ts";
 import { addressedRoute, claimedRoute, currentRoute, resolveRoute } from "./routes/forward.ts";
-import { RESOLVE } from "./shared/http.ts";
+import { RESOLVE, RESOLVE_BEFORE } from "./shared/http.ts";
 import { member } from "./shared/member.ts";
 import {
   createOrgAction,
@@ -134,6 +134,7 @@ const plugin: Plugin = definePlugin({
     "/console/codes": codesRoute,
     "/console/codes/revoke": revokeCodeRoute,
     [RESOLVE]: resolveRoute,
+    [RESOLVE_BEFORE]: resolveRoute,
     "/o/:org": addressedRoute,
     "/o/:org/*": addressedRoute,
     "/*": currentRoute,

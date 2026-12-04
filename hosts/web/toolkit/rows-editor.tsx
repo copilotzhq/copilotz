@@ -50,28 +50,28 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "rows-editor",
   `
-.copilotz-rows { container-type: inline-size; display: grid; gap: var(--rows-editor-gap, 12px); min-width: 0; }
-.copilotz-rows-list { display: grid; gap: var(--rows-editor-gap, 12px); margin: 0; padding: 0; list-style: none; }
-.copilotz-rows-row { display: grid;
+.pairz-rows { container-type: inline-size; display: grid; gap: var(--rows-editor-gap, 12px); min-width: 0; }
+.pairz-rows-list { display: grid; gap: var(--rows-editor-gap, 12px); margin: 0; padding: 0; list-style: none; }
+.pairz-rows-row { display: grid;
   grid-template-columns: var(--rows-editor-label-width, 88px) minmax(0, 1fr) auto;
   grid-template-areas: "label fields actions" ". error .";
   align-items: first baseline; column-gap: var(--rows-editor-column-gap, 12px); row-gap: 6px; }
-.copilotz-rows-label { grid-area: label; overflow-wrap: anywhere;
+.pairz-rows-label { grid-area: label; overflow-wrap: anywhere;
   font-size: var(--rows-editor-label-font-size, 13.5px); font-weight: var(--rows-editor-label-font-weight, 600);
   color: var(--rows-editor-label-color, var(--foreground)); }
-.copilotz-rows-fields { grid-area: fields; min-width: 0; }
-.copilotz-rows-actions { grid-area: actions; display: flex; gap: 2px; align-self: start;
+.pairz-rows-fields { grid-area: fields; min-width: 0; }
+.pairz-rows-actions { grid-area: actions; display: flex; gap: 2px; align-self: start;
   margin-top: var(--rows-editor-actions-offset, 6px); }
-.copilotz-rows-error { grid-area: error; margin: 0; color: var(--destructive-text);
+.pairz-rows-error { grid-area: error; margin: 0; color: var(--destructive-text);
   font-size: var(--rows-editor-error-font-size, 12.5px); line-height: 1.45; }
-.copilotz-rows-row[data-invalid] .copilotz-rows-label { color: var(--destructive-text); }
-.copilotz-rows-row[data-invalid] :is(.copilotz-input, .copilotz-select > select, .copilotz-textarea) {
+.pairz-rows-row[data-invalid] .pairz-rows-label { color: var(--destructive-text); }
+.pairz-rows-row[data-invalid] :is(.pairz-input, .pairz-select > select, .pairz-textarea) {
   border-color: var(--destructive); }
-.copilotz-rows-add { justify-self: start; }
+.pairz-rows-add { justify-self: start; }
 @container (max-width: 480px) {
-  .copilotz-rows-row { grid-template-columns: minmax(0, 1fr) auto;
+  .pairz-rows-row { grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "label actions" "fields fields" "error error"; align-items: center; }
-  .copilotz-rows-actions { margin-top: 0; }
+  .pairz-rows-actions { margin-top: 0; }
 }
 `,
 );
@@ -136,10 +136,10 @@ export function RowsEditor<R>(
   useEffect(() => {
     if (!focus || !box.current) return;
     const target = focus.add
-      ? box.current.querySelector<HTMLElement>(".copilotz-rows-add")
+      ? box.current.querySelector<HTMLElement>(".pairz-rows-add")
       : [...box.current.querySelectorAll<HTMLElement>("[data-row-key]")]
         .find((row) => row.dataset.rowKey === focus.key)
-        ?.querySelector<HTMLElement>(`.copilotz-rows-fields :is(${FOCUSABLE})`) ??
+        ?.querySelector<HTMLElement>(`.pairz-rows-fields :is(${FOCUSABLE})`) ??
         null;
     if (target) {
       target.focus();
@@ -168,11 +168,11 @@ export function RowsEditor<R>(
   const more = adds && canAdd(rows.length, max);
   const fewer = canRemove(rows.length, min);
   return (
-    <div ref={box} className={cx("copilotz-rows", className)} role="group" aria-label={label}>
+    <div ref={box} className={cx("pairz-rows", className)} role="group" aria-label={label}>
       {SHEET}
       {rows.length
         ? (
-          <ol className="copilotz-rows-list">
+          <ol className="pairz-rows-list">
             {rows.map((row, i) => {
               const id = `${base}-${i}`;
               const problem = error?.(row, i);
@@ -180,21 +180,21 @@ export function RowsEditor<R>(
                 <li
                   key={keys[i]}
                   data-row-key={keys[i]}
-                  className="copilotz-rows-row"
+                  className="pairz-rows-row"
                   data-invalid={problem ? "" : undefined}
                 >
-                  <span id={`${id}-label`} className="copilotz-rows-label">
+                  <span id={`${id}-label`} className="pairz-rows-label">
                     {rowLabel ? rowLabel(row, i) : say("row", { row: i + 1 })}
                   </span>
                   <div
-                    className="copilotz-rows-fields"
+                    className="pairz-rows-fields"
                     role="group"
                     aria-labelledby={`${id}-label`}
                     aria-describedby={problem ? `${id}-error` : undefined}
                   >
                     {render(row, i, set(i))}
                   </div>
-                  <div className="copilotz-rows-actions">
+                  <div className="pairz-rows-actions">
                     {adds
                       ? (
                         <IconButton
@@ -217,7 +217,7 @@ export function RowsEditor<R>(
                     />
                   </div>
                   {problem
-                    ? <p id={`${id}-error`} className="copilotz-rows-error">{problem}</p>
+                    ? <p id={`${id}-error`} className="pairz-rows-error">{problem}</p>
                     : null}
                 </li>
               );
@@ -230,7 +230,7 @@ export function RowsEditor<R>(
           <Button
             size="sm"
             icon="plus"
-            className="copilotz-rows-add"
+            className="pairz-rows-add"
             onClick={() => add(rows.length - 1)}
           >
             {addLabel ?? say("addRow")}

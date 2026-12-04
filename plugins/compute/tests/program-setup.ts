@@ -122,7 +122,7 @@ export async function setup(
   });
   const listener = await host(rt.hypervisor);
   const url = `http://127.0.0.1:${new URL(String(listener.url)).port}`;
-  const root = join(tempDir(), "Copilotz");
+  const root = join(tempDir(), "Computer");
   const statePath = join(tempDir(), "config", "computer.json");
   const started: Computer[] = [];
   const start = async (more: Partial<ComputerOptions> = {}) => {

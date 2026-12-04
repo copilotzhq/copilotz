@@ -12,7 +12,7 @@ order: 3
 Computers' terminal front end: `/computers` and `/computer`.
 
 ```ts
-import { computersTerminal } from "copilotz/plugins/compute/terminal";
+import { computersTerminal } from "pairz/plugins/compute/terminal";
 ```
 
 ## What it keeps
@@ -38,7 +38,7 @@ Nothing to set: it works as it comes.
 The runtime doesn't start without [`computers`](computers.md) and
 [`terminal-shell`](terminal-shell.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

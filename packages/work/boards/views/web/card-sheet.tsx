@@ -24,7 +24,7 @@ import {
   Tabs,
   Textarea,
   Time,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Board, Card, Column } from "../../contract.ts";
 import { boardPath } from "../../contract.ts";
 import { stageOf } from "../../shared/columns.ts";

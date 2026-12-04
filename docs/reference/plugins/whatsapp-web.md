@@ -12,7 +12,7 @@ order: 3
 WhatsApp's web front end, for the browser.
 
 ```ts
-import { whatsappWeb } from "copilotz/plugins/interfaces/web";
+import { whatsappWeb } from "pairz/plugins/interfaces/web";
 ```
 
 ## What it keeps
@@ -39,7 +39,7 @@ Nothing to set: it works as it comes.
 The runtime doesn't start without [`whatsapp`](whatsapp.md) and [`web-shell`](web-shell.md): add
 them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

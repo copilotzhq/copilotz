@@ -8,7 +8,7 @@
       "summary": "Connected accounts: a person connects an outside account once, and agents working for them use it.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -691,7 +691,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -771,7 +771,7 @@
         "spaces"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -1114,7 +1114,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -1203,7 +1203,7 @@
         "spaces"
       ],
       "package": {
-        "name": "@copilotz/work",
+        "name": "@pairz/work",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -2055,7 +2055,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "@copilotz/work",
+        "name": "@pairz/work",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -2144,7 +2144,7 @@
         "models"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -4708,7 +4708,7 @@
         "terminal-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -4842,7 +4842,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -5053,7 +5053,7 @@
         "spaces"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -7295,7 +7295,7 @@
           "underName": false
         },
         {
-          "path": "/__copilotz/previews/grant",
+          "path": "/__pairz/previews/grant",
           "method": "GET",
           "methods": [
             "GET"
@@ -7531,7 +7531,7 @@
         "listable": false,
         "problems": [
           "Route \"*://*-preview.*:*/*\" takes whole hosts, not paths under /computers.",
-          "Route \"/__copilotz/previews/grant\" isn't under /computers."
+          "Route \"/__pairz/previews/grant\" isn't under /computers."
         ],
         "warnings": []
       }
@@ -7545,7 +7545,7 @@
         "terminal-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -7596,7 +7596,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -7781,7 +7781,7 @@
         "spaces"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -8014,7 +8014,7 @@
       "summary": "Contacts on the web: their names, wherever a page shows who wrote (spaces' `names` resource, for the browser): \"Ana\", not \"someone\".",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -8059,7 +8059,7 @@
         "usage"
       ],
       "package": {
-        "name": "@copilotz/billing",
+        "name": "@pairz/billing",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -9149,7 +9149,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "@copilotz/billing",
+        "name": "@pairz/billing",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -9222,7 +9222,7 @@
         "identity"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -9310,7 +9310,7 @@
         "identity"
       ],
       "package": {
-        "name": "@copilotz/directory",
+        "name": "@pairz/directory",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -10204,7 +10204,7 @@
           "underName": false
         },
         {
-          "path": "/__copilotz/hosts/resolve",
+          "path": "/__pairz/hosts/resolve",
           "method": "GET",
           "methods": [
             "GET"
@@ -10442,7 +10442,7 @@
         "problems": [
           "Route \"*://*:*/*\" takes whole hosts, not paths under /directory.",
           "Route \"/*\" isn't under /directory.",
-          "Route \"/__copilotz/hosts/resolve\" isn't under /directory.",
+          "Route \"/__pairz/hosts/resolve\" isn't under /directory.",
           "Route \"/console/codes\" isn't under /directory.",
           "Route \"/console/codes/revoke\" isn't under /directory.",
           "Route \"/console/orgs\" isn't under /directory.",
@@ -10466,7 +10466,7 @@
         "identity"
       ],
       "package": {
-        "name": "@copilotz/directory",
+        "name": "@pairz/directory",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -10550,7 +10550,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "@copilotz/directory",
+        "name": "@pairz/directory",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -10627,7 +10627,7 @@
         "spaces"
       ],
       "package": {
-        "name": "@copilotz/work",
+        "name": "@pairz/work",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -11352,7 +11352,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "@copilotz/work",
+        "name": "@pairz/work",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -11439,7 +11439,7 @@
       "summary": "Email: sending it, and signing in with it.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -11713,7 +11713,7 @@
         "email"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -12535,7 +12535,7 @@
         "identity"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -12661,7 +12661,7 @@
         "models"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -13012,7 +13012,7 @@
       "summary": "Identity: who people are and what proves it.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -13351,7 +13351,7 @@
       "summary": "Maintenance: HTTP endpoints for an app's operators, for when they can't reach its database themselves (a client's network that keeps their database user out).",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -13647,7 +13647,7 @@
         "contacts"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -14234,7 +14234,7 @@
         "chat"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -14713,7 +14713,7 @@
         "models"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -14811,7 +14811,7 @@
         "terminal-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -14864,7 +14864,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -14928,7 +14928,7 @@
       "summary": "Models: talking to models, one way for every kind.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -15503,7 +15503,7 @@
         "chat"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -15754,7 +15754,7 @@
         "identity"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -16134,7 +16134,7 @@
         "spaces"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -16954,7 +16954,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -17038,7 +17038,7 @@
         "chat"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -17488,7 +17488,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -17565,7 +17565,7 @@
         "identity"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -18886,7 +18886,7 @@
         "terminal-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -18978,7 +18978,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -19170,7 +19170,7 @@
         "credits"
       ],
       "package": {
-        "name": "@copilotz/billing",
+        "name": "@pairz/billing",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -19401,7 +19401,7 @@
       "summary": "Stripe's webhook, `POST /__stripe/<seller>`, where the app's accounts send their events (see routes/webhook.ts).",
       "requires": [],
       "package": {
-        "name": "@copilotz/billing",
+        "name": "@pairz/billing",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -19578,7 +19578,7 @@
         "chat"
       ],
       "package": {
-        "name": "@copilotz/team",
+        "name": "@pairz/team",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -20195,7 +20195,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "@copilotz/team",
+        "name": "@pairz/team",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -20274,7 +20274,7 @@
       "summary": "The terminal plugin: a command line's data, built from the same primitives as everything else, which every process has.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -20529,7 +20529,7 @@
         "terminal"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -20591,7 +20591,7 @@
         "spaces"
       ],
       "package": {
-        "name": "@copilotz/team",
+        "name": "@pairz/team",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -21177,7 +21177,7 @@
         "team-web"
       ],
       "package": {
-        "name": "@copilotz/team",
+        "name": "@pairz/team",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -21268,7 +21268,7 @@
       "summary": "Usage: what was used, what it cost, and what to charge for it, as a ledger.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -21987,7 +21987,7 @@
         "terminal-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -22039,7 +22039,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -22094,7 +22094,7 @@
         "contacts"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -22981,7 +22981,7 @@
         "contacts"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -23505,7 +23505,7 @@
       "summary": "The page: the app's code, its files, its manifest and worker, and the page itself.",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -23586,7 +23586,7 @@
         {
           "kind": "setting",
           "path": "page.assets",
-          "summary": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/copilotz/`, which is the host's own.",
+          "summary": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/pairz/`, which is the host's own.",
           "required": false,
           "type": "Record<string, Asset>"
         },
@@ -23662,7 +23662,7 @@
               "name": "assets",
               "type": "Record<string, Asset>",
               "optional": true,
-              "doc": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/copilotz/`, which is the host's own.",
+              "doc": "The app's own files, by the path each is served at, under `/assets/` (`{ \"/assets/fonts/brand.css\": bytes }`): content, or a function that reads it, once. Fonts, stylesheets, SVG and PNG; see `assets.ts`. Not under `/assets/pairz/`, which is the host's own.",
               "secret": false
             },
             {
@@ -23694,7 +23694,7 @@
       "summary": "The web shell: the web's root View, which the web host observes for the address it's at (`hosts/web`).",
       "requires": [],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -23805,7 +23805,7 @@
         "chat"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -24075,7 +24075,7 @@
         "contacts"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",
@@ -25607,7 +25607,7 @@
         "web-shell"
       ],
       "package": {
-        "name": "copilotz",
+        "name": "pairz",
         "version": "1.0.0-rc.66"
       },
       "runtime": "1.0.0-rc.66",

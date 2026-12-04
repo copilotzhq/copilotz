@@ -28,7 +28,7 @@ export const spacesView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode =
   const under = Object.values((ctx.resources.spaceSidebar ?? {}) as Record<string, SpaceSidebar>)
     .filter((u) => u?.view)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  const style = <style href="spaces-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="spaces-web" precedence="pairz">{STYLE}</style>;
   if (spaces === undefined || mine === undefined) {
     return (
       <ul className="spaces" aria-busy="true">
@@ -67,7 +67,7 @@ export const spacesRailView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNo
   if (spaces === undefined || mine === undefined) return null;
   return (
     <>
-      <style href="spaces-web" precedence="copilotz">{STYLE}</style>
+      <style href="spaces-web" precedence="pairz">{STYLE}</style>
       <SpaceRail
         spaces={apart(spaces).active}
         joined={mine}

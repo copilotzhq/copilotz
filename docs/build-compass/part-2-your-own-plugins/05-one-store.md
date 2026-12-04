@@ -23,15 +23,15 @@ overwrite each other.
 
 ## The solution
 
-A Copilotz store is one of three: in memory, SQLite (`node:sqlite`, `bun:sqlite`) or PostgreSQL. The
+A Pairz store is one of three: in memory, SQLite (`node:sqlite`, `bun:sqlite`) or PostgreSQL. The
 plugins never know which; only the line that opens it changes. `store.ts`:
 
 ```ts
 import process from "node:process";
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { Store } from "copilotz";
-import { sqliteStore } from "copilotz/stores/sqlite";
+import type { Store } from "pairz";
+import { sqliteStore } from "pairz/stores/sqlite";
 
 export async function openStore(): Promise<Store> {
   const path = process.env.COMPASS_DATA || ".data/compass.sqlite";

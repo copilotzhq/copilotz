@@ -1,6 +1,6 @@
 /** What Billing's pieces pass each other: how they call the app, and busy-then-why on acting. */
 import { useState } from "react";
-import { message } from "copilotz/web";
+import { message } from "pairz/web";
 
 export type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 export type Org = { id: string; name: string; kind: string };

@@ -1,6 +1,6 @@
 /**
- * The interfaces theme's contracts, for plugins built on it, in Copilotz or
- * outside it (`copilotz/plugins/interfaces/contract`): each plugin's
+ * The interfaces theme's contracts, for plugins built on it, in Pairz or
+ * outside it (`pairz/plugins/interfaces/contract`): each plugin's
  * contract.ts (the web shell's resource kinds, its `orgs` slot and the
  * person's standing; the API's, MCP's, voice's, WhatsApp's and
  * maintenance's), and nothing else. Safe in the browser; plugins reach the

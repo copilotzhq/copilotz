@@ -2,7 +2,7 @@
  * OpenTelemetry's GenAI metrics for a model call: how long it took
  * (`gen_ai.client.operation.duration`, seconds) and the tokens it used
  * (`gen_ai.client.token.usage`), plus, for streamed answers, the time to the
- * first piece (`copilotz.llm.time_to_first_token`). Images are
+ * first piece (`pairz.llm.time_to_first_token`). Images are
  * `generate_content`, as the conventions name multimodal output. Nothing
  * without metrics.
  */
@@ -46,7 +46,7 @@ export function measure(
     first() {
       if (first || !metrics) return;
       first = true;
-      metrics.histogram("copilotz.llm.time_to_first_token", {
+      metrics.histogram("pairz.llm.time_to_first_token", {
         unit: "s",
         description: "Time to the first text or tool call of a streamed answer",
         buckets: SECONDS,

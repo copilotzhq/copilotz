@@ -49,7 +49,7 @@ agents: {
 ```
 
 `plugins()` now takes the app's settings, which the host reads from the environment: here, the
-OpenAI key. Without one, the concierge answers with Copilotz's offline fake model.
+OpenAI key. Without one, the concierge answers with Pairz's offline fake model.
 
 ### Its tools
 
@@ -201,8 +201,8 @@ chat, it's refused.
 
 ### In the terminal
 
-`terminal.ts` runs the same app in Copilotz's terminal, as Sam at the desk. `bookingsTerminal` adds
-one command:
+`terminal.ts` runs the same app in Pairz's terminal, as Sam at the desk. `bookingsTerminal` adds one
+command:
 
 ```ts
 "/bookings": command({

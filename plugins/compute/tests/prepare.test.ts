@@ -92,7 +92,7 @@ async function setup(fn: (s: Setup) => Promise<void>) {
           binaries: [{
             os: "testos",
             arch: "x64",
-            file: "copilotz-computer-testos-x64",
+            file: "computer-testos-x64",
             size: 1,
             sha256: "a".repeat(64),
           }],

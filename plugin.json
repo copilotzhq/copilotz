@@ -1,17 +1,17 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "copilotz",
-  "version": "1.0.0-rc.80",
-  "description": "Build apps on Copilotz, the TypeScript runtime for apps that people and AI use alike: the copilotz skill (setup, the offline test loop, the rules).",
+  "name": "pairz",
+  "version": "1.0.0-rc.81",
+  "description": "Build apps on Pairz, the TypeScript runtime for apps that people and AI use alike: the pairz skill (setup, the offline test loop, the rules).",
   "author": {
-    "name": "Copilotz",
-    "url": "https://copilotz.com"
+    "name": "Pairz",
+    "url": "https://pairz.ai"
   },
-  "homepage": "https://copilotz.com",
-  "repository": "https://github.com/copilotzhq/copilotz",
+  "homepage": "https://pairz.ai",
+  "repository": "https://github.com/pairzhq/pairz",
   "license": "MIT",
   "keywords": [
-    "copilotz",
+    "pairz",
     "typescript",
     "agents",
     "mcp",

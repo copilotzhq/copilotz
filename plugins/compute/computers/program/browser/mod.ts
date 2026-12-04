@@ -100,7 +100,7 @@ export function createBrowsers(options: Options) {
     if (!options.chromium) {
       return refused(
         "no_browser",
-        "This computer has no Chrome or Chromium: install one, or set COPILOTZ_CHROMIUM",
+        "This computer has no Chrome or Chromium: install one, or set PAIRZ_CHROMIUM",
         now(),
       );
     }

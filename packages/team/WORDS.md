@@ -1,7 +1,7 @@
-# @copilotz/team's words
+# @pairz/team's words
 
 Every word team's and tiers' web front ends show, by key, with its English. An app changes any
-of them with a `words` resource (see Copilotz's README, "Words"). `{name}` is a blank; a phrase
+of them with a `words` resource (see Pairz's README, "Words"). `{name}` is a blank; a phrase
 in braces `{one, other}` has plural forms, chosen by the `{count}` blank.
 
 Generated: `deno run -A packages/team/tests/words.ts`.

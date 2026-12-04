@@ -2,7 +2,7 @@
  * A plugin's declaration: everything it declares, as JSON, read from the
  * plugin and never run (its `allow`s are asked about made-up callers, its
  * startup check runs on its own configuration). A tiny plugin shows each
- * part; Copilotz's own plugins show it holds for real ones (and each product
+ * part; Pairz's own plugins show it holds for real ones (and each product
  * package's tests, for its own).
  */
 import { assert, assertEquals, assertFalse } from "@std/assert";
@@ -439,7 +439,7 @@ test("probe, helpers, places, paths and methods", () => {
   assertEquals(methodsOf(() => new Response()), []);
 });
 
-test("describe: Copilotz's chat, mcp, identity, google sign-in, maintenance and api", async () => {
+test("describe: Pairz's chat, mcp, identity, google sign-in, maintenance and api", async () => {
   // Chat: people and contacts send as themselves, never an agent; its own code says; a route
   // outside its name.
   const c = await describe(chat);

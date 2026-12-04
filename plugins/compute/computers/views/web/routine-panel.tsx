@@ -56,7 +56,7 @@ export const routinePanelView = (item: Routine, ctx: ViewContext<ReactNode>): Re
   if (!mine.length && !others.length && !waiting.length) return null;
   return (
     <>
-      <style href="computers-web" precedence="copilotz">{STYLE}</style>
+      <style href="computers-web" precedence="pairz">{STYLE}</style>
       <Allowed
         routine={item}
         desks={mine}

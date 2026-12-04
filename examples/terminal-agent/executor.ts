@@ -6,10 +6,11 @@
  *   deno task executor --port=8787      one or more executors, in others
  *
  * The owner keeps its executor key in .data/executor.key; executors on this
- * machine read it from there (or from COPILOTZ_EXECUTOR_KEY). Start them in any order.
+ * machine read it from there (or from PAIRZ_EXECUTOR_KEY). Start them in any order.
  */
 import { parseArgs } from "@std/cli/parse-args";
 import { createExecutor } from "../../runtime/mod.ts";
+import { envVar } from "../../runtime/legacy-env.ts";
 import { EXECUTORS, KEY_FILE, plugins } from "./app.ts";
 
 const args = parseArgs(Deno.args, { string: ["port", "id"] });
@@ -31,7 +32,7 @@ const executor = createExecutor({
   id: args.id,
   plugins,
   transport: { type: "websocket", config: { url, allowInsecureLoopback: true } },
-  key: Deno.env.get("COPILOTZ_EXECUTOR_KEY") ?? await ownerKey(),
+  key: envVar("PAIRZ_EXECUTOR_KEY") ?? await ownerKey(),
 });
 try {
   await executor.ready;
@@ -40,7 +41,7 @@ try {
   const refused = String(error).includes("authentication_failed");
   console.error(
     refused
-      ? `The owner refused this executor's key. Restart the executor, or check COPILOTZ_EXECUTOR_KEY.`
+      ? `The owner refused this executor's key. Restart the executor, or check PAIRZ_EXECUTOR_KEY.`
       : `Could not connect to ${url}: ${error instanceof Error ? error.message : error}`,
   );
   Deno.exit(1);

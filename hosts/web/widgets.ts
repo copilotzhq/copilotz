@@ -19,7 +19,7 @@
  *   (256 KiB), nothing is kept: the widget reads it all itself.
  *
  * A widget reads only through queries (named reads with an `allow`): a direct read of a
- * collection is refused here and in the widget's own reads (MCP's `copilotz_read`).
+ * collection is refused here and in the widget's own reads (MCP's `pairz_read`).
  *
  * ```ts
  * const widgets = widgetsOf({
@@ -44,7 +44,7 @@ export type WidgetsOptions = {
   /**
    * The widget host and the app's widget front ends, bundled as one file
    * (`bundle(entry, { split: false })`), or a function that bundles it, once.
-   * Its entry calls `widget({ plugins, root })` (`copilotz/web/widget`).
+   * Its entry calls `widget({ plugins, root })` (`pairz/web/widget`).
    */
   code: Code | (() => Code | Promise<Code>);
   /** The same front ends, here: the Views a snapshot runs, and the theme the page is in. */
@@ -124,8 +124,8 @@ ${
           ).join("")
         }${
           fonts ? `<link rel="stylesheet" href="${quoted(whole(fonts))}" crossorigin>\n` : ""
-        }<style id="copilotz-first-paint">${css}</style>
-<script id="copilotz-config" type="application/json">${
+        }<style id="pairz-first-paint">${css}</style>
+<script id="pairz-config" type="application/json">${
           JSON.stringify({ origin: at }).replaceAll("<", "\\u003c")
         }</script>
 </head>

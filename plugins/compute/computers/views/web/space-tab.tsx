@@ -67,7 +67,7 @@ export const spaceComputersView = (
     return blocked ? { ...k, blocked } : k;
   });
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="computers-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="computers-web" precedence="pairz">{STYLE}</style>;
   if (
     desks === undefined || mine === undefined || spaces === undefined ||
     records.some((r) => r === undefined)

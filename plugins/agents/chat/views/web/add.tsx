@@ -86,7 +86,7 @@ export const byName = <T extends { title?: string; starter?: boolean }>(threads:
   );
 
 /** The thread last opened in each space, on this device: where landing goes back to. */
-const LAST = "copilotz.chat.last";
+const LAST = "pairz.chat.last";
 
 export function lastIn(space: string): string | undefined {
   try {

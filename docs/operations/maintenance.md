@@ -12,11 +12,11 @@ A client's network that keeps their database user out is the usual reason.
 
 ## Turning it on
 
-The plugin comes from `copilotz/plugins/interfaces`. It answers under `/maintenance/`, with a key
-the app gives it:
+The plugin comes from `pairz/plugins/interfaces`. It answers under `/maintenance/`, with a key the
+app gives it:
 
 ```ts
-import { maintenance } from "copilotz/plugins/interfaces";
+import { maintenance } from "pairz/plugins/interfaces";
 
 const runtime = await createRuntime({
   store,
@@ -60,8 +60,8 @@ curl https://app.example.com/maintenance/actions/chat.unmark -H "authorization: 
   -H "content-type: application/json" -d '{"dryRun": true}'
 ```
 
-To rehearse against a copy of a database before the deploy, without the app, Copilotz's repository
-has a script that reads the store and writes nothing (`DATABASE_URL`, `DATABASE_SCHEMA` and
+To rehearse against a copy of a database before the deploy, without the app, Pairz's repository has
+a script that reads the store and writes nothing (`DATABASE_URL`, `DATABASE_SCHEMA` and
 `DATABASE_TENANT`, or `SQLITE_PATH`): `deno task unmark --dry-run`.
 
 ## Keys
@@ -82,7 +82,7 @@ what the `X-Maintenance-By` header says, as said.
 
 Its Actions let only that actor call them, and they run as the system, on the record (`ctx.as()`).
 No rule keeps it from a document, and every event says `via` it. Their ops count in
-[`copilotz.elevated.ops`](metrics.md), as `system`.
+[`pairz.elevated.ops`](metrics.md), as `system`.
 
 Writes take an `Idempotency-Key`. Sent again, a write answers what it did the first time.
 
@@ -264,23 +264,23 @@ the schema. The first line needs a role that may create roles:
 
 ```sql
 -- LOGIN and nothing else; never grant it a role. (On Cloud SQL with IAM, gcloud makes it.)
-CREATE ROLE copilotz_maintenance LOGIN PASSWORD '…' NOINHERIT;
-GRANT USAGE ON SCHEMA copilotz TO copilotz_maintenance;
+CREATE ROLE runtime_maintenance LOGIN PASSWORD '…' NOINHERIT;
+GRANT USAGE ON SCHEMA app TO runtime_maintenance;
 -- Reading everything there, the collections' views too, now and later.
-GRANT SELECT ON ALL TABLES IN SCHEMA copilotz TO copilotz_maintenance;
-ALTER DEFAULT PRIVILEGES IN SCHEMA copilotz GRANT SELECT ON TABLES TO copilotz_maintenance;
+GRANT SELECT ON ALL TABLES IN SCHEMA app TO runtime_maintenance;
+ALTER DEFAULT PRIVILEGES IN SCHEMA app GRANT SELECT ON TABLES TO runtime_maintenance;
 -- Changing documents, edges, vectors and blobs.
-GRANT INSERT, UPDATE, DELETE ON copilotz.nodes, copilotz.edges, copilotz.vectors, copilotz.blobs
-  TO copilotz_maintenance;
+GRANT INSERT, UPDATE, DELETE ON app.nodes, app.edges, app.vectors, app.blobs
+  TO runtime_maintenance;
 -- Appending to the log (its own audit events), never changing it.
-GRANT INSERT ON copilotz.events TO copilotz_maintenance;
+GRANT INSERT ON app.events TO runtime_maintenance;
 -- Holding the fence while it writes (FOR SHARE needs it); a statement that changes meta is rolled back.
-GRANT UPDATE (value) ON copilotz.meta TO copilotz_maintenance;
+GRANT UPDATE (value) ON app.meta TO runtime_maintenance;
 -- PostgreSQL 14 and earlier let everyone create in public.
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ```
 
-Replace `copilotz` with the store's schema.
+Replace `app` with the store's schema.
 
 `PUBLIC` keeps `CONNECT` on the database, `TEMPORARY`, and `USAGE` on `public`. Those are allowed.
 

@@ -47,7 +47,7 @@ export function NewSpace({ create }: { create(name: string): Promise<void> }): R
         }
       }}
     >
-      <label className="copilotz-sr" htmlFor={id}>{say("nameNewSpace")}</label>
+      <label className="pairz-sr" htmlFor={id}>{say("nameNewSpace")}</label>
       <Input
         id={id}
         size="sm"

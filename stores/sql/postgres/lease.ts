@@ -11,7 +11,7 @@
  * marks it wanted; the holder hears so as it renews (`asked`) and hands over:
  * it stops listening (its sockets close, and browsers reconnect, to the new
  * process), finishes what's running, and lets go. `serve`
- * (`copilotz/web/node`) does all of that.
+ * (`pairz/web/node`) does all of that.
  *
  * Only a process of a revision at least as new as the holder's asks: the
  * platform may restart the old revision's process while traffic moves over,
@@ -22,7 +22,11 @@
  *
  * A process that can't renew it in time has lost it: `lost` says so, and the
  * process stops rather than write beside another.
+ *
+ * On a database a release before 1.0 used, the lease's table has its old
+ * name: it's taken there first, then the table is moved (legacy.ts).
  */
+import { LEASE_TABLE, moveLeaseTable, oldLeaseTable } from "./legacy.ts";
 import type { PostgresPool } from "./pool.ts";
 
 /** A lease held. */
@@ -32,7 +36,7 @@ export type Lease = {
 };
 
 export type LeaseOptions = {
-  /** The schema its table (`copilotz_lease`) is in: `public` by default. */
+  /** The schema its table (`runtime_lease`) is in: `public` by default. */
   schema?: string;
   /** What's held: one per deployment sharing the database. `app` by default. */
   name?: string;
@@ -66,26 +70,19 @@ export async function lease(pool: PostgresPool, options: LeaseOptions): Promise<
   const db = pool.writes;
   const schema = options.schema ?? "public";
   const quoted = `"${schema.replaceAll('"', '""')}"`;
-  const table = `${quoted}.copilotz_lease`;
+  const table = `${quoted}.${LEASE_TABLE}`;
   // A schema made already is left as it is: making one needs a right on the database the
   // process's role may not have.
   const { rows: found } = await db.query("SELECT 1 FROM pg_namespace WHERE nspname = $1", [schema]);
   if (!found.length) await db.query(`CREATE SCHEMA IF NOT EXISTS ${quoted}`);
-  await db.query(
-    `CREATE TABLE IF NOT EXISTS ${table} (name text PRIMARY KEY, holder text NOT NULL, ` +
-      "until timestamptz NOT NULL, wanted timestamptz, revision bigint)",
-  ).catch(async () => {
-    // Two processes making it at once: one wins, and it's there for both.
-    await db.query(`SELECT 1 FROM ${table} LIMIT 1`);
-  });
 
   /**
-   * Takes it, or renews it: this process's when it's free, run out, or its
-   * own already. Says whether another process wants it (within its time).
+   * Takes it in `at`, or renews it: this process's when it's free, run out,
+   * or its own already. Says whether another process wants it (within its time).
    */
-  const take = async () => {
+  const take = async (at = table) => {
     const { rows } = await db.query(
-      `INSERT INTO ${table} AS l (name, holder, until, revision) ` +
+      `INSERT INTO ${at} AS l (name, holder, until, revision) ` +
         "VALUES ($1, $2, now() + $3 * interval '1 millisecond', $4) " +
         "ON CONFLICT (name) DO UPDATE SET holder = EXCLUDED.holder, until = EXCLUDED.until, " +
         "revision = EXCLUDED.revision, " +
@@ -98,27 +95,45 @@ export async function lease(pool: PostgresPool, options: LeaseOptions): Promise<
   };
 
   let told = false;
-  while (!await take()) {
-    options.signal?.throwIfAborted();
-    if (!told) options.waiting?.();
-    told = true;
-    // The holder hears it's wanted as it renews, unless it's newer than this process.
-    await db.query(
-      `UPDATE ${table} SET wanted = now() ` +
-        "WHERE name = $1 AND holder <> $2 AND coalesce(revision, 0) <= $3",
-      [name, holder, revision],
-    ).catch(() => {});
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(done, Math.min(RETRY, Math.floor(ttl / 3)));
-      options.signal?.addEventListener("abort", done, { once: true });
-      function done() {
-        clearTimeout(timer);
-        options.signal?.removeEventListener("abort", done);
-        resolve();
-      }
-    });
-    options.signal?.throwIfAborted();
+  /** Waits until it's taken in `at`, asking the holder to hand over meanwhile. */
+  const wait = async (at = table) => {
+    while (!await take(at)) {
+      options.signal?.throwIfAborted();
+      if (!told) options.waiting?.();
+      told = true;
+      // The holder hears it's wanted as it renews, unless it's newer than this process.
+      await db.query(
+        `UPDATE ${at} SET wanted = now() ` +
+          "WHERE name = $1 AND holder <> $2 AND coalesce(revision, 0) <= $3",
+        [name, holder, revision],
+      ).catch(() => {});
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(done, Math.min(RETRY, Math.floor(ttl / 3)));
+        options.signal?.addEventListener("abort", done, { once: true });
+        function done() {
+          clearTimeout(timer);
+          options.signal?.removeEventListener("abort", done);
+          resolve();
+        }
+      });
+      options.signal?.throwIfAborted();
+    }
+  };
+
+  // A database a release before 1.0 used: its holder renews the lease in the old table, so it's
+  // taken there first, and the table moved once it's held (legacy.ts).
+  for (let old = await oldLeaseTable(db, schema); old; old = await oldLeaseTable(db, schema)) {
+    await wait(old);
+    if (await moveLeaseTable(db, schema, name, holder)) break;
   }
+  await db.query(
+    `CREATE TABLE IF NOT EXISTS ${table} (name text PRIMARY KEY, holder text NOT NULL, ` +
+      "until timestamptz NOT NULL, wanted timestamptz, revision bigint)",
+  ).catch(async () => {
+    // Two processes making it at once: one wins, and it's there for both.
+    await db.query(`SELECT 1 FROM ${table} LIMIT 1`);
+  });
+  await wait();
 
   let renewed = Date.now();
   let asked = false;

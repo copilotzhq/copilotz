@@ -21,6 +21,12 @@
  * one signs. That's for a secret changed on schedule: one that leaked is
  * never given as `previous` (whoever holds it could sign anything the app
  * takes while it's there). It goes at once, and what it signed with it.
+ *
+ * Before 1.0, keys were derived with another salt (the name the runtime had
+ * then): what they signed still opens, until 2.0. `secretsOf` gives each of
+ * the app's secrets again, marked, after its own, and `keyOf` derives a
+ * marked one's keys with that salt; nothing signs with one (what signs takes
+ * the app's own secret, the first).
  */
 import type { Resources } from "./define.ts";
 import { invalid } from "./errors.ts";
@@ -59,22 +65,31 @@ export function linksOf(resources: Resources): LinksSettings | undefined {
 /** Each use's key, by its secret: derived once. */
 const derived = new Map<string, Promise<CryptoKey>>();
 
+/** What marks a secret whose keys are derived as before 1.0: no secret from settings holds it. */
+const BEFORE = "\u0000before 1.0\u0000";
+/** The salt keys were derived with, before 1.0 and since. */
+const SALT_BEFORE = encoder.encode("copilotz"); // legacy name: what keys were derived with before 1.0
+const SALT = encoder.encode("links");
+
 /**
  * The key for one use of the app's secret (`use`: "links", "visitors"), an
  * HMAC-SHA256 key derived from it with HKDF-SHA256 (the use is its info):
  * each use's signatures are its own, and none is made with the secret itself.
+ * A secret `secretsOf` marked as before 1.0 derives with the salt then.
  */
 export function keyOf(secret: string, use: string): Promise<CryptoKey> {
   const id = `${use}\n${secret}`;
   let key = derived.get(id);
   if (!key) {
-    key = crypto.subtle.importKey("raw", encoder.encode(secret), "HKDF", false, ["deriveKey"])
+    const before = secret.startsWith(BEFORE);
+    const raw = before ? secret.slice(BEFORE.length) : secret;
+    key = crypto.subtle.importKey("raw", encoder.encode(raw), "HKDF", false, ["deriveKey"])
       .then((material) =>
         crypto.subtle.deriveKey(
           {
             name: "HKDF",
             hash: "SHA-256",
-            salt: encoder.encode("copilotz"),
+            salt: before ? SALT_BEFORE : SALT,
             info: encoder.encode(use),
           },
           material,
@@ -88,11 +103,15 @@ export function keyOf(secret: string, use: string): Promise<CryptoKey> {
   return key;
 }
 
-/** The app's secrets that what it signed may be signed with: its own, then the one before it. */
-export const secretsOf = (links: LinksSettings): string[] => [
-  links.secret,
-  ...(links.previous ? [links.previous] : []),
-];
+/**
+ * The app's secrets that what it signed may be signed with: its own, then the
+ * one before it; then each again as before 1.0 (marked for `keyOf`, see
+ * above). Only `keyOf` takes them; the first signs.
+ */
+export const secretsOf = (links: LinksSettings): string[] => {
+  const own = [links.secret, ...(links.previous ? [links.previous] : [])];
+  return [...own, ...own.map((secret) => BEFORE + secret)];
+};
 
 /**
  * What's signed: the origin, a line break (which neither an origin nor a

@@ -1,21 +1,24 @@
 /**
  * What the computer keeps between runs, in `computer.json` in its folder
- * (`~/.config/copilotz`, `$XDG_CONFIG_HOME/copilotz`, or on Windows
- * `%LOCALAPPDATA%\Copilotz`, this machine's own: it's this machine's
- * identity), readable only by its user (`COPILOTZ_COMPUTER_STATE` puts it
+ * (`~/.config/computer`, `$XDG_CONFIG_HOME/computer`, or on Windows
+ * `%LOCALAPPDATA%\Computer`, this machine's own: it's this machine's
+ * identity), readable only by its user (`PAIRZ_COMPUTER_STATE` puts it
  * elsewhere): each app (or org) it's connected to, with its id and secret
  * there once enrolled and the folder its spaces go in; its name; and whether
  * agents may show browser windows. One machine serves many orgs, each as a
  * computer of its own there, its spaces under a folder of its own.
  */
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { plainName } from "../shared/folder.ts";
+import { folderBefore } from "./legacy-paths.ts";
 import type { Windows } from "./browser/chrome.ts";
 import { alive } from "./workloads/processes.ts";
+import { envVar } from "../../../../runtime/legacy-env.ts";
 
 export type { Windows } from "./browser/chrome.ts";
 
@@ -38,24 +41,42 @@ export type State = {
   windows?: Windows;
 };
 
-/** A `--windows` (or `COPILOTZ_BROWSER_WINDOWS`) value, checked; undefined stays undefined. */
+/** A `--windows` (or `PAIRZ_BROWSER_WINDOWS`) value, checked; undefined stays undefined. */
 export function windowsSetting(value: string | undefined, from: string): Windows | undefined {
   if (value === undefined || value === "allow" || value === "never") return value;
   throw new Error(`${from} is "allow" or "never", not "${value}"`);
 }
 
+/** Where the program runs: its person's home, the platform, the environment (tests give others). */
+export type Place = {
+  home?: string;
+  platform?: string;
+  env?: Record<string, string | undefined>;
+};
+
 /** The program's own folder for this person (see above). */
-export const ownFolder = (): string =>
-  process.platform === "win32"
-    ? join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Copilotz")
-    : join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "copilotz");
+export const ownFolder = (
+  { home = homedir(), platform = process.platform, env = process.env }: Place = {},
+): string =>
+  platform === "win32"
+    ? join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "Computer")
+    : join(env.XDG_CONFIG_HOME || join(home, ".config"), "computer");
 
-/** Where the state file is. */
-export const statePath = (): string =>
-  process.env.COPILOTZ_COMPUTER_STATE ?? join(ownFolder(), "computer.json");
+/**
+ * Where the state file is: where a program before 1.0 kept it, while it's
+ * there and the new one isn't (it couldn't be moved: legacy.ts).
+ */
+export function statePath(): string {
+  const set = envVar("PAIRZ_COMPUTER_STATE");
+  if (set) return set;
+  const path = join(ownFolder(), "computer.json");
+  const where = { home: homedir(), platform: process.platform, env: process.env };
+  const before = join(folderBefore(where), "computer.json");
+  return !existsSync(path) && existsSync(before) ? before : path;
+}
 
-/** Where spaces' folders go unless told otherwise: `~/Copilotz` (`%USERPROFILE%\Copilotz`). */
-export const defaultRoot = (): string => join(homedir(), "Copilotz");
+/** Where spaces' folders go unless told otherwise: `~/Computer` (`%USERPROFILE%\Computer`). */
+export const defaultRoot = (home: string = homedir()): string => join(home, "Computer");
 
 /** The state kept at `path`, or undefined when there's none. */
 export async function loadState(path = statePath()): Promise<State | undefined> {

@@ -16,7 +16,7 @@
  * (see shared/plans.ts). Asking which they have is one read per plugin that
  * keeps plans, beside the rest.
  */
-import { defineAction, personOf } from "copilotz";
+import { defineAction, personOf } from "pairz";
 import { connectedOf, harnessesOf, plansOf } from "../shared/plans.ts";
 import { levelsOf, orgTiersOf } from "../shared/shown.ts";
 import { entryOf, kindOf, tierIn } from "../shared/tiers.ts";

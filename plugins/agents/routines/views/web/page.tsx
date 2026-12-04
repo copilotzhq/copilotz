@@ -62,7 +62,7 @@ export const routineView = (item: { _id?: string }, ctx: ViewContext<ReactNode>)
     ? ctx.db.collection("thread").query<Team>("agents", { in: space }).value
     : undefined;
   const places = ctx.db.collection("space").query<Place[]>("reached", {}).value;
-  const style = <style href="routines-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="routines-web" precedence="pairz">{STYLE}</style>;
   if (found === null) {
     return (
       <div className="routine-missing">

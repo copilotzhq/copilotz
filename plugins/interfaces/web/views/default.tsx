@@ -36,7 +36,7 @@ export const defaultView = (item: unknown, ctx: ViewContext<ReactNode>): ReactNo
   const fields = Object.keys(doc ?? {}).filter((key) => key !== "_id");
   if (!doc || !fields.length) {
     return (
-      <div className="copilotz-shell-empty">
+      <div className="pairz-shell-empty">
         <Title text={say("nothingToShow")} />
         <EmptyState
           icon="search"

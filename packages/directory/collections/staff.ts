@@ -3,7 +3,7 @@
  * and what they do there is on its record as theirs. The `directory`
  * resource's `staff` list seeds them.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const staffSchema = {
   type: "object",

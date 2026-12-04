@@ -13,7 +13,7 @@ Stripe's webhook, `POST /__stripe/<seller>`, where the app's accounts send their
 routes/webhook.ts).
 
 ```ts
-import { stripeWebhook } from "@copilotz/billing";
+import { stripeWebhook } from "@pairz/billing";
 ```
 
 ## What it keeps
@@ -53,8 +53,8 @@ It also reads `billing` and `org`, resource kinds the app and other plugins fill
 
 It builds on no other plugin.
 
-It ships in a package of its own, `@copilotz/billing@1.0.0-rc.66`, for `copilotz` `1.0.0-rc.66`:
-install it beside `copilotz`.
+It ships in a package of its own, `@pairz/billing@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install
+it beside `pairz`.
 
 ## Listing
 

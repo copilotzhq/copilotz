@@ -18,12 +18,12 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "screen",
   `
-.copilotz-screen { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0;
+.pairz-screen { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0;
   min-height: 100vh; min-height: 100dvh; padding: var(--screen-padding, 24px); background: var(--background); }
-.copilotz-screen-main { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center;
+.pairz-screen-main { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center;
   justify-content: center; min-width: 0; }
-.copilotz-screen-content { width: 100%; max-width: var(--screen-width, 420px); min-width: 0; }
-.copilotz-screen-footer { flex: none; width: 100%; max-width: var(--screen-width, 420px); margin: 0 auto;
+.pairz-screen-content { width: 100%; max-width: var(--screen-width, 420px); min-width: 0; }
+.pairz-screen-footer { flex: none; width: 100%; max-width: var(--screen-width, 420px); margin: 0 auto;
   padding-top: var(--screen-gap, 24px); text-align: center; }
 `,
 );
@@ -37,12 +37,12 @@ export function Screen(
   },
 ): ReactNode {
   return (
-    <div className={cx("copilotz-screen", className)}>
+    <div className={cx("pairz-screen", className)}>
       {SHEET}
-      <div className="copilotz-screen-main">
-        <div className="copilotz-screen-content">{children}</div>
+      <div className="pairz-screen-main">
+        <div className="pairz-screen-content">{children}</div>
       </div>
-      {footer ? <footer className="copilotz-screen-footer">{footer}</footer> : null}
+      {footer ? <footer className="pairz-screen-footer">{footer}</footer> : null}
     </div>
   );
 }

@@ -6,9 +6,9 @@
  * what's next: have it answer new chats, open its page, or make another.
  */
 import { type MouseEvent, type ReactNode, useId, useState } from "react";
-import { Avatar, Button, Field, Icon, message, Select } from "copilotz/web";
-import { AGENT_ROLES } from "copilotz/plugins/access/contract";
-import type { Agent } from "copilotz/plugins/agents/contract";
+import { Avatar, Button, Field, Icon, message, Select } from "pairz/web";
+import { AGENT_ROLES } from "pairz/plugins/access/contract";
+import type { Agent } from "pairz/plugins/agents/contract";
 import { AgentFields, type Draft } from "./agent-fields.tsx";
 import { Describe, KindField, type KindOption } from "./agent-describe.tsx";
 import { agentPath, handleOf, type Options, shownAs, usualTools } from "./agents.ts";

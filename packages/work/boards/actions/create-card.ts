@@ -5,7 +5,7 @@
  * the space), labels and due date. The board is read in the same commit, so
  * the card never lands in a column that was just removed.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import type { Board, Card } from "../contract.ts";
 import { invalid, notFound, said } from "../shared/errors.ts";
 import {

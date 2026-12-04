@@ -24,7 +24,7 @@ their own bookings and nothing else, and the desk should see them with everyone 
 
 ## The solution
 
-Copilotz's site chats, and a page of the salon's own for visitors.
+Pairz's site chats, and a page of the salon's own for visitors.
 
 ### The site's chat
 
@@ -42,8 +42,8 @@ reaches that chat and nothing else, like an assistant's conversation in chapter 
 
 ### A page for visitors
 
-Copilotz's web shell is built for people who work in spaces, and doesn't draw a visitor's page yet.
-So the salon draws its own: `plugins/site/web.tsx`, a View named `web.shell`, the one the web host
+Pairz's web shell is built for people who work in spaces, and doesn't draw a visitor's page yet. So
+the salon draws its own: `plugins/site/web.tsx`, a View named `web.shell`, the one the web host
 draws for the page. Before the first message, a field to write it. From then on, the visitor's chat
 beside the bookings panel:
 
@@ -53,7 +53,7 @@ const mine = ctx.db.collection<Member>("member").find({ member: ctx.viewer?.name
 const chat = mine?.find((m) => m.on === "thread")?.space.replace(/^thread:/, "");
 return (
   <main className="visit">
-    <style href="salon-site" precedence="copilotz">{STYLE}</style>
+    <style href="salon-site" precedence="pairz">{STYLE}</style>
     <h1>The salon</h1>
     {chat
       ? (
@@ -96,8 +96,8 @@ const chatView = (chat: { _id: string }, ctx: Ctx): ReactNode => {
 };
 ```
 
-`Say` is a field and a Send button, made with Copilotz's `Input` and `Button`. A generic visitor
-page may come to Copilotz later. Then this file shrinks to what's the salon's.
+`Say` is a field and a Send button, made with Pairz's `Input` and `Button`. A generic visitor page
+may come to Pairz later. Then this file shrinks to what's the salon's.
 
 ### The panel
 
@@ -131,7 +131,7 @@ else await web({ root, plugins: front, start: async () => ({ space: "desk" }) })
 ### Tests, as a browser
 
 `tests/ways.ts` gets its second way in: `visitor(runtime, address)`. It comes in by the site, keeps
-its cookie, and becomes a client with Copilotz's `connect`, as the page's host does.
+its cookie, and becomes a client with Pairz's `connect`, as the page's host does.
 `tests/site.test.ts` sends a first message, books from the panel, and draws the page as the visitor
 sees it:
 

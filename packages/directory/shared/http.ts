@@ -9,7 +9,7 @@
  *   gives identity's `session`, see member.ts). Today's names, so nobody
  *   signs in again.
  */
-import { clientAddress, type Runtime, type Runtimes, setClientAddress } from "copilotz";
+import { clientAddress, type Runtime, type Runtimes, setClientAddress } from "pairz";
 import { settingsOf } from "./settings.ts";
 
 /** The directory's session: identity's, which the directory's runtime names `dir`. */
@@ -34,7 +34,9 @@ export const heldOrgs = (request: Request): string[] => [
 /** An org's address: `/o/<org>`, where its page, its socket and its webhooks are. */
 export const baseOf = (org: string) => `/o/${encodeURIComponent(org)}`;
 /** Where the front asks whose a host is. */
-export const RESOLVE = "/__copilotz/hosts/resolve";
+export const RESOLVE = "/__pairz/hosts/resolve";
+/** Where it asked before 1.0: answered too through 1.x, so a front moves once the app runs 1.0. */
+export const RESOLVE_BEFORE = "/__copilotz/hosts/resolve"; // legacy name: the route before 1.0
 
 /** What the directory answers in JSON is someone's: never kept. */
 export const json = (value: unknown, status = 200): Response =>

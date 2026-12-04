@@ -1,6 +1,6 @@
 ---
 title: "Chapter 1: One agent, one message"
-description: "Compose a runtime from two of Copilotz's plugins and one of your own, send an agent a message, and read the events it leaves."
+description: "Compose a runtime from two of Pairz's plugins and one of your own, send an agent a message, and read the events it leaves."
 section: Build Compass
 order: 10
 status: stable
@@ -25,7 +25,7 @@ you can see what happened instead of guessing.
 
 ## The solution
 
-A Copilotz app is a **runtime** made of **plugins**. Two of Copilotz's plugins are the agentic core:
+A Pairz app is a **runtime** made of **plugins**. Two of Pairz's plugins are the agentic core:
 
 - `models` talks to model providers: OpenAI, Anthropic, Gemini, any OpenAI-compatible endpoint, and
   a `fake` provider for offline runs.
@@ -39,10 +39,10 @@ Create `hello.ts`:
 
 ```ts
 import process from "node:process";
-import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { models } from "copilotz/plugins/models";
-import { chat, type Message } from "copilotz/plugins/agents";
+import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { models } from "pairz/plugins/models";
+import { chat, type Message } from "pairz/plugins/agents";
 
 const key = process.env.OPENAI_API_KEY;
 
@@ -139,6 +139,6 @@ something happen.
 
 ## What you have now
 
-A runtime, Copilotz's agentic core and one plugin of your own. North answers, and every step it took
-is in the record. In the next chapter North moves into a plugin with a home of its own, and you talk
-to it in a terminal.
+A runtime, Pairz's agentic core and one plugin of your own. North answers, and every step it took is
+in the record. In the next chapter North moves into a plugin with a home of its own, and you talk to
+it in a terminal.

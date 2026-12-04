@@ -71,7 +71,7 @@ test("the worker carries the code's version, and handles only pages, code and ho
   assertMatch(script, /request\.method !== "GET"/);
   assertMatch(script, /url\.origin !== self\.location\.origin/);
   assert(!script.includes("<b>"), "nothing in it ends the script or opens a tag");
-  assert(precacheOf(theme).includes("/assets/copilotz/fonts.css"));
+  assert(precacheOf(theme).includes("/assets/pairz/fonts.css"));
   // It runs: its handlers register.
   const heard: string[] = [];
   new Function("self", "caches", script)({
@@ -110,12 +110,12 @@ test("the server: the manifest, the worker at the root, and the page linking the
     const worker = await serve(new Request("http://localhost/sw.js"));
     assertEquals(worker.headers.get("service-worker-allowed"), "/");
     assertEquals(worker.headers.get("cache-control"), "no-cache");
-    assertMatch(await worker.text(), /copilotz-/);
+    assertMatch(await worker.text(), /pairz-/);
     const page = await (await serve(new Request("http://localhost/"))).text();
     assertMatch(page, /<link rel="manifest" href="\/manifest.webmanifest">/);
     assertMatch(page, /<meta name="apple-mobile-web-app-title" content="Test">/);
     for (const size of ["192", "512"]) {
-      const icon = await serve(new Request(`http://localhost/assets/copilotz/icon-${size}.png`));
+      const icon = await serve(new Request(`http://localhost/assets/pairz/icon-${size}.png`));
       assertEquals(icon.headers.get("content-type"), "image/png");
       const bytes = new Uint8Array(await icon.arrayBuffer());
       assertEquals(new DataView(bytes.buffer).getUint32(16), Number(size));

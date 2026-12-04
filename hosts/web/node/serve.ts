@@ -94,7 +94,7 @@ export type App = {
   lost?: Promise<unknown>;
 };
 
-/** What `serve` gives the lease it holds (`lease` from `copilotz/stores/postgres` takes it all). */
+/** What `serve` gives the lease it holds (`lease` from `pairz/stores/postgres` takes it all). */
 export type Holding = {
   /** Aborts when it stops while still waiting for the lease. */
   signal: AbortSignal;

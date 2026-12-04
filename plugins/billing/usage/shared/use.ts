@@ -74,11 +74,11 @@ export async function recordUse(ctx: UseContext, use: Use): Promise<void> {
   // What it cost and what it's charged, as metrics too (for dashboards, not invoices).
   const attributes = { meter: use.meter, subject: use.subject };
   if (rated.cost) {
-    ctx.metrics?.counter("copilotz.usage.cost", { unit: "USD", description: "Cost of uses" })
+    ctx.metrics?.counter("pairz.usage.cost", { unit: "USD", description: "Cost of uses" })
       .add(rated.cost, attributes);
   }
   if (rated.price) {
-    ctx.metrics?.counter("copilotz.usage.price", { unit: "USD", description: "Price of uses" })
+    ctx.metrics?.counter("pairz.usage.price", { unit: "USD", description: "Price of uses" })
       .add(rated.price, attributes);
   }
 }

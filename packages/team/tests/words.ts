@@ -4,7 +4,7 @@
  * file is out of date.
  */
 import { writeFileSync } from "node:fs";
-import { keyed, wordsList } from "copilotz/testing/words";
+import { keyed, wordsList } from "pairz/testing/words";
 import { PHRASES } from "../team/views/web/words.ts";
 import { PHRASES as TIERS } from "../tiers/views/web/say.ts";
 
@@ -14,10 +14,10 @@ export function wordsDoc(): string {
     ...Object.entries({ ...PHRASES, ...TIERS }).map(([area, p]) => keyed(area, p)),
   );
   return [
-    "# @copilotz/team's words",
+    "# @pairz/team's words",
     "",
     "Every word team's and tiers' web front ends show, by key, with its English. An app changes any",
-    'of them with a `words` resource (see Copilotz\'s README, "Words"). `{name}` is a blank; a phrase',
+    'of them with a `words` resource (see Pairz\'s README, "Words"). `{name}` is a blank; a phrase',
     "in braces `{one, other}` has plural forms, chosen by the `{count}` blank.",
     "",
     "Generated: `deno run -A packages/team/tests/words.ts`.",

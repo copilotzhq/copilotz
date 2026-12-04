@@ -19,7 +19,7 @@ import { pooled, schemaName } from "./pooled.ts";
 import { type Login, type Maintainer, maintainer, storeLogin } from "./maintainer.ts";
 import { connect } from "../sql/postgres/maintenance.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 /** Whether the test database's role can make a maintenance role (CREATEROLE). */
 const ROLES = POSTGRES
   ? await maintainer(POSTGRES).then(async (m) => (await m?.drop(), !!m))
@@ -406,7 +406,7 @@ test("sqlite: a read's process takes nothing of the app's environment", async ()
     ?.env;
   const before = env?.NODE_OPTIONS;
   // Were it passed on, a Node process couldn't start.
-  if (env) env.NODE_OPTIONS = "--require=/nowhere/copilotz-missing.cjs";
+  if (env) env.NODE_OPTIONS = "--require=/nowhere/pairz-missing.cjs";
   try {
     const rows = await store.inspect("SELECT 1 AS one");
     assertEquals([rows[0].one, rows.inline], [1, undefined]);
@@ -920,7 +920,7 @@ if (POSTGRES && ROLES) {
           "SELECT current_user AS who, has_table_privilege('events', 'UPDATE') AS rewrites, " +
             "application_name AS app FROM pg_stat_activity WHERE pid = pg_backend_pid()",
         ),
-        [{ who: login.role, rewrites: true, app: "copilotz maintenance" }],
+        [{ who: login.role, rewrites: true, app: "pairz maintenance" }],
       );
       // A read is still read only, and a write still writes, audited in its commit.
       assertEquals(

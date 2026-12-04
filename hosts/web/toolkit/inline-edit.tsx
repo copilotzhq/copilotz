@@ -20,8 +20,8 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "inline-edit",
   `
-.copilotz-inline-edit { display: grid; gap: 4px; width: min(100%, 440px); }
-.copilotz-inline-edit-error { margin: 0; color: var(--destructive-text); font-size: 12.5px; font-weight: 450;
+.pairz-inline-edit { display: grid; gap: 4px; width: min(100%, 440px); }
+.pairz-inline-edit-error { margin: 0; color: var(--destructive-text); font-size: 12.5px; font-weight: 450;
   letter-spacing: 0; }
 `,
 );
@@ -61,7 +61,7 @@ export function InlineEdit(
     }
   };
   return (
-    <span className={cx("copilotz-inline-edit", className)}>
+    <span className={cx("pairz-inline-edit", className)}>
       {SHEET}
       <Input
         aria-label={label}
@@ -96,7 +96,7 @@ export function InlineEdit(
           </>
         }
       />
-      {error ? <span role="alert" className="copilotz-inline-edit-error">{error}</span> : null}
+      {error ? <span role="alert" className="pairz-inline-edit-error">{error}</span> : null}
     </span>
   );
 }

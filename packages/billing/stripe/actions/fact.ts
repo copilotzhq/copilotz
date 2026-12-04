@@ -8,7 +8,7 @@
  * says). The system's, and unrecorded: its input is Stripe's event, and what
  * it comes to lands in the org, as `billing.apply`, under the event's id.
  */
-import { defineAction, invalid } from "copilotz";
+import { defineAction, invalid } from "pairz";
 import { stripeCall } from "../shared/api.ts";
 import { type Fact, factOf, factOfDispute } from "../shared/events.ts";
 import { settingsOf } from "../shared/settings.ts";

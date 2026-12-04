@@ -1,6 +1,6 @@
 ---
 title: "Chapter 26: Skills"
-description: "Rebuild Copilotz's skills plugin for one person: know-how an agent reads only when a task calls for it, listed by name in the cached part of its prompt and read with one tool."
+description: "Rebuild Pairz's skills plugin for one person: know-how an agent reads only when a task calls for it, listed by name in the cached part of its prompt and read with one tool."
 section: Build Compass
 order: 260
 status: stable
@@ -27,7 +27,7 @@ next, or the prompt cache is lost.
 ## The solution
 
 A **skill** is what a `SKILL.md` file says: a name (`weekly-report`), when it's for, then
-instructions, with files it may read besides (a template, a reference). Copilotz's `skills` plugin
+instructions, with files it may read besides (a template, a reference). Pairz's `skills` plugin
 keeps them, and it builds only on chat's extension points: a `context` that lists them, and a tool
 that reads one. Here is its contract, to keep:
 
@@ -38,10 +38,9 @@ that reads one. Here is its contract, to keep:
 - `skill.create`, `skill.update` and `skill.delete`;
 - the `skills` context, in the system part of the prompt, and the `read_skill` tool.
 
-What only a shared app needs stays out: in Copilotz, a space's managers change its skills and
-everyone else only uses them; here every space is yours. On the web, reading a pasted or uploaded
-`SKILL.md`, changing a skill in place and the command palette's entries stay out too (the Actions
-are all here).
+What only a shared app needs stays out: in Pairz, a space's managers change its skills and everyone
+else only uses them; here every space is yours. On the web, reading a pasted or uploaded `SKILL.md`,
+changing a skill in place and the command palette's entries stay out too (the Actions are all here).
 
 ```text
 plugins/skills/
@@ -108,9 +107,9 @@ export const skillsContext = (thread: Thread, ctx: ViewContext<string>) => {
 A context's View gets the conversation, and `ctx.viewer` is the agent the prompt is for: two agents
 in one chat can have different skills.
 
-Copilotz's own plugin splits the two: the guide, its own fixed words, is a context of its own
-declared as instructions (`skillsGuide`, `instructions: true`), and the list, which people wrote,
-stays information.
+Pairz's own plugin splits the two: the guide, its own fixed words, is a context of its own declared
+as instructions (`skillsGuide`, `instructions: true`), and the list, which people wrote, stays
+information.
 
 ### Reading one, when it's needed
 
@@ -221,11 +220,11 @@ instead of an agent finding out mid-conversation.
 
 ### Compass's skill
 
-Compass declares one, as Compass itself does: Copilotz's `planning`, imported from
-`copilotz/plugins/agents` (`plugins/compass/mod.ts`):
+Compass declares one, as Compass itself does: Pairz's `planning`, imported from
+`pairz/plugins/agents` (`plugins/compass/mod.ts`):
 
 ```ts
-import { planning } from "copilotz/plugins/agents";
+import { planning } from "pairz/plugins/agents";
 // …
   resources: {
     // … agents, context
@@ -311,8 +310,8 @@ its answer.
 has; an agent's prompt lists its skills by name and `read_skill` reads one, or one of its files,
 with a scripted model calling it; an agent that names its skills sees only those; Compass's team has
 `planning`; and a skill declared wrong stops the app. `tests/parity.test.ts` runs the same scenario
-on Copilotz's skills (on Copilotz's identity and spaces) and on yours: the Actions' answers and
-refusals, the three queries, what `read_skill` tells the agent and the list in its prompt.
+on Pairz's skills (on Pairz's identity and spaces) and on yours: the Actions' answers and refusals,
+the three queries, what `read_skill` tells the agent and the list in its prompt.
 
 ## Also in this chapter
 

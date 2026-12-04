@@ -8,7 +8,7 @@
  * It signs in as the service account of the instance it runs on (Cloud Run,
  * Compute Engine: the metadata server), keeping each token until a minute
  * before it expires, one request for a new one at a time. `token()` replaces
- * that (locally: `googleToken()` from `copilotz/plugins/compute` reads
+ * that (locally: `googleToken()` from `pairz/plugins/compute` reads
  * Application Default Credentials). Each try may take `timeout` ms; a request the
  * network, a timeout, 429 or a 5xx breaks is tried twice more, waiting a
  * little longer each time. Other 4xx fail at once. Web standards only.

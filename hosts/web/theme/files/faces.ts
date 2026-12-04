@@ -21,7 +21,7 @@ const face = (family: string, weight: string, file: string, range: string) =>
   unicode-range: ${range};
 }`;
 
-/** The stylesheet, served at `/assets/copilotz/fonts.css`: its files are named relative to it. */
+/** The stylesheet, served at `/assets/pairz/fonts.css`: its files are named relative to it. */
 export const FACES = [
   "/* Manrope and Space Grotesk, SIL Open Font License 1.1. */",
   face("Manrope", "400 700", "manrope-v23-latin-ext.woff2", LATIN_EXT),

@@ -1,7 +1,7 @@
 /**
- * One version, everywhere: Copilotz's deno.json and package.json, the
+ * One version, everywhere: Pairz's deno.json and package.json, the
  * computer program's, and every product package's deno.json (and the
- * Copilotz it imports) and package.json. The release candidates are
+ * Pairz it imports) and package.json. The release candidates are
  * released together (`node scripts/version.ts <version>` says it in each);
  * the publish workflow checks the tag against the same.
  */
@@ -14,7 +14,7 @@ import { test } from "./mod.ts";
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-test("every package says Copilotz's version, and imports Copilotz at it", () => {
+test("every package says Pairz's version, and imports Pairz at it", () => {
   const version = (JSON.parse(read("deno.json")) as { version: string }).version;
   const said: Record<string, string | undefined> = {
     "package.json": JSON.parse(read("package.json")).version,
@@ -28,8 +28,8 @@ test("every package says Copilotz's version, and imports Copilotz at it", () => 
     said[`packages/${name}/deno.json`] = deno.version;
     said[`packages/${name}/package.json`] =
       JSON.parse(read(`packages/${name}/package.json`)).version;
-    said[`packages/${name}'s copilotz`] = /^jsr:@copilotz\/copilotz@(.+)$/.exec(
-      deno.imports?.copilotz ?? "",
+    said[`packages/${name}'s pairz`] = /^jsr:@pairz\/pairz@(.+)$/.exec(
+      deno.imports?.pairz ?? "",
     )?.[1];
   }
   assertEquals(

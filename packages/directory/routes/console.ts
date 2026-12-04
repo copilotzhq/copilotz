@@ -15,7 +15,7 @@
  * `{ amount, expires?, until?, note? }` (the code, shown this once); `POST
  * /console/codes/revoke` `{ id }`.
  */
-import { failure, type Route, type RouteContext } from "copilotz";
+import { failure, type Route, type RouteContext } from "pairz";
 import { personIn, profileOf } from "../shared/enter.ts";
 import { json, orgsOf } from "../shared/http.ts";
 import { type OrgInfo, settingsOf } from "../shared/settings.ts";

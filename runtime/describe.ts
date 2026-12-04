@@ -329,11 +329,11 @@ export type Declaration = {
   /** What it is, in a sentence (its doc's first, found by the CLI). */
   summary?: string;
   requires: string[];
-  /** The package it comes in, when known (`copilotz`, `@copilotz/work`). */
+  /** The package it comes in, when known (`pairz`, `@pairz/work`). */
   package?: { name: string; version?: string };
-  /** The `copilotz` versions it runs on, when known (`^1.0.0`). */
+  /** The `pairz` versions it runs on, when known (`^1.0.0`). */
   runtime?: string;
-  /** Where it ships: with `copilotz` (standard), in a package of its own… */
+  /** Where it ships: with `pairz` (standard), in a package of its own… */
   layer?: string;
   keeps: CollectionDeclaration[];
   /** Indexes it adds to collections other plugins declare. */

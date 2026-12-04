@@ -16,7 +16,7 @@
  *   on. A plan's terms are copied when an org moves to it; terms kept from
  *   before plans named a tier say what the app's plan of that name says now.
  */
-import { defineAction } from "copilotz";
+import { defineAction } from "pairz";
 import { settingsOf } from "../shared/settings.ts";
 import { planOf, refresh, rooms, termsFor, type Verdict, verdictOf } from "../shared/standing.ts";
 

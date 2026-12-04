@@ -315,7 +315,7 @@ export type Owner<
    * which store, the epochs, and that it stopped. `close()` after it only
    * waits for that.
    *
-   * What's left is the host's: `serve` and `listen` (`copilotz/web/node`)
+   * What's left is the host's: `serve` and `listen` (`pairz/web/node`)
    * exit the process with code 1, so the platform starts a new one; a pool
    * (`runtimes`) keeps it answering 503 a while (see runtimes.ts). Never
    * resolves for an owner that keeps its store.
@@ -473,32 +473,32 @@ export async function createOwner(
   const outside = options.fetch ?? globalThis.fetch.bind(globalThis);
   await checked(registry, startup(registry, metrics, outside));
   const measure = {
-    jobs: metrics.histogram("copilotz.job.duration", {
+    jobs: metrics.histogram("pairz.job.duration", {
       unit: "ms",
       description: "Jobs run on executors: Action calls, Processor deliveries, queries",
     }),
-    ops: metrics.histogram("copilotz.op.duration", {
+    ops: metrics.histogram("pairz.op.duration", {
       unit: "ms",
       description: "Executors' requests, as the owner served them",
     }),
-    commits: metrics.histogram("copilotz.commit.duration", {
+    commits: metrics.histogram("pairz.commit.duration", {
       unit: "ms",
       description: "Commits to the store",
     }),
-    transactions: metrics.histogram("copilotz.transaction.duration", {
+    transactions: metrics.histogram("pairz.transaction.duration", {
       unit: "ms",
       description: "Transactions executors held open: how long each held the store's writer",
     }),
-    events: metrics.counter("copilotz.events", { description: "Events committed" }),
-    lag: metrics.gauge("copilotz.processor.lag", {
+    events: metrics.counter("pairz.events", { description: "Events committed" }),
+    lag: metrics.gauge("pairz.processor.lag", {
       unit: "{event}",
       description: "Events a Processor has yet to finish",
     }),
-    executors: metrics.gauge("copilotz.executors", { description: "Executors connected" }),
-    cache: metrics.counter("copilotz.cache.reads", {
+    executors: metrics.gauge("pairz.executors", { description: "Executors connected" }),
+    cache: metrics.counter("pairz.cache.reads", {
       description: "Reads the owner's cache answered (hit) or passed to the store (miss)",
     }),
-    elevated: metrics.counter("copilotz.elevated.ops", {
+    elevated: metrics.counter("pairz.elevated.ops", {
       description:
         "Ops trusted code made as the system beyond the actor it acted for, or as a named grant",
     }),
@@ -1840,7 +1840,7 @@ export async function createOwner(
     return {
       definition: {
         workerId: identity.workerId,
-        providerId: "copilotz",
+        providerId: "pairz",
         workloads,
         capacity,
         providerConfig: {},
@@ -2506,7 +2506,7 @@ export async function createOwner(
     const message = `${error.message} It held epoch ${epoch}, and stopped serving: every ` +
       "request gets 503 from now on.";
     lostWith = { error, lost: { epoch, message } };
-    console.error(`copilotz: ${message}`);
+    console.error(`pairz: ${message}`);
     losing.resolve(lostWith.lost);
     void stop(0).catch(() => {});
   };
@@ -2822,7 +2822,7 @@ const warned = new Set<string>();
 const warnOnce = (message: string) => {
   if (warned.has(message)) return;
   warned.add(message);
-  console.warn(`copilotz: ${message}`);
+  console.warn(`pairz: ${message}`);
 };
 
 /** An observation that failed before it began: refused. */

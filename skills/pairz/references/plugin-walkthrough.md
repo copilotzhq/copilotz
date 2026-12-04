@@ -1,15 +1,14 @@
 # A plugin, step by step
 
-For a new app, start with the generated plugin in `node_modules/copilotz/AGENTS.md` (“A plugin, end
-to end”). This walkthrough uses the hand-written alternative, with explicit schemas and a `mod.ts`
-for assembly.
+For a new app, start with the generated plugin in `node_modules/pairz/AGENTS.md` (“A plugin, end to
+end”). This walkthrough uses the hand-written alternative, with explicit schemas and a `mod.ts` for
+assembly.
 
 ## 1. The project
 
-For a manual setup, install `copilotz@next` and React on Node 24+. Node runs `.ts` files as they
-are, so there's no build step, but `tsc` and the editor need to know imports end in `.ts`. This
-`tsconfig.json` comes from
-[Build Compass, "What you need"](https://copilotz.com/docs/build-compass.md):
+For a manual setup, install `pairz@next` and React on Node 24+. Node runs `.ts` files as they are,
+so there's no build step, but `tsc` and the editor need to know imports end in `.ts`. This
+`tsconfig.json` comes from [Build Compass, "What you need"](https://pairz.ai/docs/build-compass.md):
 
 ```json
 {
@@ -94,13 +93,13 @@ tests/*.test.ts
 .env              OPENAI_API_KEY=… (optional; dev reads it)
 ```
 
-It's the layout of Copilotz's own plugins: a folder per primitive, one declaration per file, and
+It's the layout of Pairz's own plugins: a folder per primitive, one declaration per file, and
 `mod.ts` only puts them together. Don't invent others.
 
 **Give the project its own guide.** Write a short `AGENTS.md` at its root that says it runs on
-Copilotz, sends agents to `node_modules/copilotz/AGENTS.md` and https://copilotz.com/llms.txt, and
-names the commands (`npm test`, `npm run check`) and where things are. Add a `CLAUDE.md` holding the
-one line `@AGENTS.md`, since Claude Code reads `CLAUDE.md` and follows the import.
+Pairz, sends agents to `node_modules/pairz/AGENTS.md` and https://pairz.ai/llms.txt, and names the
+commands (`npm test`, `npm run check`) and where things are. Add a `CLAUDE.md` holding the one line
+`@AGENTS.md`, since Claude Code reads `CLAUDE.md` and follows the import.
 
 ## 2. The data, under the rules
 
@@ -108,7 +107,7 @@ A collection is a JSON Schema, in `plugins/tasks/collections/task.ts`, with its 
 queries beside it. Every write keeps to the schema, updates included:
 
 ```ts
-import { defineCollection, type Infer, people } from "copilotz";
+import { defineCollection, type Infer, people } from "pairz";
 
 const schema = {
   type: "object",
@@ -160,7 +159,7 @@ it's an Action (`actions/complete.ts`), with an `allow` that names kinds of call
 for the caller is a public `failure`:
 
 ```ts
-import { defineAction, failure, people } from "copilotz";
+import { defineAction, failure, people } from "pairz";
 
 /** Done once, by whoever reaches the task: a rule the schema can't say, so an Action. */
 export const complete = defineAction({
@@ -183,8 +182,8 @@ export const complete = defineAction({
 ```
 
 When a collection should change only through its Actions, refuse writes from outside (the REST API,
-a browser's socket, a View's handler) in the `guard`, in `plugin.ts`. Copilotz's boards and
-documents do the same:
+a browser's socket, a View's handler) in the `guard`, in `plugin.ts`. Pairz's boards and documents
+do the same:
 
 ```ts
 guard: byCollection({
@@ -204,7 +203,7 @@ model. Each tool gets a `tool:<name>` View: what the model reads after it calls 
 short, with the ids the model needs for its next call.
 
 ```ts
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import type { Task } from "./contract.ts";
 
 views: {
@@ -221,7 +220,7 @@ views: {
 Reads in a View answer at once (`.value` is there when it's ready), and the runtime runs the View
 again until nothing new is read. Observed, it runs again when a commit changes what it read. React
 Views for the web read the same way and hand the result to a component:
-[Getting Started, chapter 3](https://copilotz.com/docs/getting-started/03-its-own-web-page.md).
+[Getting Started, chapter 3](https://pairz.ai/docs/getting-started/03-its-own-web-page.md).
 
 ## 5. A tool and an agent
 
@@ -230,8 +229,8 @@ asked of both: a plain save writes the collection, and what's more calls the Act
 a model alias, never a model.
 
 ```ts
-import { failure } from "copilotz";
-import { tool } from "copilotz/plugins/agents";
+import { failure } from "pairz";
+import { tool } from "pairz/plugins/agents";
 
 resources: {
   shared: { task: {} },
@@ -265,7 +264,7 @@ resources: {
 `mod.ts` assembles the files, `plugin.ts` holds `requires` (and the guard):
 
 ```ts
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import plugin from "./plugin.ts";
 import { task } from "./collections/task.ts";
 import { complete } from "./actions/complete.ts";
@@ -292,10 +291,10 @@ the terminal or a test passes settings in. Without a key, the alias is `"fake/ec
 model, which echoes what it's told and calls a tool, with no input, when the message names it.
 
 ```ts
-import { definePlugin, type Plugin } from "copilotz";
-import { models } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
+import { definePlugin, type Plugin } from "pairz";
+import { models } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
 import { tasks } from "./plugins/tasks/mod.ts";
 
 export function plugins(settings: { openai?: string } = {}): Plugin[] {
@@ -314,17 +313,17 @@ removes), so `app-settings` can change one agent's `effort` without redefining i
 Write `tests/kit.ts` and the first tests as [testing](testing.md) shows, and run `npm test`. Then:
 
 - **The web:** a page and its server,
-  [Getting Started, chapter 3](https://copilotz.com/docs/getting-started/03-its-own-web-page.md),
-  and [serving on the web](https://copilotz.com/docs/guides/serving-on-the-web.md).
+  [Getting Started, chapter 3](https://pairz.ai/docs/getting-started/03-its-own-web-page.md), and
+  [serving on the web](https://pairz.ai/docs/guides/serving-on-the-web.md).
 - **MCP:** the same tools for ChatGPT, Claude and any MCP client,
-  [chapter 5](https://copilotz.com/docs/getting-started/05-chatgpt-claude-and-gemini-over-mcp.md).
-  An MCP server offers a tool only with its `tool:<name>` View.
+  [chapter 5](https://pairz.ai/docs/getting-started/05-chatgpt-claude-and-gemini-over-mcp.md). An
+  MCP server offers a tool only with its `tool:<name>` View.
 - **Customers:** contacts, spaces and who sees what,
-  [chapter 2](https://copilotz.com/docs/getting-started/02-who-sees-what.md).
+  [chapter 2](https://pairz.ai/docs/getting-started/02-who-sees-what.md).
 - **Processors:**
-  [chats that name themselves](https://copilotz.com/docs/build-compass/part-2-your-own-plugins/06-chats-that-name-themselves.md).
+  [chats that name themselves](https://pairz.ai/docs/build-compass/part-2-your-own-plugins/06-chats-that-name-themselves.md).
   **Schedules:**
-  [routines on a schedule](https://copilotz.com/docs/build-compass/part-8-skills-and-routines/27-routines-on-a-schedule.md).
+  [routines on a schedule](https://pairz.ai/docs/build-compass/part-8-skills-and-routines/27-routines-on-a-schedule.md).
 - **Shipping** on SQLite or PostgreSQL, with sign-in by email:
-  [chapter 10](https://copilotz.com/docs/getting-started/10-shipping-the-salon.md).
-- **Every option and context field:** [the reference](https://copilotz.com/docs/reference.md).
+  [chapter 10](https://pairz.ai/docs/getting-started/10-shipping-the-salon.md).
+- **Every option and context field:** [the reference](https://pairz.ai/docs/reference.md).

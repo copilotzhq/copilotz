@@ -77,7 +77,7 @@ export function createTimers(options: {
       : (actions[def.call]?.input as { type?: unknown } | undefined)?.type === "object"
       ? {}
       : undefined;
-  const lateness = options.metrics.histogram("copilotz.timer.lateness", {
+  const lateness = options.metrics.histogram("pairz.timer.lateness", {
     unit: "ms",
     description: "How long after its time a timer's occurrence was called",
   });

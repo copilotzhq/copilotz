@@ -12,7 +12,7 @@ order: 3
 Routines' web front end, for the browser.
 
 ```ts
-import { routinesWeb } from "copilotz/plugins/agents/web";
+import { routinesWeb } from "pairz/plugins/agents/web";
 ```
 
 ## What it keeps
@@ -39,7 +39,7 @@ Nothing to set. It reads `routinePanels`, resource kinds the app and other plugi
 
 The runtime doesn't start without [`web-shell`](web-shell.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

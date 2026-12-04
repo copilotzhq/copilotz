@@ -11,11 +11,11 @@
  *   ChatGPT's `window.openai` where the host answers that instead (`toolResponseMetadata`,
  *   `callTool`, `requestDisplayMode`, `sendFollowUpMessage`, `openExternal`, `openai:set_globals`).
  * - **What it draws** comes in the tool result's `_meta` (the host's, never the model's):
- *   `copilotz/widget`, the View, its item and hints, who looks, what the View reads (answered on
+ *   `pairz/widget`, the View, its item and hints, who looks, what the View reads (answered on
  *   the server: the first paint asks nothing), the widget's grant, and which tools stand for
  *   which Actions. It observes the View with hints `{ …, mode, surface: "widget" }`, `mode` the
  *   host's display mode (`inline`, `pip`, `fullscreen`): a change observes it again.
- * - **Reads it hadn't** go in one call of the line's read tool (`copilotz_read`) per pass,
+ * - **Reads it hadn't** go in one call of the line's read tool (`pairz_read`) per pass,
  *   with the grant. **Handlers' calls** (`ctx.call(action, input)`) go as the line's tool for
  *   that Action, with the grant and the reads watched, whose new answers come back with it: the
  *   widget redraws in that one round trip. An Action the line doesn't offer is refused here.
@@ -91,7 +91,7 @@ export function metaOf(result: unknown): Json {
 /** The widget's part of a result, when it has one. */
 export function widgetOf(result: unknown): WidgetMeta | undefined {
   const meta = metaOf(result);
-  const found = (isObject(result) && result["copilotz/widget"]) ?? meta["copilotz/widget"];
+  const found = (isObject(result) && result["pairz/widget"]) ?? meta["pairz/widget"];
   if (!isObject(found) || typeof found.view !== "string" || typeof found.grant !== "string") {
     return undefined;
   }
@@ -175,7 +175,7 @@ function bridgeOf() {
 
 /** Once the template's own look is replaced by the host's, its copy goes. */
 function Painted(): null {
-  useLayoutEffect(() => document.getElementById("copilotz-first-paint")?.remove(), []);
+  useLayoutEffect(() => document.getElementById("pairz-first-paint")?.remove(), []);
   return null;
 }
 
@@ -186,9 +186,9 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
   const draw = (node: ReactNode) =>
     react.render(
       <ThemeContext value={theme}>
-        <style href="copilotz-theme" precedence="copilotz">{css}</style>
-        <style href="copilotz-base" precedence="copilotz">{BASE}</style>
-        <style href="copilotz-widget" precedence="copilotz">{WIDGET_CSS}</style>
+        <style href="pairz-theme" precedence="pairz">{css}</style>
+        <style href="pairz-base" precedence="pairz">{BASE}</style>
+        <style href="pairz-widget" precedence="pairz">{WIDGET_CSS}</style>
         <Painted />
         {node}
       </ThemeContext>,
@@ -225,8 +225,8 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
   try {
     const answer = await bridge.request("ui/initialize", {
       protocolVersion: "2026-01-26",
-      clientInfo: { name: "copilotz-widget", version: "1" },
-      appInfo: { name: "copilotz-widget", version: "1" },
+      clientInfo: { name: "pairz-widget", version: "1" },
+      appInfo: { name: "pairz-widget", version: "1" },
       capabilities: {},
       appCapabilities: { availableDisplayModes: ["inline", "pip", "fullscreen"] },
     }, 1_500) as Json;
@@ -260,7 +260,7 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
   clearInterval(looking);
   clearTimeout(timer);
   if (!meta) {
-    draw(<div className="copilotz-widget-empty" role="status" />);
+    draw(<div className="pairz-widget-empty" role="status" />);
     return undefined;
   }
 
@@ -291,11 +291,11 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
 
   // Each reply brings a new grant (one in use never runs out; one that leaked does).
   const renew = (result: ToolResult) => {
-    const grant = metaOf(result)["copilotz/grant"];
+    const grant = metaOf(result)["pairz/grant"];
     if (typeof grant === "string") meta.grant = grant;
   };
   const answersOf = (result: ToolResult): Known => {
-    const reads = metaOf(result)["copilotz/reads"];
+    const reads = metaOf(result)["pairz/reads"];
     return Array.isArray(reads) ? reads as Known : [];
   };
   const client: Client = connect({
@@ -330,10 +330,10 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
         if (answers.length) client.update(answers);
         const said = metaOf(result);
         if (result.isError) {
-          const error = isObject(said["copilotz/error"]) ? said["copilotz/error"] : {};
+          const error = isObject(said["pairz/error"]) ? said["pairz/error"] : {};
           throw Object.assign(new Error(String(error.message ?? textOf(result))), error);
         }
-        return said["copilotz/result"];
+        return said["pairz/result"];
       },
     },
   });
@@ -461,5 +461,5 @@ export async function widget(options: WidgetOptions): Promise<Client | undefined
 const WIDGET_CSS = `
 html, body { height: auto; min-height: 0; background: var(--background); }
 #app { height: auto; }
-.copilotz-widget-empty { min-height: 48px; }
+.pairz-widget-empty { min-height: 48px; }
 `;

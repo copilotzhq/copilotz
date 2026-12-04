@@ -8,14 +8,14 @@
  * are named as people say them (`me`, "North", an email), matched against
  * who's in the space. Answers are short and name the board with its link.
  */
-import { namesFor } from "copilotz/plugins/access/contract";
+import { namesFor } from "pairz/plugins/access/contract";
 import {
   type Thread,
   type Tool,
   tool,
   type ToolContext,
   workIn,
-} from "copilotz/plugins/agents/contract";
+} from "pairz/plugins/agents/contract";
 import type { Board, Card, Column } from "../contract.ts";
 import { columnOf, fold, stageOf } from "../shared/columns.ts";
 import { dueSaid, todayOf } from "../shared/dates.ts";

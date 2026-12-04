@@ -9,7 +9,7 @@
  * - `recent`: the latest saved anywhere the asker reaches (`{ limit }`),
  *   said the same way: what the command palette goes to.
  */
-import { defineCollection, type Infer, people } from "copilotz";
+import { defineCollection, type Infer, people } from "pairz";
 import { excerptOf, type Without } from "../shared/text.ts";
 
 const documentSchema = {

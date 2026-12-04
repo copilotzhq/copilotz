@@ -1,5 +1,5 @@
 /** Every word tiers' web front end shows, to be changed by the app (`tiers.<key>`). */
-import { defineWords, type Phrase } from "copilotz/web/words";
+import { defineWords, type Phrase } from "pairz/web/words";
 
 export const tiers = {
   // What prices are for, and how far credits go

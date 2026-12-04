@@ -13,16 +13,16 @@ import {
   definePlugin,
   personOf,
   type Runtime,
-} from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import models, { type LlmAdapter } from "copilotz/plugins/models";
-import type { PlansConnected } from "copilotz/plugins/models/contract";
-import { chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { usage } from "copilotz/plugins/billing";
+} from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import models, { type LlmAdapter } from "pairz/plugins/models";
+import type { PlansConnected } from "pairz/plugins/models/contract";
+import { chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { usage } from "pairz/plugins/billing";
 import { team } from "../team/mod.ts";
 import { type Shown, tiers } from "../tiers/mod.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 

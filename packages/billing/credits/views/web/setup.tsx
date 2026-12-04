@@ -7,8 +7,8 @@
  * set up, it says who adds credits.
  */
 import { type ReactNode, useEffect, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { message, Notice, Skeleton } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { message, Notice, Skeleton } from "pairz/web";
 import type { BillingState } from "./numbers.ts";
 import { PlanOffers } from "./plan.tsx";
 import { STYLE } from "./style.ts";
@@ -16,7 +16,7 @@ import type { Call } from "./types.ts";
 
 export const billingSetupView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => (
   <>
-    <style href="billing-web" precedence="copilotz">{STYLE}</style>
+    <style href="billing-web" precedence="pairz">{STYLE}</style>
     <Setup call={ctx.call} />
   </>
 );

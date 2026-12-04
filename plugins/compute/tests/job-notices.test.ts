@@ -86,7 +86,7 @@ test({
     const listener = await host(rt.hypervisor);
     const options = {
       url: `http://127.0.0.1:${new URL(String(listener.url)).port}`,
-      root: join(tempDir(), "Copilotz"),
+      root: join(tempDir(), "Computer"),
       statePath: join(tempDir(), "computer.json"),
       chromium: null,
       log: () => {},

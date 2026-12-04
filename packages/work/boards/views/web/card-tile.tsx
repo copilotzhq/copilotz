@@ -7,7 +7,7 @@
  * move it (to a column, the top, the bottom), take it, delete it.
  */
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
-import { Avatar, Menu, type MenuItem, Tooltip } from "copilotz/web";
+import { Avatar, Menu, type MenuItem, Tooltip } from "pairz/web";
 import type { Card } from "../../contract.ts";
 import { Glyph } from "./glyphs.tsx";
 import { dueShown, hueOf, says, type Someone } from "./shown.ts";

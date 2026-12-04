@@ -48,7 +48,7 @@
  * ```
  *
  * The socket needs a listener that takes a route's socket: `listen` from
- * `copilotz/web/node` (with or without a page), or `Deno.serve(runtime.fetch)`.
+ * `pairz/web/node` (with or without a page), or `Deno.serve(runtime.fetch)`.
  */
 import { definePlugin, failure, type Plugin } from "../../../runtime/mod.ts";
 import { hangupAction, ringAction } from "./actions/ring.ts";

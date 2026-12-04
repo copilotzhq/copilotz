@@ -13,7 +13,7 @@ Computers: people connect a machine (the computer program, run once, with a one-
 space, and the agents of that space's conversations work on it.
 
 ```ts
-import { computers } from "copilotz/plugins/compute";
+import { computers } from "pairz/plugins/compute";
 ```
 
 ## What it keeps
@@ -105,11 +105,11 @@ Agents act through its 14 tools, as whoever they work for:
 
 It answers 3 routes over HTTP:
 
-| Method | Path                         |
-| ------ | ---------------------------- |
-| ANY    | `*://*-preview.*:*/*`        |
-| GET    | `/__copilotz/previews/grant` |
-| PUT    | `/computers/upload`          |
+| Method | Path                      |
+| ------ | ------------------------- |
+| ANY    | `*://*-preview.*:*/*`     |
+| GET    | `/__pairz/previews/grant` |
+| PUT    | `/computers/upload`       |
 
 It also adds rules every read and write keeps to (`guard`) and lets programs outside the app connect
 as workers.
@@ -140,7 +140,7 @@ resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`chat`](chat.md) and [`spaces`](spaces.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## What it does on its own
 
@@ -155,4 +155,4 @@ Some of its work starts without a caller: an event, or the time.
 It breaks 2 listing rules as it is:
 
 - Route "_://_-preview._:_/*" takes whole hosts, not paths under /computers.
-- Route "/__copilotz/previews/grant" isn't under /computers.
+- Route "/__pairz/previews/grant" isn't under /computers.

@@ -74,7 +74,7 @@ export function SendOn(
           void submit();
         }}
       >
-        <label className="copilotz-sr" htmlFor={id}>{say("yourMessageTo", { name })}</label>
+        <label className="pairz-sr" htmlFor={id}>{say("yourMessageTo", { name })}</label>
         <Textarea
           id={id}
           ref={field}

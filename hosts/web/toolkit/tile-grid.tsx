@@ -30,21 +30,21 @@ export type Tile = {
 const SHEET = sheet(
   "tile-grid",
   `
-.copilotz-tiles { display: flex; flex-wrap: wrap; justify-content: var(--tile-justify, flex-start);
+.pairz-tiles { display: flex; flex-wrap: wrap; justify-content: var(--tile-justify, flex-start);
   gap: var(--tile-gap, 12px); margin: 0; padding: 0; list-style: none; }
-.copilotz-tile { display: flex; flex-direction: column; align-items: center; gap: var(--tile-label-gap, 10px);
+.pairz-tile { display: flex; flex-direction: column; align-items: center; gap: var(--tile-label-gap, 10px);
   box-sizing: border-box; width: var(--tile-width, 132px); height: 100%; padding: var(--tile-padding, 16px 10px 14px);
   border: var(--tile-border-width, 1px) solid var(--tile-border-color, var(--border));
   border-radius: var(--tile-radius, var(--radius-xl)); background: var(--tile-background, var(--card));
   color: var(--tile-color, var(--card-foreground)); box-shadow: var(--tile-shadow, var(--shadow-sm));
   font-size: var(--tile-font-size, 14px); font-weight: var(--tile-font-weight, 560); line-height: 1.3;
   text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s; }
-.copilotz-tile:hover { background: var(--tile-hover-background, var(--muted));
+.pairz-tile:hover { background: var(--tile-hover-background, var(--muted));
   color: var(--tile-hover-color, var(--tile-color, var(--card-foreground)));
   text-decoration: var(--tile-hover-decoration, none); }
-.copilotz-tile-icon { display: grid; place-items: center; width: var(--tile-icon-size, 40px); height: var(--tile-icon-size, 40px);
+.pairz-tile-icon { display: grid; place-items: center; width: var(--tile-icon-size, 40px); height: var(--tile-icon-size, 40px);
   border-radius: var(--tile-icon-radius, 0); overflow: hidden; color: var(--tile-icon-color, var(--primary-text)); }
-.copilotz-tile-icon > .copilotz-icon, .copilotz-tile-icon > svg, .copilotz-tile-icon > img { width: 100%; height: 100%; }
+.pairz-tile-icon > .pairz-icon, .pairz-tile-icon > svg, .pairz-tile-icon > img { width: 100%; height: 100%; }
 `,
 );
 
@@ -60,20 +60,20 @@ export function TileGrid(
   return (
     <>
       {SHEET}
-      <ul className={cx("copilotz-tiles", className)} aria-label={label}>
+      <ul className={cx("pairz-tiles", className)} aria-label={label}>
         {tiles.map((tile, i) => {
           const about = tile.description ? `${id}-${i}` : undefined;
           return (
             <li key={tile.key ?? tile.href}>
               <a
-                className="copilotz-tile"
+                className="pairz-tile"
                 href={tile.href}
                 title={tile.description}
                 aria-describedby={about}
               >
-                <span className="copilotz-tile-icon">{iconOf(tile.icon, 40)}</span>
+                <span className="pairz-tile-icon">{iconOf(tile.icon, 40)}</span>
                 <span>{tile.label}</span>
-                {about ? <span id={about} className="copilotz-sr">{tile.description}</span> : null}
+                {about ? <span id={about} className="pairz-sr">{tile.description}</span> : null}
               </a>
             </li>
           );

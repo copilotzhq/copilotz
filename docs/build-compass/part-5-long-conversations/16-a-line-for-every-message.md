@@ -1,6 +1,6 @@
 ---
 title: "Chapter 16: A line for every message"
-description: "Rebuild Copilotz's history plugin, starting with its Processor: as messages leave the recent tail, each gets a line, and pairs of lines merge up a binary tree, with a cheap model only for what's long."
+description: "Rebuild Pairz's history plugin, starting with its Processor: as messages leave the recent tail, each gets a line, and pairs of lines merge up a binary tree, with a cheap model only for what's long."
 section: Build Compass
 order: 160
 status: stable
@@ -29,7 +29,7 @@ without losing any of it. Three things make that hard:
 - **The prompt cache.** Providers charge much less for the part of a prompt that starts exactly as
   the last one did. A summary that changes every turn breaks that, and costs more than it saves.
 
-Copilotz's `history` plugin solves this with what the course already has: a Processor that writes
+Pairz's `history` plugin solves this with what the course already has: a Processor that writes
 summaries as messages come, and Views that put them in the prompt. You rebuild it in three lessons;
 this one writes the summaries.
 
@@ -40,7 +40,7 @@ this one writes the summaries.
 Every shared message gets a **line** (level 0), and two adjacent lines merge into one at level 1,
 two of those at level 2, and so on: a binary tree over the conversation. A node at `level` covers
 2^level messages, from `index` × 2^level on. The `summary` collection keeps it, with the same fields
-as Copilotz's:
+as Pairz's:
 
 `collections/summary.ts`:
 
@@ -108,7 +108,7 @@ export async function summarize(
 ```
 
 `write` asks the summarizer with `ctx.call("llm.generate", …)`, the models plugin's Action, with
-instructions copied from Copilotz's (what people said matters most; copy names, numbers and ids
+instructions copied from Pairz's (what people said matters most; copy names, numbers and ids
 exactly; credit each item to who said it). When a line comes back too long, it asks again, showing
 where the limit falls; after three tries it cuts the shortest one.
 
@@ -156,9 +156,9 @@ That's the **sawtooth**: the tail grows a message at a time, and shrinks in one 
 batches, the start of what an agent is sent doesn't move, so the provider's cache holds it. The four
 newest shared messages always stay whole (`KEPT`), however much they weigh. An agent's tool steps
 (private messages) count in the tail, since their agent is sent them, but here leave it without a
-line: summaries keep what was said. Copilotz's own history goes further: each step that leaves gets
-a line in a tree of its agent's own, which only that agent is sent and can zoom into, so what it
-read and ran stays in reach.
+line: summaries keep what was said. Pairz's own history goes further: each step that leaves gets a
+line in a tree of its agent's own, which only that agent is sent and can zoom into, so what it read
+and ran stays in reach.
 
 The lines that left make the **outline**, which grows the same way: past its maximum (128 KB), the
 pairs that are most overdue merge into their parent until it's back under 64 KB, so older parts of
@@ -169,8 +169,8 @@ time, so threads never summarized never look for an outline.
 
 ### Settings, and the app
 
-What the plugin needs from the app is the `history` resource, the same as Copilotz's: the
-`summarizer` model, and budgets it can lower.
+What the plugin needs from the app is the `history` resource, the same as Pairz's: the `summarizer`
+model, and budgets it can lower.
 
 `shared/settings.ts`:
 
@@ -212,7 +212,7 @@ history: { summarizer: "summaries", ...(settings.tail ? { tail: settings.tail } 
 
 `Settings.tail` is there to see it work on a short chat: the terminal reads `COMPASS_TAIL=40,80`.
 
-What's left out of Copilotz's history, for one person: the summarizer's calls aren't tagged for
+What's left out of Pairz's history, for one person: the summarizer's calls aren't tagged for
 metering by space, lines aren't renamed when people's names become known (here there's only you),
 and a PDF's pages are guessed from its size, not counted.
 
@@ -252,7 +252,7 @@ yet. That's the next chapter.
 tokens: two exchanges call nothing; past the tail, Ana's long messages are compressed and North's
 short "ok" is its own line; the first pair is joined without a call; and erasing a chat
 (`chat.erase`) erases its lines. `tests/parity.test.ts` has the same conversation of twelve
-exchanges summarized by Copilotz's history and by yours, and compares what the summarizer was asked,
+exchanges summarized by Pairz's history and by yours, and compares what the summarizer was asked,
 every line of the tree, and the outline.
 
 ## Also in this chapter

@@ -2,7 +2,7 @@
  * Lets someone into a space the way people join: they've signed in with an
  * email (`<id>@example.com`), a manager (`by`) invites it, and they accept.
  */
-import type { Actor, Runtime } from "copilotz";
+import type { Actor, Runtime } from "pairz";
 
 export async function join(
   rt: Runtime,

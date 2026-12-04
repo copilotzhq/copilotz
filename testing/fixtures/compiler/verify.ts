@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createRuntime, defineAction, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
+import { createRuntime, defineAction, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
 import { plugins } from "./app.ts";
 
 const runtime = await createRuntime({

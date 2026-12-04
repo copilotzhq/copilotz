@@ -38,40 +38,40 @@ export type { CodePart, CodeTone } from "./code-lines.ts";
 const SHEET = sheet(
   "code-block",
   `
-.copilotz-code { --copilotz-code-pad: 12px; position: relative; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg);
+.pairz-code { --pairz-code-pad: 12px; position: relative; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--muted) 62%, var(--card)); color: var(--foreground); overflow: hidden; }
-.copilotz-code-head { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 4px 3px var(--copilotz-code-pad);
+.pairz-code-head { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 4px 3px var(--pairz-code-pad);
   border-bottom: 1px solid var(--border); background: var(--card); font: 600 12.5px/1.45 var(--font-mono);
   font-variant-ligatures: none; }
-.copilotz-code-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
-.copilotz-code-actions { flex: none; display: flex; align-items: center; gap: 2px; font-family: var(--font-sans); }
-.copilotz-code-body { display: block; margin: 0; padding: 8px var(--copilotz-code-pad); overflow: auto;
+.pairz-code-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.pairz-code-actions { flex: none; display: flex; align-items: center; gap: 2px; font-family: var(--font-sans); }
+.pairz-code-body { display: block; margin: 0; padding: 8px var(--pairz-code-pad); overflow: auto;
   font: 12.5px/1.6 var(--font-mono); font-variant-ligatures: none; tab-size: 4; white-space: pre-wrap;
   overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
-.copilotz-code-nowrap .copilotz-code-body { white-space: pre; overflow-wrap: normal; }
-.copilotz-code-scroll .copilotz-code-body { max-height: calc(var(--lines) * 1.6em + 16px); overscroll-behavior: contain; }
-.copilotz-code-line { display: block; min-height: 1.6em; }
-.copilotz-code-numbered .copilotz-code-line { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); column-gap: 14px; }
-.copilotz-code-number { color: var(--muted-foreground); opacity: .7; text-align: right; user-select: none; }
-.copilotz-code [data-tone=error] { color: var(--destructive-text); }
-.copilotz-code [data-tone=muted] { color: var(--muted-foreground); }
-.copilotz-code [data-tone=accent] { color: var(--primary-text); }
-.copilotz-code-line[data-tone=added], .copilotz-code-line[data-tone=removed] { position: relative;
-  margin: 0 calc(var(--copilotz-code-pad) * -1); padding: 0 var(--copilotz-code-pad) 0 calc(var(--copilotz-code-pad) + 14px); }
-.copilotz-code-line[data-tone=added] { background: var(--success-soft); }
-.copilotz-code-line[data-tone=removed] { background: var(--destructive-soft); }
-.copilotz-code-line[data-tone=added]::before, .copilotz-code-line[data-tone=removed]::before { position: absolute;
-  left: var(--copilotz-code-pad); user-select: none; font-weight: 700; }
-.copilotz-code-line[data-tone=added]::before { content: "+"; color: var(--success-text); }
-.copilotz-code-line[data-tone=removed]::before { content: "−"; color: var(--destructive-text); }
-.copilotz-code-empty { color: var(--muted-foreground); font-style: italic; }
-.copilotz-code-corner { position: absolute; top: 5px; right: 5px; }
-.copilotz-code-cornered .copilotz-code-body { padding-right: 44px; }
-.copilotz-code-more { display: flex; padding: 0 var(--copilotz-code-pad); font-family: var(--font-sans); }
-.copilotz-code-more:first-child, .copilotz-code-head + .copilotz-code-more { padding-top: 6px; }
-.copilotz-code-more:last-child { padding-bottom: 7px; }
-.copilotz-code-more .copilotz-button { font-size: 12.5px; }
-.copilotz-code-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px var(--copilotz-code-pad);
+.pairz-code-nowrap .pairz-code-body { white-space: pre; overflow-wrap: normal; }
+.pairz-code-scroll .pairz-code-body { max-height: calc(var(--lines) * 1.6em + 16px); overscroll-behavior: contain; }
+.pairz-code-line { display: block; min-height: 1.6em; }
+.pairz-code-numbered .pairz-code-line { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); column-gap: 14px; }
+.pairz-code-number { color: var(--muted-foreground); opacity: .7; text-align: right; user-select: none; }
+.pairz-code [data-tone=error] { color: var(--destructive-text); }
+.pairz-code [data-tone=muted] { color: var(--muted-foreground); }
+.pairz-code [data-tone=accent] { color: var(--primary-text); }
+.pairz-code-line[data-tone=added], .pairz-code-line[data-tone=removed] { position: relative;
+  margin: 0 calc(var(--pairz-code-pad) * -1); padding: 0 var(--pairz-code-pad) 0 calc(var(--pairz-code-pad) + 14px); }
+.pairz-code-line[data-tone=added] { background: var(--success-soft); }
+.pairz-code-line[data-tone=removed] { background: var(--destructive-soft); }
+.pairz-code-line[data-tone=added]::before, .pairz-code-line[data-tone=removed]::before { position: absolute;
+  left: var(--pairz-code-pad); user-select: none; font-weight: 700; }
+.pairz-code-line[data-tone=added]::before { content: "+"; color: var(--success-text); }
+.pairz-code-line[data-tone=removed]::before { content: "−"; color: var(--destructive-text); }
+.pairz-code-empty { color: var(--muted-foreground); font-style: italic; }
+.pairz-code-corner { position: absolute; top: 5px; right: 5px; }
+.pairz-code-cornered .pairz-code-body { padding-right: 44px; }
+.pairz-code-more { display: flex; padding: 0 var(--pairz-code-pad); font-family: var(--font-sans); }
+.pairz-code-more:first-child, .pairz-code-head + .pairz-code-more { padding-top: 6px; }
+.pairz-code-more:last-child { padding-bottom: 7px; }
+.pairz-code-more .pairz-button { font-size: 12.5px; }
+.pairz-code-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px var(--pairz-code-pad);
   border-top: 1px solid var(--border); color: var(--muted-foreground); font: 12px/1.4 var(--font-sans); }
 `,
 );
@@ -138,7 +138,7 @@ export function CodeBlock(
 
   const toggle = folds
     ? (
-      <div className="copilotz-code-more">
+      <div className="pairz-code-more">
         <Button
           variant="link"
           size="sm"
@@ -163,11 +163,11 @@ export function CodeBlock(
   return (
     <div
       className={cx(
-        "copilotz-code",
-        !wrap && "copilotz-code-nowrap",
-        height !== undefined && "copilotz-code-scroll",
-        numbers && "copilotz-code-numbered",
-        copied && !head && "copilotz-code-cornered",
+        "pairz-code",
+        !wrap && "pairz-code-nowrap",
+        height !== undefined && "pairz-code-scroll",
+        numbers && "pairz-code-numbered",
+        copied && !head && "pairz-code-cornered",
         className,
       )}
       style={style}
@@ -175,9 +175,9 @@ export function CodeBlock(
       {SHEET}
       {head
         ? (
-          <div className="copilotz-code-head">
-            <div className="copilotz-code-title">{title}</div>
-            <div className="copilotz-code-actions">
+          <div className="pairz-code-head">
+            <div className="pairz-code-title">{title}</div>
+            <div className="pairz-code-actions">
               {actions}
               {copied ? <CopyButton text={copied} /> : null}
             </div>
@@ -185,7 +185,7 @@ export function CodeBlock(
         )
         : copied
         ? (
-          <span className="copilotz-code-corner">
+          <span className="pairz-code-corner">
             <CopyButton text={copied} />
           </span>
         )
@@ -194,7 +194,7 @@ export function CodeBlock(
       <pre
         id={id}
         ref={body}
-        className="copilotz-code-body"
+        className="pairz-code-body"
         aria-label={label}
         tabIndex={height !== undefined ? 0 : undefined}
         onScroll={follow
@@ -207,8 +207,8 @@ export function CodeBlock(
         <code>
           {visible.length
             ? visible.map((line, i) => (
-              <span key={first + i} className="copilotz-code-line" data-tone={line.tone}>
-                {numbers ? <span className="copilotz-code-number">{first + i + 1}</span> : null}
+              <span key={first + i} className="pairz-code-line" data-tone={line.tone}>
+                {numbers ? <span className="pairz-code-number">{first + i + 1}</span> : null}
                 <span>
                   {line.parts.map((part, j) => (
                     <span key={j} data-tone={part.tone === line.tone ? undefined : part.tone}>
@@ -219,12 +219,12 @@ export function CodeBlock(
               </span>
             ))
             : empty
-            ? <span className="copilotz-code-empty">{empty}</span>
+            ? <span className="pairz-code-empty">{empty}</span>
             : null}
         </code>
       </pre>
       {from === "start" ? toggle : null}
-      {footer ? <div className="copilotz-code-foot">{footer}</div> : null}
+      {footer ? <div className="pairz-code-foot">{footer}</div> : null}
     </div>
   );
 }

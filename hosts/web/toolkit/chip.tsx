@@ -17,24 +17,24 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "chip",
   `
-.copilotz-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: var(--chip-height, 30px);
+.pairz-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: var(--chip-height, 30px);
   padding: 4px 11px; border: 1px solid transparent; border-radius: var(--chip-radius, var(--radius-full));
   background: var(--muted); color: var(--secondary-foreground); font-size: var(--chip-font-size, 13px); font-weight: 500;
   line-height: 1.35; text-align: left; text-decoration: none; white-space: nowrap; list-style: none;
   user-select: none; transition: background-color .15s, border-color .15s, color .15s; }
-.copilotz-chip::-webkit-details-marker { display: none; }
-.copilotz-chip > .copilotz-icon { color: var(--muted-foreground); }
-.copilotz-chip-sm { gap: 6px; min-height: 24px; padding: 2px 9px; font-size: 12.5px; font-weight: 540; }
-.copilotz-chip-lg { min-height: 36px; padding: 7px 14px; font-size: 13.5px; }
-.copilotz-chip-outline { background: var(--card); border-color: var(--border); }
-.copilotz-chip-primary { background: var(--primary-soft); color: var(--primary-text); font-weight: 560; }
-.copilotz-chip-primary > .copilotz-icon { color: inherit; }
-.copilotz-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-:is(button, a, summary).copilotz-chip { cursor: pointer; }
-:is(button, a, summary).copilotz-chip-outline { box-shadow: var(--shadow-sm); }
-:is(button, a, summary).copilotz-chip:hover { background: var(--accent); color: var(--accent-foreground); }
-:is(button, a, summary).copilotz-chip-outline:hover { background: var(--muted); border-color: var(--input); }
-:is(button, a, summary).copilotz-chip-primary:hover {
+.pairz-chip::-webkit-details-marker { display: none; }
+.pairz-chip > .pairz-icon { color: var(--muted-foreground); }
+.pairz-chip-sm { gap: 6px; min-height: 24px; padding: 2px 9px; font-size: 12.5px; font-weight: 540; }
+.pairz-chip-lg { min-height: 36px; padding: 7px 14px; font-size: 13.5px; }
+.pairz-chip-outline { background: var(--card); border-color: var(--border); }
+.pairz-chip-primary { background: var(--primary-soft); color: var(--primary-text); font-weight: 560; }
+.pairz-chip-primary > .pairz-icon { color: inherit; }
+.pairz-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:is(button, a, summary).pairz-chip { cursor: pointer; }
+:is(button, a, summary).pairz-chip-outline { box-shadow: var(--shadow-sm); }
+:is(button, a, summary).pairz-chip:hover { background: var(--accent); color: var(--accent-foreground); }
+:is(button, a, summary).pairz-chip-outline:hover { background: var(--muted); border-color: var(--input); }
+:is(button, a, summary).pairz-chip-primary:hover {
   background: color-mix(in oklab, var(--primary) 16%, var(--background)); color: var(--primary-text); }
 `,
 );
@@ -53,16 +53,16 @@ export function Chip(
   },
 ): ReactNode {
   const classes = cx(
-    "copilotz-chip",
-    variant !== "soft" && `copilotz-chip-${variant}`,
-    size !== "md" && `copilotz-chip-${size}`,
+    "pairz-chip",
+    variant !== "soft" && `pairz-chip-${variant}`,
+    size !== "md" && `pairz-chip-${size}`,
     className,
   );
   const inside = (
     <>
       {icon ? <Icon name={icon} size={size === "sm" ? 13 : 14} /> : null}
       {typeof children === "string"
-        ? <span className="copilotz-chip-text">{children}</span>
+        ? <span className="pairz-chip-text">{children}</span>
         : children}
     </>
   );

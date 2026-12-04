@@ -197,7 +197,7 @@ async function setup(pool: PostgresPool, schema: string): Promise<Layout> {
   }
   return await db.transaction(async (tx) => {
     // One process at a time makes or migrates a schema; the others then find it done.
-    await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`copilotz:${schema}`]);
+    await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`runtime:${schema}`]);
     const s = ident(schema);
     await tx.query(`CREATE SCHEMA IF NOT EXISTS ${s}`);
     const now = await detect(tx, schema);

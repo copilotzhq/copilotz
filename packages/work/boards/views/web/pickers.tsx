@@ -5,7 +5,7 @@
  * list is a popover's items: arrows move, Enter chooses, Escape closes.
  */
 import { type KeyboardEvent, type ReactNode, useState } from "react";
-import { Avatar, Icon, Input, Popover, type PopoverTrigger } from "copilotz/web";
+import { Avatar, Icon, Input, Popover, type PopoverTrigger } from "pairz/web";
 import { fold } from "../../shared/columns.ts";
 import { hueOf, type Someone } from "./shown.ts";
 

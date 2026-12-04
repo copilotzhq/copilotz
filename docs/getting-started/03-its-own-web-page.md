@@ -1,6 +1,6 @@
 ---
 title: "Chapter 3: Its own web page"
-description: "The desk on the web: Copilotz's web shell with a Bookings tab, drawn by a React View that reads two named queries, as the reader, live. Its buttons are the same Actions."
+description: "The desk on the web: Pairz's web shell with a Bookings tab, drawn by a React View that reads two named queries, as the reader, live. Its buttons are the same Actions."
 section: Getting Started
 order: 30
 status: stable
@@ -106,16 +106,16 @@ export const bookingsWeb: Plugin = definePlugin({
   observed by: when a commit changes the answer, the runtime runs the View again, and the page
   redraws. No polling, no refresh button.
 - **The buttons are the Actions.** `ctx.call` calls `booking.make` as the person at the page, under
-  the same rules as anyone, and where the page is. Copilotz's web host says each page's space: on
+  the same rules as anyone, and where the page is. Pairz's web host says each page's space: on
   `/space/desk`, every call is at the desk (`in`). So the tab passes no chat, and Book there is a
   walk-in at the desk.
-- **`spaceTabs`** is a resource kind of Copilotz's spaces front end. One entry puts a Bookings tab
-  on every space's page, and spaces never imports bookings.
+- **`spaceTabs`** is a resource kind of Pairz's spaces front end. One entry puts a Bookings tab on
+  every space's page, and spaces never imports bookings.
 
 ### The page
 
-`front.ts` lists the front ends the browser runs: Copilotz's web shell, chat's and spaces' front
-ends, bookings', and what the sign-in page says beside its form:
+`front.ts` lists the front ends the browser runs: Pairz's web shell, chat's and spaces' front ends,
+bookings', and what the sign-in page says beside its form:
 
 ```ts
 const words = definePlugin({
@@ -126,8 +126,8 @@ const words = definePlugin({
 export const front: Plugin[] = [webShell, chatWeb, spacesWeb, bookingsWeb, words];
 ```
 
-`browser.tsx` is the page's code. Copilotz's web host connects as whoever the browser is, and draws
-the shell:
+`browser.tsx` is the page's code. Pairz's web host connects as whoever the browser is, and draws the
+shell:
 
 ```tsx
 await web({

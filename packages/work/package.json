@@ -1,9 +1,9 @@
 {
-  "name": "@copilotz/work",
-  "version": "1.0.0-rc.80",
+  "name": "@pairz/work",
+  "version": "1.0.0-rc.81",
   "private": true,
   "type": "module",
-  "description": "Kanban boards and shared Markdown documents, in a space, for people and agents: a Copilotz plugin.",
+  "description": "Kanban boards and shared Markdown documents, in a space, for people and agents: a Pairz plugin.",
   "exports": {
     ".": "./mod.ts",
     "./web": "./web.tsx",

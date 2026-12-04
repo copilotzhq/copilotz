@@ -62,7 +62,7 @@ export function PanelToggle(
       label={toggleLabel(state.shown, panel.title)}
       size={narrow ? "lg" : "md"}
       variant={state.shown && !narrow ? "secondary" : "ghost"}
-      className="copilotz-panel-toggle"
+      className="pairz-panel-toggle"
       aria-expanded={state.shown}
       aria-controls={id}
       onClick={state.toggle}
@@ -96,12 +96,12 @@ export function SidePanel(
       />
       <aside
         id={id}
-        className="copilotz-panel"
+        className="pairz-panel"
         aria-label={panel.title ?? say("panel")}
         // Its header keeps clear of the panel's button, at its top right.
         style={{
-          "--copilotz-panel-width": `${state.width}px`,
-          "--copilotz-inset-end": "54px",
+          "--pairz-panel-width": `${state.width}px`,
+          "--pairz-inset-end": "54px",
         } as CSSProperties}
       >
         {content(panel)}
@@ -120,18 +120,18 @@ export function PanelSheet(
       open={state.shown}
       onClose={state.close}
       label={panel.title ?? say("panel")}
-      className="copilotz-panel-sheet"
+      className="pairz-panel-sheet"
     >
-      <div className="copilotz-panel-sheet-head">
-        <span className="copilotz-panel-grab" aria-hidden="true" />
+      <div className="pairz-panel-sheet-head">
+        <span className="pairz-panel-grab" aria-hidden="true" />
         <IconButton
           icon="close"
           label={say("close")}
-          className="copilotz-panel-close"
+          className="pairz-panel-close"
           onClick={state.close}
         />
       </div>
-      <div className="copilotz-panel-sheet-body" id={id}>{state.shown ? content(panel) : null}</div>
+      <div className="pairz-panel-sheet-body" id={id}>{state.shown ? content(panel) : null}</div>
     </Drawer>
   );
 }

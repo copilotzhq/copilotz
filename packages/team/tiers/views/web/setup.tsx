@@ -11,9 +11,9 @@
  * admins choose; anyone else reads it, and is told who can.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Badge, Icon, message, Notice, Skeleton, Spinner } from "copilotz/web";
-import { runs, useStanding } from "copilotz/plugins/interfaces/contract";
+import type { ViewContext } from "pairz";
+import { Badge, Icon, message, Notice, Skeleton, Spinner } from "pairz/web";
+import { runs, useStanding } from "pairz/plugins/interfaces/contract";
 import type { Shown, TierShown } from "../../contract.ts";
 import { SpendNote } from "./org.tsx";
 import { STYLE } from "./style.ts";
@@ -33,7 +33,7 @@ export const tiersSetupView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNo
     : undefined;
   return (
     <>
-      <style href="tiers-web" precedence="copilotz">{STYLE}</style>
+      <style href="tiers-web" precedence="pairz">{STYLE}</style>
       {shown
         ? <SetupTiers shown={shown} may={given} call={ctx.call} />
         : (

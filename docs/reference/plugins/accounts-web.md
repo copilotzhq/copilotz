@@ -12,7 +12,7 @@ order: 3
 Connected accounts' web front end, for the browser.
 
 ```ts
-import { accountsWeb } from "copilotz/plugins/access/web";
+import { accountsWeb } from "pairz/plugins/access/web";
 ```
 
 ## What it keeps
@@ -40,7 +40,7 @@ plugins fill.
 The runtime doesn't start without [`accounts`](accounts.md) and [`web-shell`](web-shell.md): add
 them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

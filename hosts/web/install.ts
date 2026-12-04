@@ -28,7 +28,9 @@ export function registerWorker({ open }: { open?: (path: string) => void } = {})
   registered = true;
   workers.addEventListener("message", (event) => {
     const data = event.data as { type?: string; url?: string } | null;
-    if (data?.type !== "copilotz:open" || typeof data.url !== "string") return;
+    // A worker of a version before 1.0 says it under the name then, until the new one takes over.
+    const opening = data?.type === "pairz:open" || data?.type === "copilotz:open"; // legacy name
+    if (!opening || typeof data?.url !== "string") return;
     const url = new URL(data.url, location.origin);
     if (url.origin !== location.origin) return;
     const path = url.pathname + url.search + url.hash;
@@ -79,7 +81,7 @@ export function useUpdate(): boolean {
 /** Moves to the new version: the worker takes over, and the page reloads in it. */
 export function update(): void {
   moving = true;
-  if (waiting) waiting.postMessage({ type: "copilotz:update" });
+  if (waiting) waiting.postMessage({ type: "pairz:update" });
   else location.reload();
 }
 

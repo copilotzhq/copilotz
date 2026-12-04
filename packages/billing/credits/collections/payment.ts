@@ -3,7 +3,7 @@
  * collected (`_id`: `<channel>:<ref>`). What commissions and accounts read,
  * so they never need to know who collected it.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 export const paymentSchema = {
   type: "object",

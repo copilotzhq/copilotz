@@ -1,5 +1,5 @@
 {
   "name": "compiler-fixture",
   "type": "module",
-  "imports": { "#copilotz/*": "./.copilotz/build/*" }
+  "imports": { "#pairz/*": "./.pairz/build/*" }
 }

@@ -113,8 +113,8 @@ answers from them.
 
 ## Run it
 
-The test's second half runs the same scripted team through the terminal host (Copilotz's
-`terminal()`, as `terminal.ts` does), and this is what it prints with `SHOW=1`:
+The test's second half runs the same scripted team through the terminal host (Pairz's `terminal()`,
+as `terminal.ts` does), and this is what it prints with `SHOW=1`:
 
 ```text
 Ana → north › Can we launch on Friday?

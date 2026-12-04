@@ -8,9 +8,9 @@
  * start from). For those who manage the space, while it's in use.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Notice, Skeleton } from "copilotz/web";
-import type { Agent, Team } from "copilotz/plugins/agents/contract";
+import type { ViewContext } from "pairz";
+import { Notice, Skeleton } from "pairz/web";
+import type { Agent, Team } from "pairz/plugins/agents/contract";
 import { KnownAgents } from "./agent-known.tsx";
 import { NewAgent } from "./agent-new.tsx";
 import type { Options } from "./agents.ts";
@@ -20,7 +20,7 @@ import type { KindOption } from "./agent-describe.tsx";
 
 /** A kind of work as the tiers' `modelChoice.offered` answers it. */
 type KindShown = { kind: string; title: string; agents: { name: string }[] };
-import { sayText } from "copilotz/web/words";
+import { sayText } from "pairz/web/words";
 import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
@@ -36,7 +36,7 @@ export const agentAddView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const tiers = kindsAsked
     ? ctx.db.collection("modelChoice").query<{ kinds: KindShown[] }>("offered", {}).value
     : undefined;
-  const style = <style href="team-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="team-web" precedence="pairz">{STYLE}</style>;
   if (!places || !known || !here || !options || (kindsAsked && !tiers)) {
     return (
       <div className="agent-add" aria-busy="true">

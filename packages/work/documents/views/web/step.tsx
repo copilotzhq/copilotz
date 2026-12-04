@@ -7,9 +7,9 @@
  * in the agent's own words.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import type { ShownCall, Thread } from "copilotz/plugins/agents/contract";
-import { Button, Icon, Spinner } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import type { ShownCall, Thread } from "pairz/plugins/agents/contract";
+import { Button, Icon, Spinner } from "pairz/web";
 import type { Document } from "../../contract.ts";
 import { documentPath } from "../../shared/text.ts";
 import { Counts } from "./changes.tsx";
@@ -66,7 +66,7 @@ export const documentStepView = (call: ShownCall, ctx: ViewContext<ReactNode>): 
   const space = thread?.in;
   const id = output.match(/\/document\/([\w-]+)/)?.[1];
   const doc = id ? ctx.db.collection<Document>("document").findOne({ _id: id }).value : undefined;
-  const style = <style href="documents-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="documents-web" precedence="pairz">{STYLE}</style>;
   const named = str(call.input?.title) || str(call.input?.document);
   const link = (title: string) =>
     id

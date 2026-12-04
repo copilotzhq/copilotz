@@ -3,7 +3,7 @@
  * and the three-way merge two saves at once go through.
  */
 import assert from "node:assert/strict";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 import { changes, diffLines, hunksOf, linesOf } from "../shared/diff.ts";
 import { merge, mergeField, textOf } from "../shared/merge.ts";
 import { excerptOf } from "../shared/text.ts";

@@ -15,7 +15,7 @@ const page = new Map<string, boolean>();
 /** Opened by someone just now (not as kept from before): where they type goes there. */
 let asked = false;
 
-const keyOf = (who: string) => `copilotz-chat-notes:${who}`;
+const keyOf = (who: string) => `pairz-chat-notes:${who}`;
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);

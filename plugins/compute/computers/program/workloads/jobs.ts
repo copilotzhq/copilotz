@@ -7,7 +7,7 @@
  * A job may say the port it serves (for previews); listed or read, a running
  * one says the ports its process tree listens on now (ports.ts). A job that's
  * kept (`keep`: a server, say) is written to the computer's list of kept jobs
- * (`kept`: `.copilotz/jobs.json` under its root), and started again when the
+ * (`kept`: `.computer/jobs.json` under its root), and started again when the
  * computer starts (a cloud computer's wake): the list is what was running
  * when it stopped. One that ends otherwise (stopped by whose it is, or on its
  * own) leaves the list.

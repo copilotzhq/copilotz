@@ -17,8 +17,8 @@
  * back, as the org had it; `agent.reset` drops the org's changes, back to
  * the app's, on the team.
  */
-import { type Context, defineAction, inPerson, invalid, people } from "copilotz";
-import type { Completion, ModelRef } from "copilotz/plugins/models/contract";
+import { type Context, defineAction, inPerson, invalid, people } from "pairz";
+import type { Completion, ModelRef } from "pairz/plugins/models/contract";
 import {
   type Agent,
   agentsOf,
@@ -26,8 +26,8 @@ import {
   modelOf,
   SEND,
   type Tool,
-} from "copilotz/plugins/agents/contract";
-import { must, ORG } from "copilotz/plugins/access/contract";
+} from "pairz/plugins/agents/contract";
+import { must, ORG } from "pairz/plugins/access/contract";
 import type { AgentDoc } from "../collections/agent.ts";
 import { joinEverywhere, leaveEverywhere } from "../shared/everywhere.ts";
 import { checkInstructions } from "../shared/limits.ts";

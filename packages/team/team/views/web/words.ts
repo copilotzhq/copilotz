@@ -1,5 +1,5 @@
 /** Every word Team's web front end shows, to be changed by the app (`team.<key>`). */
-import { defineWords, type Phrase } from "copilotz/web/words";
+import { defineWords, type Phrase } from "pairz/web/words";
 
 const team = {
   // Names in a sentence

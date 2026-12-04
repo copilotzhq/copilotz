@@ -113,12 +113,12 @@ export const commands: Commands = {
                 `  ${installCommand("powershell", { app, code, base, folder })}\n\n` +
                 dim(
                   "It installs the computer program, connects it, and keeps it running (from " +
-                    "login on). Their folders go under ~/Copilotz there. ",
+                    "login on). Their folders go under ~/Computer there. ",
                 )
               : `  deno task computer connect ${app} --code ${code}${
                 folder ? ` --folder ${folder}` : ""
               }\n\n` +
-                dim("Their folders go under ~/Copilotz there (--root puts them elsewhere). ")) +
+                dim("Their folders go under ~/Computer there (--root puts them elsewhere). ")) +
             dim(`The code works once, for ${minutes} minutes.`),
         );
       }

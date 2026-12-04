@@ -7,7 +7,7 @@
  * a model ("OpenAI").
  */
 import type { By, CreditsShown, KindShown, Shown, TierShown } from "../../contract.ts";
-import { formatNumber, sayText } from "copilotz/web/words";
+import { formatNumber, sayText } from "pairz/web/words";
 import { say } from "./say.ts";
 
 /** What prices are for: "a message", or "a reply" where the app measured no message. */

@@ -1,4 +1,4 @@
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 export default defineCollection({
   schema: { type: "object", properties: { shipped: { type: "boolean" } } },

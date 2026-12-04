@@ -8,14 +8,14 @@
  * Made once, where the piece is declared:
  *
  * ```tsx
- * const SHEET = sheet("badge", `.copilotz-badge { … }`);
- * export const Badge = (…) => <>{SHEET}<span className="copilotz-badge">…</span></>;
+ * const SHEET = sheet("badge", `.pairz-badge { … }`);
+ * export const Badge = (…) => <>{SHEET}<span className="pairz-badge">…</span></>;
  * ```
  */
 import type { ReactElement } from "react";
 
 export const sheet = (name: string, css: string): ReactElement => (
-  <style href={`copilotz-${name}`} precedence="copilotz">
-    {`@layer copilotz-base, copilotz-toolkit;\n@layer copilotz-toolkit {\n${css}\n}`}
+  <style href={`pairz-${name}`} precedence="pairz">
+    {`@layer pairz-base, pairz-toolkit;\n@layer pairz-toolkit {\n${css}\n}`}
   </style>
 );

@@ -19,14 +19,22 @@
  *   app names: `resources.hosts`): the org that claimed it, for its
  *   routes by host alone (its runtime has the app's hosts too); a host
  *   nobody claimed, a 404.
- * - `GET /__copilotz/hosts/resolve?host=<h>`: whose a host is, `{ org,
+ * - `GET /__pairz/hosts/resolve?host=<h>`: whose a host is, `{ org,
  *   target? }` (or 404), for the app's front alone (it carries the front's
  *   secret, `resources.caller.front`), on any host: the front sends a host
  *   with a target (an app's service) straight there.
  */
-import { failure, type Route, type Runtime, vouched } from "copilotz";
+import { failure, type Route, type Runtime, vouched } from "pairz";
 import { enter, landing, personIn, profileOf, report } from "../shared/enter.ts";
-import { CURRENT, json, navigating, orgCookie, orgsOf, RESOLVE } from "../shared/http.ts";
+import {
+  CURRENT,
+  json,
+  navigating,
+  orgCookie,
+  orgsOf,
+  RESOLVE,
+  RESOLVE_BEFORE,
+} from "../shared/http.ts";
 import { settingsOf } from "../shared/settings.ts";
 import { claimOf, infoOf } from "../shared/state.ts";
 
@@ -89,7 +97,7 @@ export const currentRoute: Route = async (request, ctx) => {
   }
 };
 
-/** `GET /__copilotz/hosts/resolve?host=`: whose a host is, for the front alone. */
+/** `GET /__pairz/hosts/resolve?host=`: whose a host is, for the front alone. */
 export const resolveRoute: Route = async (request, { runtime }) => {
   if (request.method !== "GET") return json({ error: "Only GET" }, 405);
   const resources = runtime.describe().resources;
@@ -104,7 +112,9 @@ export const resolveRoute: Route = async (request, { runtime }) => {
 export const claimedRoute: Route = async (request, ctx) => {
   const { runtime } = ctx;
   const url = new URL(request.url);
-  if (url.pathname === RESOLVE) return await resolveRoute(request, ctx);
+  if (url.pathname === RESOLVE || url.pathname === RESOLVE_BEFORE) {
+    return await resolveRoute(request, ctx);
+  }
   const resources = runtime.describe().resources;
   const claim = await claimOf(runtime, resources, url.host);
   const info = claim ? await infoOf(runtime, resources, claim.org) : null;

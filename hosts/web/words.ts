@@ -1,5 +1,5 @@
 /**
- * Every word Copilotz's web front ends show is the app's to change. Each front end
+ * Every word Pairz's web front ends show is the app's to change. Each front end
  * keeps its words by key, in English, beside the code that shows them
  * (`defineWords("chat", { send: "Send" })` gives back `say("send")`); an app
  * gives its own in a `words` resource, on any of the plugins the page runs
@@ -143,7 +143,7 @@ export function sayText(text: string): string {
   return phrase === undefined ? text : render(phrase);
 }
 
-/** Every key Copilotz's front ends define (those loaded), with its English. */
+/** Every key Pairz's front ends define (those loaded), with its English. */
 export const knownWords = (): Record<string, Phrase> => Object.fromEntries(english);
 
 /** The page's language (its `<html lang>`), English unless said. */

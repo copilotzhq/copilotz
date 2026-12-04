@@ -15,7 +15,7 @@ Its Actions and tools come from your API's spec. This page describes
 `openapi({ name: "trips", spec })` for a spec with 2 operations, `listTrips` and `getTrip`.
 
 ```ts
-import { openapi } from "copilotz/plugins/agents";
+import { openapi } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -59,7 +59,7 @@ You set it in `resources.openapi`.
 
 The runtime doesn't start without [`chat`](chat.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

@@ -46,7 +46,7 @@ export const blur = (selector: string, index = 0) =>
   });
 
 /** The From and To fields' inputs. */
-export const ENDS = ".copilotz-date-end-input input";
+export const ENDS = ".pairz-date-end-input input";
 
 /** The texts a field holds as a person types `target` from empty, a character at a time. */
 export const fromEmpty = (target: string): string[] =>

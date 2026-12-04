@@ -13,7 +13,7 @@
  * - **When each org last told how it is** (`org.report`): at most once a
  *   minute while it's used.
  */
-import { type LinksSettings, type Resources, signLink, verifyLink } from "copilotz";
+import { type LinksSettings, type Resources, signLink, verifyLink } from "pairz";
 import type { OrgInfo } from "./settings.ts";
 
 /** Whose a claimed host is, and where the front sends it. */

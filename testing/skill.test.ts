@@ -1,14 +1,14 @@
 /**
- * The copilotz skill (skills/copilotz), the Agent Skill a coding agent loads
- * to build an app with Copilotz, and the plugin manifests that carry it to
+ * The pairz skill (skills/pairz), the Agent Skill a coding agent loads
+ * to build an app with Pairz, and the plugin manifests that carry it to
  * Claude Code, Codex, Cursor, Copilot and Gemini CLI: what they name is
  * there, as testing/agents-md.test.ts holds AGENTS.md to it. Its frontmatter
- * is the Agent Skills spec's; each `copilotz…` it imports from or names is an
+ * is the Agent Skills spec's; each `pairz…` it imports from or names is an
  * entry point, and each value it imports, or says comes from one, is exported
  * there; each docs page it links is in docs/manifest.json; each file it links
  * is inside the skill, which installs on its own; it names no version, since
  * scripts/version.ts doesn't move it; the commands it gives are the scripts
- * it sets up; and the manifests agree on the plugin, its version (Copilotz's)
+ * it sets up; and the manifests agree on the plugin, its version (Pairz's)
  * and the docs' MCP server.
  */
 import { assertEquals, assertNotEquals } from "@std/assert";
@@ -18,24 +18,23 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "./mod.ts";
 
 const ROOT = normalize(join(dirname(fileURLToPath(import.meta.url)), ".."));
-const SKILL = join(ROOT, "skills", "copilotz");
+const SKILL = join(ROOT, "skills", "pairz");
 // Windows checks files out with CRLF line endings; the patterns read LF.
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8").replaceAll("\r\n", "\n");
 const json = (path: string) => JSON.parse(read(path));
 
 /** SKILL.md and its references, by path from the repository's root. */
 const files = [
-  "skills/copilotz/SKILL.md",
+  "skills/pairz/SKILL.md",
   ...readdirSync(join(SKILL, "references")).filter((name) => name.endsWith(".md"))
-    .map((name) => `skills/copilotz/references/${name}`),
+    .map((name) => `skills/pairz/references/${name}`),
 ];
 const texts = files.map((path) => ({ path, text: read(path) }));
 const all = texts.map(({ text }) => text).join("\n");
 
 const deno = json("deno.json") as { version: string; exports: Record<string, string> };
-/** The file of an entry point, `copilotz` or `copilotz/<path>`; undefined for none. */
-const entry = (spec: string): string | undefined =>
-  deno.exports[`.${spec.slice("copilotz".length)}`];
+/** The file of an entry point, `pairz` or `pairz/<path>`; undefined for none. */
+const entry = (spec: string): string | undefined => deno.exports[`.${spec.slice("pairz".length)}`];
 const exported = async (spec: string, names: string[]): Promise<string[]> => {
   const file = entry(spec);
   if (!file) return [`${spec}: not an entry point`];
@@ -45,10 +44,10 @@ const exported = async (spec: string, names: string[]): Promise<string[]> => {
   return names.filter((name) => !(name in module)).map((name) => `${spec}: no ${name}`);
 };
 
-/** The docs' MCP server: planned at copilotz.com, over streamable HTTP. */
+/** The docs' MCP server: planned at pairz.ai, over streamable HTTP. */
 
-test("the copilotz skill's frontmatter is the Agent Skills spec's", () => {
-  const skill = read("skills/copilotz/SKILL.md");
+test("the pairz skill's frontmatter is the Agent Skills spec's", () => {
+  const skill = read("skills/pairz/SKILL.md");
   const [, head] = /^---\n([\s\S]*?)\n---\n/.exec(skill) ?? [];
   assertNotEquals(head, undefined, "SKILL.md starts with frontmatter");
   const top: Record<string, string> = {};
@@ -69,7 +68,7 @@ test("the copilotz skill's frontmatter is the Agent Skills spec's", () => {
     }
   }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(top.name) || top.name.length > 64) wrong.push("name");
-  if (top.name !== "copilotz") wrong.push("name: not its folder's");
+  if (top.name !== "pairz") wrong.push("name: not its folder's");
   if (top.description.length > 1024) wrong.push(`description: ${top.description.length} chars`);
   if ("metadata" in top && !Object.keys(metadata).length) wrong.push("metadata: empty");
   // Short, with the details in references (the spec: under 500 lines).
@@ -77,9 +76,9 @@ test("the copilotz skill's frontmatter is the Agent Skills spec's", () => {
   assertEquals(wrong, []);
 });
 
-test("the copilotz skill imports what Copilotz's entry points export", async () => {
+test("the pairz skill imports what Pairz's entry points export", async () => {
   const wrong: string[] = [];
-  const imports = all.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+"(copilotz[^"]*)"/g);
+  const imports = all.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+"(pairz[^"]*)"/g);
   let seen = 0;
   for (const [, typeOnly, names, spec] of imports) {
     seen++;
@@ -88,26 +87,26 @@ test("the copilotz skill imports what Copilotz's entry points export", async () 
     wrong.push(...await exported(spec, values));
   }
   assertNotEquals(seen, 0);
-  for (const [, spec] of all.matchAll(/`(copilotz(?:\/[a-z/]+)?)`/g)) {
+  for (const [, spec] of all.matchAll(/`(pairz(?:\/[a-z/]+)?)`/g)) {
     if (!entry(spec)) wrong.push(`${spec}: not an entry point`);
   }
-  // In words: "`serve(handler)`, from `copilotz/testing`".
-  for (const [, name, spec] of all.matchAll(/`(\w+)(?:\([^`]*\))?`,? from `(copilotz[\w/]*)`/g)) {
+  // In words: "`serve(handler)`, from `pairz/testing`".
+  for (const [, name, spec] of all.matchAll(/`(\w+)(?:\([^`]*\))?`,? from `(pairz[\w/]*)`/g)) {
     wrong.push(...await exported(spec, [name]));
   }
   // The helpers `allow` takes, in the rules' table.
-  const helpers = [...read("skills/copilotz/references/rules.md").matchAll(/^\| `(\w+)` +\|/gm)]
+  const helpers = [...read("skills/pairz/references/rules.md").matchAll(/^\| `(\w+)` +\|/gm)]
     .map(([, name]) => name);
   assertNotEquals(helpers.length, 0);
-  wrong.push(...await exported("copilotz", helpers));
+  wrong.push(...await exported("pairz", helpers));
   assertEquals(wrong, []);
 });
 
-test("the copilotz skill links docs pages that exist, and files inside it", () => {
+test("the pairz skill links docs pages that exist, and files inside it", () => {
   type Manifest = { sections: { items: { slug: string }[] }[] };
   const manifest = json("docs/manifest.json") as Manifest;
   const slugs = new Set(manifest.sections.flatMap((section) => section.items.map((i) => i.slug)));
-  const linked = [...all.matchAll(/https:\/\/copilotz\.com\/docs\/([^\s)`]+?)\.md/g)]
+  const linked = [...all.matchAll(/https:\/\/pairz\.ai\/docs\/([^\s)`]+?)\.md/g)]
     .map(([, slug]) => slug).filter((slug) => !slug.includes("<"));
   assertNotEquals(linked.length, 0);
   assertEquals(linked.filter((slug) => !slugs.has(slug)), [], "not in docs/manifest.json");
@@ -120,15 +119,15 @@ test("the copilotz skill links docs pages that exist, and files inside it", () =
       else if (!existsSync(target)) wrong.push(`${path}: ${link} isn't there`);
     }
   }
-  const repo = /https:\/\/github\.com\/copilotzhq\/copilotz\/blob\/main\/([^\s)`]+)/g;
+  const repo = /https:\/\/github\.com\/pairzhq\/pairz\/blob\/main\/([^\s)`]+)/g;
   for (const [, file] of all.matchAll(repo)) if (!existsSync(join(ROOT, file))) wrong.push(file);
   assertEquals(wrong, []);
 });
 
-test("the copilotz skill names no version, and gives the commands it sets up", () => {
-  // scripts/version.ts doesn't move the skill: it installs `copilotz@next`, the release candidates.
-  assertEquals([...all.matchAll(/copilotz@\^?\d[\w.-]*/g)].map(([v]) => v), []);
-  const walkthrough = read("skills/copilotz/references/plugin-walkthrough.md");
+test("the pairz skill names no version, and gives the commands it sets up", () => {
+  // scripts/version.ts doesn't move the skill: it installs `pairz@next`, the release candidates.
+  assertEquals([...all.matchAll(/pairz@\^?\d[\w.-]*/g)].map(([v]) => v), []);
+  const walkthrough = read("skills/pairz/references/plugin-walkthrough.md");
   const [, block] = /```json\n("scripts": \{[\s\S]*?\})\n```/.exec(walkthrough) ?? [];
   assertNotEquals(block, undefined, "the walkthrough gives the app's scripts");
   const scripts = JSON.parse(`{${block}}`).scripts as Record<string, string>;
@@ -138,11 +137,11 @@ test("the copilotz skill names no version, and gives the commands it sets up", (
   ].map(([match]) => match);
   assertEquals(wrong, []);
   // It sends agents to the guide in the package: the npm build copies it there.
-  assertNotEquals(all.indexOf("node_modules/copilotz/AGENTS.md"), -1);
+  assertNotEquals(all.indexOf("node_modules/pairz/AGENTS.md"), -1);
   assertNotEquals(read("scripts/npm/build.ts").indexOf(`"AGENTS.md"`), -1);
 });
 
-test("the plugin manifests agree: the copilotz plugin, Copilotz's version; no docs MCP until it's live", () => {
+test("the plugin manifests agree: the pairz plugin, Pairz's version; no docs MCP until it's live", () => {
   const claude = json(".claude-plugin/plugin.json");
   const market = json(".claude-plugin/marketplace.json");
   const portable = json("plugin.json"); // Agent Plugins: Codex, Cursor, Copilot
@@ -153,7 +152,7 @@ test("the plugin manifests agree: the copilotz plugin, Copilotz's version; no do
     source: market.plugins.map((plugin: { source: string }) => plugin.source),
     schema: portable.$schema,
   }, {
-    names: ["copilotz", "copilotz", "copilotz", "copilotz"],
+    names: ["pairz", "pairz", "pairz", "pairz"],
     versions: [deno.version, deno.version, deno.version],
     source: ["./"],
     schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",

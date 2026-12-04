@@ -19,15 +19,15 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "tooltip",
   `
-.copilotz-tooltip-for { display: contents; }
-.copilotz-tooltip { max-width: min(var(--tooltip-max-width, 280px), calc(100vw - 16px));
+.pairz-tooltip-for { display: contents; }
+.pairz-tooltip { max-width: min(var(--tooltip-max-width, 280px), calc(100vw - 16px));
   padding: var(--tooltip-padding, 5px 9px); border: 0; border-radius: var(--tooltip-radius, var(--radius-sm));
   background: var(--tooltip-background, var(--foreground)); color: var(--tooltip-foreground, var(--background));
   font-size: var(--tooltip-font-size, 12.5px); font-weight: 520; line-height: 1.35; box-shadow: var(--shadow-md);
-  pointer-events: none; overflow-wrap: anywhere; animation: copilotz-tooltip .12s ease-out; }
-.copilotz-tooltip > .copilotz-kbd { margin-left: 8px; border-color: color-mix(in oklab, var(--background) 30%, transparent);
+  pointer-events: none; overflow-wrap: anywhere; animation: pairz-tooltip .12s ease-out; }
+.pairz-tooltip > .pairz-kbd { margin-left: 8px; border-color: color-mix(in oklab, var(--background) 30%, transparent);
   background: transparent; color: inherit; opacity: .75; }
-@keyframes copilotz-tooltip { from { opacity: 0; } }
+@keyframes pairz-tooltip { from { opacity: 0; } }
 `,
 );
 
@@ -83,7 +83,7 @@ export function Tooltip(
   return (
     <span
       ref={wrap}
-      className="copilotz-tooltip-for"
+      className="pairz-tooltip-for"
       onPointerEnter={(event) => event.pointerType === "mouse" && later(DELAY)}
       onPointerLeave={hide}
       onPointerDown={hide}
@@ -100,7 +100,7 @@ export function Tooltip(
             id={id}
             popover="manual"
             role="tooltip"
-            className="copilotz-tooltip copilotz-anchored"
+            className="pairz-tooltip pairz-anchored"
           >
             {text}
           </span>

@@ -14,7 +14,7 @@ export type Draft = {
   at: string;
 };
 
-const key = (viewer: string, document: string) => `copilotz-document-draft:${viewer}:${document}`;
+const key = (viewer: string, document: string) => `pairz-document-draft:${viewer}:${document}`;
 
 /** The draft kept for a document, if there's one. */
 export function draftOf(viewer: string, document: string): Draft | undefined {

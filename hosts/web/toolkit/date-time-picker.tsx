@@ -55,38 +55,38 @@ export type DayTimeFormat = string | ((value: DayTime) => string);
 const SHEET = sheet(
   "date-time-picker",
   `
-.copilotz-date-time-field { display: inline-flex; align-items: center; gap: 8px; min-width: var(--date-picker-width, 0);
+.pairz-date-time-field { display: inline-flex; align-items: center; gap: 8px; min-width: var(--date-picker-width, 0);
   height: var(--date-picker-height, 40px); margin: 0; padding: var(--date-picker-padding, 0 12px);
   border: var(--date-picker-border-width, 1px) solid var(--date-picker-border, var(--input));
   border-radius: var(--date-picker-radius, var(--radius-lg)); background: var(--date-picker-background, var(--card));
   color: var(--date-picker-foreground, var(--foreground)); font-size: var(--date-picker-font-size, 14.5px);
   line-height: 1.2; text-align: left; white-space: nowrap; cursor: pointer;
   transition: border-color .15s, box-shadow .15s; }
-.copilotz-date-time-field > .copilotz-icon { flex: none; color: var(--muted-foreground); }
-.copilotz-date-time-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+.pairz-date-time-field > .pairz-icon { flex: none; color: var(--muted-foreground); }
+.pairz-date-time-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   font-variant-numeric: tabular-nums; }
-.copilotz-date-time-placeholder { color: var(--muted-foreground); }
-.copilotz-date-time-field:focus-visible, .copilotz-date-time-field[aria-expanded=true] { outline: none;
+.pairz-date-time-placeholder { color: var(--muted-foreground); }
+.pairz-date-time-field:focus-visible, .pairz-date-time-field[aria-expanded=true] { outline: none;
   border-color: var(--date-picker-focus-border, var(--ring));
   box-shadow: var(--date-picker-focus-shadow, 0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent)); }
-.copilotz-date-time-field:disabled { opacity: .55; cursor: default; }
-.copilotz-date-time-popover.copilotz-popover { width: auto; padding: var(--date-picker-panel-padding, 12px);
+.pairz-date-time-field:disabled { opacity: .55; cursor: default; }
+.pairz-date-time-popover.pairz-popover { width: auto; padding: var(--date-picker-panel-padding, 12px);
   font-size: var(--date-picker-panel-font-size, 13px); }
-.copilotz-date-time-clock { display: flex; align-items: center; gap: var(--date-time-picker-gap, 6px);
+.pairz-date-time-clock { display: flex; align-items: center; gap: var(--date-time-picker-gap, 6px);
   margin-top: var(--date-picker-foot-gap, 12px); }
-.copilotz-date-time-fields { display: inline-flex; align-items: center; gap: var(--date-time-picker-gap, 6px); }
-.copilotz-date-time-clock-label { margin-inline-end: auto; color: var(--muted-foreground); font-weight: 560; }
-.copilotz-date-time-spin.copilotz-input { width: var(--date-time-picker-spin-width, 3.6em); padding: 0;
+.pairz-date-time-fields { display: inline-flex; align-items: center; gap: var(--date-time-picker-gap, 6px); }
+.pairz-date-time-clock-label { margin-inline-end: auto; color: var(--muted-foreground); font-weight: 560; }
+.pairz-date-time-spin.pairz-input { width: var(--date-time-picker-spin-width, 3.6em); padding: 0;
   justify-content: center; }
-.copilotz-date-time-spin.copilotz-input > input { text-align: center; font-variant-numeric: tabular-nums; }
-.copilotz-date-time-colon { color: var(--muted-foreground); font-weight: 600; }
-.copilotz-date-time-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+.pairz-date-time-spin.pairz-input > input { text-align: center; font-variant-numeric: tabular-nums; }
+.pairz-date-time-colon { color: var(--muted-foreground); font-weight: 600; }
+.pairz-date-time-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
   margin-top: var(--date-picker-foot-gap, 12px); padding-top: var(--date-picker-foot-gap, 12px);
   border-top: 1px solid var(--border); }
-.copilotz-date-time-foot-text { margin-inline-end: auto; color: var(--muted-foreground);
+.pairz-date-time-foot-text { margin-inline-end: auto; color: var(--muted-foreground);
   font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) {
-  .copilotz-date-time-field { height: var(--date-picker-height-touch, 44px); }
+  .pairz-date-time-field { height: var(--date-picker-height-touch, 44px); }
 }
 `,
 );
@@ -94,7 +94,7 @@ const SHEET = sheet(
 /** A calendar with a clock's hands, drawn as the toolkit's line icons are. */
 const GLYPH = (
   <svg
-    className="copilotz-icon"
+    className="pairz-icon"
     width={16}
     height={16}
     viewBox="0 0 24 24"
@@ -174,7 +174,7 @@ function Spin(
   return (
     <Input
       size="sm"
-      className="copilotz-date-time-spin"
+      className="pairz-date-time-spin"
       type="text"
       inputMode="numeric"
       autoComplete="off"
@@ -222,7 +222,7 @@ export function TimeFields(
   // Changing the time drops seconds a value had, unless they're shown.
   const kept = seconds ? value.second ?? 0 : undefined;
   return (
-    <span className="copilotz-date-time-fields" role="group" aria-label={label}>
+    <span className="pairz-date-time-fields" role="group" aria-label={label}>
       {SHEET}
       <Spin
         value={value.hour}
@@ -232,7 +232,7 @@ export function TimeFields(
         label={partName("hour")}
         onEnter={enter}
       />
-      <span className="copilotz-date-time-colon" aria-hidden="true">:</span>
+      <span className="pairz-date-time-colon" aria-hidden="true">:</span>
       <Spin
         value={value.minute}
         onChange={(minute) => onChange({ hour: value.hour, minute, second: kept })}
@@ -244,7 +244,7 @@ export function TimeFields(
       {seconds
         ? (
           <>
-            <span className="copilotz-date-time-colon" aria-hidden="true">:</span>
+            <span className="pairz-date-time-colon" aria-hidden="true">:</span>
             <Spin
               value={value.second ?? 0}
               onChange={(second) => onChange({ hour: value.hour, minute: value.minute, second })}
@@ -343,14 +343,14 @@ export function DateTimePicker(
       <Popover
         label={label}
         align="start"
-        className="copilotz-date-time-popover"
+        className="pairz-date-time-popover"
         trigger={(trigger: PopoverTrigger) => (
           <button
             type="button"
             {...trigger}
             id={id}
             disabled={disabled}
-            className={cx("copilotz-date-time-field", className)}
+            className={cx("pairz-date-time-field", className)}
             aria-label={text ? `${label}: ${text}` : label}
             onClick={() => {
               if (!trigger["aria-expanded"]) open();
@@ -362,7 +362,7 @@ export function DateTimePicker(
           >
             {GLYPH}
             <span
-              className={cx("copilotz-date-time-text", !text && "copilotz-date-time-placeholder")}
+              className={cx("pairz-date-time-text", !text && "pairz-date-time-placeholder")}
             >
               {text || placeholder}
             </span>
@@ -388,8 +388,8 @@ export function DateTimePicker(
                 monthFormat={monthFormat}
                 label={label}
               />
-              <div className="copilotz-date-time-clock" role="group" aria-labelledby={time}>
-                <span id={time} className="copilotz-date-time-clock-label">{say("time")}</span>
+              <div className="pairz-date-time-clock" role="group" aria-labelledby={time}>
+                <span id={time} className="pairz-date-time-clock-label">{say("time")}</span>
                 <TimeFields
                   value={draft}
                   onChange={(clock) => setDraft({ ...draft, ...clock })}
@@ -398,8 +398,8 @@ export function DateTimePicker(
                   onEnter={apply}
                 />
               </div>
-              <div className="copilotz-date-time-foot">
-                <span className="copilotz-date-time-foot-text" aria-live="polite">
+              <div className="pairz-date-time-foot">
+                <span className="pairz-date-time-foot-text" aria-live="polite">
                   {formatDayTime(clampDayTime(chosen, min, max), format, seconds)}
                 </span>
                 <Button size="sm" onClick={close}>{say("cancel")}</Button>

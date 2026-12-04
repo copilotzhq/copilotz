@@ -10,7 +10,7 @@ export const STYLE = `
 .accounts-list { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
 .accounts-foot { display: flex; align-items: flex-start; gap: 8px; margin: 6px 2px 0; color: var(--muted-foreground);
   font-size: 13px; line-height: 1.5; }
-.accounts-foot .copilotz-icon { flex: none; margin-top: 2px; }
+.accounts-foot .pairz-icon { flex: none; margin-top: 2px; }
 
 .account { overflow: hidden; }
 .account-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px;
@@ -29,7 +29,7 @@ export const STYLE = `
 .account-facts { color: var(--muted-foreground); font-size: 13px; }
 .account-problem { margin: 0 18px 16px; }
 .account-skeleton { display: grid; gap: 12px; }
-@container copilotz-page (max-width: 560px) {
+@container pairz-page (max-width: 560px) {
   .account-head { grid-template-columns: auto minmax(0, 1fr); padding: 16px 16px 14px; }
   .account-actions { grid-column: 1 / -1; justify-content: flex-start; margin-top: 10px; }
   .account-who { padding: 12px 16px; }

@@ -26,22 +26,22 @@ import type { Align, LayoutElement } from "./stack.tsx";
 const SHEET = sheet(
   "grid",
   `
-.copilotz-grid-box { container-type: inline-size; min-width: 0; }
-.copilotz-grid { display: grid; grid-template-columns: var(--copilotz-grid-columns); margin: 0; padding: 0;
+.pairz-grid-box { container-type: inline-size; min-width: 0; }
+.pairz-grid { display: grid; grid-template-columns: var(--pairz-grid-columns); margin: 0; padding: 0;
   border: 0; list-style: none; }
-.copilotz-grid.copilotz-align-start { align-items: start; }
-.copilotz-grid.copilotz-align-center { align-items: center; }
-.copilotz-grid.copilotz-align-end { align-items: end; }
-.copilotz-grid.copilotz-align-stretch { align-items: stretch; }
-.copilotz-grid.copilotz-align-baseline { align-items: baseline; }
-.copilotz-grid-item { grid-column: span var(--copilotz-grid-span, 1); min-width: 0; }
+.pairz-grid.pairz-align-start { align-items: start; }
+.pairz-grid.pairz-align-center { align-items: center; }
+.pairz-grid.pairz-align-end { align-items: end; }
+.pairz-grid.pairz-align-stretch { align-items: stretch; }
+.pairz-grid.pairz-align-baseline { align-items: baseline; }
+.pairz-grid-item { grid-column: span var(--pairz-grid-span, 1); min-width: 0; }
 @container (max-width: 480px) {
-  .copilotz-grid-collapse-sm { grid-template-columns: minmax(0, 1fr); }
-  .copilotz-grid-collapse-sm > .copilotz-grid-item { grid-column: auto; }
+  .pairz-grid-collapse-sm { grid-template-columns: minmax(0, 1fr); }
+  .pairz-grid-collapse-sm > .pairz-grid-item { grid-column: auto; }
 }
 @container (max-width: 720px) {
-  .copilotz-grid-collapse-md { grid-template-columns: minmax(0, 1fr); }
-  .copilotz-grid-collapse-md > .copilotz-grid-item { grid-column: auto; }
+  .pairz-grid-collapse-md { grid-template-columns: minmax(0, 1fr); }
+  .pairz-grid-collapse-md > .pairz-grid-item { grid-column: auto; }
 }
 `,
 );
@@ -83,7 +83,7 @@ export function Grid(
     & Omit<ComponentProps<"div">, "className" | "children">,
 ): ReactNode {
   return (
-    <div className="copilotz-grid-box" hidden={hidden}>
+    <div className="pairz-grid-box" hidden={hidden}>
       {SHEET}
       {GAPS}
       {createElement(
@@ -91,13 +91,13 @@ export function Grid(
         {
           ...rest,
           className: cx(
-            "copilotz-grid",
+            "pairz-grid",
             gapClass(gap),
-            align && `copilotz-align-${align}`,
-            collapse && !min && `copilotz-grid-collapse-${collapse}`,
+            align && `pairz-align-${align}`,
+            collapse && !min && `pairz-grid-collapse-${collapse}`,
             className,
           ),
-          style: { ...style, "--copilotz-grid-columns": columnsOf(columns, min) },
+          style: { ...style, "--pairz-grid-columns": columnsOf(columns, min) },
         },
         children,
       )}
@@ -115,8 +115,8 @@ export function GridItem(
     as,
     {
       ...rest,
-      className: cx("copilotz-grid-item", className),
-      style: { ...style, "--copilotz-grid-span": String(Math.max(1, Math.floor(span))) },
+      className: cx("pairz-grid-item", className),
+      style: { ...style, "--pairz-grid-span": String(Math.max(1, Math.floor(span))) },
     },
     SHEET,
     children,

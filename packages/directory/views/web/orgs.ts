@@ -25,7 +25,7 @@
  * (see routes/orgs.ts and routes/console.ts).
  */
 import { useSyncExternalStore } from "react";
-import { onOrgsChanged } from "copilotz/plugins/interfaces/contract";
+import { onOrgsChanged } from "pairz/plugins/interfaces/contract";
 import { sayOrg } from "./words.ts";
 
 export type Org = { id: string; name: string; kind: "personal" | "team"; suspended?: true };
@@ -210,7 +210,7 @@ export function useSwitching(): Switching | undefined {
 }
 
 /** Where the page says, once it has started over, which org it came into. */
-const ARRIVED = "copilotz-org-arrived";
+const ARRIVED = "pairz-org-arrived";
 
 /** Shows the transition, does `move`, then starts over at the org's home; failing, it stays. */
 async function into<T>(to: Switching, move: () => Promise<T>): Promise<T> {
@@ -265,7 +265,7 @@ export async function answerOrgInvite(invite: OrgInvite, accept: boolean): Promi
  * twice in a row, so a page that can't get in shows sign-in.
  */
 export async function reenter(): Promise<boolean> {
-  const KEY = "copilotz-org-reentered";
+  const KEY = "pairz-org-reentered";
   try {
     if (Date.now() - Number(sessionStorage.getItem(KEY) ?? 0) < 15_000) return false;
     const found = await loadOrgs();

@@ -13,7 +13,7 @@ The web shell: the web's root View, which the web host observes for the address 
 (`hosts/web`).
 
 ```ts
-import { webShell } from "copilotz/plugins/interfaces/web";
+import { webShell } from "pairz/plugins/interfaces/web";
 ```
 
 ## What it keeps
@@ -45,7 +45,7 @@ plugins fill.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

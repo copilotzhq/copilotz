@@ -2,7 +2,7 @@
  * The computer's web search, against a local page shaped like DuckDuckGo's:
  * results read in order, redirect links undone, ads left out; it says what
  * it is (not a browser); a search that's turned away (with no browser to
- * try) says so. With COPILOTZ_TEST_DUCKDUCKGO=1, it searches DuckDuckGo
+ * try) says so. With PAIRZ_TEST_DUCKDUCKGO=1, it searches DuckDuckGo
  * itself, by fetch and in the browser.
  */
 import { assert, assertEquals } from "@std/assert";
@@ -56,7 +56,7 @@ test("a search from the computer: its results, as many as asked", async () => {
       assertEquals(two.length, 2);
       assertEquals(asked[0], { method: "POST", query: "runtimes" });
       // It says what it is: no browser.
-      assert(AGENT.startsWith("copilotz-computer/"), AGENT);
+      assert(AGENT.startsWith("pairz-computer/"), AGENT);
       assertEquals(agents[0], AGENT);
       // Turned away, with no browser to try it in.
       const blocked = await work<{ error: { code: string } }>(WORK.search, {
@@ -74,7 +74,7 @@ test("a search from the computer: its results, as many as asked", async () => {
 
 test({
   name: "DuckDuckGo itself: a search by fetch, and in the browser",
-  ignore: env("COPILOTZ_TEST_DUCKDUCKGO") !== "1",
+  ignore: env("PAIRZ_TEST_DUCKDUCKGO") !== "1",
   fn: async () => {
     const chrome = await findChrome();
     await setup(async ({ work }) => {

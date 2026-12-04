@@ -56,7 +56,7 @@ export const computerView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
     const [collection, query] = queryOf(k.mine)!;
     return ctx.db.collection(collection).query<{ _id: string }[]>(query, {}).value;
   });
-  const style = <style href="computers-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="computers-web" precedence="pairz">{STYLE}</style>;
   if (
     mine === undefined || spaces === undefined || desks === undefined ||
     records.some((r) => r === undefined)

@@ -14,8 +14,8 @@
  *
  * Both only read and settle what's due, so neither is recorded.
  */
-import { type Context, defineAction, people } from "copilotz";
-import { runsOrg } from "copilotz/plugins/access/contract";
+import { type Context, defineAction, people } from "pairz";
+import { runsOrg } from "pairz/plugins/access/contract";
 import { billableSeats } from "../contract.ts";
 import type { Payment } from "../collections/payment.ts";
 import type { Plan } from "../collections/plan.ts";

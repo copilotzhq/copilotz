@@ -10,8 +10,8 @@
  *   name typed).
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import { go, type PaletteGroup, type PaletteItem, type PaletteStep } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { go, type PaletteGroup, type PaletteItem, type PaletteStep } from "pairz/web";
 import type { Board } from "../../contract.ts";
 import { boardPath, boardsTab } from "../../contract.ts";
 import { Glyph } from "./glyphs.tsx";

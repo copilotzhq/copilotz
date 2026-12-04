@@ -130,7 +130,7 @@ const composerIn = (node: unknown) =>
 const clean = () => {
   setNotesOpen(ME, false);
   try {
-    globalThis.localStorage?.removeItem(`copilotz-chat-notes:${ME}`);
+    globalThis.localStorage?.removeItem(`pairz-chat-notes:${ME}`);
   } catch { /* Nothing kept. */ }
 };
 
@@ -141,7 +141,7 @@ test("the staff notes lane shows beside a chat shared outside its space, and onl
     const closed = html(conversationView({ _id: "c1" }, contact.ctx));
     assertStringIncludes(
       closed,
-      'class="copilotz-button copilotz-button-outline copilotz-button-sm notes-toggle"',
+      'class="pairz-button pairz-button-outline pairz-button-sm notes-toggle"',
     );
     assertStringIncludes(closed, 'class="notes-switch"');
     assertStringIncludes(closed, 'aria-expanded="false"');

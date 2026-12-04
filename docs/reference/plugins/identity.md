@@ -12,7 +12,7 @@ order: 3
 Identity: who people are and what proves it.
 
 ```ts
-import { identity } from "copilotz/plugins/access";
+import { identity } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -67,7 +67,7 @@ Nothing to set: it works as it comes.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

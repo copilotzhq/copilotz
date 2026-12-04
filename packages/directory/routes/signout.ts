@@ -7,7 +7,7 @@
  * open now go too. Every one of those cookies is cleared, and which org the
  * browser is in.
  */
-import type { Actor, Route } from "copilotz";
+import type { Actor, Route } from "pairz";
 import { CURRENT, heldOrgs, json, SESSION, sessionOf } from "../shared/http.ts";
 import { settingsOf } from "../shared/settings.ts";
 

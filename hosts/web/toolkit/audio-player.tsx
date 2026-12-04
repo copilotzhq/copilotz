@@ -25,30 +25,30 @@ import { Waveform } from "./waveform.tsx";
 const SHEET = sheet(
   "audio-player",
   `
-.copilotz-audio { --audio-fg: var(--foreground); --audio-on: var(--background);
+.pairz-audio { --audio-fg: var(--foreground); --audio-on: var(--background);
   display: grid; gap: 2px; width: 340px; max-width: 100%; min-width: 0; padding: 7px 14px 7px 7px;
   border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--card);
   color: var(--card-foreground); box-shadow: var(--shadow-sm); }
-.copilotz-audio-muted { border-color: transparent; background: var(--muted); color: var(--foreground); box-shadow: none; }
-.copilotz-audio-bubble { --audio-fg: var(--bubble-foreground); --audio-on: var(--bubble); border-color: transparent;
+.pairz-audio-muted { border-color: transparent; background: var(--muted); color: var(--foreground); box-shadow: none; }
+.pairz-audio-bubble { --audio-fg: var(--bubble-foreground); --audio-on: var(--bubble); border-color: transparent;
   background: var(--bubble); color: var(--bubble-foreground); box-shadow: none; }
-.copilotz-audio-bare { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
+.pairz-audio-bare { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
   box-shadow: none; }
-.copilotz-audio-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.copilotz-audio-play { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+.pairz-audio-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pairz-audio-play { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
   border: 0; border-radius: var(--radius-full); background: var(--audio-fg); color: var(--audio-on);
   cursor: pointer; transition: opacity .15s, transform .1s; }
-.copilotz-audio-play:hover:not(:disabled) { opacity: .86; }
-.copilotz-audio-play:active:not(:disabled) { transform: scale(.94); }
-.copilotz-audio-play:disabled { cursor: default; opacity: .55; }
-.copilotz-audio-play .copilotz-icon-play { margin-left: 2px; }
-.copilotz-audio-failed .copilotz-audio-play { background: var(--destructive-soft); color: var(--destructive-text); }
-.copilotz-audio-row > .copilotz-waveform { flex: 1; color: var(--audio-fg); }
-.copilotz-audio-time { flex: none; min-width: 36px; text-align: right; font-size: 12px; line-height: 1;
+.pairz-audio-play:hover:not(:disabled) { opacity: .86; }
+.pairz-audio-play:active:not(:disabled) { transform: scale(.94); }
+.pairz-audio-play:disabled { cursor: default; opacity: .55; }
+.pairz-audio-play .pairz-icon-play { margin-left: 2px; }
+.pairz-audio-failed .pairz-audio-play { background: var(--destructive-soft); color: var(--destructive-text); }
+.pairz-audio-row > .pairz-waveform { flex: 1; color: var(--audio-fg); }
+.pairz-audio-time { flex: none; min-width: 36px; text-align: right; font-size: 12px; line-height: 1;
   font-variant-numeric: tabular-nums; color: color-mix(in oklab, currentColor 72%, transparent); }
-.copilotz-audio-more { min-width: 0; padding-left: 46px; }
-.copilotz-audio-bare .copilotz-audio-more { padding-right: 0; }
-@media (pointer: coarse) { .copilotz-audio-play { width: 40px; height: 40px; } .copilotz-audio-more { padding-left: 50px; } }
+.pairz-audio-more { min-width: 0; padding-left: 46px; }
+.pairz-audio-bare .pairz-audio-more { padding-right: 0; }
+@media (pointer: coarse) { .pairz-audio-play { width: 40px; height: 40px; } .pairz-audio-more { padding-left: 50px; } }
 `,
 );
 
@@ -145,17 +145,17 @@ export function AudioPlayer(
       role="group"
       aria-label={length ? say("audioLabel", { label, length }) : label}
       className={cx(
-        "copilotz-audio",
-        variant !== "card" && `copilotz-audio-${variant}`,
-        failed && "copilotz-audio-failed",
+        "pairz-audio",
+        variant !== "card" && `pairz-audio-${variant}`,
+        failed && "pairz-audio-failed",
         className,
       )}
     >
       {SHEET}
-      <div className="copilotz-audio-row">
+      <div className="pairz-audio-row">
         <button
           type="button"
-          className="copilotz-audio-play"
+          className="pairz-audio-play"
           onClick={toggle}
           disabled={!src}
           aria-label={failed
@@ -172,7 +172,7 @@ export function AudioPlayer(
             ? <Icon name="retry" size={16} />
             : playing
             ? <Icon name="pause" size={16} filled />
-            : <Icon name="play" size={16} filled className="copilotz-icon-play" />}
+            : <Icon name="play" size={16} filled className="pairz-icon-play" />}
         </button>
         <Waveform
           peaks={peaks}
@@ -187,9 +187,9 @@ export function AudioPlayer(
             length: length ?? say("audioLengthUnknown"),
           })}
         />
-        <span className="copilotz-audio-time" aria-hidden="true">{time}</span>
+        <span className="pairz-audio-time" aria-hidden="true">{time}</span>
       </div>
-      {children ? <div className="copilotz-audio-more">{children}</div> : null}
+      {children ? <div className="pairz-audio-more">{children}</div> : null}
       {src
         ? (
           <audio

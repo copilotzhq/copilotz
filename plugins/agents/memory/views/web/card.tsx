@@ -51,7 +51,7 @@ export function MemoryCard(
         {m.core
           ? (
             <span className="mem-star" title={say("coreHint")}>
-              ★<span className="copilotz-sr">{say("coreSr")}</span>
+              ★<span className="pairz-sr">{say("coreSr")}</span>
             </span>
           )
           : null}

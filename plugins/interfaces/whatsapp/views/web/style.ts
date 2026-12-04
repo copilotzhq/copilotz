@@ -21,7 +21,7 @@ export const STYLE = `
   font-variant-numeric: tabular-nums; }
 .wa-number-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0;
   color: var(--muted-foreground); font-size: 13px; }
-.wa-number-meta .copilotz-time { font-size: 13px; }
+.wa-number-meta .pairz-time { font-size: 13px; }
 .wa-problem { margin: 0 16px 14px; }
 .wa-you { display: grid; gap: 14px; padding: 16px 18px 18px; border-top: 1px solid var(--border);
   background: color-mix(in oklab, var(--muted) 28%, var(--card)); }
@@ -32,7 +32,7 @@ export const STYLE = `
 .wa-customers { display: grid; gap: 12px; padding: 16px 18px; border-top: 1px solid var(--border); }
 .wa-line { display: grid; gap: 12px; }
 .wa-line-head { display: flex; align-items: center; gap: 8px; }
-.wa-line-head > .copilotz-icon { color: var(--info-text); }
+.wa-line-head > .pairz-icon { color: var(--info-text); }
 .wa-line-head b { font-weight: 620; }
 .wa-line-fields { display: grid; gap: 10px; }
 
@@ -59,7 +59,7 @@ export const STYLE = `
 /* Linked */
 .wa-linked { display: grid; gap: 12px; }
 .wa-linked-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.wa-linked-head > .copilotz-icon { color: var(--success-text); }
+.wa-linked-head > .pairz-icon { color: var(--success-text); }
 .wa-linked-head b { font-weight: 620; }
 .wa-linked-phone { color: var(--muted-foreground); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .wa-where { display: grid; grid-template-columns: max-content minmax(0, 320px); align-items: center; gap: 12px; }
@@ -74,7 +74,7 @@ export const STYLE = `
 .wa-hook { display: grid; gap: 14px; }
 .wa-hook-field { display: grid; gap: 6px; }
 .wa-hook-field > span { font-size: 13px; font-weight: 600; }
-.wa-hook .copilotz-code-body { font-size: 13px; }
+.wa-hook .pairz-code-body { font-size: 13px; }
 
 @container wa-tab (max-width: 560px) {
   .wa-offer { flex-direction: column; align-items: stretch; }

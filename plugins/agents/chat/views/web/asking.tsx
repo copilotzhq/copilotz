@@ -45,7 +45,7 @@ export const waitingView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode 
   const more = waiting.length - LISTED;
   return (
     <>
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       <ul className="asks-waiting" aria-label={say("waitingOnYou")}>
         {waiting.slice(0, LISTED).map((asks) => {
           const [first] = asks;

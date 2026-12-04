@@ -23,10 +23,10 @@ import {
   message,
   Notice,
   Skeleton,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Shown } from "../../contract.ts";
 import { say } from "./say.ts";
-import { sayText } from "copilotz/web/words";
+import { sayText } from "pairz/web/words";
 import { modelSaid } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;

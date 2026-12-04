@@ -1,5 +1,5 @@
 /** Stripe's settings: the `stripe` resource, which an app patches. */
-import type { Resources, Runtime } from "copilotz";
+import type { Resources, Runtime } from "pairz";
 
 /** A Stripe account that sells: an org pays one of them. */
 export type Seller = {

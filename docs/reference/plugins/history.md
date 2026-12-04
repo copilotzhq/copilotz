@@ -13,7 +13,7 @@ Summarizes each thread's older messages as they leave its tail, and sends agents
 recent messages whole (it replaces chat's `history` View).
 
 ```ts
-import { history } from "copilotz/plugins/agents";
+import { history } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -64,7 +64,7 @@ history resource's summarizer model."
 
 The runtime doesn't start without [`chat`](chat.md) and [`models`](models.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## What it does on its own
 

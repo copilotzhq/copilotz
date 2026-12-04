@@ -14,7 +14,7 @@
  * where the person is.
  */
 import { type ReactNode, useEffect, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Avatar,
   Badge,
@@ -35,16 +35,16 @@ import {
   Page,
   Skeleton,
   Title,
-} from "copilotz/web";
-import type { Agent, Team } from "copilotz/plugins/agents/contract";
-import { runs, useStanding } from "copilotz/plugins/interfaces/contract";
+} from "pairz/web";
+import type { Agent, Team } from "pairz/plugins/agents/contract";
+import { runs, useStanding } from "pairz/plugins/interfaces/contract";
 import { AgentFields, type Draft } from "./agent-fields.tsx";
 import { KindField, type KindOption } from "./agent-describe.tsx";
 import { spaceStep } from "./agent-steps.tsx";
 import { agentPath, listed, type Options, shownAs } from "./agents.ts";
 import { managed, manages, type Place, placeName, placePath } from "./places.ts";
 import { STYLE } from "./style.ts";
-import { sayText } from "copilotz/web/words";
+import { sayText } from "pairz/web/words";
 import { say } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
@@ -72,7 +72,7 @@ export const agentView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): 
       { kinds: { kind: string; title: string; agents: { name: string }[] }[] }
     >("offered", {}).value
     : undefined;
-  const style = <style href="team-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="team-web" precedence="pairz">{STYLE}</style>;
   if (!roster || !places || !options || !seats || (kindsAsked && !tiers)) {
     return (
       <Page

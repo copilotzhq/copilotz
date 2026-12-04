@@ -16,7 +16,7 @@ export type ShellSettings = {
 };
 
 /** Where this browser keeps the sidebar's state, for each person. */
-export const sidebarKey = (viewer: string) => `copilotz-sidebar:${viewer}`;
+export const sidebarKey = (viewer: string) => `pairz-sidebar:${viewer}`;
 
 /** Whether the sidebar is a rail: as the person left it, else as the app starts it. */
 export function railOf(kept: string | null, settings?: ShellSettings | null): boolean {

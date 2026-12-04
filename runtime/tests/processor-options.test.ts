@@ -226,7 +226,7 @@ test("a Processor's `as` that names no grant, or a `start` other than now, fails
 
 // --- start: "now" ---
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 
 /** One database, opened as processes would, a store of its own each time; a tenant's, if named. */
 type Shared = { open(tenant?: string): Promise<Store>; close(): Promise<void> };

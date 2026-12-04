@@ -13,7 +13,7 @@ Password sign-in: people sign in by an identifier (a username, a badge number, a
 password, with the identity plugin.
 
 ```ts
-import { passwordSignIn } from "copilotz/plugins/access";
+import { passwordSignIn } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -65,7 +65,7 @@ You set it in `resources.passwordSignIn`.
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## What it does on its own
 

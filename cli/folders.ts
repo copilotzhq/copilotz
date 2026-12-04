@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import type { JSONSchema } from "../runtime/define.ts";
+import type { PackageName } from "./legacy.ts";
 
 const primitives = [
   "collections",
@@ -108,10 +109,12 @@ export function modules(
   folder: Folder,
   dest: string,
   schemas: ReadonlyMap<string, JSONSchema>,
+  pkg: PackageName = "pairz",
 ): Map<string, string> {
+  const from = JSON.stringify(pkg);
   const files = new Map<string, string>();
   for (const host of ["mod", "web", "terminal"] as const) {
-    const imports = ['import { definePlugin } from "copilotz";'];
+    const imports = [`import { definePlugin } from ${from};`];
     const props = [
       `  name: ${JSON.stringify(host === "mod" ? folder.name : folder.name + "-" + host)},`,
     ];
@@ -177,9 +180,9 @@ export function modules(
     }
     const types: string[] = [];
     if (documents.length) {
-      imports.push('import type { DocumentOf } from "copilotz";');
+      imports.push(`import type { DocumentOf } from ${from};`);
       types.push(
-        'declare module "copilotz" {',
+        `declare module ${from} {`,
         "  interface AppDocuments {",
         `    ${JSON.stringify(folder.name)}: {`,
         ...documents,

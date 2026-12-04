@@ -196,7 +196,7 @@ export type WebValues = Pick<
   | "Badge"
   | "Barcode"
   | "Button"
-  | "COPILOTZ_ABOUT"
+  | "PAIRZ_ABOUT"
   | "Calendar"
   | "Card"
   | "Checkbox"

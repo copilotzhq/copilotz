@@ -12,7 +12,7 @@ order: 3
 The page: the app's code, its files, its manifest and worker, and the page itself.
 
 ```ts
-import { webPage } from "copilotz/web/server";
+import { webPage } from "pairz/web/server";
 ```
 
 ## What it keeps
@@ -56,7 +56,7 @@ It also reads `theme`, resource kinds the app and other plugins fill.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

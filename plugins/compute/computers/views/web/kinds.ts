@@ -121,7 +121,7 @@ export type JobServed = {
   /** The port it serves (said, else the first it listens on), and every one it listens on. */
   port?: number;
   ports?: number[];
-  /** The space's folder on the computer, as it shows (`~/Copilotz/acme`). */
+  /** The space's folder on the computer, as it shows (`~/Computer/acme`). */
   folder?: string;
 };
 

@@ -3,7 +3,7 @@
  * be, its size, who someone is from the actor doing something (`person:ana`,
  * `agent:north`), a document's address, and its first lines as plain text.
  */
-import type { Actor } from "copilotz";
+import type { Actor } from "pairz";
 
 /** `T` without `K`, nor the index signature a schema's type has (its fields stay). */
 export type Without<T, K extends string> = {

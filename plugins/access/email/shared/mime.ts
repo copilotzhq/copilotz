@@ -140,7 +140,7 @@ const multipart = (boundary: string, parts: string[]) =>
 
 /** What makes a boundary: none of it ever shows in quoted-printable or base64 (`=_`). */
 const boundaryOf = () =>
-  `=_copilotz_${
+  `=_pairz_${
     [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0"))
       .join("")
   }`;

@@ -1,4 +1,4 @@
-import { definePlugin } from "copilotz";
+import { definePlugin } from "pairz";
 import viewScreenOrders from "../../../../plugins/orders/views/web/screen/orders.tsx";
 
 export default definePlugin({

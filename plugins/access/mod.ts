@@ -21,7 +21,7 @@
  *   (accounts/web.tsx).
  *
  * Who signs in and which orgs they belong to, for apps that serve many orgs,
- * is `@copilotz/directory` (see design/tenancy.md); the roles in an org are
+ * is `@pairz/directory` (see design/tenancy.md); the roles in an org are
  * spaces'.
  *
  *   plugins: [...access, googleSignIn, { name: "app", resources: { shared: { note: {} } } }]

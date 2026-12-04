@@ -522,7 +522,7 @@ export async function setup(
             "content-type": "application/json",
             accept: "application/json, text/event-stream",
             "cf-connecting-ip": ADDRESS,
-            "x-copilotz-front": FRONT,
+            "x-pairz-front": FRONT,
             ...o.headers,
           }).filter(([, value]) => value !== ""),
         ),

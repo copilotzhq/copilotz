@@ -203,7 +203,7 @@ async function play(thread: Thread, turnId: string, words: string) {
         item: {
           type: "mcpToolCall",
           id: "call_1",
-          server: "copilotz",
+          server: "pairz",
           tool,
           status: "inProgress",
           arguments: callArgs,
@@ -232,7 +232,7 @@ async function play(thread: Thread, turnId: string, words: string) {
         item: {
           type: "mcpToolCall",
           id: "call_1",
-          server: "copilotz",
+          server: "pairz",
           tool,
           status: "completed",
           arguments: callArgs,

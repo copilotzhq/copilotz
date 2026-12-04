@@ -2,7 +2,7 @@
  * The terminal agent's app, served to browsers: the same plugins as the
  * terminal (app.ts), the page (`webPage`), and the browser's code
  * (browser.tsx), bundled on start, all served by `runtime.fetch`. Sign in by name on this machine (dev), or
- * with Google when GOOGLE_CLIENT_ID is set. It's Copilotz, the web host's
+ * with Google when GOOGLE_CLIENT_ID is set. It's Pairz, the web host's
  * default look (its fonts and icons served by the host itself);
  * `BRAND=harbor` serves the same app as another brand (harbor.tsx: one theme
  * resource, with its own logo), with its fonts from this server (fonts/, as
@@ -64,10 +64,10 @@ const byEmail = Deno.env.get("EMAIL")
  * The page's code: the app's own, or a brand's (`BRAND=harbor`: harbor.tsx), the name it goes
  * by, its theme (the front ends' `theme` resources), which the page carries for its first paint,
  * and its own fonts (in fonts/: a stylesheet and the files it names), served at /assets/fonts/.
- * Copilotz needs none of its own: the web host serves the default theme's.
+ * Pairz needs none of its own: the web host serves the default theme's.
  */
 const BRANDS: Record<string, { entry: string; title: string; theme: Plugins; fonts?: string[] }> = {
-  copilotz: { entry: "./browser.tsx", title: "Copilotz", theme: [] },
+  pairz: { entry: "./browser.tsx", title: "Pairz", theme: [] },
   harbor: {
     entry: "./harbor.tsx",
     title: "Harbor",
@@ -75,7 +75,7 @@ const BRANDS: Record<string, { entry: string; title: string; theme: Plugins; fon
     fonts: ["harbor.css", "plus-jakarta-sans-v12-latin.woff2", "jetbrains-mono-v24-latin.woff2"],
   },
 };
-const brand = BRANDS[Deno.env.get("BRAND") || "copilotz"];
+const brand = BRANDS[Deno.env.get("BRAND") || "pairz"];
 if (!brand) throw new Error(`BRAND is one of ${Object.keys(BRANDS).join(", ")}`);
 
 /** The brand's fonts, read from disk, as the server's assets. */

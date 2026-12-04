@@ -5,7 +5,7 @@
  * own data (its people's roles, its spaces) lives in the org, never here.
  * `summary` is what the org last reported, for the platform console.
  */
-import { defineCollection, type Infer } from "copilotz";
+import { defineCollection, type Infer } from "pairz";
 
 const orgSchema = {
   type: "object",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Builds plugin entry points for an app. Run `copilotz gen` in the directory containing app.ts. */
+/** Builds plugin entry points for an app. Run `pairz gen` in the directory containing app.ts. */
 import { watchApp } from "./watch.ts";
 import { regenerate } from "./run.ts";
 import { resolve } from "node:path";
@@ -26,7 +26,7 @@ async function main(args: string[]) {
     if (option === "--watch") return watchApp(root, import.meta.url);
   }
   throw new Error(
-    "Usage: copilotz gen [--check | --watch | --eject [plugin]] | copilotz init [dir]",
+    "Usage: pairz gen [--check | --watch | --eject [plugin]] | pairz init [dir]",
   );
 }
 

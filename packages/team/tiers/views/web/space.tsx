@@ -12,17 +12,17 @@
  * Both are watched reads, so a change shows at once, wherever it was made.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Icon, message, Select } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Icon, message, Select } from "pairz/web";
 import type { AgentNow, Shown } from "../../contract.ts";
 import { STYLE } from "./style.ts";
 import { say } from "./say.ts";
-import { sayText } from "copilotz/web/words";
+import { sayText } from "pairz/web/words";
 import { bySaid, modelSaid, perReply, shownSaid, unitSaid } from "./words.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
-const style = <style href="tiers-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="tiers-web" precedence="pairz">{STYLE}</style>;
 
 export const tiersSpaceView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const space = item._id ?? String(ctx.hints.in ?? "");

@@ -1,6 +1,6 @@
 ---
 title: "Chapter 41: Many orgs and billing"
-description: "One address, many orgs: a directory runtime signs people in and knows their orgs, and each org is a Compass of its own, opened when used and closed when idle. With Copilotz's usage ledger, what each org's agents use is recorded and priced in that org alone."
+description: "One address, many orgs: a directory runtime signs people in and knows their orgs, and each org is a Compass of its own, opened when used and closed when idle. With Pairz's usage ledger, what each org's agents use is recorded and priced in that org alone."
 section: Build Compass
 order: 410
 status: stable
@@ -20,30 +20,30 @@ plans. And when the model bill comes, there's one bill, for everyone.
 ## The problem
 
 Companies need more than spaces between them: they need **orgs**, each with its own data, its own
-people and its own bill, behind the same address. That's how the real Compass works, and Copilotz
-has the parts:
+people and its own bill, behind the same address. That's how the real Compass works, and Pairz has
+the parts:
 
-- **`directory`** (`copilotz/plugins/access`): a runtime of its own that signs people in and knows
+- **`directory`** (`pairz/plugins/access`): a runtime of its own that signs people in and knows
   which orgs each belongs to. Its `fetch` is the whole app: its routes answer its own paths
   (`/orgs`, signing in) and hand everything else, untouched, to the org's runtime, by address
   (`/o/<org>/…`) or by the org the browser is in (`plugins/access/directory/mod.ts:134` and `:136`).
-- **`runtimes`** (`copilotz`): a pool of runtimes, one per org, each opened on its first use and
-  closed after 30 minutes nobody's used it (`runtime/runtimes.ts:42`).
+- **`runtimes`** (`pairz`): a pool of runtimes, one per org, each opened on its first use and closed
+  after 30 minutes nobody's used it (`runtime/runtimes.ts:42`).
 - **`directory.member(dir, org)`**: what each org's runtime gets of the directory: which org it is,
   where it's served (`page: { base }`), and its cookies' names, so one org's session never reads
   another's (`plugins/access/directory/shared/member.ts:48`).
-- **`usage`** (`copilotz/plugins/billing`): the usage ledger. It plugs into the models plugin's
+- **`usage`** (`pairz/plugins/billing`): the usage ledger. It plugs into the models plugin's
   `modelUse` (`plugins/billing/usage/mod.ts:86`), so every model call is recorded in the job that
   made it: what it used, what it cost, what to charge, tagged with the agent and the person.
 
 ## The solution
 
-### The ledger, in Copilotz's list
+### The ledger, in Pairz's list
 
 `app.ts` adds `usage` right after `models`, which it plugs into:
 
 ```ts
-function copilotzPlugins(settings: Settings): Plugin[] {
+function pairzPlugins(settings: Settings): Plugin[] {
   return [
     models,
     // What every model call used, cost and is charged: the usage ledger.
@@ -59,7 +59,7 @@ identity's `identity` resource and the MCP server for your assistant, come only 
 
 ```ts
 /**
- * Who the app is for: you, on this machine. On Copilotz's plugins, an app
+ * Who the app is for: you, on this machine. On Pairz's plugins, an app
  * of many people (orgs.ts) has nobody in particular: people sign in.
  */
 you?: You;
@@ -81,8 +81,8 @@ you?: You;
 
 ### orgs.ts
 
-`orgs.ts` serves many orgs from one process, in memory, the way Copilotz's
-`examples/web-node/orgs.ts` does. Each org is Compass on Copilotz's plugins, with its own store:
+`orgs.ts` serves many orgs from one process, in memory, the way Pairz's `examples/web-node/orgs.ts`
+does. Each org is Compass on Pairz's plugins, with its own store:
 
 ```ts
 // Each org's rows, while the process runs: one closed while idle opens again with them.
@@ -94,7 +94,7 @@ const orgs = runtimes(async (id) => {
   return await createRuntime({
     store: stores.get(id)!,
     plugins: [
-      ...plugins({ copilotz: true, openai: settings.openai }),
+      ...plugins({ pairz: true, openai: settings.openai }),
       ...settings.plugins ?? [],
       ...page,
       directory.member(dir, org),
@@ -236,9 +236,9 @@ turn used is in its org's ledger, priced, and in no other.
 
 ## What you have now
 
-The whole arc: a workspace for one person on their own machine, rebuilt plugin by plugin to
-Copilotz's contracts. Then the same app, on Copilotz's own plugins, serves many people in many orgs,
-each with its own data and its own bill. `npm run dev` is still Compass for you alone.
+The whole arc: a workspace for one person on their own machine, rebuilt plugin by plugin to Pairz's
+contracts. Then the same app, on Pairz's own plugins, serves many people in many orgs, each with its
+own data and its own bill. `npm run dev` is still Compass for you alone.
 
 The contract held at every step. Every call said who was asking, and for whom. People and agents
 changed things through Actions, every screen was a View, and the rules were checked at the data. The

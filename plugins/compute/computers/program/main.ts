@@ -2,7 +2,7 @@
  * The computer program: run it once on a machine to let an app's agents
  * (and people) use it, each space in a folder of its own under its root.
  * One machine serves many apps (or orgs of one): each is a computer of its
- * own there, its spaces under a folder of its own (`~/Copilotz/<org>`, named
+ * own there, its spaces under a folder of its own (`~/Computer/<org>`, named
  * as the app says with `--folder`, its org's name).
  *
  *   computer install <app-url> --code <CODE> [--root <dir>] [--name <label>] [--windows <w>]
@@ -20,7 +20,7 @@
  *                                      be a free VM of the app's pool of cloud computers,
  *                                      serving the one it's given (pool.ts)
  *
- * `--windows never` (or `COPILOTZ_BROWSER_WINDOWS=never`) keeps agents'
+ * `--windows never` (or `PAIRZ_BROWSER_WINDOWS=never`) keeps agents'
  * browsers hidden: none is ever shown on this screen. `connect` keeps it;
  * `run` can override it, for that run.
  *
@@ -62,11 +62,13 @@ import {
   windowsSetting,
   withConnection,
 } from "./state.ts";
+import { moveFromBefore, removeServiceBefore } from "./legacy.ts";
 import { copyProgram, PROGRAM, tidyAside } from "./update.ts";
 import { VERSION } from "./version.ts";
 import { exitCode, WINDOWS } from "./workloads/processes.ts";
+import { envVar } from "../../../../runtime/legacy-env.ts";
 
-const USAGE = `Copilotz computer ${VERSION}
+const USAGE = `Pairz computer ${VERSION}
 
   computer install <app-url> --code <CODE> [--root <dir>] [--name <label>] [--windows allow|never]
       Connects this machine to an app (or an org) with a code from it, then keeps
@@ -98,14 +100,14 @@ const USAGE = `Copilotz computer ${VERSION}
       unless given) and runs it, until it's released. While it's free, it takes
       a newer release from the app, and ends for its service to start it again. The VM's name and identity
       come from Compute Engine's metadata server, unless --vm and --token (or
-      COPILOTZ_POOL_TOKEN) give them.
+      PAIRZ_POOL_TOKEN) give them.
 
 Agents' browsers are hidden unless they show one on this screen (to let you
 sign in, say). --windows never keeps them hidden, always; connect keeps it,
-and run can override it for that run. COPILOTZ_BROWSER_WINDOWS=never does the
+and run can override it for that run. PAIRZ_BROWSER_WINDOWS=never does the
 same, unless --windows says otherwise.
 
-State: ${statePath()} (COPILOTZ_COMPUTER_STATE puts it elsewhere).`;
+State: ${statePath()} (PAIRZ_COMPUTER_STATE puts it elsewhere).`;
 
 /** How a computer that updated itself ends, so whoever started it this way starts it again. */
 const UPDATED = 75;
@@ -121,11 +123,12 @@ const tilde = (path: string) =>
  * Ctrl-C reaches both already (their console's).
  */
 async function relaunch(argv: string[]): Promise<never> {
-  if (process.env.COPILOTZ_COMPUTER_RELAUNCHED) process.exit(UPDATED);
+  // Its own mark, set below (an older program set it under the name it had before).
+  if (envVar("PAIRZ_COMPUTER_RELAUNCHED", process.env, { quiet: true })) process.exit(UPDATED);
   for (;;) {
     const child = spawn(PROGRAM!, argv, {
       stdio: "inherit",
-      env: { ...process.env, COPILOTZ_COMPUTER_RELAUNCHED: "1" },
+      env: { ...process.env, PAIRZ_COMPUTER_RELAUNCHED: "1" },
     });
     const pass = (signal: NodeJS.Signals) => void child.kill(signal);
     if (!WINDOWS) { for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, pass); }
@@ -247,6 +250,10 @@ async function install() {
   }
   const service = serviceOf({ program });
   await installService(service);
+  // Installed, it replaces one under the names before 1.0, if there's one (legacy.ts).
+  await removeServiceBefore().catch((error) =>
+    console.log(`the service from before 1.0 stays for now: ${(error as Error).message}`)
+  );
   console.log(
     `It runs in the background now, and starts when you log in (${service.kind}).\n` +
       `  what it says: ${tilde(service.logs)}\n` +
@@ -281,13 +288,23 @@ async function main(argv: string[]) {
   const said = windowsSetting(values.windows, "--windows");
   const windows = () =>
     said ??
-      windowsSetting(process.env.COPILOTZ_BROWSER_WINDOWS || undefined, "COPILOTZ_BROWSER_WINDOWS");
+      windowsSetting(envVar("PAIRZ_BROWSER_WINDOWS") || undefined, "PAIRZ_BROWSER_WINDOWS");
   // What it says, timed when it's not said to a person (a log), and to --log's file too.
   const log = (line: string) => {
     const timed = `${new Date().toISOString()} ${line}`;
     console.log(process.stdout.isTTY ? line : timed);
     if (values.log) appendFileSync(values.log, `${timed}\n`);
   };
+
+  // What a program before 1.0 left under the old names moves where that's safe (legacy.ts): its
+  // service as it runs. Never fails: a step that does is said, and tried again next time.
+  if (command !== "pool") {
+    await moveFromBefore({
+      ...(PROGRAM ? { program: PROGRAM } : {}),
+      service: command === "run",
+      log,
+    });
+  }
 
   /** How a connection runs: its app, its folder, and what this machine is. */
   const optionsOf = (connection: Connection, name?: string, kept?: State["windows"]) => ({
@@ -309,8 +326,8 @@ async function main(argv: string[]) {
       app,
       root: rootPath(values.root ?? "/mnt/computer"),
       ...(values.vm ? { vm: values.vm } : {}),
-      ...(values.token || process.env.COPILOTZ_POOL_TOKEN
-        ? { token: values.token || process.env.COPILOTZ_POOL_TOKEN }
+      ...(values.token || envVar("PAIRZ_POOL_TOKEN")
+        ? { token: values.token || envVar("PAIRZ_POOL_TOKEN") }
         : {}),
       log,
     });

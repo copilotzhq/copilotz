@@ -12,7 +12,7 @@ order: 3
 Stripe: one way an org pays, for `credits`, which never asks it anything.
 
 ```ts
-import { stripe } from "@copilotz/billing";
+import { stripe } from "@pairz/billing";
 ```
 
 ## What it keeps
@@ -58,8 +58,8 @@ It also reads `billing` and `org`, resource kinds the app and other plugins fill
 
 The runtime doesn't start without [`credits`](credits.md): add it too.
 
-It ships in a package of its own, `@copilotz/billing@1.0.0-rc.66`, for `copilotz` `1.0.0-rc.66`:
-install it beside `copilotz`.
+It ships in a package of its own, `@pairz/billing@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install
+it beside `pairz`.
 
 ## What it does on its own
 

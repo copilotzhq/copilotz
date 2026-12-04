@@ -319,14 +319,14 @@ export function useConnect(
                             It connects, then keeps running in the background, and starts when you
                             log in. Each space gets a folder in{" "}
                             <code>
-                              {system === "win32" ? "%USERPROFILE%\\Copilotz" : "~/Copilotz"}
+                              {system === "win32" ? "%USERPROFILE%\\Computer" : "~/Computer"}
                             </code>{" "}
                             on it.
                           </>
                         )
                         : (
                           <>
-                            Leave it running. Each space gets a folder in <code>~/Copilotz</code>
+                            Leave it running. Each space gets a folder in <code>~/Computer</code>
                             {" "}
                             on that computer (<code>--root</code>{" "}
                             puts them elsewhere), and next time <code>deno task computer</code>{" "}

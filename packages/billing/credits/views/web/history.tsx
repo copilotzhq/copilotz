@@ -6,7 +6,7 @@
  * theirs; the org's people never see that.
  */
 import { type ReactNode, useState } from "react";
-import { Button, Card, EmptyState, Icon, Tabs } from "copilotz/web";
+import { Button, Card, EmptyState, Icon, Tabs } from "pairz/web";
 import {
   type BillingState,
   type CreditRow,

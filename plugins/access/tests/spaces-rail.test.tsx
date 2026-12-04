@@ -70,7 +70,7 @@ test("the spaces in use, Personal first, each a face and a link, where you are m
   assertStringIncludes(markup, 'href="/space/launch"');
   assertStringIncludes(markup, 'aria-label="Spaces"');
   // Each its face: a space's initial, and Personal's own mark.
-  assertStringIncludes(markup, "copilotz-avatar-space");
+  assertStringIncludes(markup, "pairz-avatar-space");
   assertStringIncludes(markup, "spaces-personal");
   assertFalse(markup.includes("Old"));
 });

@@ -6,7 +6,7 @@
  * saying it often costs the log nothing. Entries no page has spoken for in
  * a while go as anyone speaks.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { presenceId, STALE_MS } from "../collections/document-presence.ts";
 import type { Document } from "../collections/document.ts";
 import { keyOf } from "../shared/text.ts";

@@ -126,7 +126,7 @@ function agentOf(peer: Peer): Agent {
         params ?? {
           cwd: tempDir(),
           mcpServers: [],
-          _meta: { copilotz: { instructions: "You are Ada.", model: "fake-model" } },
+          _meta: { pairz: { instructions: "You are Ada.", model: "fake-model" } },
         },
       );
       return answer.sessionId;
@@ -277,7 +277,7 @@ posix("Codex starts with none of its own tools, its models without theirs", asyn
         'forced_login_method="chatgpt"',
       ]
     ) assert(set.includes(setting), `${setting} in ${set.join(" ")}`);
-    const catalog = join(codex.home, "copilotz-models.json");
+    const catalog = join(codex.home, "pairz-models.json");
     assert(set.includes(`model_catalog_json=${JSON.stringify(catalog)}`));
     const model = JSON.parse(readFileSync(catalog, "utf8")).models[0];
     assertEquals(model.slug, "fake-model");
@@ -285,7 +285,7 @@ posix("Codex starts with none of its own tools, its models without theirs", asyn
     assertEquals(model.apply_patch_tool_type, null);
     assertEquals(env.CODEX_HOME, codex.home);
     const { initialize } = logged.find((l) => l.initialize);
-    assertEquals(initialize.clientInfo.name, "copilotz");
+    assertEquals(initialize.clientInfo.name, "pairz");
     assertEquals(initialize.capabilities.experimentalApi, true);
   } finally {
     await agent.peer.close();
@@ -327,7 +327,7 @@ posix(
       const sessionId = await agent.newSession({
         cwd,
         mcpServers: [endpoint.server],
-        _meta: { copilotz: { instructions: "You are Ada.", model: "gpt-x" } },
+        _meta: { pairz: { instructions: "You are Ada.", model: "gpt-x" } },
       });
       const { id, params } = codex.logged().find((l) => l.thread === "start");
       assertEquals(id, sessionId);
@@ -367,7 +367,7 @@ posix("A prompt streams what it says and thinks, and answers with what it used",
     const session = await agent.newSession();
     const answer = await agent.prompt(session, "say hello there");
     assertEquals(answer.stopReason, "end_turn");
-    assertEquals(answer._meta?.copilotz?.usage, { input: 100, output: 7, cached: 40 });
+    assertEquals(answer._meta?.pairz?.usage, { input: 100, output: 7, cached: 40 });
     assertEquals(agent.said(), "hello there");
     assertEquals(agent.thought(), "Thinking\n\nMore");
     assertEquals(
@@ -394,7 +394,7 @@ posix(
       const session = await agent.newSession({
         cwd: tempDir(),
         mcpServers: [endpoint.server],
-        _meta: { copilotz: { instructions: "You are Ada.", model: "fake-model" } },
+        _meta: { pairz: { instructions: "You are Ada.", model: "fake-model" } },
       });
       let answered = false;
       const answer = agent.prompt(session, 'call lookup {"q":"mascot"}').finally(() =>
@@ -415,7 +415,7 @@ posix(
       assertEquals(done.stopReason, "end_turn");
       assertEquals(agent.said(), "got A heron named Ada");
       // Both of the turn's model requests.
-      assertEquals(done._meta?.copilotz?.usage, { input: 220, output: 8, cached: 100 });
+      assertEquals(done._meta?.pairz?.usage, { input: 220, output: 8, cached: 100 });
       const ended = agent.updates.find((u) => u.sessionUpdate === "tool_call_update") as Json;
       assertEquals(ended.toolCallId, call.toolCallId);
       assertEquals(ended.status, "completed");
@@ -507,11 +507,11 @@ posix("An MCP server Codex can't reach fails the session", async () => {
       cwd: tempDir(),
       mcpServers: [{
         type: "http",
-        name: "copilotz",
+        name: "pairz",
         url: "http://127.0.0.1:9/mcp/x",
         headers: [{ name: "Authorization", value: "Bearer x" }],
       }],
-      _meta: { copilotz: { instructions: "You are Ada.", model: "fake-model" } },
+      _meta: { pairz: { instructions: "You are Ada.", model: "fake-model" } },
     }));
     assertEquals(codeOf(error), "failed");
     assertMatch(error.message, /couldn't reach the agent's tools/);
@@ -527,7 +527,7 @@ posix("A later process takes a session up again; one Codex doesn't have fails", 
   const params = {
     cwd: tempDir(),
     mcpServers: [endpoint.server],
-    _meta: { copilotz: { instructions: "You are Ada.", model: "fake-model" } },
+    _meta: { pairz: { instructions: "You are Ada.", model: "fake-model" } },
   };
   const first = codex.start();
   let session: string;
@@ -546,7 +546,7 @@ posix("A later process takes a session up again; one Codex doesn't have fails", 
     const resumed = codex.logged().find((l) => l.thread === "resume");
     assertEquals(resumed.id, session);
     assertEquals(resumed.params.baseInstructions, "You are Ada.");
-    assertEquals(resumed.params.config.mcp_servers.copilotz.url, endpoint.server.url);
+    assertEquals(resumed.params.config.mcp_servers.pairz.url, endpoint.server.url);
     await second.prompt(session, "turns");
     assertEquals(second.said(), "turns 2");
     const missing = await failure(
@@ -577,7 +577,7 @@ posix("Codex is signed in only with ChatGPT, as the engines say", async () => {
   const codex = fake(null);
   const root = tempDir();
   const engines = createEngines({ root, commands: { codex: codex.command }, log: () => {} });
-  const home = join(root, ".copilotz", "engines", "codex");
+  const home = join(root, ".computer", "engines", "codex");
   const status = async () => (await engines.status(["codex"]))[0];
   try {
     assertEquals(await status(), {

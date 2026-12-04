@@ -12,15 +12,15 @@
  * for nothing. Built (not run from source), it also takes newer versions
  * the app offers (`UPDATE`): it updates itself (update.ts) and stops, to be
  * started again as it. Starting, it starts again the jobs it keeps (their
- * list is `.copilotz/jobs.json` under its root: see jobs.ts).
+ * list is `.computer/jobs.json` under its root: see jobs.ts).
  */
 import { createWorker, type Worker } from "@oxian/oxian-js";
 import { randomUUID } from "node:crypto";
 import { mkdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
-import process from "node:process";
 import { type Enrolled, type Info, WORK } from "../shared/workloads.ts";
 import { createBrowsers, findChrome, type Windows } from "./browser/mod.ts";
+import { ownDir } from "./legacy-paths.ts";
 import { newer, type Offer, UPDATE } from "./release.ts";
 import {
   connectionOf,
@@ -45,6 +45,7 @@ import { childEnv, homeEnv } from "./workloads/processes.ts";
 import { search } from "./workloads/search.ts";
 import { findShell, type Shell } from "./workloads/shell.ts";
 import { createShells, type ShellLimits } from "./workloads/terminal.ts";
+import { envVar } from "../../../../runtime/legacy-env.ts";
 
 export type ComputerOptions = {
   /** The app's URL (`http(s)://host`), or its socket (`ws(s)://…`). */
@@ -68,7 +69,7 @@ export type ComputerOptions = {
   program?: string | null;
   /** Whether agents may show a browser window on this screen ("never": always hidden). */
   windows?: Windows;
-  /** Where searches go (DuckDuckGo's HTML page unless set, or `COPILOTZ_SEARCH_URL`). */
+  /** Where searches go (DuckDuckGo's HTML page unless set, or `PAIRZ_SEARCH_URL`). */
   searchUrl?: string;
   shells?: ShellLimits;
   /** How long a job gets to stop after SIGTERM. */
@@ -128,7 +129,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const chromium = options.chromium === undefined ? await findChrome() : options.chromium;
   const shell = options.shell ?? await findShell();
   const program = options.program === undefined ? PROGRAM : options.program;
-  const searchUrl = options.searchUrl ?? process.env.COPILOTZ_SEARCH_URL;
+  const searchUrl = options.searchUrl ?? envVar("PAIRZ_SEARCH_URL");
   if (options.home) await mkdir(options.home, { recursive: true });
   const env = options.home ? homeEnv(options.home) : undefined;
 
@@ -136,7 +137,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const shells = createShells(spaces, shell, options.shells, env);
   const jobs = createJobs(spaces, shell, {
     stopGraceMs: options.jobStopGraceMs,
-    kept: join(root, ".copilotz", "jobs.json"),
+    kept: join(ownDir(root), "jobs.json"),
     log,
     env,
   });

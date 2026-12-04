@@ -26,7 +26,7 @@ export function body(snapshot: Snapshot) {
     resourceMetrics: [{
       resource: { attributes: attributes(snapshot.resource) },
       scopeMetrics: [{
-        scope: { name: "copilotz" },
+        scope: { name: "pairz" },
         metrics: snapshot.metrics.map((metric) => {
           const base = {
             name: metric.name,

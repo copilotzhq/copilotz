@@ -12,7 +12,7 @@ order: 3
 Web tools: agents that search the web and read a page, without a computer.
 
 ```ts
-import { webTools } from "copilotz/plugins/agents";
+import { webTools } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -59,7 +59,7 @@ It also reads `spending`, resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`chat`](chat.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

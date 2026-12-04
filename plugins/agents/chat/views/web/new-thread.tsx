@@ -19,7 +19,7 @@ export const newThreadView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNod
   if (threadsOf(ctx).create !== "header") return null;
   return (
     <>
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       <Button
         icon="compose"
         className="chat-new"

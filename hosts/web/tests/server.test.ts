@@ -8,8 +8,8 @@
  * only what's for anyone. Given the app's theme, the page carries it for its
  * first paint, with its icons, its colour and its fonts (fetched, not waited
  * on). The app's own files are served under /assets/ only, by exact path,
- * typed and cached; the host's own (Copilotz's fonts and icons) under
- * /assets/copilotz/, with no configuration, and nothing from Google.
+ * typed and cached; the host's own (Pairz's fonts and icons) under
+ * /assets/pairz/, with no configuration, and nothing from Google.
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import {
@@ -88,7 +88,7 @@ test("a page, its code, and what is not a page", async () => {
     const html = await page.text();
     assertMatch(html, /<title>Test<\/title>/);
     // Nothing in its config but where the app is, when it isn't the root.
-    assertMatch(html, /<script id="copilotz-config" type="application\/json">\{\}<\/script>/);
+    assertMatch(html, /<script id="pairz-config" type="application\/json">\{\}<\/script>/);
     assertMatch(html, /<script type="module" src="\/app\/app\.js">/);
     // The entry is asked for again each time; a chunk, named by its content, is kept.
     const entry = await serve(new Request("http://localhost:8790/app/app.js"));
@@ -164,7 +164,7 @@ test("an app under a base: the page tells its code, and answers there", async ()
     const page = await rt.fetch(new Request("http://localhost:8790/o/acme/thread/t1"));
     assertMatch(
       await page.text(),
-      /<script id="copilotz-config" type="application\/json">\{"base":"\/o\/acme"\}<\/script>/,
+      /<script id="pairz-config" type="application\/json">\{"base":"\/o\/acme"\}<\/script>/,
     );
     const entry = await rt.fetch(new Request("http://localhost:8790/o/acme/app/app.js"));
     assertEquals(await entry.text(), "import('./math-AB12.js')");
@@ -193,7 +193,7 @@ test("a page needs code of its own, and files of a known name, or the server won
   await starting({ title: "x" }, "set page.code");
   await starting({ code: "app.js" }, "bundled code");
   await starting(
-    { code: CODE, assets: { "/assets/copilotz/x.css": "a {}" } },
+    { code: CODE, assets: { "/assets/pairz/x.css": "a {}" } },
     "the web host's own",
   );
 });
@@ -225,7 +225,7 @@ test("given the app's theme, the page carries it for its first paint", async () 
     assertMatch(html, /<meta name="color-scheme" content="light dark">/);
     assertMatch(
       html,
-      /<style id="copilotz-first-paint">[^<]*--primary: #0f766e;[^<]*@layer copilotz-base/,
+      /<style id="pairz-first-paint">[^<]*--primary: #0f766e;[^<]*@layer pairz-base/,
     );
     assertMatch(
       html,
@@ -246,11 +246,11 @@ test("given the app's theme, the page carries it for its first paint", async () 
   }, { theme: themeOf([own]) });
   await setup(async (serve) => {
     const html = await (await serve(new Request("http://localhost:8790/"))).text();
-    assert(!html.includes("copilotz-first-paint"), "without a theme, the page has none");
+    assert(!html.includes("pairz-first-paint"), "without a theme, the page has none");
   });
 });
 
-test("Copilotz by default: its icons, its colour and its fonts, from the host, none from Google", async () => {
+test("Pairz by default: its icons, its colour and its fonts, from the host, none from Google", async () => {
   await setup(async (serve) => {
     const html = await (await serve(new Request("http://localhost:8790/"))).text();
     assertMatch(
@@ -263,38 +263,38 @@ test("Copilotz by default: its icons, its colour and its fonts, from the host, n
     );
     assertMatch(
       html,
-      /<link rel="icon" href="\/assets\/copilotz\/icon\.png" type="image\/png" sizes="180x180">/,
+      /<link rel="icon" href="\/assets\/pairz\/icon\.png" type="image\/png" sizes="180x180">/,
     );
     assertMatch(
       html,
-      /<link rel="icon" href="\/assets\/copilotz\/icon\.svg" type="image\/svg\+xml">/,
+      /<link rel="icon" href="\/assets\/pairz\/icon\.svg" type="image\/svg\+xml">/,
     );
-    assertMatch(html, /<link rel="apple-touch-icon" href="\/assets\/copilotz\/icon\.png">/);
-    assertMatch(html, /<link rel="preload" href="\/assets\/copilotz\/fonts\.css" as="style">/);
+    assertMatch(html, /<link rel="apple-touch-icon" href="\/assets\/pairz\/icon\.png">/);
+    assertMatch(html, /<link rel="preload" href="\/assets\/pairz\/fonts\.css" as="style">/);
     assertMatch(
       html,
-      /<link rel="preload" href="\/assets\/copilotz\/manrope-v23-latin\.woff2" as="font" type="font\/woff2" crossorigin>/,
+      /<link rel="preload" href="\/assets\/pairz\/manrope-v23-latin\.woff2" as="font" type="font\/woff2" crossorigin>/,
     );
     assertMatch(html, /--font-display: "Space Grotesk"/);
     assert(!/googleapis|gstatic/.test(html), "nothing from Google");
 
-    const css = await serve(new Request("http://localhost:8790/assets/copilotz/fonts.css"));
+    const css = await serve(new Request("http://localhost:8790/assets/pairz/fonts.css"));
     assertEquals(css.headers.get("content-type"), "text/css; charset=utf-8");
     const faces = await css.text();
     assertMatch(faces, /font-family: "Manrope";[^}]*src: url\(manrope-v23-latin\.woff2\)/);
     assertMatch(faces, /font-family: "Space Grotesk";/);
     assert(!faces.includes("//"), "its files are beside it, not elsewhere");
     for (const file of faces.matchAll(/url\(([^)]+)\)/g)) {
-      const font = await serve(new Request(`http://localhost:8790/assets/copilotz/${file[1]}`));
+      const font = await serve(new Request(`http://localhost:8790/assets/pairz/${file[1]}`));
       assertEquals(font.headers.get("content-type"), "font/woff2", file[1]);
       assertEquals(font.headers.get("cache-control"), "public, max-age=31536000, immutable");
       const bytes = new Uint8Array(await font.arrayBuffer());
       assertEquals(new TextDecoder().decode(bytes.subarray(0, 4)), "wOF2", file[1]);
     }
-    const svg = await serve(new Request("http://localhost:8790/assets/copilotz/icon.svg"));
+    const svg = await serve(new Request("http://localhost:8790/assets/pairz/icon.svg"));
     assertEquals(svg.headers.get("content-type"), "image/svg+xml");
     assertMatch(await svg.text(), /^<svg [^>]*viewBox="100 184 400 400">/);
-    const png = await serve(new Request("http://localhost:8790/assets/copilotz/icon.png"));
+    const png = await serve(new Request("http://localhost:8790/assets/pairz/icon.png"));
     assertEquals(png.headers.get("content-type"), "image/png");
     assertEquals([...new Uint8Array(await png.arrayBuffer()).subarray(0, 4)], [137, 80, 78, 71]);
   }, { theme: themeOf([]) });
@@ -313,10 +313,10 @@ test("Copilotz by default: its icons, its colour and its fonts, from the host, n
     assertMatch(html, /<meta name="theme-color" content="#fafaf9" media=/);
     assertMatch(
       html,
-      /<link rel="icon" href="\/assets\/copilotz\/icon\.svg" type="image\/svg\+xml">/,
+      /<link rel="icon" href="\/assets\/pairz\/icon\.svg" type="image\/svg\+xml">/,
     );
     assert(!html.includes("icon.png"));
-    const svg = await (await serve(new Request("http://localhost:8790/assets/copilotz/icon.svg")))
+    const svg = await (await serve(new Request("http://localhost:8790/assets/pairz/icon.svg")))
       .text();
     assertMatch(
       svg,
@@ -325,10 +325,10 @@ test("Copilotz by default: its icons, its colour and its fonts, from the host, n
   }, { theme: themeOf([harbor]) });
   // With no theme for the page, the host's fonts are still there for the browser's.
   await setup(async (serve) => {
-    const css = await serve(new Request("http://localhost:8790/assets/copilotz/fonts.css"));
+    const css = await serve(new Request("http://localhost:8790/assets/pairz/fonts.css"));
     assertEquals(css.status, 200);
     await css.body?.cancel();
-    const svg = await serve(new Request("http://localhost:8790/assets/copilotz/icon.svg"));
+    const svg = await serve(new Request("http://localhost:8790/assets/pairz/icon.svg"));
     assertEquals(svg.status, 404);
     await svg.body?.cancel();
   });
@@ -494,8 +494,8 @@ test("an asset is a plain path under /assets/ of a known type, or the server won
       "/assets/app.js",
       "/assets/brand",
       "/assets/BRAND.CSS",
-      "/assets/copilotz/fonts.css",
-      "/assets/copilotz/brand.css",
+      "/assets/pairz/fonts.css",
+      "/assets/pairz/brand.css",
     ]
   ) await assertRejects(serving(path), Error, "", path);
 });

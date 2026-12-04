@@ -15,9 +15,9 @@ with its own store.
 The directory (`directory`) is a runtime of its own. It signs people in and knows their orgs. The
 decisions behind it are in [the tenancy design](../../design/tenancy.md).
 
-Each org is a runtime too. A pool of runtimes (`runtimes`, from `copilotz`) opens one when it's
-first used. It closes one after 30 minutes with no browsers connected and nothing pending, and opens
-it again on its next use. Two runtimes of one org never run at once, so its store has one writer.
+Each org is a runtime too. A pool of runtimes (`runtimes`, from `pairz`) opens one when it's first
+used. It closes one after 30 minutes with no browsers connected and nothing pending, and opens it
+again on its next use. Two runtimes of one org never run at once, so its store has one writer.
 
 The directory's `fetch` is the whole app. Its routes answer its own paths: `/orgs`, signing in and
 out, and staff's console. Everything else goes, untouched and sockets included, to the org's
@@ -31,17 +31,17 @@ URLs and cookie names are the same as with one runtime. `directory.member` keeps
 
 ## The code
 
-The directory is its own package, `@copilotz/directory`, at Copilotz's version
-(`npm install @copilotz/directory`, `deno add jsr:@copilotz/directory`).
+The directory is its own package, `@pairz/directory`, at Pairz's version
+(`npm install @pairz/directory`, `deno add jsr:@pairz/directory`).
 
 ```ts
-import { createRuntime, definePlugin, type Runtime, runtimes } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { devSignIn, identity } from "copilotz/plugins/access";
-import { directory, type OrgInfo } from "@copilotz/directory";
-import { webPage } from "copilotz/web/server";
-import { themeOf } from "copilotz/web/theme";
-import { bundle, listen } from "copilotz/web/node";
+import { createRuntime, definePlugin, type Runtime, runtimes } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { devSignIn, identity } from "pairz/plugins/access";
+import { directory, type OrgInfo } from "@pairz/directory";
+import { webPage } from "pairz/web/server";
+import { themeOf } from "pairz/web/theme";
+import { bundle, listen } from "pairz/web/node";
 import { plugins, storeOf } from "./app.ts"; // the app's plugins, and where an org's rows live
 
 // The page, the same for the lobby and every org (each at its own address).
@@ -121,11 +121,11 @@ host is then an org's claimed one, answered by that org's host routes alone.
 ## What stays in the directory
 
 Whatever has one address for every org lives in the directory's runtime. Stripe's webhook is one
-(`stripeWebhook` from `@copilotz/billing`, with the `stripe` resource's `orgs`). The cloud pool's
+(`stripeWebhook` from `@pairz/billing`, with the `stripe` resource's `orgs`). The cloud pool's
 socket is another.
 
-In the browser, `directoryWeb` (from `@copilotz/directory/web`) fills the web shell's `orgs` slot:
-the org switcher, the org's page and staff's console. Without it, the shell shows no orgs.
+In the browser, `directoryWeb` (from `@pairz/directory/web`) fills the web shell's `orgs` slot: the
+org switcher, the org's page and staff's console. Without it, the shell shows no orgs.
 
 ## Examples
 

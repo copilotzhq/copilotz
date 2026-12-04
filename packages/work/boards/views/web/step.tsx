@@ -8,9 +8,9 @@
  * changed then, whatever the board says now.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import type { ShownCall } from "copilotz/plugins/agents/contract";
-import { Icon, Spinner } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import type { ShownCall } from "pairz/plugins/agents/contract";
+import { Icon, Spinner } from "pairz/web";
 import { boardPath } from "../../contract.ts";
 import { heard } from "../../shared/said.ts";
 import { Glyph } from "./glyphs.tsx";
@@ -34,7 +34,7 @@ function said(text: string): ReactNode[] {
 }
 
 export const boardStepView = (call: ShownCall, ctx: ViewContext<ReactNode>): ReactNode => {
-  const style = <style href="boards-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="boards-web" precedence="pairz">{STYLE}</style>;
   const space = typeof ctx.hints.in === "string" ? ctx.hints.in : undefined;
   if (ctx.hints.running === true) {
     return (

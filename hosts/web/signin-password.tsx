@@ -105,7 +105,7 @@ export function PasswordSignIn(
       />
       {problem && !problem.field
         ? (
-          <Notice tone="destructive" role="alert" className="copilotz-signin-error">
+          <Notice tone="destructive" role="alert" className="pairz-signin-error">
             {problem.text}
           </Notice>
         )

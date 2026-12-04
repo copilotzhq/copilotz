@@ -13,7 +13,7 @@ Routines: a message sent to an agent on a schedule, in a space ("every weekday a
 @researcher for the news on X").
 
 ```ts
-import { routines } from "copilotz/plugins/agents";
+import { routines } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -80,7 +80,7 @@ Nothing to set: it works as it comes.
 
 The runtime doesn't start without [`chat`](chat.md) and [`spaces`](spaces.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

@@ -1,6 +1,6 @@
 /**
- * The access theme's contracts, for plugins built on it, in Copilotz or
- * outside it (`copilotz/plugins/access/contract`): each plugin's contract.ts,
+ * The access theme's contracts, for plugins built on it, in Pairz or
+ * outside it (`pairz/plugins/access/contract`): each plugin's contract.ts,
  * the shapes of its documents and resource kinds and the little code that
  * goes with them (people by name, may, `signedIn`…), and nothing else. Safe
  * in the browser; plugins reach the rest by name, through the runtime.

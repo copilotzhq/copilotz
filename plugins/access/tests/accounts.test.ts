@@ -577,12 +577,12 @@ test("disconnecting asks OpenAI to end it, and the account goes with its timer",
 const stores: Record<string, () => Store | Promise<Store>> = {
   memory: memoryStore,
   sqlite: () => sqliteStore({ path: tempFile(".sqlite") }),
-  ...(env("COPILOTZ_TEST_POSTGRES_URL")
+  ...(env("PAIRZ_TEST_POSTGRES_URL")
     ? {
       postgres: () =>
         temporary(
           postgresStore({
-            url: env("COPILOTZ_TEST_POSTGRES_URL")!,
+            url: env("PAIRZ_TEST_POSTGRES_URL")!,
             schema: `accounts_${crypto.randomUUID().slice(0, 8)}`,
           }),
         ),

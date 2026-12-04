@@ -4,7 +4,7 @@
  * what stayed around each and the rest folded ("12 unchanged lines").
  */
 import type { ReactNode } from "react";
-import { CodeBlock, type CodePart } from "copilotz/web";
+import { CodeBlock, type CodePart } from "pairz/web";
 import { counted, diffLines, linesOf } from "../../shared/diff.ts";
 
 /** The change from `before` to `after`, as a code block's parts, `context` lines around each. */

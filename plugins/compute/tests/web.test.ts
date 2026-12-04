@@ -287,10 +287,10 @@ test("how computers and what's on them are named", () => {
     "plan9",
   ]);
   assertEquals(
-    [tilde("/Users/ana/Copilotz"), tilde("/home/bo"), tilde("/srv/x"), tilde("C:\\Users\\cy\\C")],
-    ["~/Copilotz", "~", "/srv/x", "~\\C"],
+    [tilde("/Users/ana/Computer"), tilde("/home/bo"), tilde("/srv/x"), tilde("C:\\Users\\cy\\C")],
+    ["~/Computer", "~", "/srv/x", "~\\C"],
   );
-  assertEquals(folderPath({ info: { root: "/home/ana/Copilotz" } }, "acme"), "~/Copilotz/acme");
+  assertEquals(folderPath({ info: { root: "/home/ana/Computer" } }, "acme"), "~/Computer/acme");
   // Before it's said where its root is, nowhere yet.
   assertEquals(folderPath({}, "acme"), undefined);
   assertEquals(whose("agent:assistant", "ana"), { name: "assistant", agent: true, mine: false });

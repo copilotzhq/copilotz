@@ -74,7 +74,7 @@ async function referenceExample(): Promise<ActionDef> {
   const section = page.slice(page.indexOf("#### Nested calls and retries"));
   const runtime = pathToFileURL(join(ROOT, "runtime/mod.ts")).href;
   const code = /```ts\n([\s\S]*?)```/.exec(section)![1]
-    .replace(`from "copilotz"`, `from ${JSON.stringify(runtime)}`);
+    .replace(`from "pairz"`, `from ${JSON.stringify(runtime)}`);
   const file = join(tempDir(), "checkout.ts");
   writeFileSync(file, code);
   return (await import(pathToFileURL(file).href)).default;

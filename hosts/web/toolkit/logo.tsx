@@ -1,5 +1,5 @@
 /**
- * The app's logo, from its theme (`theme.logo`, Copilotz's by default): the
+ * The app's logo, from its theme (`theme.logo`, Pairz's by default): the
  * mark alone, or `full`, the mark with the name. Drawn inline, `size` pixels
  * high: what's filled `currentColor` takes the text's colour where it sits
  * (navy on a light page, near-white on a dark one), and the rest keeps the
@@ -10,7 +10,7 @@
  *
  * ```tsx
  * <Logo size={44} />
- * <Logo variant="full" name="Copilotz" size={32} />
+ * <Logo variant="full" name="Pairz" size={32} />
  * ```
  */
 import { type CSSProperties, type ReactNode, useContext } from "react";
@@ -22,11 +22,11 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "logo",
   `
-.copilotz-logo { flex: none; display: inline-block; vertical-align: middle; }
-img.copilotz-logo { width: auto; }
-.copilotz-logo-lockup { display: inline-flex; align-items: center; gap: calc(var(--copilotz-logo) * .3);
+.pairz-logo { flex: none; display: inline-block; vertical-align: middle; }
+img.pairz-logo { width: auto; }
+.pairz-logo-lockup { display: inline-flex; align-items: center; gap: calc(var(--pairz-logo) * .3);
   vertical-align: middle; }
-.copilotz-logo-name { font-family: var(--font-display); font-size: calc(var(--copilotz-logo) * .62); font-weight: 700;
+.pairz-logo-name { font-family: var(--font-display); font-size: calc(var(--pairz-logo) * .62); font-weight: 700;
   line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
 `,
 );
@@ -43,7 +43,7 @@ function Art(
   if (typeof picture === "string") {
     return (
       <img
-        className={cx("copilotz-logo", className)}
+        className={cx("pairz-logo", className)}
         src={picture}
         height={size}
         alt={label ?? ""}
@@ -53,7 +53,7 @@ function Art(
   }
   return (
     <svg
-      className={cx("copilotz-logo", className)}
+      className={cx("pairz-logo", className)}
       viewBox={picture.viewBox}
       width={Math.round(size * aspect(picture) * 10) / 10}
       height={size}
@@ -97,12 +97,12 @@ export function Logo(
   if (variant === "mark" || (!mark && !name)) return null;
   return (
     <span
-      className={cx("copilotz-logo-lockup", className)}
-      style={{ "--copilotz-logo": `${size}px` } as CSSProperties}
+      className={cx("pairz-logo-lockup", className)}
+      style={{ "--pairz-logo": `${size}px` } as CSSProperties}
     >
       {SHEET}
       {mark ? <Art picture={mark} size={size} /> : null}
-      {name ? <span className="copilotz-logo-name">{name}</span> : null}
+      {name ? <span className="pairz-logo-name">{name}</span> : null}
     </span>
   );
 }

@@ -15,7 +15,7 @@ export const STYLE = `
 .skills-group { display: grid; gap: 8px; }
 .skills-group h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px; color: var(--muted-foreground);
   font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
-.skills-group h3 .copilotz-badge { letter-spacing: 0; text-transform: none; }
+.skills-group h3 .pairz-badge { letter-spacing: 0; text-transform: none; }
 .skills-list { list-style: none; display: grid; margin: 0; padding: 4px; border: 1px solid var(--border);
   border-radius: var(--radius-xl); background: var(--card); }
 .skills-item { position: relative; }
@@ -34,7 +34,7 @@ export const STYLE = `
   line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .skills-row-meta { display: grid; justify-items: end; gap: 3px; color: var(--muted-foreground); font-size: 12px;
   white-space: nowrap; }
-.skills-row-meta .copilotz-time { font-size: 12px; }
+.skills-row-meta .pairz-time { font-size: 12px; }
 .skills-row-menu { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); }
 .skills-add { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%;
   min-height: 64px; padding: 10px; border: 1px dashed var(--input); border-radius: var(--radius-xl);
@@ -47,7 +47,7 @@ export const STYLE = `
 .skills-add-say { font-size: 14px; font-weight: 600; }
 .skills-none { margin: 4px 2px; color: var(--muted-foreground); font-size: 13px; text-align: center; }
 .skills-empty { margin: 28px auto 8px; max-width: 560px; }
-.skills-empty .copilotz-empty-text { max-width: 46ch; }
+.skills-empty .pairz-empty-text { max-width: 46ch; }
 .skills-anatomy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0;
   list-style: none; }
 .skills-anatomy li { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--border);
@@ -68,16 +68,16 @@ export const STYLE = `
 /* A skill's page */
 .skill-page { display: grid; gap: 16px; }
 .skill-files { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.skill-files .copilotz-tabs { max-width: 100%; }
+.skill-files .pairz-tabs { max-width: 100%; }
 .skill-file-tab { font-family: var(--font-mono); font-size: 12.5px; }
 .skill-doc { position: relative; padding: 22px 26px 26px; }
 .skill-doc-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
-.skill-doc .copilotz-md { max-width: 72ch; padding-right: 64px; }
+.skill-doc .pairz-md { max-width: 72ch; padding-right: 64px; }
 .skill-doc-code { padding: 0; overflow: hidden; }
-.skill-doc-code .copilotz-code { border: 0; border-radius: 0; }
+.skill-doc-code .pairz-code { border: 0; border-radius: 0; }
 .skill-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; color: var(--muted-foreground);
   font-size: 12.5px; }
-.skill-meta .copilotz-time { font-size: 12.5px; }
+.skill-meta .pairz-time { font-size: 12.5px; }
 .skill-meta > span + span::before { content: "·"; margin-right: 6px; }
 .skill-how { display: grid; gap: 4px; }
 .skill-handle { font-family: var(--font-mono); font-weight: 600; }
@@ -87,7 +87,7 @@ export const STYLE = `
   font-size: 14px; line-height: 1.5; }
 @media (max-width: 640px) {
   .skill-doc { padding: 16px 16px 20px; }
-  .skill-doc .copilotz-md { padding-right: 0; padding-top: 28px; }
+  .skill-doc .pairz-md { padding-right: 0; padding-top: 28px; }
   .skill-wide { display: none; }
 }
 @media (min-width: 641px) { .skill-narrow { display: none; } }
@@ -106,9 +106,9 @@ export const STYLE = `
 .skill-import-done { flex-basis: 100%; margin: 2px 0 0; color: var(--success-text); font-size: 12.5px; }
 .skill-import-done[data-tone=warning] { color: var(--warning-text); }
 .skill-paste { display: grid; gap: 8px; }
-.skill-paste .copilotz-textarea { font: 13px/1.5 var(--font-mono); }
+.skill-paste .pairz-textarea { font: 13px/1.5 var(--font-mono); }
 .skill-paste-end { display: flex; justify-content: flex-end; gap: 8px; }
-.skill-name .copilotz-input input { font-family: var(--font-mono); font-size: 14px; }
+.skill-name .pairz-input input { font-family: var(--font-mono); font-size: 14px; }
 .skill-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px;
   margin-bottom: -3px; }
 .skill-label { font-size: 13.5px; font-weight: 600; }
@@ -117,7 +117,7 @@ export const STYLE = `
 .skill-field { display: grid; gap: 7px; min-width: 0; }
 .skill-note { margin: 0; color: var(--muted-foreground); font-size: 12.5px; line-height: 1.45; }
 .skill-error { margin: 0; color: var(--destructive-text); font-size: 12.5px; line-height: 1.45; }
-.skill-instructions .copilotz-textarea { min-height: 220px; font: 13.5px/1.6 var(--font-mono); }
+.skill-instructions .pairz-textarea { min-height: 220px; font: 13.5px/1.6 var(--font-mono); }
 .skill-preview { min-height: 220px; max-height: 520px; overflow: auto; padding: 14px 16px; border: 1px solid var(--border);
   border-radius: var(--radius-lg); background: var(--card); }
 .skill-preview-empty { color: var(--muted-foreground); font-size: 13.5px; }
@@ -127,12 +127,12 @@ export const STYLE = `
 .skill-file + .skill-file { border-top: 1px solid var(--border); }
 .skill-file-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
   min-height: 46px; padding: 6px 6px 6px 12px; }
-.skill-file-row > .copilotz-icon { color: var(--muted-foreground); }
-.skill-file-path .copilotz-input { min-height: 32px; }
-.skill-file-path .copilotz-input input { font-family: var(--font-mono); font-size: 13px; }
+.skill-file-row > .pairz-icon { color: var(--muted-foreground); }
+.skill-file-path .pairz-input { min-height: 32px; }
+.skill-file-path .pairz-input input { font-family: var(--font-mono); font-size: 13px; }
 .skill-file-size { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .skill-file-body { display: grid; gap: 6px; padding: 0 12px 12px 40px; }
-.skill-file-body .copilotz-textarea { font: 13px/1.55 var(--font-mono); }
+.skill-file-body .pairz-textarea { font: 13px/1.55 var(--font-mono); }
 .skill-file-adds { display: flex; flex-wrap: wrap; gap: 6px; }
 .skill-form-end { position: sticky; bottom: -22px; z-index: 1; display: flex; align-items: center; justify-content: flex-end;
   gap: 10px; margin: 0 -22px -22px; padding: 12px 22px 16px; border-top: 1px solid var(--border);
@@ -151,5 +151,5 @@ export const STYLE = `
   font-size: 13px; }
 .skill-step a { color: var(--foreground); font: 600 12.5px var(--font-mono); text-decoration: none; }
 .skill-step a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.skill-step .copilotz-icon { color: var(--primary-text); }
+.skill-step .pairz-icon { color: var(--primary-text); }
 `;

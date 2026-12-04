@@ -27,7 +27,7 @@ export function NoPrint(
     children?: ReactNode;
   },
 ): ReactNode {
-  return createElement(as, { className: cx("copilotz-no-print", className) }, children);
+  return createElement(as, { className: cx("pairz-no-print", className) }, children);
 }
 
 /** What a page shows on paper only. */
@@ -38,5 +38,5 @@ export function PrintOnly(
     children?: ReactNode;
   },
 ): ReactNode {
-  return createElement(as, { className: cx("copilotz-print-only", className) }, children);
+  return createElement(as, { className: cx("pairz-print-only", className) }, children);
 }

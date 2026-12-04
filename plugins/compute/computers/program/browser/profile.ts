@@ -1,5 +1,5 @@
 /**
- * A who's browser profile in a space: `<root>/.copilotz/browser/<folder>/<who>`,
+ * A who's browser profile in a space: `<root>/.computer/browser/<folder>/<who>`,
  * `who` as a plain folder name, so its cookies, sign-ins and site storage
  * outlast its Chrome. Chrome keeps only cookies that expire; the session's
  * own, it drops when it stops. So that a sign-in lasts whatever kind it is,
@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DevTools } from "./cdp.ts";
+import { ownDir } from "../legacy-paths.ts";
 
 /**
  * `who` as one plain folder name: lowercase letters, digits and dashes, then
@@ -25,10 +26,12 @@ export function profileName(who: string): string {
 
 /** Where who's profile in a space's folder is, under the computer's root. */
 export const profilePath = (root: string, folder: string, who: string): string =>
-  join(root, ".copilotz", "browser", folder, profileName(who));
+  join(ownDir(root), "browser", folder, profileName(who));
 
 /** Session cookies kept between one Chrome on the profile and the next (readable only by its user). */
-const KEPT = "copilotz-session-cookies.json";
+const KEPT = "session-cookies.json";
+/** Where a program before 1.0 kept them: read once, as an update starts the new one. */
+const KEPT_BEFORE = "copilotz-session-cookies.json"; // legacy name: what a program before 1.0 kept
 
 type Cookie = Record<string, unknown> & { session?: boolean; partitionKeyOpaque?: boolean };
 
@@ -67,12 +70,17 @@ export async function restoreSessionCookies(
   profile: string,
   signal: AbortSignal,
 ) {
-  const path = join(profile, KEPT);
+  let path = join(profile, KEPT);
   let cookies: unknown;
   try {
     cookies = JSON.parse(await readFile(path, "utf8"));
   } catch {
-    return;
+    try {
+      path = join(profile, KEPT_BEFORE);
+      cookies = JSON.parse(await readFile(path, "utf8"));
+    } catch {
+      return;
+    }
   }
   if (Array.isArray(cookies) && cookies.length) {
     await browser.send("Storage.setCookies", { cookies }, signal).catch((error) => {

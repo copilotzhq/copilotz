@@ -259,7 +259,7 @@ test("on the rail: one mark, counting the chats waiting, that goes to the oldest
   assertStringIncludes(one, 'aria-label="Scout needs your OK"');
   assertStringIncludes(one, 'href="/thread/t1?in=s1"');
   assertStringIncludes(one, 'data-tone="warning"');
-  assertStringIncludes(one, '<span class="copilotz-rail-badge" aria-hidden="true">1</span>');
+  assertStringIncludes(one, '<span class="pairz-rail-badge" aria-hidden="true">1</span>');
   const three = renderToStaticMarkup(
     <>
       {waitingRailView(

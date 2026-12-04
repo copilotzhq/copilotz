@@ -1,6 +1,6 @@
 ---
 title: "A business app's screens"
-description: "The screens back-office apps are made of, the Copilotz way: one View per file, the app's own shared components in lib/, Views that read and handlers that save, an app's own frame and home, lists with search, filters, paging and exports, deletes that ask first, records in dialogs, dates, sign-in, printed documents, shortcuts and files, all from the toolkit with no CSS."
+description: "The screens back-office apps are made of, the Pairz way: one View per file, the app's own shared components in lib/, Views that read and handlers that save, an app's own frame and home, lists with search, filters, paging and exports, deletes that ask first, records in dialogs, dates, sign-in, printed documents, shortcuts and files, all from the toolkit with no CSS."
 section: Guides
 order: 9
 ---
@@ -10,7 +10,7 @@ order: 9
 A back-office app is mostly screens: lists to search and export, forms that add and change records,
 dates, a home page of places, a printed document or two. This guide builds them for the salon's
 staff: its customers, their visits, and the services it offers. Each recipe is whole files, in the
-place they go, and each compiles against `copilotz@1.0.0-rc.64`.
+place they go, and each compiles against `pairz@1.0.0-rc.81`.
 
 The pieces themselves (every prop, every token) are in [the web toolkit](the-web-toolkit.md). This
 guide is how to put them together.
@@ -28,16 +28,15 @@ guide is how to put them together.
   says "You can't see this here". A named query with an `allow` (`people`) runs on the server, as
   whoever asks, and answers just what the screen shows: every read below is one.
 - **One View per file.** A plugin's front end is `plugins/<name>/views/web/`, a file per View. Give
-  each View a default export. `copilotz gen` assembles the web entry point. React components aren't
+  each View a default export. `pairz gen` assembles the web entry point. React components aren't
   Views: they live in `lib/`, the plugin's for its own screens and the app's for what every plugin's
   screens share ([shared UI](#shared-ui-an-apps-own-components)). The data's side is a folder per
   primitive: `collections/` (each with its schema, its type and its named queries), `actions/` for
   business logic.
-- **The toolkit, and no CSS.** Screens are made of `copilotz/web`'s pieces, layout included (`Page`,
+- **The toolkit, and no CSS.** Screens are made of `pairz/web`'s pieces, layout included (`Page`,
   `Stack`, `Grid`, `Toolbar`, `Split`, `Card`). The look is the app's theme. No stylesheet, no
-  `style={{…}}` for looks, no rules on the toolkit's `.copilotz-*` classes. A printed document's
-  print layout is the one exception. What the toolkit lacks is a gap to report, not a reason for
-  CSS.
+  `style={{…}}` for looks, no rules on the toolkit's `.pairz-*` classes. A printed document's print
+  layout is the one exception. What the toolkit lacks is a gap to report, not a reason for CSS.
 - **Settings are resources.** The time zone, the date formats and the words are the app's, never the
   browser's locale.
 - **The schema checks every save.** A form helps people fill it in (`required`, `type="email"`). The
@@ -46,11 +45,11 @@ guide is how to put them together.
 
 ## Files and names
 
-Start with `copilotz init`. In a generated customers plugin the files go here:
+Start with `pairz init`. In a generated customers plugin the files go here:
 
 ```text
-app.ts                                lists #copilotz/plugins/customers/mod.ts on the server
-front.ts                              lists #copilotz/plugins/customers/web.ts in the browser
+app.ts                                lists #pairz/plugins/customers/mod.ts on the server
+front.ts                              lists #pairz/plugins/customers/web.ts in the browser
 lib/web/status-badge.tsx              a React component any plugin can import
 plugins/customers/
   plugin.ts                           defaults.allow, requires and the guard
@@ -75,7 +74,7 @@ A View's name says where it shows:
 | `panel:<name>`   | a part of another View that reads its own data (a customer's last visits, in their dialog)  |
 
 Names are conventions, not a router: the frame below turns `/customers/…` into `screen:customers`.
-Under Copilotz's own shell (`webShell`), an address `/<kind>/<id>` shows the View named `<kind>`, or
+Under Pairz's own shell (`webShell`), an address `/<kind>/<id>` shows the View named `<kind>`, or
 `web.<kind>`, given `{ _id }`; this guide's apps draw their own frame instead.
 
 ### Shared UI: an app's own components
@@ -95,7 +94,7 @@ A shared component composes the toolkit and leaves the look to the theme, as a s
 
 ```tsx
 // lib/web/status-badge.tsx
-import { Badge, type Tone } from "copilotz/web";
+import { Badge, type Tone } from "pairz/web";
 import type { ReactNode } from "react";
 
 const TONES: Record<string, Tone> = {
@@ -125,7 +124,7 @@ const status: Column<Invoice> = {
 
 ```tsx
 // plugins/customers/web.tsx
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { customerDialog } from "./views/web/customer-dialog.tsx";
 import { customersScreen } from "./views/web/customers-screen.tsx";
 
@@ -141,7 +140,7 @@ export const customersWeb: Plugin = definePlugin({
 
 ## The frame and its home
 
-A business app without Copilotz's sidebar draws its own frame: a `TopBar` (a clock, who's signed in,
+A business app without Pairz's sidebar draws its own frame: a `TopBar` (a clock, who's signed in,
 Sign out), an `AppBar` of places, the screen the address names, and `Toasts`. The web host observes
 the View named `web.shell` for the address it's at, with a `Where` (`{ path, query }`). Home is a
 `Page` of `TileGrid` tiles, one per place.
@@ -164,7 +163,7 @@ export const formatsOf = (resources: Record<string, unknown>): Formats => ({
 
 ```ts
 // plugins/look/mod.ts
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 
 /** The salon's look, words and formats: among the page's plugins, and the server's first paint. */
 export const look: Plugin = definePlugin({
@@ -185,7 +184,7 @@ export const look: Plugin = definePlugin({
 
 ```tsx
 // plugins/frame/views/web/shell.tsx
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   AppBar,
   Button,
@@ -197,8 +196,8 @@ import {
   TileGrid,
   Toasts,
   TopBar,
-} from "copilotz/web";
-import type { IconLike, Where } from "copilotz/web";
+} from "pairz/web";
+import type { IconLike, Where } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 
@@ -261,10 +260,10 @@ export const shell = (where: Where, ctx: ViewContext<ReactNode>): ReactNode => {
 
 ```tsx
 // plugins/frame/web.tsx
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { shell } from "./views/web/shell.tsx";
 
-/** The app's frame: its `web.shell` replaces the Copilotz shell's, so list it after any other. */
+/** The app's frame: its `web.shell` replaces the Pairz shell's, so list it after any other. */
 export const frameWeb: Plugin = definePlugin({ name: "frame-web", views: { "web.shell": shell } });
 ```
 
@@ -273,7 +272,7 @@ gives the same look to the page's first paint and the sign-in page:
 
 ```ts
 // front.ts
-import type { Plugin } from "copilotz";
+import type { Plugin } from "pairz";
 import { customersWeb } from "./plugins/customers/web.tsx";
 import { frameWeb } from "./plugins/frame/web.tsx";
 import { look } from "./plugins/look/mod.ts";
@@ -285,7 +284,7 @@ export const front: Plugin[] = [look, customersWeb, visitsWeb, frameWeb];
 
 ```tsx
 // browser.tsx
-import { web } from "copilotz/web";
+import { web } from "pairz/web";
 import { front } from "./front.ts";
 
 await web({ root: document.getElementById("app")!, plugins: front });
@@ -293,8 +292,8 @@ await web({ root: document.getElementById("app")!, plugins: front });
 
 ```ts
 // app.ts
-import type { Plugin } from "copilotz";
-import { access, passwordSignIn } from "copilotz/plugins/access";
+import type { Plugin } from "pairz";
+import { access, passwordSignIn } from "pairz/plugins/access";
 import { customers } from "./plugins/customers/mod.ts";
 import { visits } from "./plugins/visits/mod.ts";
 
@@ -305,11 +304,11 @@ export function plugins(): Plugin[] {
 
 ```ts
 // server.ts
-import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { bundle, listen } from "copilotz/web/node";
-import { webPage } from "copilotz/web/server";
-import { themeOf } from "copilotz/web/theme";
+import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { bundle, listen } from "pairz/web/node";
+import { webPage } from "pairz/web/server";
+import { themeOf } from "pairz/web/theme";
 import { plugins } from "./app.ts";
 import { look } from "./plugins/look/mod.ts";
 
@@ -349,7 +348,7 @@ and how many match:
 
 ```ts
 // plugins/customers/collections/customer.ts
-import { defineCollection, type Filter, type Infer, people } from "copilotz";
+import { defineCollection, type Filter, type Infer, people } from "pairz";
 import type { CustomerPage, PageParams } from "../contract.ts";
 
 const schema = {
@@ -412,7 +411,7 @@ export const customer = defineCollection({
 
 ```ts
 // plugins/customers/contract.ts
-import { failure } from "copilotz";
+import { failure } from "pairz";
 import type { Customer } from "./collections/customer.ts";
 
 export type { Customer };
@@ -444,7 +443,7 @@ collection, as an import script (`connect()`) and REST would. The schema checks 
 
 ```ts
 // plugins/customers/mod.ts
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { customer } from "./collections/customer.ts";
 
 export const customers: Plugin = definePlugin({
@@ -458,7 +457,7 @@ from `where`, Back undoes a page or a filter, and a dialog over the list returns
 
 ```tsx
 // plugins/customers/views/web/customers-screen.tsx
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Button,
   Checkbox,
@@ -468,9 +467,9 @@ import {
   IconButton,
   Page,
   Stack,
-} from "copilotz/web";
-import { tableAddress, tableQuery, todayIn, Toolbar } from "copilotz/web";
-import type { Column, Where } from "copilotz/web";
+} from "pairz/web";
+import { tableAddress, tableQuery, todayIn, Toolbar } from "pairz/web";
+import type { Column, Where } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 import type { Customer, CustomerPage } from "../../contract.ts";
@@ -578,7 +577,7 @@ export const customersScreen = (where: Where, ctx: ViewContext<ReactNode>): Reac
 
 ```tsx
 // plugins/customers/lib/web/delete-customer.tsx
-import { IconButton, useConfirm } from "copilotz/web";
+import { IconButton, useConfirm } from "pairz/web";
 import type { ReactNode } from "react";
 import type { Customer } from "../../contract.ts";
 
@@ -628,8 +627,8 @@ holds no state or hooks.
 
 ```tsx
 // plugins/customers/views/web/customer-dialog.tsx
-import type { ViewContext } from "copilotz";
-import { DatePicker, Dialog, Field, go, Input, RecordDialog, todayIn } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { DatePicker, Dialog, Field, go, Input, RecordDialog, todayIn } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 import type { Customer } from "../../contract.ts";
@@ -740,8 +739,8 @@ when no plugin has that View.
 
 ```tsx
 // plugins/visits/views/web/customer-visits-panel.tsx
-import type { ViewContext } from "copilotz";
-import { Card, formatDayTime, ListGroup } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Card, formatDayTime, ListGroup } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 import type { Visit } from "../../contract.ts";
@@ -771,7 +770,7 @@ export const customerVisitsPanel = (
 
 ```tsx
 // plugins/visits/web.tsx
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { customerVisitsPanel } from "./views/web/customer-visits-panel.tsx";
 import { invoiceScreen } from "./views/web/invoice-screen.tsx";
 import { visitDialog } from "./views/web/visit-dialog.tsx";
@@ -823,8 +822,8 @@ export type Visit = {
 
 ```ts
 // plugins/visits/queries.ts
-import { people } from "copilotz";
-import type { QueryDef } from "copilotz";
+import { people } from "pairz";
+import type { QueryDef } from "pairz";
 import type { Visit } from "./contract.ts";
 
 /** `visit.between`: the visits of a range of days, the latest first. */
@@ -850,9 +849,9 @@ export const one: QueryDef<Visit> = {
 
 ```tsx
 // plugins/visits/views/web/visits-screen.tsx
-import type { ViewContext } from "copilotz";
-import { addDays, go, Page, todayIn } from "copilotz/web";
-import type { DateRange, Where } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { addDays, go, Page, todayIn } from "pairz/web";
+import type { DateRange, Where } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 import type { Visit } from "../../contract.ts";
@@ -901,9 +900,9 @@ import {
   Kbd,
   shortcutLabel,
   Stack,
-} from "copilotz/web";
-import { Toolbar, useShortcuts } from "copilotz/web";
-import type { Column, DateRange } from "copilotz/web";
+} from "pairz/web";
+import { Toolbar, useShortcuts } from "pairz/web";
+import type { Column, DateRange } from "pairz/web";
 import type { ReactNode } from "react";
 import type { Visit } from "../../contract.ts";
 
@@ -976,9 +975,9 @@ The visit's form picks a customer from a list it searches, and a day and time:
 
 ```tsx
 // plugins/visits/views/web/visit-dialog.tsx
-import type { ViewContext } from "copilotz";
-import { go, nowIn } from "copilotz/web";
-import type { PickerOption } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { go, nowIn } from "pairz/web";
+import type { PickerOption } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 import type { Visit } from "../../contract.ts";
@@ -1013,8 +1012,8 @@ export const visitDialog = (
 
 ```tsx
 // plugins/visits/lib/web/visit-form.tsx
-import { Button, DateTimePicker, Dialog, Field, Form, Input, Picker, toast } from "copilotz/web";
-import type { PickerOption } from "copilotz/web";
+import { Button, DateTimePicker, Dialog, Field, Form, Input, Picker, toast } from "pairz/web";
+import type { PickerOption } from "pairz/web";
 import { type ReactNode, useState } from "react";
 import type { Visit } from "../../contract.ts";
 
@@ -1108,7 +1107,7 @@ its Action the same way.
 
 ```ts
 // plugins/visits/actions/save.ts
-import { defineAction, failure, people } from "copilotz";
+import { defineAction, failure, people } from "pairz";
 
 const refuse = (message: string) => failure("invalid", message, { public: true });
 
@@ -1158,7 +1157,7 @@ export const save = defineAction({
 
 ```ts
 // plugins/visits/mod.ts
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { save } from "./actions/save.ts";
 import { between, ofCustomer, one } from "./queries.ts";
 
@@ -1202,8 +1201,8 @@ export const visits: Plugin = definePlugin({
 
 ## Sign-in
 
-Signing in is Copilotz's own page, in the app's look and words: `passwordSignIn` for staff who sign
-in with a username (in `app.ts` above), `emailSignIn` for people with an address. The page takes the
+Signing in is Pairz's own page, in the app's look and words: `passwordSignIn` for staff who sign in
+with a username (in `app.ts` above), `emailSignIn` for people with an address. The page takes the
 theme (`theme: themeOf([look])` on the server), and its words (`words`, by the keys of
 `SIGN_IN_WORDS`) and the pitch beside its form (`about`) from the `signInPage` resource of the
 browser's plugins (the look's). Staff accounts are made by an Action of the app's that calls
@@ -1211,8 +1210,8 @@ browser's plugins (the look's). Staff accounts are made by an Action of the app'
 [signing in](serving-on-the-web.md#signing-in).
 
 Don't write a sign-in route or a session cookie of your own. A page someone sees before signing in
-(a notice, an operator's import) is a route's page, `routePage` from `copilotz/web/server`, laid out
-as a `Screen`: it centres a card in the window and keeps a footer at its foot (see
+(a notice, an operator's import) is a route's page, `routePage` from `pairz/web/server`, laid out as
+a `Screen`: it centres a card in the window and keeps a footer at its foot (see
 [a page that is the whole window](the-web-toolkit.md#laying-out-a-screen)). No script runs there:
 its links and forms that post are what work.
 
@@ -1223,7 +1222,7 @@ prints it:
 
 ```tsx
 // plugins/visits/views/web/invoice-screen.tsx
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Barcode,
   Button,
@@ -1234,8 +1233,8 @@ import {
   PrintOnly,
   Stack,
   Text,
-} from "copilotz/web";
-import type { Where } from "copilotz/web";
+} from "pairz/web";
+import type { Where } from "pairz/web";
 import type { ReactNode } from "react";
 import { formatsOf } from "../../../look/contract.ts";
 import type { Visit } from "../../contract.ts";
@@ -1285,7 +1284,7 @@ export const invoiceScreen = (where: Where, ctx: ViewContext<ReactNode>): ReactN
 - `Barcode` draws Code 128, black on white.
 - The paper's own layout (a receipt's width, an invoice's margins) is the one place an app writes
   CSS: `@media print` rules, beside the document. Nothing else.
-- The same document as a PDF on a server (to e-mail it) is `documentPdf` from `copilotz/web/export`:
+- The same document as a PDF on a server (to e-mail it) is `documentPdf` from `pairz/web/export`:
   see [PDFs on a server](the-web-toolkit.md#pdfs-on-a-server).
 
 ## Keyboard shortcuts
@@ -1309,7 +1308,7 @@ is saved by an Action, which outsiders' writes, a View's included, can't do.
 
 ```ts
 // plugins/services/actions/save.ts
-import { defineAction, failure, people } from "copilotz";
+import { defineAction, failure, people } from "pairz";
 
 /** A picture as the form sends it: a PNG, JPEG or WebP `data:` address, 1 MB or so at most. */
 const PICTURE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
@@ -1348,7 +1347,7 @@ export const save = defineAction({
 
 ```tsx
 // plugins/services/lib/web/service-form.tsx
-import { Avatar, Button, Dialog, Field, FileInput, Form, Input, Stack, toast } from "copilotz/web";
+import { Avatar, Button, Dialog, Field, FileInput, Form, Input, Stack, toast } from "pairz/web";
 import { type ReactNode, useEffect, useState } from "react";
 
 type Service = { _id: string; name: string; picture?: string };
@@ -1447,8 +1446,8 @@ each row shows the picture from a route of the plugin's, which checks who asks, 
 
 ```ts
 // plugins/services/queries.ts
-import { people } from "copilotz";
-import type { QueryDef } from "copilotz";
+import { people } from "pairz";
+import type { QueryDef } from "pairz";
 
 type Service = { _id: string; name: string; picture?: string };
 
@@ -1461,7 +1460,7 @@ export const list: QueryDef<Service> = {
 
 ```ts
 // plugins/services/routes.ts
-import { people, type Route } from "copilotz";
+import { people, type Route } from "pairz";
 
 /** A picture as the Action keeps it: a PNG, JPEG, GIF or WebP `data:` address. */
 const PICTURE = /^data:(image\/(?:png|jpeg|gif|webp));base64,(.+)$/;
@@ -1491,7 +1490,7 @@ export const picture: Route = async (_request, { runtime, actor, params }) => {
 
 ```ts
 // plugins/services/mod.ts
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { save } from "./actions/save.ts";
 import { list } from "./queries.ts";
 import { picture } from "./routes.ts";
@@ -1515,9 +1514,9 @@ export const services: Plugin = definePlugin({
 
 ```tsx
 // plugins/services/views/web/services-screen.tsx
-import type { ViewContext } from "copilotz";
-import { Avatar, DataTable, Page } from "copilotz/web";
-import type { Column, Where } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Avatar, DataTable, Page } from "pairz/web";
+import type { Column, Where } from "pairz/web";
 import type { ReactNode } from "react";
 
 /** A service as the list reads it: no picture. */
@@ -1573,10 +1572,10 @@ panels and lists, `RowsEditor` edits repeating rows, `Picker search` is a choice
 is a component of the app's own in `lib/`, made of those pieces
 ([shared UI](#shared-ui-an-apps-own-components)). If a screen still needs what no piece or token
 does, it's a gap: say what's missing in the smallest example, and keep the screen to the toolkit
-until it's there. Don't restyle the toolkit (a stylesheet of the app's own, overrides of
-`.copilotz-*` classes), or copy a workaround written for an older release without checking this one:
-rc.54 has `Screen`, typed range ends, seconds in day-times, `hidden` on layout pieces, fields that
-fit table cells, `detailOpen`, `Toolbar grow`, a file field's own words and previews.
+until it's there. Don't restyle the toolkit (a stylesheet of the app's own, overrides of `.pairz-*`
+classes), or copy a workaround written for an older release without checking this one: rc.54 has
+`Screen`, typed range ends, seconds in day-times, `hidden` on layout pieces, fields that fit table
+cells, `detailOpen`, `Toolbar grow`, a file field's own words and previews.
 
 ## Related
 

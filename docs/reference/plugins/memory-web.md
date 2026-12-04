@@ -13,7 +13,7 @@ Memory's web front end, for the browser: what agents remember (the `memories` Vi
 terminal's `/memories` lists it: ★ for core memories, always in mind).
 
 ```ts
-import { memoryWeb } from "copilotz/plugins/agents/web";
+import { memoryWeb } from "pairz/plugins/agents/web";
 ```
 
 ## What it keeps
@@ -40,7 +40,7 @@ Nothing to set: it works as it comes.
 The runtime doesn't start without [`memory`](memory.md) and [`web-shell`](web-shell.md): add them
 too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 
 const temp = () => tempFile(".sqlite");
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 /** A fresh schema per store, so tests sharing one database never meet. */
 const schema = () => `t_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
 

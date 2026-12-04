@@ -17,7 +17,7 @@ import { type PointerEvent, type SyntheticEvent, useEffect, useRef } from "react
 
 /** What takes focus first: something to use, outside the header. */
 const FIRST = ":is(input, textarea, select, button, a[href], [tabindex]):not(" +
-  '.copilotz-dialog-head *, .copilotz-drawer-head *, :disabled, [tabindex="-1"], [hidden])';
+  '.pairz-dialog-head *, .pairz-drawer-head *, :disabled, [tabindex="-1"], [hidden])';
 
 export function useModal(
   open: boolean,

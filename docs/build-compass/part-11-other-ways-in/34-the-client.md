@@ -1,6 +1,6 @@
 ---
 title: "Chapter 34: The client"
-description: "Copilotz's client, connect, reaches the running server as plugin code reaches the store, over the socket or over HTTP; its watch hears every commit, so a script prints your board again whenever a card moves."
+description: "Pairz's client, connect, reaches the running server as plugin code reaches the store, over the socket or over HTTP; its watch hears every commit, so a script prints your board again whenever a card moves."
 section: Build Compass
 order: 340
 status: stable
@@ -24,7 +24,7 @@ requests: building URLs and JSON by hand is where mistakes hide.
 
 ## The solution
 
-**The client**, `connect` from `copilotz`. It's spelled like plugin code's `ctx.db.collection`, and
+**The client**, `connect` from `pairz`. It's spelled like plugin code's `ctx.db.collection`, and
 only how it's made differs:
 
 ```ts
@@ -35,8 +35,8 @@ const app = await connect("http://127.0.0.1:8080", { over: "http" }); // over HT
 Over the socket, it asks `POST /connect` for a one-time ticket, as whoever the request is, then each
 line is a frame and watches are pushed. Over HTTP, each line is a request to the REST API of Chapter
 33, and a watch is a server-sent stream. Either way, from this machine it's you: identity's `who`
-says so, and no key is needed. (`key` is for a developer key, which Copilotz's `api` plugin makes
-for apps with sign-in; Compass has one person, on one machine.)
+says so, and no key is needed. (`key` is for a developer key, which Pairz's `api` plugin makes for
+apps with sign-in; Compass has one person, on one machine.)
 
 Its collections have `find` (then `.toArray()`), `findOne`, `countDocuments`, the writes, a named
 `query`, and **`watch(filter, options?, onChange)`**: the rows `find` would find, now and after each

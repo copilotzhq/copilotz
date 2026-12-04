@@ -10,7 +10,7 @@ import { test } from "../../../testing/mod.ts";
 
 test("a live waveform's bars are scaled to their level, with no transition", () => {
   const html = renderToStaticMarkup(<Waveform live peaks={[0.5, 1]} bars={4} />);
-  const live = html.slice(html.indexOf(".copilotz-waveform-live i {"));
+  const live = html.slice(html.indexOf(".pairz-waveform-live i {"));
   const rule = live.slice(0, live.indexOf("}"));
   assertStringIncludes(rule, "transform: scaleY(var(--level))");
   assertStringIncludes(rule, "transition: none");

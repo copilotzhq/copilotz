@@ -147,7 +147,7 @@ export function Password(
       error={error}
       hint={caps
         ? (
-          <span className="copilotz-signin-hint copilotz-signin-caps">
+          <span className="pairz-signin-hint pairz-signin-caps">
             <Icon name="alert" size={13} /> {words.capsLock}
           </span>
         )
@@ -190,7 +190,7 @@ export function Password(
 function lengthHint(words: SignInWords, password: string): ReactNode {
   const long = password.length >= MIN_PASSWORD;
   return (
-    <span className={long ? "copilotz-signin-hint copilotz-signin-ok" : "copilotz-signin-hint"}>
+    <span className={long ? "pairz-signin-hint pairz-signin-ok" : "pairz-signin-hint"}>
       {long ? <Icon name="check" size={13} /> : null}
       {fill(words.atLeast, { min: MIN_PASSWORD })}
     </span>
@@ -214,7 +214,7 @@ function CodeField(
           {...control}
           ref={input}
           size="lg"
-          className="copilotz-signin-code"
+          className="pairz-signin-code"
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
           inputMode="numeric"
@@ -247,7 +247,7 @@ function useAgain(): [number, () => void] {
 
 /** A badge over a screen's heading: what it's about at a glance. */
 const Badge = ({ icon }: { icon: IconName }) => (
-  <span className="copilotz-signin-badge" aria-hidden>
+  <span className="pairz-signin-badge" aria-hidden>
     <Icon name={icon} size={20} />
   </span>
 );
@@ -520,7 +520,7 @@ export function EmailSignIn(
       <Notice
         tone={problem.tone ?? "destructive"}
         role="alert"
-        className="copilotz-signin-error"
+        className="pairz-signin-error"
       >
         {problem.text}
       </Notice>
@@ -528,7 +528,7 @@ export function EmailSignIn(
     : null;
   const sentNotice = sent && !problem
     ? (
-      <Notice tone="success" role="status" className="copilotz-signin-error">
+      <Notice tone="success" role="status" className="pairz-signin-error">
         {sent}
       </Notice>
     )
@@ -561,7 +561,7 @@ export function EmailSignIn(
     <Button
       variant="link"
       icon="chevron-left"
-      className="copilotz-signin-back"
+      className="pairz-signin-back"
       onClick={() => go(to)}
     >
       {label}
@@ -569,7 +569,7 @@ export function EmailSignIn(
   );
 
   const switchTo = (question: string, label: string, to: Screen) => (
-    <p className="copilotz-signin-switch">
+    <p className="pairz-signin-switch">
       {question} <Button variant="link" onClick={() => go(to)}>{label}</Button>
     </p>
   );
@@ -583,7 +583,7 @@ export function EmailSignIn(
         ? (
           <>
             <h2>{words.signIn}</h2>
-            <p className="copilotz-signin-lede">{lede}</p>
+            <p className="pairz-signin-lede">{lede}</p>
           </>
         )
         : null}
@@ -595,7 +595,7 @@ export function EmailSignIn(
           <>
             <form onSubmit={signIn} noValidate>
               {emailField(true)}
-              <div className="copilotz-signin-stack">
+              <div className="pairz-signin-stack">
                 <Password
                   words={words}
                   label={words.password}
@@ -607,7 +607,7 @@ export function EmailSignIn(
                 />
                 <Button
                   variant="link"
-                  className="copilotz-signin-aside"
+                  className="pairz-signin-aside"
                   onClick={() => go({ name: "forgot" })}
                 >
                   {words.forgot}
@@ -620,7 +620,7 @@ export function EmailSignIn(
             </form>
             {byCode
               ? (
-                <p className="copilotz-signin-switch">
+                <p className="pairz-signin-switch">
                   <Button variant="link" icon="mail" onClick={() => void askCode()}>
                     {words.codeInstead}
                   </Button>
@@ -637,7 +637,7 @@ export function EmailSignIn(
           <>
             {back({ name: "signin" })}
             <h2>{words.signUpTitle}</h2>
-            <p className="copilotz-signin-lede">{words.signUpLede}</p>
+            <p className="pairz-signin-lede">{words.signUpLede}</p>
             <form onSubmit={create} noValidate>
               <Field label={words.name} hint={words.nameHint}>
                 {(control) => (
@@ -684,7 +684,7 @@ export function EmailSignIn(
             )}
             <Badge icon="mail" />
             <h2>{words.codeTitle}</h2>
-            <p className="copilotz-signin-lede">
+            <p className="pairz-signin-lede">
               {screen.first ? <>{words.confirmFirst}{" "}</> : null}
               {say(
                 screen.from === "code" ? words.codeSignInLede : words.codeLede,
@@ -715,7 +715,7 @@ export function EmailSignIn(
                 {busy ? words.confirmBusy : words.confirm}
               </Button>
             </form>
-            <p className="copilotz-signin-switch">
+            <p className="pairz-signin-switch">
               {say(words.noCode, {
                 link: (
                   <Button
@@ -738,7 +738,7 @@ export function EmailSignIn(
             {back({ name: "signin" })}
             <Badge icon="lock" />
             <h2>{words.forgotTitle}</h2>
-            <p className="copilotz-signin-lede">{words.forgotLede}</p>
+            <p className="pairz-signin-lede">{words.forgotLede}</p>
             <form onSubmit={forgot} noValidate>
               {emailField(true)}
               {notice}
@@ -756,7 +756,7 @@ export function EmailSignIn(
             {back({ name: "forgot" })}
             <Badge icon="mail" />
             <h2>{words.resetTitle}</h2>
-            <p className="copilotz-signin-lede">{say(words.resetLede, bold(screen.email))}</p>
+            <p className="pairz-signin-lede">{say(words.resetLede, bold(screen.email))}</p>
             <form onSubmit={reset} noValidate>
               <CodeField
                 words={words}
@@ -786,7 +786,7 @@ export function EmailSignIn(
                 {busy ? words.saving : words.reset}
               </Button>
             </form>
-            <p className="copilotz-signin-switch">
+            <p className="pairz-signin-switch">
               {say(words.noResetCode, {
                 link: (
                   <Button
@@ -810,7 +810,7 @@ export function EmailSignIn(
             <h2>{words.inviteTitle}</h2>
             {!invited
               ? (
-                <div className="copilotz-signin-going" role="status">
+                <div className="pairz-signin-going" role="status">
                   <Spinner variant="dots" size={7} />
                   <p>{words.inviteOpening}</p>
                 </div>
@@ -818,10 +818,10 @@ export function EmailSignIn(
               : invited.error
               ? (
                 <>
-                  <Notice tone="warning" className="copilotz-signin-error">
+                  <Notice tone="warning" className="pairz-signin-error">
                     {invited.error}
                   </Notice>
-                  <div className="copilotz-signin-actions">
+                  <div className="pairz-signin-actions">
                     <Button variant="primary" size="lg" onClick={leaveInvite}>
                       {words.toSignIn}
                     </Button>
@@ -830,7 +830,7 @@ export function EmailSignIn(
               )
               : (
                 <>
-                  <p className="copilotz-signin-lede">
+                  <p className="pairz-signin-lede">
                     {say(words.inviteLede, bold(invited.email))}
                   </p>
                   <form onSubmit={accept} noValidate>

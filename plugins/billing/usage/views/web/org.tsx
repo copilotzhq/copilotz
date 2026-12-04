@@ -132,7 +132,7 @@ export const orgUsageView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
   };
   return (
     <>
-      <style href="usage-web" precedence="copilotz">{STYLE}</style>
+      <style href="usage-web" precedence="pairz">{STYLE}</style>
       <Usage org={org} standing={standing} me={ctx.viewer?.name} call={ctx.call} />
     </>
   );

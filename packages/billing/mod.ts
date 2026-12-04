@@ -1,6 +1,6 @@
 /**
- * Billing (`@copilotz/billing`): what an org has to spend, and paying for it,
- * built on Copilotz's usage ledger (`usage`, in `copilotz/plugins/billing`),
+ * Billing (`@pairz/billing`): what an org has to spend, and paying for it,
+ * built on Pairz's usage ledger (`usage`, in `pairz/plugins/billing`),
  * whose prices it counts.
  *
  * - `credits`: an org's plan, credits and payments, its balance and budget,
@@ -11,15 +11,15 @@
  *   app's one address: the directory's, with many orgs).
  *
  * ```ts
- * import { usage } from "copilotz/plugins/billing";
- * import { credits, stripe, stripeWebhook } from "@copilotz/billing";
+ * import { usage } from "pairz/plugins/billing";
+ * import { credits, stripe, stripeWebhook } from "@pairz/billing";
  *
  * plugins: [models, chat, usage, credits, stripe, stripeWebhook, …]
  * ```
  *
- * Their front end is `@copilotz/billing/web` (`creditsWeb`: the org page's
+ * Their front end is `@pairz/billing/web` (`creditsWeb`: the org page's
  * Billing, the note above where you type); their shapes,
- * `@copilotz/billing/contract`.
+ * `@pairz/billing/contract`.
  */
 export * from "./credits/mod.ts";
 export { API_VERSION, EVENTS, stripe, stripeWebhook } from "./stripe/mod.ts";

@@ -24,7 +24,7 @@ import { Frame } from "./frame.tsx";
 import { say } from "./words.ts";
 
 /** The app's name, which its logo says: the title the page came with. */
-const app = globalThis.document?.title || "Copilotz";
+const app = globalThis.document?.title || "Pairz";
 
 /**
  * A sidebar entry: the View that fills it, and a title over it (a plain link needs none); and
@@ -96,16 +96,16 @@ export const shellView = (
       sidebar={sections.map(([key, section]) => (
         <section
           key={key}
-          className={`copilotz-section${section.title ? " copilotz-section-titled" : ""}`}
-          aria-labelledby={section.title ? `copilotz-section-${key}` : undefined}
+          className={`pairz-section${section.title ? " pairz-section-titled" : ""}`}
+          aria-labelledby={section.title ? `pairz-section-${key}` : undefined}
         >
-          {section.title ? <h2 id={`copilotz-section-${key}`}>{section.title}</h2> : null}
+          {section.title ? <h2 id={`pairz-section-${key}`}>{section.title}</h2> : null}
           {ctx.show(section.view, {}, around)}
         </section>
       ))}
     >
       {open ?? (
-        <div className="copilotz-shell-empty">
+        <div className="pairz-shell-empty">
           <EmptyState icon="search" heading="h1" title={say("nothingHere")}>
             {say("nothingOpens")}
           </EmptyState>

@@ -7,17 +7,8 @@
  * choice of boards and the one chosen.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
-import {
-  Button,
-  EmptyState,
-  LazyView,
-  message,
-  Notice,
-  Select,
-  Skeleton,
-  Time,
-} from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Button, EmptyState, LazyView, message, Notice, Select, Skeleton, Time } from "pairz/web";
 import type { Board, Card } from "../../contract.ts";
 import { boardPath } from "../../contract.ts";
 import { DEFAULT_COLUMNS, stageOf } from "../../shared/columns.ts";
@@ -29,7 +20,7 @@ import { STYLE } from "./style.ts";
 
 type Call = <R = unknown>(action: string, input?: unknown) => Promise<R>;
 
-const style = <style href="boards-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="boards-web" precedence="pairz">{STYLE}</style>;
 
 const byMade = (boards: Board[]) => [...boards].sort((a, b) => a.at.localeCompare(b.at));
 

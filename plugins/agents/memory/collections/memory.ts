@@ -75,7 +75,7 @@ export const memoryCollection = defineCollection({
         // Recall helps a turn, it isn't the turn: without memories, the turn goes on.
         const message = error instanceof Error ? error.message : String(error);
         console.error("memory: recall failed, the turn goes on without it:", message);
-        ctx.metrics.counter("copilotz.memory.recall_failures", {
+        ctx.metrics.counter("pairz.memory.recall_failures", {
           description: "Turns that went on without recalled memories because recall failed",
         }).add(1);
         return [];

@@ -21,7 +21,7 @@ test("trying a key: sending a message when it may, a query, and following what h
     made[0].text,
     [
       "curl -X POST https://app.test/api/actions/chat.send \\",
-      '  -H "Authorization: Bearer $COPILOTZ_KEY" \\',
+      '  -H "Authorization: Bearer $PAIRZ_KEY" \\',
       '  -H "Content-Type: application/json" \\',
       `  -d '{"text":"Hello from my code","in":"s1"}'`,
     ].join("\n"),

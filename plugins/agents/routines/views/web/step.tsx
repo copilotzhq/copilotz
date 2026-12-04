@@ -17,7 +17,7 @@ import { STYLE } from "./style.ts";
 import { nameOf, namesIn } from "../../../../access/spaces/contract.ts";
 
 export const routineStepView = (call: ShownCall, ctx: ViewContext<ReactNode>): ReactNode => {
-  const style = <style href="routines-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="routines-web" precedence="pairz">{STYLE}</style>;
   const output = call.output ?? "";
   const id = output.startsWith("Made it") ? /\[([\w-]{8,})\]/.exec(output)?.[1] : undefined;
   const routine = id ? ctx.db.collection<Routine>("routine").findOne({ _id: id }).value : null;

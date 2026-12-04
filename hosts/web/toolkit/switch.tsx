@@ -20,31 +20,31 @@ import { sheet } from "./sheet.tsx";
 const SHEET = sheet(
   "switch",
   `
-.copilotz-switch { position: relative; display: inline-flex; flex: none; flex-direction: row-reverse; align-items: stretch;
+.pairz-switch { position: relative; display: inline-flex; flex: none; flex-direction: row-reverse; align-items: stretch;
   box-sizing: border-box; min-width: var(--switch-width, 36px); height: var(--switch-height, 20px);
   padding: var(--switch-padding, 2px); border: var(--switch-border-width, 0) solid var(--switch-border-color, transparent);
   border-radius: var(--switch-radius, 9999px); background: var(--switch-off-background, var(--input));
   color: var(--switch-off-foreground, var(--secondary-foreground));
   font: inherit; font-size: var(--switch-font-size, 12px); font-weight: var(--switch-font-weight, 650);
   line-height: 1; cursor: pointer; vertical-align: middle; transition: background-color .15s; }
-.copilotz-switch-sm { min-width: var(--switch-width-sm, 30px); height: var(--switch-height-sm, 16px); }
-.copilotz-switch-lg { min-width: var(--switch-width-lg, 44px); height: var(--switch-height-lg, 24px); }
-.copilotz-switch[aria-checked=true] { flex-direction: row; background: var(--switch-on-background, var(--primary));
+.pairz-switch-sm { min-width: var(--switch-width-sm, 30px); height: var(--switch-height-sm, 16px); }
+.pairz-switch-lg { min-width: var(--switch-width-lg, 44px); height: var(--switch-height-lg, 24px); }
+.pairz-switch[aria-checked=true] { flex-direction: row; background: var(--switch-on-background, var(--primary));
   color: var(--switch-on-foreground, var(--primary-foreground)); }
-.copilotz-switch-thumb { flex: none; aspect-ratio: var(--switch-thumb-aspect, 1); height: 100%;
+.pairz-switch-thumb { flex: none; aspect-ratio: var(--switch-thumb-aspect, 1); height: 100%;
   width: var(--switch-thumb-width, auto); border-radius: var(--switch-thumb-radius, 9999px);
   background: var(--switch-thumb-background, var(--background)); box-shadow: var(--switch-thumb-shadow, var(--shadow-sm)); }
-.copilotz-switch-word { flex: 1; display: flex; align-items: center; justify-content: center;
+.pairz-switch-word { flex: 1; display: flex; align-items: center; justify-content: center;
   padding: 0 var(--switch-word-padding, 7px); white-space: nowrap; }
-.copilotz-switch:not(:has(.copilotz-switch-word))::before { content: ""; flex: 1; }
-.copilotz-switch:disabled { opacity: var(--switch-disabled-opacity, .5); cursor: default; }
-.copilotz-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.copilotz-switch[data-joined] { height: auto; align-self: stretch; }
-.copilotz-switch[data-joined=end] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.copilotz-switch[data-joined=start] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.pairz-switch:not(:has(.pairz-switch-word))::before { content: ""; flex: 1; }
+.pairz-switch:disabled { opacity: var(--switch-disabled-opacity, .5); cursor: default; }
+.pairz-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.pairz-switch[data-joined] { height: auto; align-self: stretch; }
+.pairz-switch[data-joined=end] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.pairz-switch[data-joined=start] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 /* Touch screens: a target a finger finds, the switch as drawn */
 @media (pointer: coarse) {
-  .copilotz-switch:not([data-joined])::after { content: ""; position: absolute; inset: -10px -4px; }
+  .pairz-switch:not([data-joined])::after { content: ""; position: absolute; inset: -10px -4px; }
 }
 `,
 );
@@ -78,16 +78,16 @@ export function Switch(
         aria-checked={checked}
         aria-label={label ?? rest["aria-label"]}
         data-joined={joined}
-        className={cx("copilotz-switch", size !== "md" && `copilotz-switch-${size}`, className)}
+        className={cx("pairz-switch", size !== "md" && `pairz-switch-${size}`, className)}
         onClick={(event) => {
           rest.onClick?.(event);
           if (!event.defaultPrevented) onChange(!checked);
         }}
       >
         {on !== undefined || off !== undefined
-          ? <span className="copilotz-switch-word">{word}</span>
+          ? <span className="pairz-switch-word">{word}</span>
           : null}
-        <span className="copilotz-switch-thumb" aria-hidden="true" />
+        <span className="pairz-switch-thumb" aria-hidden="true" />
       </button>
     </>
   );

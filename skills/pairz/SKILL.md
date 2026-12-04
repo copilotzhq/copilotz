@@ -1,33 +1,32 @@
 ---
-name: copilotz
-description: Builds and tests apps on Copilotz, the TypeScript runtime (Node 24+, Deno, Bun) where one set of Actions, Views and access rules serves people on the web and in the terminal, the app's own agents through tools, and outside assistants over MCP. Use when a project depends on `copilotz` or `@copilotz/copilotz`, or when asked to build, test or debug a Copilotz plugin, Action, View, agent, tool, access rule or MCP server.
+name: pairz
+description: Builds and tests apps on Pairz, the TypeScript runtime (Node 24+, Deno, Bun) where one set of Actions, Views and access rules serves people on the web and in the terminal, the app's own agents through tools, and outside assistants over MCP. Use when a project depends on `pairz` or `@pairz/pairz`, or when asked to build, test or debug a Pairz plugin, Action, View, agent, tool, access rule or MCP server.
 license: MIT
 metadata:
-  homepage: https://copilotz.com
-  repository: https://github.com/copilotzhq/copilotz
+  homepage: https://pairz.ai
+  repository: https://github.com/pairzhq/pairz
 ---
 
-# Building with Copilotz
+# Building with Pairz
 
-Copilotz is a runtime for apps that people and AI use alike. You write the app once: its data, what
-can be done, who may do it, and how it shows. People use it on a web page or in a terminal, the
-app's own agents use it through tools, and outside assistants (ChatGPT, Claude, any MCP client) use
-it over MCP. Every way in calls the same Actions, under the same rules, and every write is on one
+Pairz is a runtime for apps that people and AI use alike. You write the app once: its data, what can
+be done, who may do it, and how it shows. People use it on a web page or in a terminal, the app's
+own agents use it through tools, and outside assistants (ChatGPT, Claude, any MCP client) use it
+over MCP. Every way in calls the same Actions, under the same rules, and every write is on one
 record of who did what, for whom.
 
 The guide that ships with the installed version is the source of truth:
-`node_modules/copilotz/AGENTS.md`
-([on GitHub](https://github.com/copilotzhq/copilotz/blob/main/AGENTS.md)). Where it and this skill
-differ, it wins. When you're unsure of a name, read the package's types
-(`node_modules/copilotz/**/*.d.ts`) or its docs page. Don't guess.
+`node_modules/pairz/AGENTS.md` ([on GitHub](https://github.com/pairzhq/pairz/blob/main/AGENTS.md)).
+Where it and this skill differ, it wins. When you're unsure of a name, read the package's types
+(`node_modules/pairz/**/*.d.ts`) or its docs page. Don't guess.
 
 ## When to use this skill
 
-- The project's `package.json` or `deno.json` names `copilotz` or `@copilotz/…`, or its code imports
-  from `copilotz`.
-- You're asked to build an app, an agent or an MCP server on Copilotz, or to add a plugin, an
-  Action, a View, a tool, an agent, an access rule, a schedule or a test to one.
-- Not for changing Copilotz itself: in its repository, follow AGENTS.md's last section and
+- The project's `package.json` or `deno.json` names `pairz` or `@pairz/…`, or its code imports from
+  `pairz`.
+- You're asked to build an app, an agent or an MCP server on Pairz, or to add a plugin, an Action, a
+  View, a tool, an agent, an access rule, a schedule or a test to one.
+- Not for changing Pairz itself: in its repository, follow AGENTS.md's last section and
   CONTRIBUTING.md.
 
 ## The model, in a few lines
@@ -54,17 +53,17 @@ differ, it wins. When you're unsure of a name, read the package's types
 On Node 24 or newer, start a checked app with the compiler:
 
 ```sh
-npx copilotz@next init orders
+npx pairz@next init orders
 cd orders
 npm run check
 npm run dev
 ```
 
 Give each declaration a file with a default export. Type the Action's input on `run` and the
-document on `defineCollection<T>`. `copilotz gen` writes the schemas, assembles each host's plugins
-and records the app's names. Keep React components in `lib/web/`. Use the “Find it” index in
-`node_modules/copilotz/AGENTS.md` for the API and `node_modules/copilotz/llms.txt` for all installed
-guides. [The compiler](https://copilotz.com/docs/guides/the-compiler.md).
+document on `defineCollection<T>`. `pairz gen` writes the schemas, assembles each host's plugins and
+records the app's names. Keep React components in `lib/web/`. Use the “Find it” index in
+`node_modules/pairz/AGENTS.md` for the API and `node_modules/pairz/llms.txt` for all installed
+guides. [The compiler](https://pairz.ai/docs/guides/the-compiler.md).
 
 ## The loop: test offline, with a scripted model
 
@@ -132,12 +131,12 @@ Each one, with why and code: [rules](references/rules.md).
 - [references/rules.md](references/rules.md): the rules above, each with its reason and code.
 - [references/testing.md](references/testing.md): the test kit, and testing refusals, time, outside
   calls and HTTP.
-- **The docs, as Markdown:** every page is at `https://copilotz.com/docs/<slug>.md`, and
-  https://copilotz.com/llms.txt lists them all. Start with the
-  [reference](https://copilotz.com/docs/reference.md) (every entry point, option, event and context
-  field), [the plugins](https://copilotz.com/docs/reference/plugins.md) (`chat`, `spaces`, `mcp`…, a
-  page each) and [Getting Started](https://copilotz.com/docs/getting-started.md) (a booking app in
-  10 chapters).
+- **The docs, as Markdown:** every page is at `https://pairz.ai/docs/<slug>.md`, and
+  https://pairz.ai/llms.txt lists them all. Start with the
+  [reference](https://pairz.ai/docs/reference.md) (every entry point, option, event and context
+  field), [the plugins](https://pairz.ai/docs/reference/plugins.md) (`chat`, `spaces`, `mcp`…, a
+  page each) and [Getting Started](https://pairz.ai/docs/getting-started.md) (a booking app in 10
+  chapters).
 - **The docs over MCP (coming, not live yet):** they'll offer `search_docs`, `read_doc` and
-  `agents_guide`, and the Copilotz plugin will register them once they're live. Until then, fetch
-  the `.md` pages.
+  `agents_guide`, and the Pairz plugin will register them once they're live. Until then, fetch the
+  `.md` pages.

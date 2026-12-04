@@ -10,7 +10,7 @@
  * opens there to read (kind `document.read`), with Edit opening its page.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Button,
   Chip,
@@ -29,7 +29,7 @@ import {
   type PaletteStep,
   Skeleton,
   Time,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Document, Listed, Presence } from "../../contract.ts";
 import { documentPath, kb, TITLE } from "../../shared/text.ts";
 import { DeleteDialog } from "./page.tsx";
@@ -49,7 +49,7 @@ import {
 import { hereNow, named, Present } from "./presence.tsx";
 import { STYLE } from "./style.ts";
 
-const style = <style href="documents-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="documents-web" precedence="pairz">{STYLE}</style>;
 
 /** Past this many, a search shows. */
 const SEARCHED = 6;

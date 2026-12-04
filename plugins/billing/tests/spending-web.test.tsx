@@ -1,5 +1,5 @@
 /**
- * Spending on the web, as Copilotz's own front ends say it, whatever pays: a stop message isn't
+ * Spending on the web, as Pairz's own front ends say it, whatever pays: a stop message isn't
  * the agent failing, and a call someone else pays for says so.
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";

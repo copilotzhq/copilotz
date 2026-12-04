@@ -8,7 +8,7 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 import { BudgetCard } from "../credits/views/web/budget.tsx";
 import { History } from "../credits/views/web/history.tsx";
 import {

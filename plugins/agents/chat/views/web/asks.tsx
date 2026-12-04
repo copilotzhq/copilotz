@@ -57,7 +57,7 @@ export const asksView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
   const views = (ctx.resources.askViews ?? {}) as Record<string, AskView | null>;
   return (
     <div className="asks" role="region" aria-label={say("waitingOnYou")}>
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       {here.map((a) => {
         const agent = agents[a.agent]?.name || a.agent;
         const aside = a.thread !== thread;

@@ -160,7 +160,7 @@ export function Frame(
     const pressed = (event: KeyboardEvent) => {
       if (!opens(event, mac) || event.repeat) return;
       const shown = document.querySelector<HTMLDialogElement>("dialog[open]");
-      if (shown && !shown.classList.contains("copilotz-palette")) return;
+      if (shown && !shown.classList.contains("pairz-palette")) return;
       event.preventDefault();
       event.stopPropagation();
       if (shown) closePalette();
@@ -239,12 +239,12 @@ export function Frame(
 
   const content = (
     <>
-      <div className="copilotz-sidebar-head" data-orgs={switcher ? "" : undefined}>
+      <div className="pairz-sidebar-head" data-orgs={switcher ? "" : undefined}>
         {switcher
           ? (
             <>
               <a
-                className="copilotz-brand copilotz-brand-mark"
+                className="pairz-brand pairz-brand-mark"
                 href="/"
                 title={say("homeOf", { brand })}
               >
@@ -254,7 +254,7 @@ export function Frame(
             </>
           )
           : (
-            <a className="copilotz-brand" href="/">
+            <a className="pairz-brand" href="/">
               <Logo variant="full" name={brand} size={32} />
             </a>
           )}
@@ -269,12 +269,12 @@ export function Frame(
               aria-keyshortcuts={foldKeysOf(mac)}
               aria-expanded
               aria-controls={sidebarId}
-              className="copilotz-sidebar-fold"
+              className="pairz-sidebar-fold"
               onClick={() => fold.toggle(true)}
             />
           )}
       </div>
-      <div className="copilotz-find">
+      <div className="pairz-find">
         <NavItem
           quiet
           icon="search"
@@ -285,17 +285,17 @@ export function Frame(
           {say("search")}
         </NavItem>
       </div>
-      <nav className="copilotz-sections" aria-label={say("spacesAndChats")}>{sidebar}</nav>
+      <nav className="pairz-sections" aria-label={say("spacesAndChats")}>{sidebar}</nav>
       {me(false)}
     </>
   );
 
   return (
-    <div className="copilotz-shell" data-sidebar={rail ? "rail" : undefined}>
-      <style href="web-shell" precedence="copilotz">{STYLE}</style>
+    <div className="pairz-shell" data-sidebar={rail ? "rail" : undefined}>
+      <style href="web-shell" precedence="pairz">{STYLE}</style>
       <Button
-        className="copilotz-skip"
-        onClick={() => document.getElementById("copilotz-main")?.focus()}
+        className="pairz-skip"
+        onClick={() => document.getElementById("pairz-main")?.focus()}
       >
         {say("skipToContent")}
       </Button>
@@ -305,11 +305,11 @@ export function Frame(
             open={open}
             onClose={() => setOpen(false)}
             label={say("sidebar")}
-            className="copilotz-sidebar"
+            className="pairz-sidebar"
           >
             {/* A link followed from here closes the drawer at once, not once its page is drawn. */}
             <div
-              className="copilotz-sidebar-links"
+              className="pairz-sidebar-links"
               onClick={(event) => {
                 if (followsLink(event.target)) setOpen(false);
               }}
@@ -322,7 +322,7 @@ export function Frame(
           <aside
             ref={aside}
             id={sidebarId}
-            className="copilotz-sidebar"
+            className="pairz-sidebar"
             aria-label={say("sidebar")}
             data-rail={rail ? "" : undefined}
           >
@@ -343,14 +343,14 @@ export function Frame(
               : content}
           </aside>
         )}
-      <div className="copilotz-stage">
+      <div className="pairz-stage">
         <main
-          id="copilotz-main"
-          className="copilotz-main"
+          id="pairz-main"
+          className="pairz-main"
           tabIndex={-1}
           // The panel's button sits over the page's top right while the panel is closed.
           style={panel && (narrow || !side.shown)
-            ? { "--copilotz-inset-end": narrow ? "60px" : "54px" } as CSSProperties
+            ? { "--pairz-inset-end": narrow ? "60px" : "54px" } as CSSProperties
             : undefined}
         >
           {narrow
@@ -359,7 +359,7 @@ export function Frame(
                 icon="menu"
                 label={say("openSidebar")}
                 size="lg"
-                className="copilotz-shell-menu"
+                className="pairz-shell-menu"
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 onClick={() => setOpen(true)}

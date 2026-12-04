@@ -14,7 +14,7 @@ Email: sending it, and signing in with it.
 ## Mail in tests: the capture adapter
 
 Send invoices and receipts with `ctx.call("email.send", { to, subject, text, html, attachments })`.
-For tests, import `captureEmail` from `copilotz/plugins/access/email`. Register the mailbox as an
+For tests, import `captureEmail` from `pairz/plugins/access/email`. Register the mailbox as an
 adapter and select it with the email resource:
 
 ```ts
@@ -33,7 +33,7 @@ never sends, so an app whose `links` origin is public refuses to start with it, 
 [A complete test and .eml files on disk](../../build-compass/part-10-testing/31-fakes-at-the-edges.md#mail-in-tests-the-capture-adapter).
 
 ```ts
-import { email } from "copilotz/plugins/access";
+import { email } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -76,7 +76,7 @@ It also reads `links`, resource kinds the app and other plugins fill.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

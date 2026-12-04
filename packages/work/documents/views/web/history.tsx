@@ -9,7 +9,7 @@
  * document restore it, as a new version.
  */
 import { type ReactNode, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Badge,
   Button,
@@ -22,7 +22,7 @@ import {
   Skeleton,
   Tabs,
   Time,
-} from "copilotz/web";
+} from "pairz/web";
 import type { DocumentVersion, Saved } from "../../contract.ts";
 import { versionId } from "../../shared/text.ts";
 import { Counts, Diff } from "./changes.tsx";

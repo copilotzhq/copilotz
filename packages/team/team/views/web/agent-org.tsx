@@ -8,9 +8,9 @@
  * and every new one; `done()` is called with its id.
  */
 import { type ReactNode, useId, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Button, message, Skeleton } from "copilotz/web";
-import type { Agent } from "copilotz/plugins/agents/contract";
+import type { ViewContext } from "pairz";
+import { Button, message, Skeleton } from "pairz/web";
+import type { Agent } from "pairz/plugins/agents/contract";
 import { AgentFields, type Draft } from "./agent-fields.tsx";
 import { Describe, KindField, type KindOption } from "./agent-describe.tsx";
 import { handleOf, type Options, usualTools } from "./agents.ts";
@@ -31,7 +31,7 @@ export const agentOrgView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode
   const kinds = Array.isArray(ctx.hints.kinds) ? ctx.hints.kinds as KindOption[] : undefined;
   return (
     <>
-      <style href="team-web" precedence="copilotz">{STYLE}</style>
+      <style href="team-web" precedence="pairz">{STYLE}</style>
       {known && options
         ? <OrgAgent known={known} options={options} kinds={kinds} call={ctx.call} done={done} />
         : <Skeleton height={320} radius="lg" />}

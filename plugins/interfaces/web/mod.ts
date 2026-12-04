@@ -23,7 +23,7 @@
  * resource): its View gets item `{ _id }` and hints `{ in, mode: "panel" }`,
  * the space the person works in, and is shown only while it's open. A
  * button at the page's top right opens and closes it (a page keeps its
- * header clear of it by `--copilotz-inset-end`); the person drags it wider,
+ * header clear of it by `--pairz-inset-end`); the person drags it wider,
  * and this browser keeps it as they left it. On a phone, it's a sheet.
  *
  * And the command palette (⌘K, Ctrl+K elsewhere, or Search in the sidebar),
@@ -45,7 +45,7 @@
  * such as Connected accounts), then signing out.
  *
  * The shell knows no orgs. Where the app serves many, the front end that
- * knows them fills the `orgs` slot (`@copilotz/directory`'s `directoryWeb`):
+ * knows them fills the `orgs` slot (`@pairz/directory`'s `directoryWeb`):
  * its switcher at the top of the sidebar, beside the app's mark (and on the
  * rail, its `rail`, under the mark); its overlay beside every page; and, from
  * its hook, entries in the user menu, groups in

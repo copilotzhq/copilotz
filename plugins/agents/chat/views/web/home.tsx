@@ -106,7 +106,7 @@ export const homeView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
     if (threads === undefined || target || settings.starter) {
       return (
         <section className="chat chat-home" aria-busy="true">
-          <style href="chat-web" precedence="copilotz">{STYLE}</style>
+          <style href="chat-web" precedence="pairz">{STYLE}</style>
           <Title text={shared ? space.name : say("personal")} />
           {welcome}
           <Land
@@ -124,7 +124,7 @@ export const homeView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
   if (here && space === null) {
     return (
       <section className="chat chat-missing" aria-labelledby="chat-home-title">
-        <style href="chat-web" precedence="copilotz">{STYLE}</style>
+        <style href="chat-web" precedence="pairz">{STYLE}</style>
         <Title text={say("notYourSpaceTitle")} />
         <EmptyState icon="lock" heading="h1" id="chat-home-title" title={say("notInSpace")}>
           {say("notInSpaceBody")}
@@ -134,7 +134,7 @@ export const homeView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => 
   }
   return (
     <section className="chat chat-home" aria-labelledby="chat-home-title">
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       <Title text={shared ? space.name : say("newChat")} />
       {welcome}
       <div className="chat-home-body">

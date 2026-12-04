@@ -8,8 +8,8 @@
  * View in the conversation shows it (`heard`).
  */
 import assert from "node:assert/strict";
-import { test } from "copilotz/testing";
-import type { Actor, Runtime } from "copilotz";
+import { test } from "pairz/testing";
+import type { Actor, Runtime } from "pairz";
 import { heard } from "../shared/said.ts";
 import { ana, bob, failure, join, outputs, peekAs, start, stores } from "./start.ts";
 

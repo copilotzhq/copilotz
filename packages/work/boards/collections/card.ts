@@ -4,7 +4,7 @@
  * board's space (`in`), so the spaces plugin's rules keep it to those who
  * reach that space, as they do the board (`shared: { card: {} }`).
  */
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 export const card = defineCollection({
   schema: {

@@ -19,15 +19,15 @@ routine can't answer for them, since `chat.approve` is `inPerson`.
 People's computers run the computer program, `plugins/compute/computers/program/`. It's a single
 executable for macOS, Linux and Windows.
 
-Each Copilotz release on GitHub has it, tagged `v<version>`. A release holds a binary per platform,
+Each Pairz release on GitHub has it, tagged `v<version>`. A release holds a binary per platform,
 `install.sh`, `install.ps1`, and `manifest.json` with their sizes and SHA-256.
 
 An app serves it from there by default. It can also serve a folder of its own, or point elsewhere:
 
 ```ts
-import { computerDownloads } from "copilotz/plugins/compute/downloads";
+import { computerDownloads } from "pairz/plugins/compute/downloads";
 
-plugins: [...plugins, await computerDownloads()], // this Copilotz's release
+plugins: [...plugins, await computerDownloads()], // this Pairz's release
 plugins: [...plugins, await computerDownloads({ dir: "dist/computer/1.0.0-rc.64" })], // its own: /computer/download/
 plugins: [...plugins, await computerDownloads({ url: "https://downloads.example.com/computer/" })], // or elsewhere
 ```
@@ -72,7 +72,7 @@ On Windows:
 
 1. It downloads that machine's binary.
 2. It checks its SHA-256 against the release's manifest.
-3. It puts it in `~/.copilotz/bin` (`%LOCALAPPDATA%\Copilotz\bin` on Windows), on the PATH.
+3. It puts it in `~/.computer/bin` (`%LOCALAPPDATA%\Computer\bin` on Windows), on the PATH.
 4. It connects it with the code.
 5. It keeps it running from login on: a launchd agent on macOS, a systemd user unit on Linux, a
    scheduled task on Windows.
@@ -102,7 +102,7 @@ swaps it in and starts again.
 One machine can serve several apps, or several orgs of one. Run the line from each, and each is a
 computer of its own there, in one program.
 
-Each one's spaces go in a folder of its own under `~/Copilotz`. It's named for the org, which the
+Each one's spaces go in a folder of its own under `~/Computer`. It's named for the org, which the
 line from an org says (`--folder acme`), or else for the app's host.
 
 ## In Build Compass

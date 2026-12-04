@@ -333,7 +333,7 @@ would try: their plans first (`modelChoice.offered`).
 - for one of theirs, this month so far, from the usage ledger.
 
 The app says the prices: `computerWake.prices` names a query answering `ComputerPrices` (each size's
-hour, the disk's GB and its price a GB-month, `warmMinutes`). Nothing is priced in Copilotz. The
+hour, the disk's GB and its price a GB-month, `warmMinutes`). Nothing is priced in Pairz. The
 `computer.cost` View says it in a line, by `hints.mode`:
 
 | Mode    | It says                                                                                                                       |

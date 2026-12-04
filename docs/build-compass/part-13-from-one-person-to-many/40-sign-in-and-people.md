@@ -1,6 +1,6 @@
 ---
 title: "Chapter 40: Sign-in and people"
-description: "On Copilotz's identity, a request is whoever its session proves, so people sign in: by email and a password, with codes written to the log on this machine, or by name. Then a space gets members: Ana invites Bruno to Launch, he accepts, and he reads its board."
+description: "On Pairz's identity, a request is whoever its session proves, so people sign in: by email and a password, with codes written to the log on this machine, or by name. Then a space gets members: Ana invites Bruno to Launch, he accepts, and he reads its board."
 section: Build Compass
 order: 400
 status: stable
@@ -12,29 +12,29 @@ status: stable
 
 ## The pain
 
-Compass now runs on Copilotz's plugins, but it still has one person in it. Bruno is working on the
+Compass now runs on Pairz's plugins, but it still has one person in it. Bruno is working on the
 launch with Ana. He should see the Launch board, and add to it. On your identity there's no Bruno:
 every request from this machine is you, and anything else is nobody.
 
 ## The problem
 
 Two people need two things your plugins never had. First, a request has to say **who** it is. Your
-identity decided that from where the request came from. Copilotz's decides it from a session: its
-`who` reads the session cookie and asks `credential.actor` whom the secret proves
+identity decided that from where the request came from. Pairz's decides it from a session: its `who`
+reads the session cookie and asks `credential.actor` whom the secret proves
 (`plugins/access/identity/mod.ts:51`). Without a way to sign in, nobody has a session, so on the web
 nobody is anyone.
 
-Second, a space needs **members** besides you. Copilotz's spaces have them: a manager invites an
-email, with a role, and whoever signs in with that email accepts. Sending answers the same whether
-the address has an account or not, so an invitation never tells anyone who's signed up
-(`plugins/access/spaces/actions/invitation.ts`). Both parts are already in Copilotz's list from the
+Second, a space needs **members** besides you. Pairz's spaces have them: a manager invites an email,
+with a role, and whoever signs in with that email accepts. Sending answers the same whether the
+address has an account or not, so an invitation never tells anyone who's signed up
+(`plugins/access/spaces/actions/invitation.ts`). Both parts are already in Pairz's list from the
 last chapter. What's missing is a way in.
 
 ## The solution
 
 ### Signing in, by email
 
-Copilotz signs people in with plugins of their own. `emailSignIn` takes an email and a password, and
+Pairz signs people in with plugins of their own. `emailSignIn` takes an email and a password, and
 sends a six-digit code to confirm the address. It sends through `email`, the app's email port, whose
 `console` adapter writes each message to the log instead, for a laptop. Both need the `links`
 resource: where the app is, and a secret its codes are kept sealed with (`check` in
@@ -44,7 +44,7 @@ resource: where the app is, and a secret its codes are kept sealed with (`check`
 export type Settings = {
   // …
   /**
-   * With `copilotz`, where the app is and a secret of its own, for signing
+   * With `pairz`, where the app is and a secret of its own, for signing
    * in by email: its links go to the origin, its codes are kept sealed with
    * the secret.
    */
@@ -55,8 +55,8 @@ export type Settings = {
 The settings plugin gives them to the plugins:
 
 ```ts
-// Signing in by email, on Copilotz's identity: each message written to the log, here.
-...(settings.copilotz && settings.links
+// Signing in by email, on Pairz's identity: each message written to the log, here.
+...(settings.pairz && settings.links
   ? {
     links: settings.links,
     email: { adapter: "console" },
@@ -65,7 +65,7 @@ The settings plugin gives them to the plugins:
   : {}),
 ```
 
-and Copilotz's list adds the two plugins, after identity, which they require:
+and Pairz's list adds the two plugins, after identity, which they require:
 
 ```ts
 agents.history,
@@ -81,14 +81,14 @@ way in.
 
 ### And by name, from this machine
 
-`server.ts` reads `COMPASS_COPILOTZ=1` and passes the settings, and adds `devSignIn`: sign in by
-typing a name, from this machine only. Its route answers only a request from a loopback address to a
+`server.ts` reads `COMPASS_PAIRZ=1` and passes the settings, and adds `devSignIn`: sign in by typing
+a name, from this machine only. Its route answers only a request from a loopback address to a
 loopback host (`fromHere`, `plugins/access/dev/routes/sign-in.ts:18`), so it's the host's choice to
 add, not the app's.
 
 ```ts
 const port = Number(process.env.PORT ?? 8080);
-const copilotz = process.env.COMPASS_COPILOTZ === "1";
+const pairz = process.env.COMPASS_PAIRZ === "1";
 // Where email sign-in's links go, and what its codes are sealed with.
 const links = {
   origin: `http://127.0.0.1:${port}`,
@@ -101,18 +101,18 @@ const runtime = await createRuntime({
     ...plugins({
       you: me,
       openai: process.env.OPENAI_API_KEY,
-      ...(copilotz ? { copilotz, links } : {}),
+      ...(pairz ? { pairz, links } : {}),
     }),
     // Signing in by name, from this machine only.
-    ...(copilotz ? [devSignIn] : []),
+    ...(pairz ? [devSignIn] : []),
     // …
   ],
 });
 ```
 
 Without `COMPASS_SECRET`, each start makes a new secret: codes not used yet are gone when the server
-stops, which on your machine is fine. The page's sign-in screen is Copilotz's web host's: it asks
-the routes which ways are here (`GET /signin/dev`, `GET /signin/email`) and shows a form for each.
+stops, which on your machine is fine. The page's sign-in screen is Pairz's web host's: it asks the
+routes which ways are here (`GET /signin/dev`, `GET /signin/email`) and shows a form for each.
 
 ### Ana invites Bruno
 
@@ -208,11 +208,11 @@ can't read until he accepts Ana's invitation, and reads after.
 ## Also in this chapter
 
 - `.env.example`: `COMPASS_SECRET`.
-- `server.ts`: its doc comment says how people sign in on Copilotz's plugins.
+- `server.ts`: its doc comment says how people sign in on Pairz's plugins.
 
 `git diff lesson-13.1 lesson-13.2` shows every change.
 
 ## What you have now
 
-Compass for more than one person: on Copilotz's plugins, people sign in, by email or by name on this
+Compass for more than one person: on Pairz's plugins, people sign in, by email or by name on this
 machine, and share a space by invitation. Your own plugins are still the default, for you alone.

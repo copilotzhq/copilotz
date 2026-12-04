@@ -72,7 +72,7 @@ async function setup(
 
 test("a host's route takes every path there, never the app's page, code, files or socket", async () => {
   await setup([sites], async (serve) => {
-    for (const path of ["/", "/app/app.js", "/oxian", "/assets/copilotz/icon.svg", "/files/f1"]) {
+    for (const path of ["/", "/app/app.js", "/oxian", "/assets/pairz/icon.svg", "/files/f1"]) {
       const answered = await serve(new Request(`http://abc123-preview.preview.test${path}`));
       assertEquals(await answered.json(), {
         route: "previews",
@@ -115,7 +115,7 @@ test("the front's forwarded host counts only with its secret", async () => {
       headers: { "x-forwarded-host": "abc123-preview.preview.test", ...headers },
     });
   await setup([sites], async (serve) => {
-    const vouched = await serve(forwarded({ "x-copilotz-front": FRONT }));
+    const vouched = await serve(forwarded({ "x-pairz-front": FRONT }));
     assertEquals(await vouched.json(), {
       route: "previews",
       host: "abc123-preview.preview.test",
@@ -126,16 +126,16 @@ test("the front's forwarded host counts only with its secret", async () => {
     // callers by address go by (`callerFrom`). One passing a request on drops it (previews).
     const seen = await serve(
       new Request("https://app-xyz.run.test/headers", {
-        headers: { "x-copilotz-front": FRONT, "x-forwarded-host": "app.test" },
+        headers: { "x-pairz-front": FRONT, "x-forwarded-host": "app.test" },
       }),
     );
     const names = await seen.json();
-    assertEquals([names.includes("x-copilotz-front"), names.includes("x-forwarded-host")], [
+    assertEquals([names.includes("x-pairz-front"), names.includes("x-forwarded-host")], [
       true,
       true,
     ]);
     // Without the secret (or with another), forwarded headers are anyone's: ignored.
-    for (const headers of [{}, { "x-copilotz-front": "guess" }] as Record<string, string>[]) {
+    for (const headers of [{}, { "x-pairz-front": "guess" }] as Record<string, string>[]) {
       const page = await serve(forwarded(headers));
       assertEquals(page.headers.get("content-type"), "text/html; charset=utf-8");
       await page.body?.cancel();
@@ -143,7 +143,7 @@ test("the front's forwarded host counts only with its secret", async () => {
   });
   // An app with no front trusts no forwarded host, whatever it carries.
   await setup([sites], async (serve) => {
-    const page = await serve(forwarded({ "x-copilotz-front": FRONT }));
+    const page = await serve(forwarded({ "x-pairz-front": FRONT }));
     assertEquals(page.headers.get("content-type"), "text/html; charset=utf-8");
     await page.body?.cancel();
   }, { front: false });

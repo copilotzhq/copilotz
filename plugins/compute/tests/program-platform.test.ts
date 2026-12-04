@@ -67,14 +67,14 @@ test("PowerShell gets its commands whole (encoded), never quoted by Windows' rul
   };
   const job = decode(commandArgs(pwsh, `echo "it's" | Out-Host`));
   assertStringIncludes(job, `'echo "it''s" | Out-Host'`);
-  assertStringIncludes(job, "exit $(if ($global:__copilotz_ok)");
+  assertStringIncludes(job, "exit $(if ($global:__pairz_ok)");
   const shell = decode(shellArgs(pwsh, "C:\\Temp\\it's", "abc123"));
-  assertStringIncludes(shell, `$__copilotz_dir = 'C:\\Temp\\it''s'`);
+  assertStringIncludes(shell, `$__pairz_dir = 'C:\\Temp\\it''s'`);
   assertStringIncludes(shell, "[Console]::In.ReadLine()");
   assertStringIncludes(shell, "abc123:");
   // bash reads the same ids, and sources each one's script.
   const bash = shellArgs({ kind: "bash", path: "bash" }, "/tmp/it's", "abc123").at(-1)!;
-  assertStringIncludes(bash, `source '/tmp/it'\\''s'/"$__copilotz_id.sh"`);
+  assertStringIncludes(bash, `source '/tmp/it'\\''s'/"$__pairz_id.sh"`);
 });
 
 test("Chrome, Chromium or Edge, where Windows installs them, for one person or all", async () => {
@@ -89,7 +89,7 @@ test("Chrome, Chromium or Edge, where Windows installs them, for one person or a
   const chrome = join(local, "Google", "Chrome", "Application", "chrome.exe");
   touch(chrome);
   assertEquals(await findChrome(env, "win32"), chrome);
-  assertEquals(await findChrome({ ...env, COPILOTZ_CHROMIUM: edge }, "win32"), edge);
+  assertEquals(await findChrome({ ...env, PAIRZ_CHROMIUM: edge }, "win32"), edge);
 });
 
 test("kept running at login: a launchd agent, a systemd user unit, a scheduled task", () => {
@@ -97,45 +97,45 @@ test("kept running at login: a launchd agent, a systemd user unit, a scheduled t
     PATH: "/opt/tools/bin:/usr/bin",
     LANG: "en_US.UTF-8",
     SECRET: "no",
-    COPILOTZ_CHROMIUM: "/opt/chrome",
-    COPILOTZ_OTHER: "no",
+    PAIRZ_CHROMIUM: "/opt/chrome",
+    PAIRZ_OTHER: "no",
   };
   const mac = serviceOf({
-    program: "/Users/ana/.copilotz/bin/computer",
+    program: "/Users/ana/.computer/bin/computer",
     platform: "darwin",
     env,
     home: "/Users/ana",
   });
-  assertEquals(mac.files[0].path, "/Users/ana/Library/LaunchAgents/com.copilotz.computer.plist");
+  assertEquals(mac.files[0].path, "/Users/ana/Library/LaunchAgents/local.computer.plist");
   const plist = mac.files[0].content;
   assertStringIncludes(
     plist,
-    "<string>/Users/ana/.copilotz/bin/computer</string><string>run</string>",
+    "<string>/Users/ana/.computer/bin/computer</string><string>run</string>",
   );
   assertStringIncludes(plist, "<key>PATH</key><string>/opt/tools/bin:/usr/bin</string>");
-  assertStringIncludes(plist, "<key>COPILOTZ_CHROMIUM</key><string>/opt/chrome</string>");
+  assertStringIncludes(plist, "<key>PAIRZ_CHROMIUM</key><string>/opt/chrome</string>");
   assert(
-    !plist.includes("SECRET") && !plist.includes("COPILOTZ_OTHER"),
+    !plist.includes("SECRET") && !plist.includes("PAIRZ_OTHER"),
     "only what it needs of the environment goes with it",
   );
   assertStringIncludes(plist, "<key>SuccessfulExit</key><false/>");
   assertEquals(mac.start[0].slice(0, 2), ["launchctl", "bootstrap"]);
-  assertMatch(mac.stop[0].join(" "), /^launchctl bootout gui\/\d+\/com\.copilotz\.computer$/);
+  assertMatch(mac.stop[0].join(" "), /^launchctl bootout gui\/\d+\/local\.computer$/);
 
   const linux = serviceOf({
-    program: "/home/ana/.copilotz/bin/computer",
+    program: "/home/ana/.computer/bin/computer",
     platform: "linux",
     env,
     home: "/home/ana",
   });
-  assertEquals(linux.files[0].path, "/home/ana/.config/systemd/user/copilotz-computer.service");
-  assertStringIncludes(linux.files[0].content, 'ExecStart="/home/ana/.copilotz/bin/computer" run');
+  assertEquals(linux.files[0].path, "/home/ana/.config/systemd/user/computer.service");
+  assertStringIncludes(linux.files[0].content, 'ExecStart="/home/ana/.computer/bin/computer" run');
   assertStringIncludes(linux.files[0].content, 'Environment="PATH=/opt/tools/bin:/usr/bin"');
   assertStringIncludes(linux.files[0].content, "Restart=on-failure");
-  assertEquals(linux.start.at(-1), ["systemctl", "--user", "restart", "copilotz-computer.service"]);
+  assertEquals(linux.start.at(-1), ["systemctl", "--user", "restart", "computer.service"]);
 
   const windows = serviceOf({
-    program: "C:\\Users\\O'Neil\\Copilotz\\computer.exe",
+    program: "C:\\Users\\O'Neil\\Computer\\computer.exe",
     platform: "win32",
     env,
   });
@@ -145,10 +145,10 @@ test("kept running at login: a launchd agent, a systemd user unit, a scheduled t
   const script = new TextDecoder("utf-16le").decode(
     Uint8Array.from(atob(args.at(-1)!), (c) => c.charCodeAt(0)),
   );
-  assertStringIncludes(script, "Register-ScheduledTask -TaskName 'Copilotz computer' -Force");
+  assertStringIncludes(script, "Register-ScheduledTask -TaskName 'Computer' -Force");
   assertStringIncludes(script, "New-ScheduledTaskTrigger -AtLogOn");
   // The program's path, quoted twice over: in the task's command, and in the script.
-  assertStringIncludes(script, "& ''C:\\Users\\O''''Neil\\Copilotz\\computer.exe'' run --log");
+  assertStringIncludes(script, "& ''C:\\Users\\O''''Neil\\Computer\\computer.exe'' run --log");
 });
 
 test("one computer runs on a state at a time; one that ended, or is ending, is taken over", async () => {
@@ -184,11 +184,11 @@ test("releases: a binary per platform, by name; which version is newer; the line
   assertEquals(
     PLATFORMS.map(binaryName),
     [
-      "copilotz-computer-macos-arm64",
-      "copilotz-computer-macos-x64",
-      "copilotz-computer-linux-x64",
-      "copilotz-computer-linux-arm64",
-      "copilotz-computer-windows-x64.exe",
+      "computer-macos-arm64",
+      "computer-macos-x64",
+      "computer-linux-x64",
+      "computer-linux-arm64",
+      "computer-windows-x64.exe",
     ],
   );
   const manifest = {
@@ -204,7 +204,7 @@ test("releases: a binary per platform, by name; which version is newer; the line
     "1.0.0-beta",
     "1.0.0-rc.1",
     "1.0.0-rc.2",
-    "1.0.0-rc.80",
+    "1.0.0-rc.81",
     "1.0.0",
     "1.0.1",
     "1.1.0",

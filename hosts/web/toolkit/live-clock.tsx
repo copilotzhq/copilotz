@@ -25,7 +25,7 @@ import { sheet } from "./sheet.tsx";
 
 const SHEET = sheet(
   "live-clock",
-  `.copilotz-live-clock { white-space: nowrap; font-variant-numeric: var(--live-clock-numeric, tabular-nums); }`,
+  `.pairz-live-clock { white-space: nowrap; font-variant-numeric: var(--live-clock-numeric, tabular-nums); }`,
 );
 
 /** The time now, as a clock in a zone shows it. */
@@ -71,9 +71,9 @@ export function LiveClock(
   }, [minutes]);
 
   return (
-    <time className={cx("copilotz-live-clock", className)} dateTime={now?.toISOString()}>
+    <time className={cx("pairz-live-clock", className)} dateTime={now?.toISOString()}>
       {SHEET}
-      {label ? <span className="copilotz-sr">{label}</span> : null}
+      {label ? <span className="pairz-sr">{label}</span> : null}
       {now ? clockText(now, format, timeZone) : null}
     </time>
   );

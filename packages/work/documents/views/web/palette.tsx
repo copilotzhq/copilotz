@@ -11,8 +11,8 @@
  * - **Create:** a new document where they are, named as they type.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
-import { go, type PaletteGroup, type PaletteItem, type PaletteStep } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { go, type PaletteGroup, type PaletteItem, type PaletteStep } from "pairz/web";
 import type { Document, Listed } from "../../contract.ts";
 import { documentPath, documentsTab, TITLE } from "../../shared/text.ts";
 import { newDocument, renameStep } from "./list.tsx";

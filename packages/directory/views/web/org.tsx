@@ -8,7 +8,7 @@
  * admins run it from here; the others see what it is, and who's in it.
  */
 import type { ReactNode } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Badge,
   Button,
@@ -21,9 +21,9 @@ import {
   Skeleton,
   Tabs,
   Title,
-} from "copilotz/web";
+} from "pairz/web";
 import { orgName, useOrgs } from "./orgs.ts";
-import { type OrgSection, runs, useStanding } from "copilotz/plugins/interfaces/contract";
+import { type OrgSection, runs, useStanding } from "pairz/plugins/interfaces/contract";
 import { chosenSection, sectionsOf, standingName } from "./lists.ts";
 import { OrgFace, style } from "./switcher.tsx";
 import { say } from "./words.ts";
@@ -50,7 +50,7 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
   const standing = useStanding(call, ready);
   if (orgs.status === "none") {
     return (
-      <div className="copilotz-org-missing">
+      <div className="pairz-org-missing">
         <Title text={say("organization")} />
         <EmptyState icon="building" heading="h1" title={say("oneOrg")}>
           {say("oneOrgAbout")}
@@ -61,7 +61,7 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
   if (!ready || !standing) {
     return (
       <Page title={<Skeleton width={200} height={30} />} width="lg">
-        <div className="copilotz-org-loading" aria-busy="true">
+        <div className="pairz-org-loading" aria-busy="true">
           <Skeleton height={36} width="60%" />
           <Skeleton height={72} radius="xl" />
           <Skeleton height={72} radius="xl" />
@@ -72,7 +72,7 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
   const here = orgs.here;
   if (!here) {
     return (
-      <div className="copilotz-org-missing">
+      <div className="pairz-org-missing">
         <Title text={say("organization")} />
         <EmptyState
           icon="building"
@@ -97,7 +97,7 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
     <Page
       title={name}
       width="lg"
-      className="copilotz-org-page"
+      className="pairz-org-page"
       leading={<OrgFace org={here} person={orgs.value.person} size={44} />}
       badges={
         <>
@@ -128,7 +128,7 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
       <Title text={section ? say("orgSection", { name, section: section.title }) : name} />
       {heldBack
         ? (
-          <Notice tone="info" className="copilotz-org-held">
+          <Notice tone="info" className="pairz-org-held">
             {say("heldBack", { section: heldBack })}
           </Notice>
         )
@@ -139,9 +139,9 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
             <Tabs
               label={say("orgSettingsOf", { name })}
               variant="line"
-              className="copilotz-org-tabs"
+              className="pairz-org-tabs"
               value={section?.key ?? ""}
-              panel="copilotz-org-section"
+              panel="pairz-org-section"
               onChange={(key) => go(tabPath(key))}
               tabs={sections.map((s) => ({
                 value: s.key,
@@ -151,9 +151,9 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
               }))}
             />
             <div
-              id="copilotz-org-section"
+              id="pairz-org-section"
               role="tabpanel"
-              className="copilotz-org-section"
+              className="pairz-org-section"
               data-section={section?.key}
             >
               {section
@@ -169,7 +169,7 @@ function OrgPage({ given, tab, call }: { given: unknown; tab?: string; call: Cal
                       mode: "page",
                     }}
                     fallback={
-                      <div className="copilotz-org-loading" aria-busy="true">
+                      <div className="pairz-org-loading" aria-busy="true">
                         <Skeleton height={64} radius="xl" />
                         <Skeleton height={64} radius="xl" />
                       </div>

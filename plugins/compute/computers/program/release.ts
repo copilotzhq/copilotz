@@ -55,9 +55,9 @@ export const OS_NAMES: Record<string, string> = {
   win32: "Windows",
 };
 
-/** A platform's binary, by name: `copilotz-computer-macos-arm64`, `…-windows-x64.exe`. */
+/** A platform's binary, by name: `computer-macos-arm64`, `…-windows-x64.exe`. */
 export const binaryName = ({ os, arch }: Platform): string =>
-  `copilotz-computer-${os === "darwin" ? "macos" : os === "win32" ? "windows" : os}-${arch}${
+  `computer-${os === "darwin" ? "macos" : os === "win32" ? "windows" : os}-${arch}${
     os === "win32" ? ".exe" : ""
   }`;
 

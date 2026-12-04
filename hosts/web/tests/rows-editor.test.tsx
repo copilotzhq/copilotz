@@ -49,9 +49,9 @@ test("a row's error under its fields, describing them; the app's names for its r
   );
   assertStringIncludes(html, ">Tax code 2</span>");
   assertEquals2(count(html, /data-invalid=""/g), 1);
-  assertStringIncludes(html, 'class="copilotz-rows-error">Give the code.</p>');
+  assertStringIncludes(html, 'class="pairz-rows-error">Give the code.</p>');
   const described = /aria-describedby="([^"]+)"/.exec(html)?.[1];
-  assert(described && html.includes(`id="${described}" class="copilotz-rows-error"`));
+  assert(described && html.includes(`id="${described}" class="pairz-rows-error"`));
 });
 
 test("the bounds: no add at max, no remove at min; with no rows, only the add button", () => {
@@ -96,7 +96,7 @@ test("no add buttons, and the remove control's icon and words are the app's", ()
       removeLabel={(_, i) => `Drop line ${i + 1}`}
     />,
   );
-  assert(!html.includes("copilotz-rows-add"));
+  assert(!html.includes("pairz-rows-add"));
   assert(!html.includes("Add a row"));
   assert(!html.includes("Add a row after"));
   assertStringIncludes(html, 'aria-label="Drop line 2"');

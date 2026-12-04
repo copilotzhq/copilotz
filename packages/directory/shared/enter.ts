@@ -7,7 +7,7 @@
  * browser is in (`org`) on the org's answer, and passes it on: `{ org }`, or
  * a redirect for a page asked for (`to`).
  */
-import { failure, type RouteContext, type Runtime } from "copilotz";
+import { failure, type RouteContext, type Runtime } from "pairz";
 import { baseOf, CURRENT, onBehalf, orgsOf } from "./http.ts";
 import type { OrgInfo } from "./settings.ts";
 import { HANDOFF, reportDue, signHandoff } from "./state.ts";

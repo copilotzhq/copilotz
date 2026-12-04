@@ -12,7 +12,7 @@ order: 3
 Web sites (`resources.web.<name>`, declared in the app's settings, with the app's secret, `links`).
 
 ```ts
-import { webLines } from "copilotz/plugins/interfaces";
+import { webLines } from "pairz/plugins/interfaces";
 ```
 
 ## What it keeps
@@ -72,7 +72,7 @@ It also reads `agents`, `caller` and `org`, resource kinds the app and other plu
 
 The runtime doesn't start without [`contacts`](contacts.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## What it does on its own
 

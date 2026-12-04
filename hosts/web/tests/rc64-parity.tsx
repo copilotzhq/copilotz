@@ -19,47 +19,46 @@ import { page } from "./page.ts";
 const html = (node: ReactNode) =>
   renderToStaticMarkup(<>{node}</>).replace(/<style[\s\S]*?<\/style>/g, "");
 
-const CLOSE = '<span class="copilotz-tooltip-for"><button type="button" ' +
-  'class="copilotz-icon-button copilotz-icon-button-sm" aria-label="Close"><svg class="copilotz-icon" ' +
+const CLOSE = '<span class="pairz-tooltip-for"><button type="button" ' +
+  'class="pairz-icon-button pairz-icon-button-sm" aria-label="Close"><svg class="pairz-icon" ' +
   'width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18">' +
   "</path></svg></button></span>";
 
 // Drawn by rc.64 (ddf3c6ec).
 const RC64 = {
-  dialogPlain: '<dialog class="copilotz-dialog" aria-labelledby="_R_0_-title" closedby="any">' +
-    '<div class="copilotz-dialog-box"><header class="copilotz-dialog-head"><div>' +
-    '<h2 id="_R_0_-title" class="copilotz-dialog-title">Edit</h2></div>' + CLOSE +
-    '</header><div class="copilotz-dialog-body">x</div></div></dialog>',
-  dialogAll:
-    '<dialog class="copilotz-dialog copilotz-dialog-lg copilotz-dialog-top" tabindex="-1" ' +
+  dialogPlain: '<dialog class="pairz-dialog" aria-labelledby="_R_0_-title" closedby="any">' +
+    '<div class="pairz-dialog-box"><header class="pairz-dialog-head"><div>' +
+    '<h2 id="_R_0_-title" class="pairz-dialog-title">Edit</h2></div>' + CLOSE +
+    '</header><div class="pairz-dialog-body">x</div></div></dialog>',
+  dialogAll: '<dialog class="pairz-dialog pairz-dialog-lg pairz-dialog-top" tabindex="-1" ' +
     'aria-labelledby="_R_0_-title" aria-describedby="_R_0_-description" closedby="any">' +
-    '<div class="copilotz-dialog-box mine"><header class="copilotz-dialog-head"><div>' +
-    '<h2 id="_R_0_-title" class="copilotz-dialog-title">Edit</h2>' +
-    '<p id="_R_0_-description" class="copilotz-dialog-description">One record</p></div>' + CLOSE +
-    '</header><div class="copilotz-dialog-body">x</div>' +
-    '<footer class="copilotz-dialog-foot"><button>Save</button></footer></div></dialog>',
-  dialogBare: '<dialog class="copilotz-dialog copilotz-dialog-auto" aria-label="A picture" ' +
-    'closedby="any"><div class="copilotz-dialog-box">x</div></dialog>',
-  dialogSm: '<dialog class="copilotz-dialog copilotz-dialog-sm" aria-labelledby="_R_0_-title" ' +
-    'closedby="any"><div class="copilotz-dialog-box"><header class="copilotz-dialog-head"><div>' +
-    '<h2 id="_R_0_-title" class="copilotz-dialog-title">Ask</h2></div>' + CLOSE +
-    '</header><div class="copilotz-dialog-body">x</div></div></dialog>',
-  fieldFn: '<div class="copilotz-field"><label class="copilotz-field-label" for="_R_0_">Name' +
-    '<span class="copilotz-field-mark" aria-hidden="true">*</span>' +
-    '<span class="copilotz-sr">, required</span></label><span class="copilotz-input">' +
+    '<div class="pairz-dialog-box mine"><header class="pairz-dialog-head"><div>' +
+    '<h2 id="_R_0_-title" class="pairz-dialog-title">Edit</h2>' +
+    '<p id="_R_0_-description" class="pairz-dialog-description">One record</p></div>' + CLOSE +
+    '</header><div class="pairz-dialog-body">x</div>' +
+    '<footer class="pairz-dialog-foot"><button>Save</button></footer></div></dialog>',
+  dialogBare: '<dialog class="pairz-dialog pairz-dialog-auto" aria-label="A picture" ' +
+    'closedby="any"><div class="pairz-dialog-box">x</div></dialog>',
+  dialogSm: '<dialog class="pairz-dialog pairz-dialog-sm" aria-labelledby="_R_0_-title" ' +
+    'closedby="any"><div class="pairz-dialog-box"><header class="pairz-dialog-head"><div>' +
+    '<h2 id="_R_0_-title" class="pairz-dialog-title">Ask</h2></div>' + CLOSE +
+    '</header><div class="pairz-dialog-body">x</div></div></dialog>',
+  fieldFn: '<div class="pairz-field"><label class="pairz-field-label" for="_R_0_">Name' +
+    '<span class="pairz-field-mark" aria-hidden="true">*</span>' +
+    '<span class="pairz-sr">, required</span></label><span class="pairz-input">' +
     '<input id="_R_0_" aria-describedby="_R_0_-note" name="name"/></span>' +
-    '<p id="_R_0_-note" class="copilotz-field-note">As on the invoice</p></div>',
-  fieldError: '<div class="copilotz-field copilotz-field-row" data-invalid="true" ' +
+    '<p id="_R_0_-note" class="pairz-field-note">As on the invoice</p></div>',
+  fieldError: '<div class="pairz-field pairz-field-row" data-invalid="true" ' +
     'style="--field-row-label-width:25%;--field-row-control-width:50%">' +
-    '<label class="copilotz-field-label" for="_R_0_">Email</label>' +
-    '<div class="copilotz-field-control"><span class="copilotz-input" data-invalid="true">' +
+    '<label class="pairz-field-label" for="_R_0_">Email</label>' +
+    '<div class="pairz-field-control"><span class="pairz-input" data-invalid="true">' +
     '<input id="_R_0_" aria-describedby="_R_0_-note" aria-invalid="true"/></span>' +
-    '<p id="_R_0_-note" class="copilotz-field-note copilotz-field-error">Not complete</p></div></div>',
-  fieldFor: '<div class="copilotz-field" data-invalid="true">' +
-    '<label class="copilotz-field-label" for="phone">Phone</label>' +
-    '<span class="copilotz-input"><input id="phone"/></span>' +
-    '<p id="_R_0_-note" class="copilotz-field-note copilotz-field-error">Bad</p></div>',
+    '<p id="_R_0_-note" class="pairz-field-note pairz-field-error">Not complete</p></div></div>',
+  fieldFor: '<div class="pairz-field" data-invalid="true">' +
+    '<label class="pairz-field-label" for="phone">Phone</label>' +
+    '<span class="pairz-input"><input id="phone"/></span>' +
+    '<p id="_R_0_-note" class="pairz-field-note pairz-field-error">Bad</p></div>',
 };
 
 // The contracts' types, as rc.63 and rc.64 callers compile against them.

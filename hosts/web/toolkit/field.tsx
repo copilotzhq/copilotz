@@ -32,23 +32,23 @@ export type Control = { id: string; "aria-describedby"?: string; "aria-invalid"?
 const SHEET = sheet(
   "field",
   `
-.copilotz-field { display: grid; align-content: start; gap: var(--field-gap, 7px); }
-.copilotz-field-label { font-size: var(--field-label-font-size, 13.5px);
+.pairz-field { display: grid; align-content: start; gap: var(--field-gap, 7px); }
+.pairz-field-label { font-size: var(--field-label-font-size, 13.5px);
   font-weight: var(--field-label-font-weight, 600); color: var(--field-label-color, var(--foreground)); }
-.copilotz-field-mark { margin-inline-start: 3px; color: var(--field-required-color, var(--destructive-text)); }
-.copilotz-field-note { margin: 0; font-size: var(--field-note-font-size, 12.5px); line-height: 1.45;
+.pairz-field-mark { margin-inline-start: 3px; color: var(--field-required-color, var(--destructive-text)); }
+.pairz-field-note { margin: 0; font-size: var(--field-note-font-size, 12.5px); line-height: 1.45;
   color: var(--muted-foreground); }
-.copilotz-field-error { color: var(--destructive-text); }
-.copilotz-field[data-invalid] :is(.copilotz-input, .copilotz-select > select, .copilotz-textarea) {
+.pairz-field-error { color: var(--destructive-text); }
+.pairz-field[data-invalid] :is(.pairz-input, .pairz-select > select, .pairz-textarea) {
   border-color: var(--destructive); }
-.copilotz-field-control { display: grid; align-content: start; gap: var(--field-gap, 7px); min-width: 0; }
-.copilotz-field-row { grid-template-columns: var(--field-row-label-width, 30%) minmax(0, var(--field-row-control-width, 1fr));
+.pairz-field-control { display: grid; align-content: start; gap: var(--field-gap, 7px); min-width: 0; }
+.pairz-field-row { grid-template-columns: var(--field-row-label-width, 30%) minmax(0, var(--field-row-control-width, 1fr));
   column-gap: var(--field-row-gap, 16px); align-items: first baseline; }
-.copilotz-field-row > .copilotz-field-label { padding-top: var(--field-row-label-offset, 0);
+.pairz-field-row > .pairz-field-label { padding-top: var(--field-row-label-offset, 0);
   text-align: var(--field-row-label-align, start); overflow-wrap: anywhere; }
 @media (max-width: 560px) {
-  .copilotz-field-row { grid-template-columns: minmax(0, 1fr); }
-  .copilotz-field-row > .copilotz-field-label { padding-top: 0; text-align: start; }
+  .pairz-field-row { grid-template-columns: minmax(0, 1fr); }
+  .pairz-field-row > .pairz-field-label { padding-top: 0; text-align: start; }
 }
 `,
 );
@@ -99,7 +99,7 @@ export function Field(
     : children;
   const said = note
     ? (
-      <p id={noteId} className={cx("copilotz-field-note", !!error && "copilotz-field-error")}>
+      <p id={noteId} className={cx("pairz-field-note", !!error && "pairz-field-error")}>
         {note}
       </p>
     )
@@ -111,25 +111,25 @@ export function Field(
   } as CSSProperties;
   return (
     <div
-      className={cx("copilotz-field", row && "copilotz-field-row", className)}
+      className={cx("pairz-field", row && "pairz-field-row", className)}
       data-invalid={error ? true : undefined}
       style={row && (labelWidth || controlWidth) ? widths : undefined}
     >
       {SHEET}
-      <label className="copilotz-field-label" htmlFor={id}>
+      <label className="pairz-field-label" htmlFor={id}>
         {label}
         {required
           ? (
             <>
-              <span className="copilotz-field-mark" aria-hidden="true">*</span>
-              <span className="copilotz-sr">, {say("required")}</span>
+              <span className="pairz-field-mark" aria-hidden="true">*</span>
+              <span className="pairz-sr">, {say("required")}</span>
             </>
           )
           : null}
       </label>
       {row
         ? (
-          <div className="copilotz-field-control">
+          <div className="pairz-field-control">
             {control}
             {said}
           </div>

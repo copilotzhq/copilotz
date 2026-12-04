@@ -12,7 +12,7 @@ order: 3
 Documents' web front end, for the browser.
 
 ```ts
-import { documentsWeb } from "@copilotz/work/web";
+import { documentsWeb } from "@pairz/work/web";
 ```
 
 ## What it keeps
@@ -40,8 +40,8 @@ Nothing to set: it works as it comes.
 
 The runtime doesn't start without [`web-shell`](web-shell.md): add it too.
 
-It ships in a package of its own, `@copilotz/work@1.0.0-rc.66`, for `copilotz` `1.0.0-rc.66`:
-install it beside `copilotz`.
+It ships in a package of its own, `@pairz/work@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install it
+beside `pairz`.
 
 ## Listing
 

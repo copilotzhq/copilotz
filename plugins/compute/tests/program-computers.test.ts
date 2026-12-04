@@ -74,7 +74,7 @@ test("the program connects to the plugin; agents work on it once their person sa
     transports: [{ type: "websocket", config: { path: "/oxian" } }],
   });
   const listener = await host(rt.hypervisor);
-  const root = join(tempDir(), "Copilotz");
+  const root = join(tempDir(), "Computer");
   let computer: Awaited<ReturnType<typeof startComputer>> | undefined;
   try {
     const { space } = await rt.call<{ space: string }>("space.personal", {}, { actor: ana });

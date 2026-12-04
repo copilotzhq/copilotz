@@ -39,7 +39,7 @@ test("a computer enrolls with a code, keeps its id and secret, and connects as i
     const info = await work<Info & { name: string }>(WORK.info, {}, "c2");
     assertEquals([info.version, info.browser, info.name], [VERSION, null, "laptop"]);
     const shell = process.platform === "win32" ? /pwsh(\.exe)?$|powershell\.exe$/i : /bash$/;
-    assert(shell.test(info.shell) && info.root.endsWith("Copilotz"), info.shell);
+    assert(shell.test(info.shell) && info.root.endsWith("Computer"), info.shell);
 
     // It stops; run again, it connects as itself, not with its code.
     await computer.stop();
@@ -71,9 +71,9 @@ test("--windows is allow or never", () => {
   assertEquals(windowsSetting("never", "--windows"), "never");
   assertEquals(windowsSetting("allow", "--windows"), "allow");
   assertEquals(windowsSetting(undefined, "--windows"), undefined);
-  const error = assertThrows(() => windowsSetting("sometimes", "COPILOTZ_BROWSER_WINDOWS"));
+  const error = assertThrows(() => windowsSetting("sometimes", "PAIRZ_BROWSER_WINDOWS"));
   assert(
-    String((error as Error).message).includes('COPILOTZ_BROWSER_WINDOWS is "allow" or "never"'),
+    String((error as Error).message).includes('PAIRZ_BROWSER_WINDOWS is "allow" or "never"'),
   );
 });
 
@@ -231,7 +231,7 @@ test("a state kept before a machine served many apps is its one connection, its 
     path,
     JSON.stringify({
       url: "https://app.example.com/o/acme",
-      root: "/x/Copilotz",
+      root: "/x/Computer",
       id: "c1",
       secret: "s",
       name: "laptop",
@@ -241,7 +241,7 @@ test("a state kept before a machine served many apps is its one connection, its 
   assertEquals(await loadState(path), {
     connections: [{
       url: "https://app.example.com/o/acme",
-      root: "/x/Copilotz",
+      root: "/x/Computer",
       id: "c1",
       secret: "s",
     }],

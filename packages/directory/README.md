@@ -1,25 +1,25 @@
-# @copilotz/directory
+# @pairz/directory
 
-Many orgs behind one address, for [Copilotz](https://github.com/copilotzhq/copilotz): who signs in,
-which orgs each belongs to, invitations to orgs by email, where each org lives, the hosts orgs
-claimed, and platform staff. An app that serves one org doesn't need it.
+Many orgs behind one address, for [Pairz](https://github.com/pairzhq/pairz): who signs in, which
+orgs each belongs to, invitations to orgs by email, where each org lives, the hosts orgs claimed,
+and platform staff. An app that serves one org doesn't need it.
 
 ```sh
-npm install @copilotz/directory copilotz          # Node 24+, Bun
-deno add jsr:@copilotz/directory jsr:@copilotz/copilotz
+npm install @pairz/directory pairz          # Node 24+, Bun
+deno add jsr:@pairz/directory jsr:@pairz/pairz
 ```
 
-It goes with Copilotz at the same version (they're released together): `@copilotz/directory@x.y.z`
-with `copilotz@x.y.z`.
+It goes with Pairz at the same version (they're released together): `@pairz/directory@x.y.z` with
+`pairz@x.y.z`.
 
 The directory is a runtime of its own, in front of every org's: its `fetch` is the app's. It answers
 what's its own (signing in, `/orgs`, staff's `/console`) and hands everything else, sockets
 included, to the org's runtime, each opened when first used and closed when idle:
 
 ```ts
-import { createRuntime, definePlugin, runtimes } from "copilotz";
-import { googleSignIn, identity } from "copilotz/plugins/access";
-import { directory } from "@copilotz/directory";
+import { createRuntime, definePlugin, runtimes } from "pairz";
+import { googleSignIn, identity } from "pairz/plugins/access";
+import { directory } from "@pairz/directory";
 
 const dir = await createRuntime({
   store,
@@ -47,26 +47,26 @@ the org's page (`/org`, its sections the `orgSettings` resource's) and staff's c
 Without it, the shell has no switcher:
 
 ```ts
-import { directoryWeb } from "@copilotz/directory/web";
+import { directoryWeb } from "@pairz/directory/web";
 
 await web({ plugins: [webShell, chatWeb, spacesWeb, directoryWeb], root });
 ```
 
-| Import                         | What it has                                                                                                |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `@copilotz/directory`          | `directory` (and `directory.member(dir, org)`, what each org's runtime gets of it)                         |
-| `@copilotz/directory/web`      | `directoryWeb`, and the browser half: `useOrgs`, `enterOrg`, `createOrg`, `refreshOrgs`, `consoleOrgs`…    |
-| `@copilotz/directory/contract` | the browser half, for other plugins' front ends: `useOrgs`, `orgName`, `asStaff`, `type Orgs`, `GiftCode`… |
+| Import                      | What it has                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `@pairz/directory`          | `directory` (and `directory.member(dir, org)`, what each org's runtime gets of it)                         |
+| `@pairz/directory/web`      | `directoryWeb`, and the browser half: `useOrgs`, `enterOrg`, `createOrg`, `refreshOrgs`, `consoleOrgs`…    |
+| `@pairz/directory/contract` | the browser half, for other plugins' front ends: `useOrgs`, `orgName`, `asStaff`, `type Orgs`, `GiftCode`… |
 
 Its collections are `org`, `membership`, `invite`, `staff`, `orgHost` and `creditCode`; its cookies,
 `dir` (`__Host-dir`), `org` and `s_<org>`. The roles in an org (owner, admin, member, guest) are the
 spaces plugin's, in each org. Its front end's words keep the keys they had in the web shell
 (`shell.<key>`): see
-[WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/packages/directory/WORDS.md).
+[WORDS.md](https://github.com/pairzhq/pairz/blob/main/packages/directory/WORDS.md).
 
-Through 1.0.0-rc.32 this was `directory` in `copilotz/plugins/access`, its browser half in
-`copilotz/plugins/access/web`, and the switcher was the web shell's own. Its names (collections,
+Through 1.0.0-rc.32 this was `directory` in `pairz/plugins/access`, its browser half in
+`pairz/plugins/access/web`, and the switcher was the web shell's own. Its names (collections,
 Actions, events, Views, routes, resources) are the same, so an app's data stays as it is: only its
 imports change, and the page adds `directoryWeb`. See
-[design/plugins.md](https://github.com/copilotzhq/copilotz/blob/main/design/plugins.md) and
-[design/tenancy.md](https://github.com/copilotzhq/copilotz/blob/main/design/tenancy.md).
+[design/plugins.md](https://github.com/pairzhq/pairz/blob/main/design/plugins.md) and
+[design/tenancy.md](https://github.com/pairzhq/pairz/blob/main/design/tenancy.md).

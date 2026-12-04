@@ -9,7 +9,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { lease, type PostgresPool, postgresPool } from "../sql/postgres/mod.ts";
 import { env, test } from "../../testing/mod.ts";
 
-const POSTGRES = env("COPILOTZ_TEST_POSTGRES_URL");
+const POSTGRES = env("PAIRZ_TEST_POSTGRES_URL");
 /** Where pools connect: PGlite in memory (a new database for each pool), and the server. */
 const databases: Record<string, string> = {
   pglite: ":memory:",
@@ -105,7 +105,7 @@ for (const [db, url] of Object.entries(databases)) {
       const held = await lease(pool, { schema, ttlMs: 600, lost: () => {} });
       // The process died: its row stays, renewed by nobody.
       await pool.writes.query(
-        `UPDATE "${schema}".copilotz_lease SET holder = 'gone', ` +
+        `UPDATE "${schema}".runtime_lease SET holder = 'gone', ` +
           "until = now() + interval '500 milliseconds'",
       );
       await held.release();
@@ -138,14 +138,14 @@ for (const [db, url] of Object.entries(databases)) {
       const lost: string[] = [];
       const held = await lease(pool, { schema, ttlMs: 600, lost: (why) => lost.push(why) });
       await pool.writes.query(
-        `UPDATE "${schema}".copilotz_lease SET holder = 'another', ` +
+        `UPDATE "${schema}".runtime_lease SET holder = 'another', ` +
           "until = now() + interval '1 minute'",
       );
       await until(() => lost.length > 0, "it's lost");
       assertEquals(lost, ["another process holds it"]);
       // Letting go of a lease lost leaves the other's alone.
       await held.release();
-      const { rows } = await pool.writes.query(`SELECT holder FROM "${schema}".copilotz_lease`);
+      const { rows } = await pool.writes.query(`SELECT holder FROM "${schema}".runtime_lease`);
       assertEquals(rows, [{ holder: "another" }]);
     }));
 
@@ -156,7 +156,7 @@ for (const [db, url] of Object.entries(databases)) {
         await sleep(10 + i * 5);
         await held.release();
         await sleep(30);
-        const { rows } = await pool.writes.query(`SELECT 1 FROM "${schema}".copilotz_lease`);
+        const { rows } = await pool.writes.query(`SELECT 1 FROM "${schema}".runtime_lease`);
         assertEquals(rows.length, 0);
       }
     }));

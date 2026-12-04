@@ -3,7 +3,7 @@
  * space (the rules say), in one commit. Conversations that mention it keep
  * what they said.
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { readOnly, said } from "../shared/errors.ts";
 import { boardOf } from "../shared/load.ts";
 

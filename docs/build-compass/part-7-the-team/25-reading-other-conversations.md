@@ -31,7 +31,7 @@ conversations there are, how each began and where it is now, and then one of the
 
 ### Compass's plugin, at your scope
 
-This one isn't Copilotz's: it's Compass's own `coordination` plugin, two tools in chat's `tools`
+This one isn't Pairz's: it's Compass's own `coordination` plugin, two tools in chat's `tools`
 resource kind, and nothing to store. Chat's own queries do the reading.
 
 ```text
@@ -117,9 +117,9 @@ return `Conversation ${conversation}${title}:\n${
 Each message is one line, `[2026-11-08 10:42] Ana → north: …`. You show by your name, not your id:
 `namesFor` (`shared/lines.ts`) asks where the `names` resource says people's names are (your spaces
 point it at identity's `person` collection) through that collection's `names` query, the same way
-Copilotz's plugins do. An agent isn't found there, and shows by its own name.
+Pairz's plugins do. An agent isn't found there, and shows by its own name.
 
-What's left out of Compass's: other people. Compass runs this plugin on Copilotz's access plugins,
+What's left out of Compass's: other people. Compass runs this plugin on Pairz's access plugins,
 where a message is read only if the person the agent works for may read it, and people show by their
 profiles. Here everything is yours.
 
@@ -182,16 +182,16 @@ without asking you.
 `plugins/coordination/tests/coordination.test.ts`, on a scripted model: an agent lists the other
 conversations of its space (not its own, not another space's), reads one with names in place of ids,
 never sees an agent's tool call there, and is refused a conversation in another space. And
-`parity.test.ts` beside it: Copilotz has no coordination plugin to compare with, so the same
-scenario runs on Copilotz's access plugins (identity and spaces, where Compass runs its own) and on
-yours, and every tool answer must be the same, ids and times aside.
+`parity.test.ts` beside it: Pairz has no coordination plugin to compare with, so the same scenario
+runs on Pairz's access plugins (identity and spaces, where Compass runs its own) and on yours, and
+every tool answer must be the same, ids and times aside.
 
 ## Also in this chapter
 
 - `plugins/coordination/resources/tools.ts`: the two tools, by the names agents call them.
 - `plugins/coordination/shared/space.ts`: the conversation's space, and the refusal outside one.
 - `plugins/coordination/tests/start.ts`: the tests' runtime, on Compass's identity and spaces or on
-  Copilotz's, with a scripted agent ("list" lists, "read <id>" reads).
+  Pairz's, with a scripted agent ("list" lists, "read <id>" reads).
 
 `git diff lesson-7.2 lesson-7.3` shows every change.
 

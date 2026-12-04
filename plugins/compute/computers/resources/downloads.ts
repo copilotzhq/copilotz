@@ -6,15 +6,17 @@
  * computer older than it updates itself to it (`computer.ready`).
  *
  * `computerDownloads` gives an app both, as a plugin: by default this
- * Copilotz's own release on GitHub (`v<version>`: every release has the
+ * Pairz's own release on GitHub (`v<version>`: every release has the
  * program, built again only when it changed); or a release folder of its
  * own, served from its origin at `/computer/download/` (a route of the
  * plugin: only the release's files, as they are); or one at a URL (a
- * bucket, another release). It reads the manifest once, as it starts.
+ * bucket, another release). It reads the manifest once, as it starts; one
+ * at a URL it can't read is said, and the app starts with nothing to offer
+ * (a folder that isn't a release fails it).
  *
  * ```ts
  * plugins: [...plugins, await computerDownloads()]
- * plugins: [...plugins, await computerDownloads({ dir: "dist/computer/1.0.0-rc.80" })]
+ * plugins: [...plugins, await computerDownloads({ dir: "dist/computer/1.0.0-rc.81" })]
  * plugins: [...plugins, await computerDownloads({ url: "https://downloads.example.com/computer/" })]
  * ```
  */
@@ -26,10 +28,10 @@ import { definePlugin, type Plugin } from "../../../../runtime/mod.ts";
 import { DOWNLOADS, type Manifest } from "../program/release.ts";
 import { VERSION } from "../program/version.ts";
 
-/** Where Copilotz's releases are: each one's computer program, at `v<version>/`. */
-export const RELEASES = "https://github.com/copilotzhq/copilotz/releases/download/";
+/** Where Pairz's releases are: each one's computer program, at `v<version>/`. */
+export const RELEASES = "https://github.com/pairzhq/pairz/releases/download/";
 
-/** This Copilotz's release of the computer program (the default `computerDownloads`). */
+/** This Pairz's release of the computer program (the default `computerDownloads`). */
 export const releaseOf = (version = VERSION): string => `${RELEASES}v${version}/`;
 
 /**
@@ -98,17 +100,27 @@ function serveRelease(dir: string, manifest: Manifest) {
   };
 }
 
-/** The app's downloads (see above): this Copilotz's release, a release folder of its own, or at a URL. */
+/** The app's downloads (see above): this Pairz's release, a release folder of its own, or at a URL. */
 export async function computerDownloads(
   from: { dir: string } | { url: string } = { url: releaseOf() },
 ): Promise<Plugin> {
   if ("url" in from) {
     const base = from.url.endsWith("/") ? from.url : `${from.url}/`;
-    const response = await fetch(new URL("manifest.json", base));
-    if (!response.ok) {
-      throw new Error(`computerDownloads: couldn't read ${base}manifest.json (${response.status})`);
+    let manifest: Manifest;
+    try {
+      const response = await fetch(new URL("manifest.json", base));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      manifest = checked(await response.json(), `${base}manifest.json`);
+    } catch (error) {
+      // The app starts all the same: its computers run, with no download or update to offer
+      // until it starts again and reads it.
+      console.warn(
+        `computerDownloads: couldn't read ${base}manifest.json (${
+          (error as Error).message
+        }): no computer program to offer until the app starts again`,
+      );
+      return definePlugin({ name: "computer-downloads", requires: ["computers"] });
     }
-    const manifest = checked(await response.json(), `${base}manifest.json`);
     return definePlugin({
       name: "computer-downloads",
       requires: ["computers"],

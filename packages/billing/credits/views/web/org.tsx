@@ -12,8 +12,8 @@
  * Platform staff also get their panel (staff.tsx), in the staff colour.
  */
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import type { ViewContext } from "copilotz";
-import { Button, Card, Icon, IconButton, message, Notice, Skeleton, Spinner } from "copilotz/web";
+import type { ViewContext } from "pairz";
+import { Button, Card, Icon, IconButton, message, Notice, Skeleton, Spinner } from "pairz/web";
 import { AddCredits, Redeem } from "./add.tsx";
 import { BudgetCard } from "./budget.tsx";
 import { History } from "./history.tsx";
@@ -42,7 +42,7 @@ const TRIES = [1000, 1500, 2000, 3000, 4000, 5000, 6000, 8000];
 
 export const orgBillingView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode => (
   <>
-    <style href="billing-web" precedence="copilotz">{STYLE}</style>
+    <style href="billing-web" precedence="pairz">{STYLE}</style>
     <Billing org={ctx.hints.org as Org | undefined} call={ctx.call} />
   </>
 );

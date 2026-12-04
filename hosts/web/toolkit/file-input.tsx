@@ -40,40 +40,40 @@ import { say } from "./words.ts";
 const SHEET = sheet(
   "file-input",
   `
-.copilotz-file-input { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--file-input-gap, 10px);
+.pairz-file-input { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--file-input-gap, 10px);
   min-width: 0; min-height: var(--input-height, 40px); padding: var(--file-input-padding, 4px 6px 4px 4px);
   border: var(--input-border-width, 1px) dashed var(--input); border-radius: var(--input-radius, var(--radius-lg));
   background: var(--input-background, var(--card)); color: var(--foreground);
   font-size: var(--file-input-font-size, 14px); transition: border-color .15s, background-color .15s, box-shadow .15s; }
-.copilotz-file-input:focus-within { border-color: var(--ring);
+.pairz-file-input:focus-within { border-color: var(--ring);
   box-shadow: var(--input-focus-shadow, 0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent)); }
-.copilotz-file-input[data-chosen] { border-style: solid; }
-.copilotz-file-input[data-dragging] { border-style: dashed;
+.pairz-file-input[data-chosen] { border-style: solid; }
+.pairz-file-input[data-dragging] { border-style: dashed;
   border-color: var(--file-input-drop-border-color, var(--primary));
   background: var(--file-input-drop-background, var(--primary-soft)); }
-.copilotz-file-input[data-disabled] { opacity: .55; }
-.copilotz-file-input-native { position: absolute; inset: auto auto 0 0; width: 1px; height: 1px; margin: 0;
+.pairz-file-input[data-disabled] { opacity: .55; }
+.pairz-file-input-native { position: absolute; inset: auto auto 0 0; width: 1px; height: 1px; margin: 0;
   padding: 0; border: 0; opacity: 0; pointer-events: none; }
-.copilotz-file-input-choose { display: inline-flex; flex: none; align-items: center; gap: 6px; max-width: 100%;
+.pairz-file-input-choose { display: inline-flex; flex: none; align-items: center; gap: 6px; max-width: 100%;
   min-height: var(--file-input-button-height, 30px); margin: 0; padding: var(--file-input-button-padding, 0 11px);
   border: 0; border-radius: var(--file-input-button-radius, var(--radius-md));
   background: var(--file-input-button-background, var(--secondary));
   color: var(--file-input-button-foreground, var(--secondary-foreground)); font: inherit; font-size: 13px;
   font-weight: var(--file-input-button-font-weight, 560); text-align: start; overflow-wrap: anywhere;
   cursor: pointer; }
-.copilotz-file-input-choose:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-file-input-choose:disabled { cursor: default; }
-.copilotz-file-input-text { flex: 1 1 6em; min-width: 0; overflow: hidden; color: var(--muted-foreground);
+.pairz-file-input-choose:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.pairz-file-input-choose:disabled { cursor: default; }
+.pairz-file-input-text { flex: 1 1 6em; min-width: 0; overflow: hidden; color: var(--muted-foreground);
   text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-file-input[data-chosen] .copilotz-file-input-text { color: var(--foreground); }
-.copilotz-file-input-size { margin-inline-start: 6px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
-.copilotz-file-input-remove { flex: none; max-width: 100%; min-height: var(--file-input-button-height, 30px);
+.pairz-file-input[data-chosen] .pairz-file-input-text { color: var(--foreground); }
+.pairz-file-input-size { margin-inline-start: 6px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.pairz-file-input-remove { flex: none; max-width: 100%; min-height: var(--file-input-button-height, 30px);
   margin: 0; margin-inline-start: auto; padding: 0 8px; overflow-wrap: anywhere; border: 0;
   border-radius: var(--file-input-button-radius, var(--radius-md)); background: transparent;
   color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 560; cursor: pointer; }
-.copilotz-file-input-remove:hover { background: var(--accent); color: var(--accent-foreground); }
+.pairz-file-input-remove:hover { background: var(--accent); color: var(--accent-foreground); }
 @media (pointer: coarse) {
-  .copilotz-file-input-choose, .copilotz-file-input-remove { min-height: 40px; }
+  .pairz-file-input-choose, .pairz-file-input-remove { min-height: 40px; }
 }
 `,
 );
@@ -173,7 +173,7 @@ export function FileInput(
   const stored = !files.length && current ? current : undefined;
   return (
     <div
-      className={cx("copilotz-file-input", className)}
+      className={cx("pairz-file-input", className)}
       data-chosen={files.length || stored ? "" : undefined}
       data-dragging={dragging ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
@@ -196,7 +196,7 @@ export function FileInput(
       <input
         ref={input}
         type="file"
-        className="copilotz-file-input-native"
+        className="pairz-file-input-native"
         name={name}
         accept={accept}
         multiple={multiple}
@@ -209,7 +209,7 @@ export function FileInput(
       <button
         type="button"
         id={id}
-        className="copilotz-file-input-choose"
+        className="pairz-file-input-choose"
         disabled={disabled}
         aria-label={label}
         aria-describedby={said}
@@ -222,7 +222,7 @@ export function FileInput(
       </button>
       <span
         id={said}
-        className="copilotz-file-input-text"
+        className="pairz-file-input-text"
         aria-live="polite"
         title={files.map((f) => f.name).join(", ") || stored || undefined}
       >
@@ -230,7 +230,7 @@ export function FileInput(
           ? (
             <>
               {one.name}
-              <span className="copilotz-file-input-size">{bytes(one.size)}</span>
+              <span className="pairz-file-input-size">{bytes(one.size)}</span>
             </>
           )
           : files.length
@@ -243,7 +243,7 @@ export function FileInput(
         ? (
           <button
             type="button"
-            className="copilotz-file-input-remove"
+            className="pairz-file-input-remove"
             onClick={files.length ? remove : onRemove}
           >
             {removeLabel ?? say("removeFile")}

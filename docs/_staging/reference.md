@@ -196,7 +196,7 @@ name, never by importing its code.
   - **Always in mind:** core memories about whoever is in the conversation go in the stable system
     text; the other memories most relevant to what was just said come after the conversation, each
     turn. If finding them fails (the embedder's provider refuses, or times out), the turn goes on
-    without them: the failure is logged and counted (`copilotz.memory.recall_failures`).
+    without them: the failure is logged and counted (`pairz.memory.recall_failures`).
   - **Tools for every agent:** `remember` (which updates what it repeats instead of duplicating it),
     `recall` and `forget`.
   - **On its own:** with an `extractor` model, every few messages it writes down what's worth
@@ -377,7 +377,7 @@ name, never by importing its code.
 `computers/program/`, a worker of the plugin's `computer` kind) and their desks, one per space
 they're in, shared with its members. Agents there get a terminal, background jobs, files, a browser
 (hidden, or shown on its screen for you to watch or step in) and web search, each agent with its own
-shell, jobs and browser, in a folder of the space under `~/Copilotz`. A computer is its owner's;
+shell, jobs and browser, in a folder of the space under `~/Computer`. A computer is its owner's;
 shared into another space, every member's agents use it too (it runs their commands as its owner, on
 that machine: share one you mean to). Commands, jobs and writes wait for a yes, from the person the
 agent works for (or, if its owner says so, from the owner).
@@ -444,20 +444,20 @@ filled by the front ends through resources).
   tool that changes things is answered from the first, and the server's limits (calls at once, a
   minute, new conversations an hour, by conversation, user, caller's address and in all) refuse the
   rest. **Widgets** (MCP Apps, ChatGPT's Apps SDK): a tool's calls shown through a web View of the
-  app's (`tools.<name>.widget`), drawn inside the assistant by the widget host
-  (`copilotz/web/widget`) in a template made from the app's `widgets` resource
-  (`widgets: widgetsOf({ code, plugins })`, from `copilotz/web/server`), seeded with what the View
-  reads, answered on the server as the conversation's contact (its first paint asks nothing). What
-  only widgets call (`visibility: ["app"]`, or an Action: `{ action }`, a person's tap or form) is
-  refused without the widget's grant, which only results' `_meta` carry (never what the model
-  reads); the widget's reads go through the line's `copilotz_read`, queries only. One View serves
-  the web and the widget: `surface()`, `display(mode)`, `remind(text)`… from `copilotz/web` are
-  no-ops on the page, and the display mode is the View's `hints.mode`.
+  app's (`tools.<name>.widget`), drawn inside the assistant by the widget host (`pairz/web/widget`)
+  in a template made from the app's `widgets` resource (`widgets: widgetsOf({ code, plugins })`,
+  from `pairz/web/server`), seeded with what the View reads, answered on the server as the
+  conversation's contact (its first paint asks nothing). What only widgets call
+  (`visibility: ["app"]`, or an Action: `{ action }`, a person's tap or form) is refused without the
+  widget's grant, which only results' `_meta` carry (never what the model reads); the widget's reads
+  go through the line's `pairz_read`, queries only. One View serves the web and the widget:
+  `surface()`, `display(mode)`, `remind(text)`… from `pairz/web` are no-ops on the page, and the
+  display mode is the View's `hints.mode`.
 - **`maintenance`**: HTTP for an app's operators when they can't reach its database, with one key:
   read SQL, the collections' operations through the owner, raw SQL writes inside it, blobs by id
   (see [Maintenance](#maintenance)).
 
-**Metrics** (`copilotz/exporters`): what the runtime and plugins do, measured. There's no plugin to
+**Metrics** (`pairz/exporters`): what the runtime and plugins do, measured. There's no plugin to
 add: each plugin instruments itself.
 
 - In OpenTelemetry's model: counters, histograms and gauges, aggregated in the process
@@ -465,12 +465,12 @@ add: each plugin instruments itself.
   Prometheus text (serve `exposition(meter)` at `/metrics`). The host makes the meter and passes it
   to `createRuntime({ metrics })` (and to remote executors); plugin code records with `ctx.metrics`.
   Recorded:
-  - the runtime: `copilotz.job.duration` (by kind, name, outcome), `copilotz.op.duration` and
-    `copilotz.op.roundtrip`, `copilotz.commit.duration`, `copilotz.transaction.duration` (how long
-    each transaction held open kept the writer, by outcome), `copilotz.events`,
-    `copilotz.processor.lag`, `copilotz.executors`, `copilotz.cache.reads`;
+  - the runtime: `pairz.job.duration` (by kind, name, outcome), `pairz.op.duration` and
+    `pairz.op.roundtrip`, `pairz.commit.duration`, `pairz.transaction.duration` (how long each
+    transaction held open kept the writer, by outcome), `pairz.events`, `pairz.processor.lag`,
+    `pairz.executors`, `pairz.cache.reads`;
   - model calls, by OpenTelemetry's GenAI conventions: `gen_ai.client.operation.duration`,
-    `gen_ai.client.token.usage`, and `copilotz.llm.time_to_first_token`;
-  - the ledger: `copilotz.usage.cost` and `copilotz.usage.price`.
+    `gen_ai.client.token.usage`, and `pairz.llm.time_to_first_token`;
+  - the ledger: `pairz.usage.cost` and `pairz.usage.price`.
 - Metrics are for dashboards and alerts; the ledger stays the record for billing. A collector that's
   down is logged and never fails the runtime.

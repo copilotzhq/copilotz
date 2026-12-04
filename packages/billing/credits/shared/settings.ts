@@ -1,5 +1,5 @@
 /** Credits' settings: the `billing` resource, which an app patches. */
-import type { Resources } from "copilotz";
+import type { Resources } from "pairz";
 
 /** A plan: the terms an org on it gets. */
 export type PlanTerms = {

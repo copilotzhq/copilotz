@@ -1,7 +1,7 @@
 /**
  * `runtime.fetch`: the runtime as a fetch handler. A host only calls it
  * (`Deno.serve(runtime.fetch)`; Node and Bun: `listen(runtime.fetch)` from
- * `copilotz/web/node`; workerd: `export default { fetch: runtime.fetch }`),
+ * `pairz/web/node`; workerd: `export default { fetch: runtime.fetch }`),
  * and so does another runtime's route forwarding a request
  * (`other.fetch(request)`). What a listener gives beside the request (Deno's
  * `info`, Bun's server) says where it came from (see address.ts). It
@@ -175,7 +175,7 @@ function peerOf(request: Request, info: any): string | undefined {
  * - `Deno.serve(runtime.fetch)`: Deno's own upgrade of the request it gave,
  *   whichever runtime it was forwarded to (`upgradable`);
  * - workerd: a `WebSocketPair`;
- * - any of Oxian's listeners (`listen` from `copilotz/web/node`, on Node,
+ * - any of Oxian's listeners (`listen` from `pairz/web/node`, on Node,
  *   Bun or Deno) and a runtime forwarding to this one: Oxian's route
  *   upgrade, which the listener completes with the client's socket.
  */
@@ -270,8 +270,8 @@ const losses = new WeakMap<object, Promise<Lost>>();
 
 /**
  * A runtime's `lost` (see `Owner.lost`), when `fetch` is that runtime's own
- * handler (`runtime.fetch`): a listener of Copilotz's (`listen`, from
- * `copilotz/web/node`) serving it stops the process once the runtime has
+ * handler (`runtime.fetch`): a listener of Pairz's (`listen`, from
+ * `pairz/web/node`) serving it stops the process once the runtime has
  * lost its store, so the platform starts another. Undefined for any other
  * handler, one that calls a runtime's included (a directory in front of
  * orgs' runtimes: an org's loss is the org's, not the process's).

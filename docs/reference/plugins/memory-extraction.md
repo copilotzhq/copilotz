@@ -13,7 +13,7 @@ Memories that arrive on their own: the extractor model reads every few messages,
 conversation said before going quiet.
 
 ```ts
-import { memoryExtraction } from "copilotz/plugins/agents";
+import { memoryExtraction } from "pairz/plugins/agents";
 ```
 
 ## What it keeps
@@ -44,7 +44,7 @@ the memory resource's extractor model."
 
 The runtime doesn't start without [`memory`](memory.md) and [`models`](models.md): add them too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## What it does on its own
 

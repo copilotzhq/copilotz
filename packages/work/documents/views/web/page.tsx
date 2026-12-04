@@ -18,7 +18,7 @@
  *   from its menu.
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import type { ViewContext } from "copilotz";
+import type { ViewContext } from "pairz";
 import {
   Badge,
   Button,
@@ -41,7 +41,7 @@ import {
   Time,
   Title,
   Tooltip,
-} from "copilotz/web";
+} from "pairz/web";
 import type { Document, Presence } from "../../contract.ts";
 import { merge, mergeField } from "../../shared/merge.ts";
 import { documentsTab, kb, UNTITLED } from "../../shared/text.ts";
@@ -68,7 +68,7 @@ import {
 import { hereNow, named, Present, usePresence } from "./presence.tsx";
 import { STYLE } from "./style.ts";
 
-const style = <style href="documents-web" precedence="copilotz">{STYLE}</style>;
+const style = <style href="documents-web" precedence="pairz">{STYLE}</style>;
 
 export const documentView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const id = item._id ?? "";
@@ -167,12 +167,12 @@ function DocumentPage(
   const [theirsOpen, setTheirsOpen] = useState(false);
   const wide = useWide();
   const [mode, setModeState] = useState<Mode>(() => {
-    const k = kept(`copilotz-document-mode:${viewer}`);
+    const k = kept(`pairz-document-mode:${viewer}`);
     return k === "preview" || k === "split" ? k : "write";
   });
   const setMode = (m: Mode) => {
     setModeState(m);
-    keep(`copilotz-document-mode:${viewer}`, m);
+    keep(`pairz-document-mode:${viewer}`, m);
   };
   const shownMode: Mode = !write ? "preview" : mode === "split" && !wide ? "write" : mode;
 

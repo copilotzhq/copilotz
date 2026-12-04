@@ -4,7 +4,7 @@
  * there reads them and its editors change them; people change them with
  * `board.*`, agents with their tools.
  */
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 export const board = defineCollection({
   schema: {

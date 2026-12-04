@@ -12,7 +12,7 @@ order: 3
 Models: talking to models, one way for every kind.
 
 ```ts
-import { models } from "copilotz/plugins/models";
+import { models } from "pairz/plugins/models";
 ```
 
 ## What it keeps
@@ -59,7 +59,7 @@ resource kinds the app and other plugins fill.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

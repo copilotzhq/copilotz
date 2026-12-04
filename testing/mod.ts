@@ -4,7 +4,7 @@
  * temporary files, environment variables, a local HTTP server, a child
  * process, serving an owner's Hypervisor to remote executors, saying
  * who a request is (`testWho`, `ticketFor`), what a kind of caller is let
- * into (`openTo`), and a worker of the Oxian this Copilotz runs on
+ * into (`openTo`), and a worker of the Oxian this Pairz runs on
  * (`createWorker`), for fakes of what connects as one (a computer).
  *
  * Only tests import this module; library code uses web standards alone.
@@ -32,6 +32,7 @@ import {
   type Plugins,
 } from "../runtime/mod.ts";
 import { merge } from "../runtime/registry.ts";
+import { envVar } from "../runtime/legacy-env.ts";
 
 type Fn = () => unknown;
 type Options = { name: string; fn: Fn; ignore?: boolean };
@@ -74,9 +75,12 @@ export function test(name: string | Options, fn?: Fn): void {
   });
 }
 
-/** An environment variable, or undefined. */
-export const env = (name: string): string | undefined =>
+const read = (name: string): string | undefined =>
   runtime === "deno" ? g.Deno.env.get(name) : g.process?.env?.[name];
+
+/** An environment variable, or undefined (a `PAIRZ_*` one, or the name it had before). */
+export const env = (name: string): string | undefined =>
+  name.startsWith("PAIRZ_") ? envVar(name as `PAIRZ_${string}`, read) : read(name);
 
 /** The arguments a script was run with. */
 export const args = (): string[] => runtime === "deno" ? [...g.Deno.args] : g.process.argv.slice(2);
@@ -92,7 +96,7 @@ else g.process?.on?.("exit", sweep);
 
 /** A new, empty temporary directory, removed when the process ends. */
 export const tempDir = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), "copilotz-"));
+  const dir = mkdtempSync(join(tmpdir(), "pairz-"));
   made.push(dir);
   return dir;
 };

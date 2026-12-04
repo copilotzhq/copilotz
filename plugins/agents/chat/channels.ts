@@ -11,7 +11,7 @@
  *
  * ```ts
  * // the page
- * import { chatChannels, chatChannelsPtBR, chatWeb } from "copilotz/plugins/agents/web";
+ * import { chatChannels, chatChannelsPtBR, chatWeb } from "pairz/plugins/agents/web";
  * await web({ root, plugins: [webShell, chatWeb, spacesWeb, chatChannels] });
  * // in Portuguese, after ptBR: [ptBR, webShell, chatWeb, spacesWeb, chatChannels, chatChannelsPtBR]
  * // the server, so agents keep side work in subthreads

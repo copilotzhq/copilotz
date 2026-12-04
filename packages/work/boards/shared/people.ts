@@ -5,8 +5,8 @@
  * key a card's assignee holds (`person:<id>`, `agent:<name>`). A name typed
  * is matched against them: `me` is the agent asking.
  */
-import { nameOf, namesFor } from "copilotz/plugins/access/contract";
-import type { ToolContext } from "copilotz/plugins/agents/contract";
+import { nameOf, namesFor } from "pairz/plugins/access/contract";
+import type { ToolContext } from "pairz/plugins/agents/contract";
 import { fold } from "./columns.ts";
 
 /** Someone in a space: the key a card holds, how they're named, and what else matches them. */

@@ -66,7 +66,7 @@ const FormContext = createContext<Joined | null>(null);
 
 const SHEET = sheet(
   "form",
-  `.copilotz-form { display: flex; flex-direction: column; min-width: 0; margin: 0; }`,
+  `.pairz-form { display: flex; flex-direction: column; min-width: 0; margin: 0; }`,
 );
 
 export function Form(
@@ -121,7 +121,7 @@ export function Form(
   return (
     <form
       {...rest}
-      className={cx("copilotz-form", gapClass(gap), className)}
+      className={cx("pairz-form", gapClass(gap), className)}
       aria-busy={submitting || undefined}
       onSubmit={submitted}
     >

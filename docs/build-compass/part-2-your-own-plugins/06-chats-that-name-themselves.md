@@ -31,8 +31,8 @@ The runtime runs it from a durable cursor, at least once for each event it match
 `plugins/compass/processors/title.ts`:
 
 ```ts
-import type { ProcessorDef } from "copilotz";
-import type { Message, Thread } from "copilotz/plugins/agents";
+import type { ProcessorDef } from "pairz";
+import type { Message, Thread } from "pairz/plugins/agents";
 
 export const titleProcessor: ProcessorDef = {
   on: "message.created",

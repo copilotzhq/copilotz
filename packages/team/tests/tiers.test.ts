@@ -15,20 +15,20 @@ import {
   personOf,
   type Runtime,
   type Store,
-} from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { sqliteStore } from "copilotz/stores/sqlite";
-import models, { type LlmAdapter, type ModelUse } from "copilotz/plugins/models";
-import type { PlansConnected } from "copilotz/plugins/models/contract";
-import { chat, type Message } from "copilotz/plugins/agents";
+} from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { sqliteStore } from "pairz/stores/sqlite";
+import models, { type LlmAdapter, type ModelUse } from "pairz/plugins/models";
+import type { PlansConnected } from "pairz/plugins/models/contract";
+import { chat, type Message } from "pairz/plugins/agents";
 import { team } from "../team/mod.ts";
 import { type AgentNow, type HarnessShown, type Shown, tiers } from "../tiers/mod.ts";
 import { plansFor } from "../tiers/shared/plans.ts";
-import { ORG } from "copilotz/plugins/access/contract";
-import { access } from "copilotz/plugins/access";
-import { usage } from "copilotz/plugins/billing";
+import { ORG } from "pairz/plugins/access/contract";
+import { access } from "pairz/plugins/access";
+import { usage } from "pairz/plugins/billing";
 import { join } from "./join.ts";
-import { tempFile, test } from "copilotz/testing";
+import { tempFile, test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 const bob: Actor = { kind: "person", id: "bob" };

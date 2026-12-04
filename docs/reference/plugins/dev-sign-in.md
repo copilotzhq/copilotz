@@ -13,7 +13,7 @@ Dev sign-in: people sign in by the name they type, from this machine only, for t
 (with the identity plugin).
 
 ```ts
-import { devSignIn } from "copilotz/plugins/access";
+import { devSignIn } from "pairz/plugins/access";
 ```
 
 ## What it keeps
@@ -43,7 +43,7 @@ Nothing to set. It reads `links`, resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

@@ -58,6 +58,7 @@ import {
   type Session,
   TABLES,
 } from "./layout.ts";
+import { defaultSchema } from "./legacy.ts";
 import { type PostgresPool, postgresPool } from "./pool.ts";
 import { dropTenant } from "./tenants.ts";
 import { statement } from "../shared/statement.ts";
@@ -221,7 +222,14 @@ export async function postgresStore(options: {
   const own = !options.pool;
   // A pool of its own holds what a store alone may need: an owner's commits run together.
   const pool = options.pool ?? await postgresPool({ url: options.url!, writes: 5, reads: 5 });
-  const schema = options.schema ?? "copilotz";
+  let schema: string;
+  try {
+    // The default, `app`; or where a release before 1.0 left the store, used there (legacy.ts).
+    schema = options.schema ?? await defaultSchema(pool);
+  } catch (error) {
+    if (own) await pool.close();
+    throw error;
+  }
   /** Which store this is, in what a fenced owner logs: never its URL, which may hold a password. */
   const which = `postgres schema ${JSON.stringify(schema)}` +
     (tenant ? `, tenant ${JSON.stringify(tenant)}` : "");
@@ -241,7 +249,7 @@ export async function postgresStore(options: {
    */
   const scoped = (timeout?: number) =>
     `pg_catalog.set_config('standard_conforming_strings', 'on', true), ` +
-    `pg_catalog.set_config('copilotz.tenant', ${T}, true), ` +
+    `pg_catalog.set_config('runtime.tenant', ${T}, true), ` +
     `pg_catalog.set_config('search_path', ` +
     `${constant(`${ident(schema)}, public, pg_catalog, pg_temp`)}, true)` +
     (timeout !== undefined && Number.isFinite(timeout) && timeout > 0
@@ -1509,7 +1517,7 @@ export async function postgresStore(options: {
     },
     /**
      * One view per collection for the schema, showing the rows of one tenant:
-     * the session's `copilotz.tenant` setting, else "" (a schema's only
+     * the session's `runtime.tenant` setting, else "" (a schema's only
      * tenant), so `SELECT * FROM message` reads as before. A view can't keep
      * a tenant from the tables beside it, so the views are for reading, not
      * a boundary. One set serves every tenant (not a set each, which would
@@ -1525,9 +1533,9 @@ export async function postgresStore(options: {
           ).filter((field) => field !== "_id");
           const columns = fields.map((field) => `doc ->> ${literal(field)} AS ${ident(field)}`);
           const sql = `SELECT ${["id AS _id", ...columns].join(", ")} FROM ${t("nodes")} ` +
-            `WHERE tenant = coalesce(current_setting('copilotz.tenant', true), '') AND ` +
+            `WHERE tenant = coalesce(current_setting('runtime.tenant', true), '') AND ` +
             `collection = ${literal(name)} ORDER BY n`;
-          return { name, sql, note: `copilotz ${hash(sql)}` };
+          return { name, sql, note: `runtime ${hash(sql)}` };
         });
       const known = remembered(pool);
       const key = `${schema}\u0000views`;
@@ -1550,7 +1558,7 @@ export async function postgresStore(options: {
       if ((await stale(counted(committed))).length) {
         await writer.transaction(async (tx: Session) => {
           await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
-            `copilotz:${schema}:views`,
+            `runtime:${schema}:views`,
           ]);
           for (const view of await stale(tx)) {
             const name = t(ident(view.name));
@@ -1578,7 +1586,7 @@ export async function postgresStore(options: {
           return upTo((await db.query(text, params)).rows, limit, bytes);
         }
         // A cursor fetches only what's asked for, however many rows the query has.
-        await db.query(`DECLARE copilotz_inspect NO SCROLL CURSOR FOR ${text}`, params);
+        await db.query(`DECLARE runtime_inspect NO SCROLL CURSOR FOR ${text}`, params);
         const rows: Inspected = [];
         let used = 0;
         for (;;) {
@@ -1594,7 +1602,7 @@ export async function postgresStore(options: {
             limit === undefined ? 100 : Math.floor(limit) - rows.length,
           );
           if (left <= 0) return rows;
-          const batch = (await db.query(`FETCH FORWARD ${left} FROM copilotz_inspect`)).rows;
+          const batch = (await db.query(`FETCH FORWARD ${left} FROM runtime_inspect`)).rows;
           for (const row of batch) {
             used += weight(row);
             // A row past the bytes isn't kept: the read says it stopped there.

@@ -240,7 +240,7 @@ export type Server = Omit<DeclaredServer, "tools" | "limits"> & {
 export const PATH = "/mcp/";
 
 /** The widgets' own tool: what a widget reads as the conversation's contact (queries only). */
-export const READ = "copilotz_read";
+export const READ = "pairz_read";
 
 /** Who may call an entry: as it says, else the model and the widgets; an Action, the widgets. */
 export const visibilityOf = (entry: McpTool): Visibility[] =>

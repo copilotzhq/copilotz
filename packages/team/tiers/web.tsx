@@ -25,7 +25,7 @@
  * await web({ plugins: [webShell, chatWeb, spacesWeb, teamWeb, tiersWeb], root });
  * ```
  */
-import { definePlugin, type Plugin } from "copilotz";
+import { definePlugin, type Plugin } from "pairz";
 import { tiersComposerView } from "./views/web/composer.tsx";
 import { tiersOrgView } from "./views/web/org.tsx";
 import { tiersSetupView } from "./views/web/setup.tsx";

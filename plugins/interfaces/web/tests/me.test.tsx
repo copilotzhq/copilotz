@@ -19,21 +19,20 @@ const plain = (markup: string) => markup.replace(/<style[\s\S]*?<\/style>/g, "")
 
 /** What the button under the sidebar says: the main line, and the note under it. */
 const button = (markup: string) => {
-  const [, inside = ""] =
-    markup.match(/<button[^>]*copilotz-me-button[^>]*>([\s\S]*?)<\/button>/) ??
-      [];
+  const [, inside = ""] = markup.match(/<button[^>]*pairz-me-button[^>]*>([\s\S]*?)<\/button>/) ??
+    [];
   const text = (name: string) => inside.match(new RegExp(`class="${name}">([^<]*)<`))?.[1];
-  return { name: text("copilotz-me-name"), note: text("copilotz-me-note") };
+  return { name: text("pairz-me-name"), note: text("pairz-me-note") };
 };
 
 /** The menu's items, in order (a separator as `—`). */
 const items = (markup: string) =>
-  [...markup.matchAll(/role="separator"|copilotz-menu-label">([^<]*)</g)]
+  [...markup.matchAll(/role="separator"|pairz-menu-label">([^<]*)</g)]
     .map(([, label]) => label ?? "—");
 
 /** The name field in the dialog: its value and length, and the dialog's title. */
 const dialog = (markup: string) => ({
-  title: markup.match(/class="copilotz-dialog-title">([^<]*)</)?.[1],
+  title: markup.match(/class="pairz-dialog-title">([^<]*)</)?.[1],
   field: markup.match(/<input[^>]*autoComplete="name"[^>]*>|<input[^>]*autocomplete="name"[^>]*>/)
     ?.[0] ?? "",
 });

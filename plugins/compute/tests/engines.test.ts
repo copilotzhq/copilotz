@@ -420,7 +420,7 @@ test({
       const { code } = await rt.call<{ code: string }>("computer.code", {}, { actor: ana });
       computer = await startComputer({
         url: `http://127.0.0.1:${new URL(String(listener.url)).port}`,
-        root: join(dir, "Copilotz"),
+        root: join(dir, "Computer"),
         statePath: join(dir, "computer.json"),
         code,
         name: "laptop",

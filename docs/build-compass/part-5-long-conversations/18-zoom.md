@@ -125,7 +125,7 @@ edit_document
 isn't offered in a chat of one exchange and is once it's summarized; `zoom(0, 2)` answers `0+1|S0`
 and `1+1|north → Ana: ok`; `zoom(0, 1)` answers Ana's first message whole; `zoom(1, 2)` (not a line)
 and `zoom(64, 1)` (no such message) answer with an error the model can read. `tests/parity.test.ts`
-now also compares the tools offered and four zooms, on Copilotz's history and on yours.
+now also compares the tools offered and four zooms, on Pairz's history and on yours.
 
 ## Also in this chapter
 
@@ -138,5 +138,5 @@ now also compares the tools offered and four zooms, on Copilotz's history and on
 
 Long conversations, whole: every message stays in the chat, North is sent the recent ones whole and
 the rest as lines, coarser with age, in a prompt the provider's cache can follow, and any line opens
-back down to its message. Three of Copilotz's primitives did it together: a Processor that writes in
+back down to its message. Three of Pairz's primitives did it together: a Processor that writes in
 the background, Views that shape the prompt, and a tool.

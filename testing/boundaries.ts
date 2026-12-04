@@ -1,5 +1,5 @@
 /**
- * An app's plugins keep to their boundaries, as Copilotz's own do
+ * An app's plugins keep to their boundaries, as Pairz's own do
  * (testing/boundaries.test.ts): a plugin's files import another of the app's
  * plugins only through its `contract.ts`, and only one it `requires`, so what
  * it builds on is there when it starts and nothing reaches into another's

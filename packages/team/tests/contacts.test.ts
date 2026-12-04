@@ -5,13 +5,13 @@
  * agent, for everyone it talks with: a contact's conversation reads it too.
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
-import { type Actor, createRuntime, definePlugin, type Runtime, setClientAddress } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import models, { type LlmAdapter } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { webLines } from "copilotz/plugins/interfaces";
-import { openTo, test } from "copilotz/testing";
+import { type Actor, createRuntime, definePlugin, type Runtime, setClientAddress } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import models, { type LlmAdapter } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { webLines } from "pairz/plugins/interfaces";
+import { openTo, test } from "pairz/testing";
 import { team, tiers } from "../mod.ts";
 
 test("no Action, query or event of team's or tiers' is open to a contact", () => {

@@ -80,16 +80,16 @@ test("the runtime, the models and the ledger record what they do", async () => {
   const attrs = (name: string) => find(metrics, name)?.points.map((p) => p.attributes) ?? [];
   // Jobs on executors, by kind and name.
   assert(
-    attrs("copilotz.job.duration").some((a) =>
+    attrs("pairz.job.duration").some((a) =>
       a.kind === "process" && a.name === "chat.turn" && a.outcome === "ok"
     ),
   );
-  assert(attrs("copilotz.job.duration").some((a) => a.kind === "call" && a.name === "chat.send"));
-  assert(attrs("copilotz.commit.duration").length);
-  assert(attrs("copilotz.op.duration").some((a) => a.kind === "read"));
-  assert(attrs("copilotz.op.roundtrip").length);
-  assert(attrs("copilotz.events").some((a) => a.type === "message.created"));
-  assert(attrs("copilotz.processor.lag").some((a) => a.processor === "chat.turn"));
+  assert(attrs("pairz.job.duration").some((a) => a.kind === "call" && a.name === "chat.send"));
+  assert(attrs("pairz.commit.duration").length);
+  assert(attrs("pairz.op.duration").some((a) => a.kind === "read"));
+  assert(attrs("pairz.op.roundtrip").length);
+  assert(attrs("pairz.events").some((a) => a.type === "message.created"));
+  assert(attrs("pairz.processor.lag").some((a) => a.processor === "chat.turn"));
   // Model calls, by OpenTelemetry's GenAI conventions.
   const genai = {
     "gen_ai.operation.name": "chat",
@@ -97,14 +97,14 @@ test("the runtime, the models and the ledger record what they do", async () => {
     "gen_ai.request.model": "lead",
   };
   assertEquals(attrs("gen_ai.client.operation.duration"), [genai]);
-  assertEquals(attrs("copilotz.llm.time_to_first_token"), [genai]);
+  assertEquals(attrs("pairz.llm.time_to_first_token"), [genai]);
   const tokens = find(metrics, "gen_ai.client.token.usage")!.points;
   assertEquals(
     tokens.map((p) => [p.attributes["gen_ai.token.type"], "sum" in p && p.sum]),
     [["input", 120], ["output", 8]],
   );
   // What each use cost (the ledger's).
-  const [cost] = find(metrics, "copilotz.usage.cost")!.points;
+  const [cost] = find(metrics, "pairz.usage.cost")!.points;
   assertEquals("value" in cost && cost.value, (120 * 1 + 8 * 2) / 1e6);
 });
 
@@ -120,7 +120,7 @@ test("OTLP/HTTP JSON goes to the collector; one that's down fails nothing", asyn
   });
   try {
     const meter = createMetrics({
-      resource: { "service.name": "copilotz-test" },
+      resource: { "service.name": "pairz-test" },
       exporters: [otlp({ url: collector.url }), otlp({ url: "http://127.0.0.1:9" })],
       interval: 0,
     });
@@ -133,7 +133,7 @@ test("OTLP/HTTP JSON goes to the collector; one that's down fails nothing", asyn
     // deno-lint-ignore no-explicit-any
     const resource = (received[0].body as any).resourceMetrics[0];
     assertEquals(resource.resource.attributes, [
-      { key: "service.name", value: { stringValue: "copilotz-test" } },
+      { key: "service.name", value: { stringValue: "pairz-test" } },
     ]);
     const [sum, histogram, gauge] = resource.scopeMetrics[0].metrics;
     assertEquals([sum.name, sum.unit, sum.sum.isMonotonic, sum.sum.aggregationTemporality], [
@@ -155,14 +155,14 @@ test("OTLP/HTTP JSON goes to the collector; one that's down fails nothing", asyn
 
 test("Prometheus text: counters end in _total, histograms in cumulative buckets", async () => {
   const meter = createMetrics();
-  meter.counter("copilotz.events", { description: "Events" }).add(3, { type: 'a"b' });
+  meter.counter("pairz.events", { description: "Events" }).add(3, { type: 'a"b' });
   meter.histogram("op.ms", { buckets: [10, 100] }).record(50);
   const out = text(meter.collect());
   assertStringIncludes(
     out,
-    "# HELP copilotz_events_total Events\n# TYPE copilotz_events_total counter",
+    "# HELP pairz_events_total Events\n# TYPE pairz_events_total counter",
   );
-  assertStringIncludes(out, 'copilotz_events_total{type="a\\"b"} 3');
+  assertStringIncludes(out, 'pairz_events_total{type="a\\"b"} 3');
   assertStringIncludes(
     out,
     'op_ms_bucket{le="10"} 0\nop_ms_bucket{le="100"} 1\nop_ms_bucket{le="+Inf"} 1',

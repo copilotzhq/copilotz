@@ -16,7 +16,7 @@ type Range = { start: string; end: string };
 type Draw = (props: Record<string, unknown>) => Promise<void>;
 
 const today = "2026-11-16";
-const footText = () => document.querySelector(".copilotz-date-foot-text")!.textContent!;
+const footText = () => document.querySelector(".pairz-date-foot-text")!.textContent!;
 const ends = () => [...document.querySelectorAll<HTMLInputElement>(ENDS)].map((i) => i.value);
 const invalid = (i: number) =>
   document.querySelectorAll(ENDS)[i].getAttribute("aria-invalid") === "true";
@@ -51,7 +51,7 @@ test("rc.54's case: 21 to 20 in To, through 2, leaves From on the 15th", () =>
   inPage("en-GB", async (draw, applied) => {
     const value = { start: "2026-11-15", end: "2026-11-21" };
     await draw({ value, format: "dd/MM/yyyy" });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 1, "2/11/2026");
     assert.equal(ends()[0], "15/11/2026");
     await type(ENDS, 1, "20/11/2026");
@@ -60,7 +60,7 @@ test("rc.54's case: 21 to 20 in To, through 2, leaves From on the 15th", () =>
     assert.deepEqual(applied.splice(0), [{ start: "2026-11-15", end: "2026-11-20" }]);
     // A wrong day stays as typed, marked, and Apply is off; Enter reads a right one.
     await draw({ value, format: "dd/MM/yyyy" });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 0, "45/11/2026");
     await blur(ENDS, 0);
     assert.equal(ends()[0], "45/11/2026");
@@ -103,7 +103,7 @@ for (const lang of ["en-US", "ar-EG"]) {
           const target = ends()[0];
           // Pasted whole, then left.
           await draw({ ...kind, value: START });
-          await click(".copilotz-date-field");
+          await click(".pairz-date-field");
           const before = { ends: ends(), foot: footText() };
           await type(ENDS, field, target);
           await blur(ENDS, field);
@@ -122,7 +122,7 @@ for (const lang of ["en-US", "ar-EG"]) {
           ];
           for (const [keys, expected] of ways) {
             await draw({ ...kind, value: START });
-            await click(".copilotz-date-field");
+            await click(".pairz-date-field");
             for (const text of keys) {
               await type(ENDS, field, text);
               assert.equal(ends()[other], before.ends[other], name(text));
@@ -142,7 +142,7 @@ test("with a first day picked, To is empty until the second is: in every languag
   inPage("ar-EG", async (draw) => {
     for (const kind of KINDS) {
       await draw({ ...kind, value: START });
-      await click(".copilotz-date-field");
+      await click(".pairz-date-field");
       await click('[data-day="2026-11-10"]');
       // rc.64 still showed the old end here where it couldn't read that end's text back.
       assert.equal(ends()[1], "", JSON.stringify(kind));
@@ -163,7 +163,7 @@ test("rc.64 apps at the edge of the change: empty, the field's own text, and wro
             const at = (what: string) => `${lang} ${String(format)}, field ${field}: ${what}`;
             // Empty while typing: not marked; left empty, its end's text again.
             await draw({ format, value: START });
-            await click(".copilotz-date-field");
+            await click(".pairz-date-field");
             const shown = ends();
             await type(ENDS, field, "");
             assert.ok(!invalid(field) && !applyOff(), at("empty"));
@@ -175,7 +175,7 @@ test("rc.64 apps at the edge of the change: empty, the field's own text, and wro
             // The field's own text, typed again a key at a time, is its end, though parseDay can't
             // read it.
             await draw({ format, value: START });
-            await click(".copilotz-date-field");
+            await click(".pairz-date-field");
             for (const text of fromEmpty(shown[field])) await type(ENDS, field, text);
             assert.ok(!invalid(field) && !applyOff(), at("own text"));
             await blur(ENDS, field);
@@ -184,7 +184,7 @@ test("rc.64 apps at the edge of the change: empty, the field's own text, and wro
             assert.deepEqual(applied.splice(0), [START], at("own text, applied"));
             // Wrong text: marked, kept, and Apply off.
             await draw({ format, value: START });
-            await click(".copilotz-date-field");
+            await click(".pairz-date-field");
             const wrong = shown[field].replace(/\p{Nd}+/u, "99");
             await type(ENDS, field, wrong);
             await blur(ENDS, field);

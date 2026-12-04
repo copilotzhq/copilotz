@@ -29,7 +29,7 @@ const manifest: Manifest = {
   binaries: [{
     os: "linux",
     arch: "x64",
-    file: "copilotz-computer-linux-x64",
+    file: "computer-linux-x64",
     size: BINARY.length,
     sha256: sha(BINARY),
   }],
@@ -42,7 +42,7 @@ function folder(): string {
   writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest));
   writeFileSync(join(dir, "install.sh"), "#!/bin/sh\necho install\n");
   writeFileSync(join(dir, "install.ps1"), "Write-Host install\n");
-  writeFileSync(join(dir, "copilotz-computer-linux-x64"), BINARY);
+  writeFileSync(join(dir, "computer-linux-x64"), BINARY);
   writeFileSync(join(dir, "secret.txt"), "not in the release");
   return dir;
 }
@@ -74,16 +74,16 @@ test("a release folder is served at /computer/download/: its files only, binarie
     const script = await get("install.sh");
     assertEquals(script.headers.get("content-type"), "text/plain; charset=utf-8");
     assertEquals(await script.text(), "#!/bin/sh\necho install\n");
-    const binary = await get("copilotz-computer-linux-x64");
+    const binary = await get("computer-linux-x64");
     assertEquals(await binary.text(), BINARY);
     assertEquals(binary.headers.get("content-length"), String(BINARY.length));
     assertEquals(binary.headers.get("etag"), `"${sha(BINARY)}"`);
     assertStringIncludes(binary.headers.get("content-disposition") ?? "", "attachment");
-    const same = await get("copilotz-computer-linux-x64", {
+    const same = await get("computer-linux-x64", {
       headers: { "if-none-match": `"${sha(BINARY)}"` },
     });
     assertEquals(same.status, 304);
-    const head = await get("copilotz-computer-linux-x64", { method: "HEAD" });
+    const head = await get("computer-linux-x64", { method: "HEAD" });
     assertEquals([head.status, await head.text()], [200, ""]);
     for (const path of ["secret.txt", "", "sub/secret.txt"]) {
       const missing = await get(path);
@@ -101,7 +101,7 @@ test("a release folder is served at /computer/download/: its files only, binarie
   });
 });
 
-test("a release at a URL is read once, as the app starts; a folder that isn't one is refused", async () => {
+test("a release at a URL is read once, as the app starts (one it can't read, said); a folder that isn't one is refused", async () => {
   const server = await serve((request) =>
     new URL(request.url).pathname === "/v1/manifest.json"
       ? Response.json(manifest)
@@ -111,7 +111,17 @@ test("a release at a URL is read once, as the app starts; a folder that isn't on
     const plugin = await computerDownloads({ url: `${server.url}/v1` });
     assertEquals(plugin.resources?.downloads, { base: `${server.url}/v1/`, manifest });
     assertEquals(plugin.routes, undefined);
-    await assertRejects(() => computerDownloads({ url: `${server.url}/v2/` }), Error, "404");
+    // One it can't read doesn't stop the app: it says so, and offers nothing.
+    const warn = console.warn;
+    const said: string[] = [];
+    console.warn = (line: string) => void said.push(line);
+    try {
+      const none = await computerDownloads({ url: `${server.url}/v2/` });
+      assertEquals(none.resources?.downloads, undefined);
+      assertStringIncludes(said.join("\n"), "HTTP 404");
+    } finally {
+      console.warn = warn;
+    }
   } finally {
     await server.close();
   }
@@ -124,14 +134,14 @@ test("a release at a URL is read once, as the app starts; a folder that isn't on
   );
 });
 
-test("by default, the program is this Copilotz's release on GitHub: the program's version is the package's", () => {
+test("by default, the program is this Pairz's release on GitHub: the program's version is the package's", () => {
   const root = new URL("../../../", import.meta.url);
   for (const file of ["deno.json", "package.json"]) {
     assertEquals(JSON.parse(readFileSync(new URL(file, root), "utf8")).version, VERSION, file);
   }
   assertEquals(
     releaseOf(),
-    `https://github.com/copilotzhq/copilotz/releases/download/v${VERSION}/`,
+    `https://github.com/pairzhq/pairz/releases/download/v${VERSION}/`,
   );
 });
 
@@ -194,7 +204,7 @@ async function offered() {
     };
     assertEquals(await connect("1.0.0-rc.1"), [{
       version: "1.0.0-rc.2",
-      url: "/computer/download/copilotz-computer-linux-x64",
+      url: "/computer/download/computer-linux-x64",
       size: BINARY.length,
       sha256: sha(BINARY),
     }]);

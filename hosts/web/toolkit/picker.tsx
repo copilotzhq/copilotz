@@ -36,7 +36,7 @@ export type PickerOption<T extends string = string> = { value: T; label: string 
 const SHEET = sheet(
   "picker",
   `
-.copilotz-picker { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+.pairz-picker { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
   box-sizing: border-box; min-width: var(--picker-min-width, var(--select-min-width, 160px)); max-width: 100%;
   height: var(--picker-height, var(--select-height, var(--input-height, 40px))); padding: var(--picker-padding, 0 10px 0 12px);
   border: var(--picker-border-width, var(--select-border-width, var(--input-border-width, 1px))) solid var(--picker-border-color, var(--input));
@@ -44,49 +44,49 @@ const SHEET = sheet(
   color: var(--picker-foreground, var(--foreground)); font: inherit; font-size: var(--picker-font-size, var(--select-font-size, var(--input-font-size, 14.5px)));
   font-weight: var(--picker-font-weight, 400); text-align: left; cursor: pointer;
   transition: border-color .15s, box-shadow .15s, background-color .15s; }
-.copilotz-picker:hover:not(:disabled) { background: var(--picker-hover-background, var(--picker-background, var(--card)));
+.pairz-picker:hover:not(:disabled) { background: var(--picker-hover-background, var(--picker-background, var(--card)));
   color: var(--picker-hover-foreground, var(--picker-foreground, var(--foreground))); }
-.copilotz-picker[aria-expanded=true] { border-color: var(--picker-open-border-color, var(--ring));
+.pairz-picker[aria-expanded=true] { border-color: var(--picker-open-border-color, var(--ring));
   background: var(--picker-open-background, var(--picker-background, var(--card)));
   color: var(--picker-open-foreground, var(--picker-foreground, var(--foreground))); }
-.copilotz-picker:focus-visible { outline: none; border-color: var(--ring);
+.pairz-picker:focus-visible { outline: none; border-color: var(--ring);
   box-shadow: var(--picker-focus-shadow,
     var(--input-focus-shadow, 0 0 0 4px color-mix(in oklab, var(--ring) 16%, transparent))); }
-.copilotz-picker:disabled { opacity: .55; cursor: default; }
-.copilotz-picker-sm { height: var(--picker-height-sm, var(--select-height-sm, var(--input-height-sm, 36px))); font-size: var(--picker-font-size-sm, var(--select-font-size-sm, var(--input-font-size-sm, 14px))); }
-.copilotz-picker-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-picker-text[data-empty] { color: var(--muted-foreground); }
-.copilotz-picker > .copilotz-icon { color: var(--picker-caret-color, var(--muted-foreground)); }
-.copilotz-popover.copilotz-picker-menu { width: auto; min-width: var(--picker-menu-min-width, 200px);
+.pairz-picker:disabled { opacity: .55; cursor: default; }
+.pairz-picker-sm { height: var(--picker-height-sm, var(--select-height-sm, var(--input-height-sm, 36px))); font-size: var(--picker-font-size-sm, var(--select-font-size-sm, var(--input-font-size-sm, 14px))); }
+.pairz-picker-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairz-picker-text[data-empty] { color: var(--muted-foreground); }
+.pairz-picker > .pairz-icon { color: var(--picker-caret-color, var(--muted-foreground)); }
+.pairz-popover.pairz-picker-menu { width: auto; min-width: var(--picker-menu-min-width, 200px);
   max-width: min(var(--picker-menu-max-width, 420px), calc(100vw - 16px));
   padding: var(--picker-menu-padding, 5px); font-size: var(--picker-item-font-size, 14px); }
-.copilotz-picker-search { margin: 0 0 4px; }
-.copilotz-picker-search > input { box-sizing: border-box; width: 100%; height: var(--picker-search-height, 34px);
+.pairz-picker-search { margin: 0 0 4px; }
+.pairz-picker-search > input { box-sizing: border-box; width: 100%; height: var(--picker-search-height, 34px);
   padding: 0 10px; border: 1px solid var(--input); border-radius: var(--picker-item-radius, var(--radius-md));
   background: var(--card); color: var(--foreground); font: inherit; }
-.copilotz-picker-search > input:focus-visible { outline: none; border-color: var(--ring); }
-.copilotz-picker-list { max-height: var(--picker-list-max-height, 320px); margin: 0; padding: 0; overflow-y: auto;
+.pairz-picker-search > input:focus-visible { outline: none; border-color: var(--ring); }
+.pairz-picker-list { max-height: var(--picker-list-max-height, 320px); margin: 0; padding: 0; overflow-y: auto;
   list-style: none; }
-.copilotz-picker-option { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%;
+.pairz-picker-option { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%;
   min-height: var(--picker-item-height, 34px); padding: var(--picker-item-padding, 6px 10px); border: 0;
   border-radius: var(--picker-item-radius, var(--radius-sm)); background: transparent;
   color: var(--picker-item-foreground, var(--popover-foreground)); font: inherit; text-align: left; cursor: pointer;
   outline: none; }
-.copilotz-picker-option > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copilotz-picker-option:hover, .copilotz-picker-option:focus-visible, .copilotz-picker-option:focus {
+.pairz-picker-option > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairz-picker-option:hover, .pairz-picker-option:focus-visible, .pairz-picker-option:focus {
   background: var(--picker-item-hover-background, var(--accent));
   color: var(--picker-item-hover-foreground, var(--accent-foreground)); }
-.copilotz-picker-option[aria-selected=true] { background: var(--picker-item-chosen-background, transparent);
+.pairz-picker-option[aria-selected=true] { background: var(--picker-item-chosen-background, transparent);
   color: var(--picker-item-chosen-foreground, var(--picker-item-foreground, var(--popover-foreground)));
   font-weight: var(--picker-item-chosen-font-weight, 600); }
-.copilotz-picker-option[aria-selected=true]:hover, .copilotz-picker-option[aria-selected=true]:focus {
+.pairz-picker-option[aria-selected=true]:hover, .pairz-picker-option[aria-selected=true]:focus {
   background: var(--picker-item-chosen-hover-background, var(--picker-item-hover-background, var(--accent))); }
-.copilotz-picker-check { flex: none; width: 16px; color: var(--picker-check-color, var(--primary-text)); }
-.copilotz-picker-option[aria-selected=false] > .copilotz-picker-check { visibility: hidden; }
-.copilotz-picker-none { margin: 0; padding: 8px 10px; color: var(--muted-foreground); }
+.pairz-picker-check { flex: none; width: 16px; color: var(--picker-check-color, var(--primary-text)); }
+.pairz-picker-option[aria-selected=false] > .pairz-picker-check { visibility: hidden; }
+.pairz-picker-none { margin: 0; padding: 8px 10px; color: var(--muted-foreground); }
 @media (pointer: coarse) {
-  .copilotz-picker { height: 44px; }
-  .copilotz-picker-option { min-height: 44px; }
+  .pairz-picker { height: 44px; }
+  .pairz-picker-option { min-height: 44px; }
 }
 `,
 );
@@ -150,9 +150,9 @@ function Trigger(
       id={id}
       title={label}
       disabled={disabled}
-      className={cx("copilotz-picker", size === "sm" && "copilotz-picker-sm", className)}
+      className={cx("pairz-picker", size === "sm" && "pairz-picker-sm", className)}
     >
-      <span className="copilotz-picker-text" data-empty={empty || undefined}>{text}</span>
+      <span className="pairz-picker-text" data-empty={empty || undefined}>{text}</span>
       <Icon name="chevron-down" size={16} />
     </button>
   );
@@ -180,7 +180,7 @@ function Options<T extends string>(
     <>
       {search
         ? (
-          <div className="copilotz-picker-search">
+          <div className="pairz-picker-search">
             <input
               data-popover-item
               type="search"
@@ -207,7 +207,7 @@ function Options<T extends string>(
           if (typeof list === "function") list(node);
           else if (list) (list as { current: HTMLUListElement | null }).current = node;
         }}
-        className="copilotz-picker-list"
+        className="pairz-picker-list"
         role="listbox"
         aria-label={label}
         aria-multiselectable={multiple || undefined}
@@ -221,10 +221,10 @@ function Options<T extends string>(
                 data-popover-item
                 role="option"
                 aria-selected={on}
-                className="copilotz-picker-option"
+                className="pairz-picker-option"
                 onClick={() => onPick(option.value)}
               >
-                <Icon name="check" size={16} className="copilotz-picker-check" />
+                <Icon name="check" size={16} className="pairz-picker-check" />
                 <span>{option.label}</span>
               </button>
             </li>
@@ -232,7 +232,7 @@ function Options<T extends string>(
         })}
       </ul>
       {shown.length === 0 && needle
-        ? <p className="copilotz-picker-none">{say("noMatches", { text: text.trim() })}</p>
+        ? <p className="pairz-picker-none">{say("noMatches", { text: text.trim() })}</p>
         : null}
     </>
   );
@@ -285,7 +285,7 @@ export function Picker<T extends string>(
             label={label}
             side={side}
             align={align ?? "start"}
-            className="copilotz-picker-menu"
+            className="pairz-picker-menu"
             trigger={(opener) => (
               <Trigger
                 opener={opener}
@@ -375,7 +375,7 @@ export function MultiPicker<T extends string>(
             label={label}
             side={side}
             align={align ?? "start"}
-            className="copilotz-picker-menu"
+            className="pairz-picker-menu"
             trigger={(opener) => (
               <Trigger
                 opener={opener}

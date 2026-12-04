@@ -1,22 +1,22 @@
 /**
  * The npm package as an app gets it: `dist/npm/` packed, installed from the
  * tarball into a new Node project in a temporary folder, and used there by its
- * names (`copilotz`, `copilotz/stores/memory`, …), never by its files.
+ * names (`pairz`, `pairz/stores/memory`, …), never by its files.
  *
  * - **An app:** a runtime with the memory store, chat and the fake model,
  *   sends a message and reads the reply; again on PostgreSQL, in a schema of
- *   its own that it drops after, when `COPILOTZ_TEST_POSTGRES_URL` is set.
+ *   its own that it drops after, when `PAIRZ_TEST_POSTGRES_URL` is set.
  * - **The agent guide and reading list** link to pages and headings in the installed package.
  * - **Every entry point** loads on Node, and the app and all of them
  *   type-check against the package's declarations (`skipLibCheck: false`).
  * - **The browser's code** bundles from the installed package
- *   (`copilotz/web/node`'s `bundle`), split as on Deno.
+ *   (`pairz/web/node`'s `bundle`), split as on Deno.
  * - **The product packages** built beside it (`dist/packages/<name>/`, by
  *   `npm run build`), when there are: packed and installed with it, together,
  *   from their tarballs; an org's runtime with a plugin of each (a board, an
  *   agent made there, the org's credits) and a directory's beside it; their
- *   entry points loaded and type-checked with Copilotz's, and their front ends
- *   bundled in the same page. One `copilotz` is installed, theirs and the app's.
+ *   entry points loaded and type-checked with Pairz's, and their front ends
+ *   bundled in the same page. One `pairz` is installed, theirs and the app's.
  *
  *   npm run build && node scripts/npm/smoke.ts [--ominipg=path/to/ominipg-x.y.z.tgz]
  *
@@ -40,11 +40,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { envVar } from "../../runtime/legacy-env.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIST = join(ROOT, "dist", "npm");
 const ominipg = process.argv.find((arg) => arg.startsWith("--ominipg="))?.slice(10);
-const postgres = process.env.COPILOTZ_TEST_POSTGRES_URL;
+const postgres = envVar("PAIRZ_TEST_POSTGRES_URL");
 const windows = process.platform === "win32";
 
 if (!existsSync(join(DIST, "package.json"))) {
@@ -54,7 +55,7 @@ if (!existsSync(join(DIST, "package.json"))) {
 type Manifest = { name: string; version: string; exports: Record<string, unknown> };
 const manifest = JSON.parse(readFileSync(join(DIST, "package.json"), "utf8")) as Manifest;
 
-/** The product packages built beside it, by folder (`work`: `@copilotz/work`). */
+/** The product packages built beside it, by folder (`work`: `@pairz/work`). */
 const BUILT = join(ROOT, "dist", "packages");
 const packages = (existsSync(BUILT) ? readdirSync(BUILT) : [])
   .filter((name) => existsSync(join(BUILT, name, "package.json"))).sort()
@@ -63,7 +64,7 @@ const packages = (existsSync(BUILT) ? readdirSync(BUILT) : [])
     manifest: JSON.parse(readFileSync(join(BUILT, name, "package.json"), "utf8")) as Manifest,
   }));
 /** Those the app below uses, one plugin of each. */
-const PRODUCTS = ["@copilotz/billing", "@copilotz/directory", "@copilotz/team", "@copilotz/work"];
+const PRODUCTS = ["@pairz/billing", "@pairz/directory", "@pairz/team", "@pairz/work"];
 if (packages.length) {
   const names = packages.map((p) => p.manifest.name);
   const missing = PRODUCTS.filter((name) => !names.includes(name));
@@ -74,7 +75,7 @@ if (packages.length) {
   const other = packages.find((p) => p.manifest.version !== manifest.version);
   if (other) {
     console.error(
-      `smoke: ${other.manifest.name} is ${other.manifest.version}, copilotz ${manifest.version}`,
+      `smoke: ${other.manifest.name} is ${other.manifest.version}, pairz ${manifest.version}`,
     );
     process.exit(1);
   }
@@ -91,11 +92,11 @@ const dev = (() => {
   return Object.fromEntries(pick.map((name) => [name, devDependencies[name]]));
 })();
 
-const APP = `import { createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { postgresStore } from "copilotz/stores/postgres";
-import { models } from "copilotz/plugins/models";
-import { chat, type Message } from "copilotz/plugins/agents";
+const APP = `import { createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { postgresStore } from "pairz/stores/postgres";
+import { models } from "pairz/plugins/models";
+import { chat, type Message } from "pairz/plugins/agents";
 
 const url = process.argv[2];
 const schema = \`npm_smoke_\${crypto.randomUUID().slice(0, 8)}\`;
@@ -116,17 +117,17 @@ if (!reply?.text?.includes("hello")) throw new Error(\`no reply: \${JSON.stringi
 console.log(\`  \${url ? "postgres" : "memory"}: \${reply.from}: \${reply.text}\`);
 `;
 
-const BROWSER = `import { web } from "copilotz/web";
-import { webShell } from "copilotz/plugins/interfaces/web";
-import { chatWeb, memoryWeb } from "copilotz/plugins/agents/web";
-import { spacesWeb } from "copilotz/plugins/access/web";
-import { computersWeb } from "copilotz/plugins/compute/web";
+const BROWSER = `import { web } from "pairz/web";
+import { webShell } from "pairz/plugins/interfaces/web";
+import { chatWeb, memoryWeb } from "pairz/plugins/agents/web";
+import { spacesWeb } from "pairz/plugins/access/web";
+import { computersWeb } from "pairz/plugins/compute/web";
 ${
   packages.length
-    ? `import { boardsWeb, documentsWeb } from "@copilotz/work/web";
-import { directoryWeb } from "@copilotz/directory/web";
-import { creditsWeb } from "@copilotz/billing/web";
-import { teamWeb, tiersWeb } from "@copilotz/team/web";
+    ? `import { boardsWeb, documentsWeb } from "@pairz/work/web";
+import { directoryWeb } from "@pairz/directory/web";
+import { creditsWeb } from "@pairz/billing/web";
+import { teamWeb, tiersWeb } from "@pairz/team/web";
 `
     : ""
 }
@@ -142,16 +143,16 @@ await web({
  * An org's runtime with a plugin of each product package, and a directory's: a board in Ana's
  * space, an agent she makes there, her org's credits, and a team org in the directory.
  */
-const PRODUCTS_APP = `import { type Actor, createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { models } from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { access, identity } from "copilotz/plugins/access";
-import { usage } from "copilotz/plugins/billing";
-import { boards, documents } from "@copilotz/work";
-import { team, tiers } from "@copilotz/team";
-import { credits } from "@copilotz/billing";
-import { directory } from "@copilotz/directory";
+const PRODUCTS_APP = `import { type Actor, createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { models } from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { access, identity } from "pairz/plugins/access";
+import { usage } from "pairz/plugins/billing";
+import { boards, documents } from "@pairz/work";
+import { team, tiers } from "@pairz/team";
+import { credits } from "@pairz/billing";
+import { directory } from "@pairz/directory";
 
 const app = definePlugin({
   name: "app",
@@ -185,7 +186,7 @@ if (!board || agent !== "maya" || typeof spend.ok !== "boolean" || !made.org) {
 console.log(\`  a board, an agent (@\${agent}), the org's credits (ok: \${spend.ok}), an org (\${made.org})\`);
 `;
 
-const BUNDLE = `import { bundle } from "copilotz/web/node";
+const BUNDLE = `import { bundle } from "pairz/web/node";
 
 const code = await bundle(new URL("./browser.tsx", import.meta.url));
 const sizes = Object.entries(code.files).map(([name, text]) => \`\${name} \${Math.round(text.length / 1024)} KB\`);
@@ -236,7 +237,7 @@ const ominipgFrom = (() => {
   }
 })();
 
-const dir = mkdtempSync(join(tmpdir(), "copilotz-npm-"));
+const dir = mkdtempSync(join(tmpdir(), "pairz-npm-"));
 try {
   /** A built package, packed into the project's folder: its tarball's name. */
   const pack = (from: string, m: Manifest) => {
@@ -254,7 +255,7 @@ try {
     join(dir, "package.json"),
     JSON.stringify(
       {
-        name: "copilotz-npm-smoke",
+        name: "pairz-npm-smoke",
         private: true,
         type: "module",
         dependencies: { [manifest.name]: `file:./${tarball}`, ...products },
@@ -292,14 +293,14 @@ try {
   }
   if (existsSync(join(installed, "docs/_staging"))) throw new Error("Staging docs shipped");
   if (packages.length) {
-    // One Copilotz, the app's: each package's is it (a peer at the same version), not a copy.
+    // One Pairz, the app's: each package's is it (a peer at the same version), not a copy.
     const copies = packages.filter((p) =>
       existsSync(
-        join(dir, "node_modules", ...p.manifest.name.split("/"), "node_modules", "copilotz"),
+        join(dir, "node_modules", ...p.manifest.name.split("/"), "node_modules", "pairz"),
       )
     );
     if (copies.length) {
-      throw new Error(`a copilotz of their own: ${copies.map((p) => p.manifest.name)}`);
+      throw new Error(`a pairz of their own: ${copies.map((p) => p.manifest.name)}`);
     }
     step("the product packages: a plugin of each, in an org's runtime and a directory's");
     process.stdout.write(run("node", ["products.ts"], dir));
@@ -320,11 +321,11 @@ try {
   const starter = join(dir, "starter");
   mkdirSync(starter);
   symlinkSync(join(dir, "node_modules"), join(starter, "node_modules"), "junction");
-  run("npx", ["--no-install", "copilotz", "init", "starter"], dir);
-  run("npx", ["--no-install", "copilotz", "gen", "--check"], starter);
+  run("npx", ["--no-install", "pairz", "init", "starter"], dir);
+  run("npx", ["--no-install", "pairz", "gen", "--check"], starter);
   writeFileSync(
     join(starter, "names.ts"),
-    `import type { Runtime, ViewContext } from "copilotz";
+    `import type { Runtime, ViewContext } from "pairz";
 export function names(runtime: Runtime, view: ViewContext) {
   runtime.call("order.ship");
   view.show("another-host:orders", {});

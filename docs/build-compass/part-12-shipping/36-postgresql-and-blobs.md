@@ -1,6 +1,6 @@
 ---
 title: "Chapter 36: PostgreSQL and blobs"
-description: "Run the same Compass on PostgreSQL when DATABASE_URL says so, and keep large values once, as files in a folder of their own, with Copilotz's postgresStore and fileBlobs."
+description: "Run the same Compass on PostgreSQL when DATABASE_URL says so, and keep large values once, as files in a folder of their own, with Pairz's postgresStore and fileBlobs."
 section: Build Compass
 order: 360
 status: stable
@@ -26,9 +26,9 @@ events hold them, somewhere you can size and back up apart from the database.
 
 ## The solution
 
-Copilotz has both. A store is memory, SQLite or PostgreSQL, with the same MongoDB semantics in all
+Pairz has both. A store is memory, SQLite or PostgreSQL, with the same MongoDB semantics in all
 three and one conformance suite; SQLite and PostgreSQL keep the same five tables (`events`, `nodes`,
-`edges`, `vectors`, `blobs`) plus `meta`. `postgresStore({ url })`, from `copilotz/stores/postgres`,
+`edges`, `vectors`, `blobs`) plus `meta`. `postgresStore({ url })`, from `pairz/stores/postgres`,
 opens a PostgreSQL server for a `postgres://` URL, or PGlite, PostgreSQL in this process, for
 `:memory:` or a file, when `@electric-sql/pglite` is installed (an optional peer dependency).
 
@@ -36,8 +36,8 @@ Large values are **blobs**: every string over 16 KiB is stored once, named by th
 content (`sha256-…`), and a document or event holds a small reference in its place,
 `{ $blob, size, type }`. The owner moves them out on write and back in on read, so plugin code never
 sees a reference. By default the store keeps them in its own `blobs` table;
-`createRuntime({ blobs })` puts them elsewhere: `fileBlobs({ dir })` (`copilotz/blobs/files`) as
-files in a folder, `httpBlobs` in a bucket, `gcsBlobs` in Google Cloud Storage.
+`createRuntime({ blobs })` puts them elsewhere: `fileBlobs({ dir })` (`pairz/blobs/files`) as files
+in a folder, `httpBlobs` in a bucket, `gcsBlobs` in Google Cloud Storage.
 
 `store.ts` reads two more settings, and returns both things `createRuntime` takes:
 
@@ -62,7 +62,7 @@ export async function openStorage(
   let store: Store;
   if ("postgres" in places.store) {
     // Loaded only when asked for: PostgreSQL's client is more to load than SQLite's.
-    const { postgresStore } = await import("copilotz/stores/postgres");
+    const { postgresStore } = await import("pairz/stores/postgres");
     store = await postgresStore({ url: places.store.postgres });
   } else {
     await mkdir(dirname(places.store.sqlite), { recursive: true });
@@ -153,7 +153,7 @@ Error: connect ECONNREFUSED 127.0.0.1:5999
     at …/node_modules/pg-pool/index.js:45:11
 ```
 
-With a real one, the terminal starts as it always does, and its tables are in the `copilotz` schema.
+With a real one, the terminal starts as it always does, and its tables are in the `app` schema.
 
 ## Check it
 
@@ -178,9 +178,9 @@ With a real one, the terminal starts as it always does, and its tables are in th
 ```
 
 At this tag the last one fails, with PGlite or without (`TypeError: options.fn is not a function`):
-`test` from `copilotz/testing` takes `test(name, fn)` or `test({ name, fn, ignore })`, not options
-in the middle. Chapter 37's code has it return early when PGlite isn't installed; with PGlite
-installed (0.4.6 here), it then runs:
+`test` from `pairz/testing` takes `test(name, fn)` or `test({ name, fn, ignore })`, not options in
+the middle. Chapter 37's code has it return early when PGlite isn't installed; with PGlite installed
+(0.4.6 here), it then runs:
 
 ```text
 ✔ the same app on PostgreSQL, in this process (1106.864709ms)
@@ -197,4 +197,4 @@ installed (0.4.6 here), it then runs:
 ## What you have now
 
 The same Compass on SQLite or PostgreSQL, picked by one setting, and large values kept once, in a
-folder of their own. Next, you watch it run: what Copilotz measures as it works, read at `/metrics`.
+folder of their own. Next, you watch it run: what Pairz measures as it works, read at `/metrics`.

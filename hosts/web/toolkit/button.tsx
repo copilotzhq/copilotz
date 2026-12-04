@@ -60,15 +60,15 @@ const HOVER = "color-mix(in oklab, var(--tone-fill), " +
 
 /** A solid fill in a role's colours, changing under the pointer as `destructive` does. */
 const solid = (variant: string, role: string) => `
-.copilotz-button-${variant} { --tone-fill: var(--${role}); --tone-toward: var(--foreground); --tone-amount: 13%;
+.pairz-button-${variant} { --tone-fill: var(--${role}); --tone-toward: var(--foreground); --tone-amount: 13%;
   background: var(--tone-fill); color: var(--${role}-foreground);
   box-shadow: var(--button-shadow, var(--shadow-sm)); }
-.copilotz-button-${variant}:hover:not(:disabled) { background: ${HOVER}; }`;
+.pairz-button-${variant}:hover:not(:disabled) { background: ${HOVER}; }`;
 
 const SHEET = sheet(
   "button",
   `
-.copilotz-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, 8px);
+.pairz-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, 8px);
   min-height: var(--button-height, 36px); padding: var(--button-padding, 0 14px);
   border-radius: var(--button-radius, var(--radius-md));
   border: var(--button-border-width, 1px) solid transparent;
@@ -77,51 +77,51 @@ const SHEET = sheet(
   line-height: var(--button-line-height, 1);
   cursor: pointer; text-decoration: none; white-space: nowrap; user-select: none;
   transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s, opacity .15s; }
-.copilotz-button:active:not(:disabled) { transform: var(--button-active-transform, translateY(.5px)); }
-.copilotz-button:is(.copilotz-button-outline, .copilotz-button-primary, .copilotz-button-destructive,
-  .copilotz-button-success, .copilotz-button-info, .copilotz-button-warning):active:not(:disabled) {
+.pairz-button:active:not(:disabled) { transform: var(--button-active-transform, translateY(.5px)); }
+.pairz-button:is(.pairz-button-outline, .pairz-button-primary, .pairz-button-destructive,
+  .pairz-button-success, .pairz-button-info, .pairz-button-warning):active:not(:disabled) {
   box-shadow: var(--button-active-shadow, var(--button-shadow, var(--shadow-sm))); }
-.copilotz-button:disabled { opacity: var(--button-disabled-opacity, .5); cursor: var(--button-disabled-cursor, default); }
-.copilotz-button[aria-busy=true] { cursor: progress; }
-.copilotz-button-xs { min-height: var(--button-height-xs, 26px); padding: var(--button-padding-xs, 0 8px);
+.pairz-button:disabled { opacity: var(--button-disabled-opacity, .5); cursor: var(--button-disabled-cursor, default); }
+.pairz-button[aria-busy=true] { cursor: progress; }
+.pairz-button-xs { min-height: var(--button-height-xs, 26px); padding: var(--button-padding-xs, 0 8px);
   gap: var(--button-gap-xs, 5px); font-size: var(--button-font-size-xs, 12px);
   border-radius: var(--button-radius-xs, var(--button-radius, var(--radius-md))); }
-.copilotz-button-sm { min-height: var(--button-height-sm, 30px); padding: var(--button-padding-sm, 0 11px);
+.pairz-button-sm { min-height: var(--button-height-sm, 30px); padding: var(--button-padding-sm, 0 11px);
   gap: var(--button-gap-sm, 6px); font-size: var(--button-font-size-sm, 13px);
   border-radius: var(--button-radius-sm, var(--button-radius, var(--radius-md))); }
-.copilotz-button-lg { min-height: var(--button-height-lg, 44px); padding: var(--button-padding-lg, 0 18px);
+.pairz-button-lg { min-height: var(--button-height-lg, 44px); padding: var(--button-padding-lg, 0 18px);
   font-size: var(--button-font-size-lg, 15px);
   border-radius: var(--button-radius-lg, var(--button-radius, var(--radius-md))); }
-.copilotz-button-block { display: flex; width: 100%; }
+.pairz-button-block { display: flex; width: 100%; }
 /* Touch screens: targets a finger finds (44px, as phones' own guidelines ask) */
 @media (pointer: coarse) {
-  .copilotz-button { min-height: max(44px, var(--button-height, 36px)); }
-  .copilotz-button-xs { min-height: max(36px, var(--button-height-xs, 26px)); }
-  .copilotz-button-sm { min-height: max(40px, var(--button-height-sm, 30px)); }
-  .copilotz-button-lg { min-height: max(48px, var(--button-height-lg, 44px)); }
+  .pairz-button { min-height: max(44px, var(--button-height, 36px)); }
+  .pairz-button-xs { min-height: max(36px, var(--button-height-xs, 26px)); }
+  .pairz-button-sm { min-height: max(40px, var(--button-height-sm, 30px)); }
+  .pairz-button-lg { min-height: max(48px, var(--button-height-lg, 44px)); }
 }
-.copilotz-button-outline { background: var(--button-outline-background, var(--card));
+.pairz-button-outline { background: var(--button-outline-background, var(--card));
   color: var(--button-outline-foreground, var(--card-foreground));
   border-color: var(--button-outline-border, var(--input)); box-shadow: var(--button-shadow, var(--shadow-sm)); }
-.copilotz-button-outline:hover:not(:disabled) {
+.pairz-button-outline:hover:not(:disabled) {
   background: var(--button-outline-hover-background, var(--muted));
   color: var(--button-outline-hover-foreground, var(--button-outline-foreground, var(--card-foreground)));
   border-color: var(--button-outline-hover-border, var(--button-outline-border, var(--input))); }
-.copilotz-button-primary { --tone-fill: var(--primary); --tone-toward: var(--primary-foreground); --tone-amount: 14%;
+.pairz-button-primary { --tone-fill: var(--primary); --tone-toward: var(--primary-foreground); --tone-amount: 14%;
   background: var(--tone-fill); color: var(--primary-foreground); box-shadow: var(--button-shadow, var(--shadow-sm)); }
-.copilotz-button-primary:hover:not(:disabled) { background: ${HOVER}; }
-.copilotz-button-secondary { background: var(--secondary); color: var(--secondary-foreground); }
-.copilotz-button-secondary:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-button-ghost { color: var(--secondary-foreground); }
-.copilotz-button-ghost:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.pairz-button-primary:hover:not(:disabled) { background: ${HOVER}; }
+.pairz-button-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.pairz-button-secondary:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.pairz-button-ghost { color: var(--secondary-foreground); }
+.pairz-button-ghost:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
 ${solid("destructive", "destructive")}
 ${solid("success", "success")}
 ${solid("info", "info")}
 ${solid("warning", "warning")}
-.copilotz-button-link { min-height: 0; padding: var(--button-link-padding, 0); border: 0;
+.pairz-button-link { min-height: 0; padding: var(--button-link-padding, 0); border: 0;
   border-radius: var(--radius-xs); gap: 5px;
   color: var(--button-link-foreground, var(--primary-text)); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.copilotz-button-link:hover:not(:disabled) { text-decoration-line: underline; }
+.pairz-button-link:hover:not(:disabled) { text-decoration-line: underline; }
 `,
 );
 
@@ -138,10 +138,10 @@ export function Button(props: ButtonProps): ReactNode {
     ...rest
   } = props;
   const classes = cx(
-    "copilotz-button",
-    `copilotz-button-${variant}`,
-    size !== "md" && `copilotz-button-${size}`,
-    block && "copilotz-button-block",
+    "pairz-button",
+    `pairz-button-${variant}`,
+    size !== "md" && `pairz-button-${size}`,
+    block && "pairz-button-block",
     className,
   );
   const inside = (

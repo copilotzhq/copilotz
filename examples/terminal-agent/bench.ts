@@ -16,6 +16,7 @@
 import { parseArgs } from "@std/cli/parse-args";
 import { serve } from "@oxian/oxian-js/adapters/deno";
 import { createExecutor, createRuntime, definePlugin } from "../../runtime/mod.ts";
+import { envVar } from "../../runtime/legacy-env.ts";
 import { memoryStore } from "../../stores/memory/mod.ts";
 import { sqliteStore } from "../../stores/sql/sqlite/mod.ts";
 import { postgresStore } from "../../stores/sql/postgres/mod.ts";
@@ -106,7 +107,7 @@ if (args.executor) {
   const executor = createExecutor({
     plugins,
     transport: { type: "websocket", config: { url, allowInsecureLoopback: true } },
-    key: Deno.env.get("COPILOTZ_EXECUTOR_KEY"),
+    key: envVar("PAIRZ_EXECUTOR_KEY"),
   });
   await executor.ready;
   await new Promise(() => {});
@@ -127,7 +128,7 @@ async function start(store: Parameters<typeof createRuntime>[0]["store"]) {
   const port = new URL(String(listener.url)).port;
   const child = new Deno.Command(Deno.execPath(), {
     args: ["run", "-A", new URL(import.meta.url).pathname, `--executor=${port}`],
-    env: { COPILOTZ_EXECUTOR_KEY: key },
+    env: { PAIRZ_EXECUTOR_KEY: key },
     stdout: "inherit",
     stderr: "inherit",
   }).spawn();

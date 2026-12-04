@@ -21,7 +21,7 @@ import {
   skills,
   tool,
 } from "../../plugins/agents/mod.ts";
-import { team } from "@copilotz/team";
+import { team } from "@pairz/team";
 import { usage } from "../../plugins/billing/mod.ts";
 import { terminalPlugin } from "../../plugins/interfaces/terminal/mod.ts";
 import { api } from "../../plugins/interfaces/api/mod.ts";

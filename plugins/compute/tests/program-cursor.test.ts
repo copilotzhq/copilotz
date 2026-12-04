@@ -61,7 +61,7 @@ const LOOKUP = {
 async function cursorOn(more: { sdk?: boolean; signedIn?: boolean } = {}) {
   const dir = tempDir();
   const root = join(dir, "root");
-  const home = join(root, ".copilotz", "engines", "cursor");
+  const home = join(root, ".computer", "engines", "cursor");
   const log = join(dir, "log.jsonl");
   process.env.FAKE_LOG = log;
   if (more.sdk !== false) installed(home);
@@ -106,7 +106,7 @@ function agentOf(peer: Peer, cwd: string): Agent {
       const answer = await peer.request<{ sessionId: string }>("session/new", {
         cwd,
         mcpServers: [],
-        _meta: { copilotz: { instructions: "You are Ada.", model: "claude-sonnet-5-5" } },
+        _meta: { pairz: { instructions: "You are Ada.", model: "claude-sonnet-5-5" } },
         ...params,
       });
       return answer.sessionId;
@@ -144,7 +144,7 @@ posix(
       assertStringIncludes(step.url ?? "", "https://cursor.com/loginDeepControl");
       while (step.state === "running") step = await c.engines.login({ engine: "cursor" });
       assertEquals(step.signedIn, true);
-      assertEquals(c.logged().find((l) => l.login).login, { apiKeyName: "Copilotz" });
+      assertEquals(c.logged().find((l) => l.login).login, { apiKeyName: "Pairz" });
       // With the models Cursor lists for the account; none when Cursor can't be asked.
       assertEquals(await status(), {
         engine: "cursor",
@@ -223,8 +223,8 @@ posix(
       assertEquals(answer.stopReason, "end_turn");
       assertEquals(agent.said(), "hello there");
       assertEquals(agent.thought(), "Thinking");
-      // What it used, as Copilotz counts it: every input token, the cache's among them.
-      assertEquals(answer._meta?.copilotz?.usage, {
+      // What it used, as Pairz counts it: every input token, the cache's among them.
+      assertEquals(answer._meta?.pairz?.usage, {
         input: 145,
         output: 7,
         cached: 40,
@@ -298,7 +298,7 @@ posix("A later process resumes a session; failures say why; cancelling stops a r
     const params = {
       cwd,
       mcpServers: [],
-      _meta: { copilotz: { instructions: "You are Ada.", model: "claude-sonnet-5-5" } },
+      _meta: { pairz: { instructions: "You are Ada.", model: "claude-sonnet-5-5" } },
     };
     await again.peer.request("session/load", { ...params, sessionId: session });
     assertEquals(c.logged().find((l) => l.resumed === session).options.tools, ["mcp"]);

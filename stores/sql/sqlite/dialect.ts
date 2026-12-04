@@ -48,10 +48,10 @@ const element = (path: unknown, bind: Bind, condition: string) =>
   `json_each(doc, ${bind(path)}) WHERE ${condition}))`;
 
 /**
- * The function each connection has for `$regex`: `copilotz_regex(text, pattern,
+ * The function each connection has for `$regex`: `runtime_regex(text, pattern,
  * options)` is 1 when runtime/pattern.ts matches the pattern in the text.
  */
-export const PATTERN_FUNCTION = "copilotz_regex";
+export const PATTERN_FUNCTION = "runtime_regex";
 
 /** An indexed scalar's expression: the same text in its index and in every filter on it. */
 export const scalar = (field: string) =>

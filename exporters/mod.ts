@@ -13,14 +13,14 @@
  *   // and/or serve exposition(meter) at /metrics for Prometheus.
  *
  * What's recorded:
- * - the runtime: `copilotz.job.duration` (by kind, name, outcome),
- *   `copilotz.op.duration` and `copilotz.op.roundtrip`,
- *   `copilotz.commit.duration`, `copilotz.events`, `copilotz.processor.lag`,
- *   `copilotz.executors`, `copilotz.cache.reads`;
+ * - the runtime: `pairz.job.duration` (by kind, name, outcome),
+ *   `pairz.op.duration` and `pairz.op.roundtrip`,
+ *   `pairz.commit.duration`, `pairz.events`, `pairz.processor.lag`,
+ *   `pairz.executors`, `pairz.cache.reads`;
  * - model calls, by OpenTelemetry's GenAI conventions:
  *   `gen_ai.client.operation.duration`, `gen_ai.client.token.usage`, and
- *   `copilotz.llm.time_to_first_token`;
- * - the ledger: `copilotz.usage.cost` and `copilotz.usage.price` (USD).
+ *   `pairz.llm.time_to_first_token`;
+ * - the ledger: `pairz.usage.cost` and `pairz.usage.price` (USD).
  */
 export { otlp } from "./otlp.ts";
 export { exposition, text } from "./prometheus.ts";

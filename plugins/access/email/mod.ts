@@ -35,7 +35,7 @@
  *   a password and arrive signed in (`email.accept`).
  * - **Moving in:** `email.import` brings a person with their password's
  *   hash as another app kept it (bcrypt's `$2a$`, `$2b$` or `$2y$`, as Rails,
- *   PHP and Parse keep it; Copilotz 0.x's `salt:hash` hex, PBKDF2-SHA256 at
+ *   PHP and Parse keep it; Pairz 0.x's `salt:hash` hex, PBKDF2-SHA256 at
  *   100,000), hashed again our way at their first sign-in.
  *
  * - **Per host:** an app serving brands on hosts of their own says, per

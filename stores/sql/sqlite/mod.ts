@@ -866,7 +866,7 @@ export async function sqliteStore(options: {
         if (!warned) {
           warned = true;
           console.warn(
-            `copilotz: maintenance reads of ${options.path} run on the store's own connection, ` +
+            `pairz: maintenance reads of ${options.path} run on the store's own connection, ` +
               `one at a time, with no timeout: ${inline}.`,
           );
         }

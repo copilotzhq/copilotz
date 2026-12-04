@@ -12,8 +12,8 @@ a chat of their own, and reaches nothing else.
 
 ## A site chat
 
-Site chats are the web interface's `webLines` plugin, from `copilotz/plugins/interfaces`. Each site
-is declared as `resources.web.<name>`, beside the app's secret, `links`:
+Site chats are the web interface's `webLines` plugin, from `pairz/plugins/interfaces`. Each site is
+declared as `resources.web.<name>`, beside the app's secret, `links`:
 
 ```ts
 resources: {
@@ -89,7 +89,7 @@ So one routed /48 is one site, not 65,536 callers.
 
 The caller's address is the one the app's front says, through the `caller` resource, the same way
 MCP's servers take it. Otherwise it's the address the socket came from. `Deno.serve` and `listen`
-give it, and a listener of your own says it with `setClientAddress`, from `copilotz`.
+give it, and a listener of your own says it with `setClientAddress`, from `pairz`.
 
 With neither, nobody is let in. When every visitor comes from one private address, such as a
 proxy's, the runtime warns once.
@@ -101,7 +101,7 @@ prices. It needs the usage plugin. Past it, visitors wait for the next day.
 
 Pricing a visitor's use is the site's own bookkeeping, not something the visitor may do. So the site
 charges it under a named grant, `web.budget`, on the record and counted in
-[`copilotz.elevated.ops`](../operations/metrics.md).
+[`pairz.elevated.ops`](../operations/metrics.md).
 
 A site may also have a `challenge`: an Action of the app's that checks what the page answered coming
 in, such as a CAPTCHA's token, before a newcomer is let in:

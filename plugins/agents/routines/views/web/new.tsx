@@ -55,7 +55,7 @@ export function NewRoutine(
 export const newRoutineView = (item: { _id?: string }, ctx: ViewContext<ReactNode>): ReactNode => {
   const space = item._id ?? (typeof ctx.hints.in === "string" ? ctx.hints.in : "");
   const team = ctx.db.collection("thread").query<Team>("agents", { in: space }).value;
-  const style = <style href="routines-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="routines-web" precedence="pairz">{STYLE}</style>;
   if (!team) return <Skeleton height={360} radius="xl" />;
   if (!team.here.length) {
     return <Notice tone="neutral">No agent answers in this space yet: add one first.</Notice>;

@@ -103,7 +103,7 @@ test("locally, a person's ADC refresh token gets the token; impersonation trades
       refresh_token: "1//refresh",
     });
 
-    const controller = "cz-controller@copilotz-485719.iam.gserviceaccount.com";
+    const controller = "cz-controller@pairz-485719.iam.gserviceaccount.com";
     const acting = googleToken({
       credentials: file,
       tokenUrl: `${google.url}/token`,
@@ -165,14 +165,14 @@ test("a service account's key signs a JWT, traded for its token", async () => {
       file,
       JSON.stringify({
         type: "service_account",
-        client_email: "cz-controller@copilotz-485719.iam.gserviceaccount.com",
+        client_email: "cz-controller@pairz-485719.iam.gserviceaccount.com",
         private_key_id: "key-1",
         private_key: pem,
         token_uri: `${google.url}/token`,
       }),
     );
     const token = googleToken({ credentials: file });
-    assertEquals(await token(), "sa:cz-controller@copilotz-485719.iam.gserviceaccount.com:key-1");
+    assertEquals(await token(), "sa:cz-controller@pairz-485719.iam.gserviceaccount.com:key-1");
   } finally {
     await google.close();
   }
@@ -192,14 +192,14 @@ async function fakeGoogle() {
   const identity = (claims: Record<string, unknown> = {}, pem = google.pem, vm = {}) =>
     signJwt({ alg: "RS256", kid: "google-1", typ: "JWT" }, {
       iss: "https://accounts.google.com",
-      aud: "https://compass.copilotz.com",
+      aud: "https://compass.pairz.ai",
       azp: "1234567890",
       sub: "1234567890",
       iat: now,
       exp: now + 3600,
       google: {
         compute_engine: {
-          project_id: "copilotz-485719",
+          project_id: "pairz-485719",
           project_number: 1234567890,
           zone: "us-central1-a",
           instance_id: "4471234567890",
@@ -213,14 +213,14 @@ async function fakeGoogle() {
   return { certs: server.url, identity, fetched: () => fetched, close: server.close };
 }
 
-const APP = "https://compass.copilotz.com";
+const APP = "https://compass.pairz.ai";
 
 test("an identity token is checked: Google's signature, issuer, audience, times, a VM named", async () => {
   const google = await fakeGoogle();
   try {
     const check = (jwt: string) => verifyIdentityToken(jwt, APP, { certs: google.certs });
     const vm = await check(await google.identity());
-    assertEquals(vm.project_id, "copilotz-485719");
+    assertEquals(vm.project_id, "pairz-485719");
     assertEquals(vm.zone, "us-central1-a");
     assertEquals(vm.instance_name, "cz-pool-small-x7k2");
     assertEquals(vm.instance_id, "4471234567890");

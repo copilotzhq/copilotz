@@ -8,13 +8,13 @@
  * lobby lets no visitor in. (Ported from the orgs host's tests.)
  */
 import { assert, assertEquals, assertMatch } from "@std/assert";
-import { type Actor, contactsPool, createRuntime, definePlugin } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import models from "copilotz/plugins/models";
-import { chat } from "copilotz/plugins/agents";
-import { webLines } from "copilotz/plugins/interfaces";
-import { setClientAddress } from "copilotz";
-import { test } from "copilotz/testing";
+import { type Actor, contactsPool, createRuntime, definePlugin } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import models from "pairz/plugins/models";
+import { chat } from "pairz/plugins/agents";
+import { webLines } from "pairz/plugins/interfaces";
+import { setClientAddress } from "pairz";
+import { test } from "pairz/testing";
 import { BASE, browser, served } from "./orgs-served.ts";
 
 /** A request as a browser on the page sends it, its socket from `address`. */
@@ -65,7 +65,7 @@ test("an org's site chat: its page at the org's address, and visitors let in the
 
     // The org's page, at its address: it says where the app is, so the page connects there.
     const page = await (await dir.fetch(asked(`/o/${ana}/`, {}))).text();
-    const config = JSON.parse(page.match(/<script id="copilotz-config"[^>]*>([^<]*)</)![1]);
+    const config = JSON.parse(page.match(/<script id="pairz-config"[^>]*>([^<]*)</)![1]);
     assertEquals(config, { base: `/o/${ana}` });
 
     // A browser that's no one, coming in by the org's site there: a visitor of the org.

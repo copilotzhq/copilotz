@@ -240,7 +240,7 @@ export const claude: Adapter = (options) => {
         if (typeof event.session_id === "string") session.saved = true;
         const usage = event.usage ?? {};
         const meta = {
-          copilotz: {
+          pairz: {
             usage: {
               input: usage.input_tokens ?? 0,
               output: usage.output_tokens ?? 0,
@@ -376,9 +376,9 @@ export const claude: Adapter = (options) => {
 
   /** A session's params, checked. */
   const sessionOf = (params: NewSessionParams, id: string, saved: boolean): Session => {
-    const meta = params?._meta?.copilotz;
+    const meta = params?._meta?.pairz;
     if (typeof meta?.instructions !== "string" || typeof meta.model !== "string") {
-      throw rpcError("_meta.copilotz needs the instructions and model", undefined, -32602);
+      throw rpcError("_meta.pairz needs the instructions and model", undefined, -32602);
     }
     const server = (params.mcpServers ?? []).find((s) => s?.type === "http");
     return {

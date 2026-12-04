@@ -65,7 +65,7 @@ export const memoriesView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
         call={ctx.call}
       />
     );
-  const style = <style href="memory-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="memory-web" precedence="pairz">{STYLE}</style>;
   // A space's tab: its page is the frame.
   if (space && (mode === "page" || mode === "panel")) {
     return (

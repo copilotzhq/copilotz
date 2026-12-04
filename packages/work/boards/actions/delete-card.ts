@@ -2,7 +2,7 @@
  * `card.delete`: removes a card from its board, by an editor of its space
  * (the rules say).
  */
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 import { readOnly, said } from "../shared/errors.ts";
 import { cardOf } from "../shared/load.ts";
 

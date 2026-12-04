@@ -12,7 +12,7 @@ order: 3
 Skills' web front end, for the browser.
 
 ```ts
-import { skillsWeb } from "copilotz/plugins/agents/web";
+import { skillsWeb } from "pairz/plugins/agents/web";
 ```
 
 ## What it keeps
@@ -39,7 +39,7 @@ Nothing to set: it works as it comes.
 
 The runtime doesn't start without [`web-shell`](web-shell.md): add it too.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

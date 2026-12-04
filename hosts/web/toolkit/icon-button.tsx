@@ -45,34 +45,34 @@ const ICON = { sm: 15, md: 18, lg: 20 };
 const SHEET = sheet(
   "icon-button",
   `
-.copilotz-icon-button { display: inline-grid; place-items: center; flex: none;
+.pairz-icon-button { display: inline-grid; place-items: center; flex: none;
   width: var(--icon-button-size, 34px); height: var(--icon-button-size, 34px);
   padding: 0; border-radius: var(--icon-button-radius, var(--radius-md)); border: 1px solid transparent;
   background: transparent;
   color: var(--muted-foreground); cursor: pointer; text-decoration: none;
   transition: background-color .15s, color .15s, box-shadow .15s, transform .1s; }
-.copilotz-icon-button:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
-.copilotz-icon-button:disabled { opacity: .5; cursor: default; }
-.copilotz-icon-button-sm { width: var(--icon-button-size-sm, 28px); height: var(--icon-button-size-sm, 28px);
+.pairz-icon-button:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.pairz-icon-button:disabled { opacity: .5; cursor: default; }
+.pairz-icon-button-sm { width: var(--icon-button-size-sm, 28px); height: var(--icon-button-size-sm, 28px);
   border-radius: var(--icon-button-radius-sm, var(--radius-sm)); }
-.copilotz-icon-button-lg { width: var(--icon-button-size-lg, 38px); height: var(--icon-button-size-lg, 38px); }
+.pairz-icon-button-lg { width: var(--icon-button-size-lg, 38px); height: var(--icon-button-size-lg, 38px); }
 /* Touch screens: targets a finger finds (44px, as phones' own guidelines ask) */
 @media (pointer: coarse) {
-  .copilotz-icon-button { width: max(44px, var(--icon-button-size, 34px)); height: max(44px, var(--icon-button-size, 34px)); }
-  .copilotz-icon-button-sm { width: max(40px, var(--icon-button-size-sm, 28px));
+  .pairz-icon-button { width: max(44px, var(--icon-button-size, 34px)); height: max(44px, var(--icon-button-size, 34px)); }
+  .pairz-icon-button-sm { width: max(40px, var(--icon-button-size-sm, 28px));
     height: max(40px, var(--icon-button-size-sm, 28px)); }
-  .copilotz-icon-button-lg { width: max(48px, var(--icon-button-size-lg, 38px));
+  .pairz-icon-button-lg { width: max(48px, var(--icon-button-size-lg, 38px));
     height: max(48px, var(--icon-button-size-lg, 38px)); }
 }
-.copilotz-icon-button-outline { background: var(--card); color: var(--card-foreground); border-color: var(--input);
+.pairz-icon-button-outline { background: var(--card); color: var(--card-foreground); border-color: var(--input);
   box-shadow: var(--shadow-sm); }
-.copilotz-icon-button-outline:hover:not(:disabled) { background: var(--muted); color: var(--card-foreground); }
-.copilotz-icon-button-secondary { background: var(--secondary); color: var(--secondary-foreground); }
-.copilotz-icon-button-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-sm); }
-.copilotz-icon-button-primary:hover:not(:disabled) { color: var(--primary-foreground); background: color-mix(in oklab,
+.pairz-icon-button-outline:hover:not(:disabled) { background: var(--muted); color: var(--card-foreground); }
+.pairz-icon-button-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.pairz-icon-button-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-sm); }
+.pairz-icon-button-primary:hover:not(:disabled) { color: var(--primary-foreground); background: color-mix(in oklab,
   var(--primary), var(--button-hover-mix, var(--primary-foreground)) var(--button-hover-amount, 14%)); }
-.copilotz-icon-button-primary:active:not(:disabled) { transform: scale(.94); }
-.copilotz-icon-button-primary:disabled { opacity: 1; background: var(--muted); box-shadow: none;
+.pairz-icon-button-primary:active:not(:disabled) { transform: scale(.94); }
+.pairz-icon-button-primary:disabled { opacity: 1; background: var(--muted); box-shadow: none;
   color: color-mix(in oklab, var(--muted-foreground) 55%, var(--background)); }
 `,
 );
@@ -91,9 +91,9 @@ export function IconButton(props: IconButtonProps): ReactNode {
     ...rest
   } = props;
   const classes = cx(
-    "copilotz-icon-button",
-    variant !== "ghost" && `copilotz-icon-button-${variant}`,
-    size !== "md" && `copilotz-icon-button-${size}`,
+    "pairz-icon-button",
+    variant !== "ghost" && `pairz-icon-button-${variant}`,
+    size !== "md" && `pairz-icon-button-${size}`,
     className,
   );
   const glyph = loading

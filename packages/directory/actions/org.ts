@@ -13,7 +13,7 @@
  * - `org.suspend`, `org.rename`, `org.report` (its summary), `org.list`,
  *   `org.place` (its rows moved), `org.delete`.
  */
-import { defineAction, failure } from "copilotz";
+import { defineAction, failure } from "pairz";
 import type { Membership } from "../collections/membership.ts";
 import type { Org } from "../collections/org.ts";
 import { isStaff, placementOf } from "../shared/settings.ts";

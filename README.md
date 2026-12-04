@@ -1,13 +1,13 @@
-# Copilotz
+# Pairz
 
 One app, for people and for AI.
 
-[![npm](https://img.shields.io/npm/v/copilotz?label=npm)](https://www.npmjs.com/package/copilotz)
-[![JSR](https://jsr.io/badges/@copilotz/copilotz)](https://jsr.io/@copilotz/copilotz)
+[![npm](https://img.shields.io/npm/v/pairz?label=npm)](https://www.npmjs.com/package/pairz)
+[![JSR](https://jsr.io/badges/@pairz/pairz)](https://jsr.io/@pairz/pairz)
 
 People now act through AI assistants and agents, not only through the screens you build. Today that
 means building your app for people, then bolting on a bot, an MCP server and a ChatGPT app. Each is
-its own codebase, with its own idea of who's asking and what they may touch. With Copilotz you write
+its own codebase, with its own idea of who's asking and what they may touch. With Pairz you write
 the app once. People use it, and so do your own agents and everyone else's (ChatGPT, Claude, any MCP
 client): the same Actions, the same rules, one record of who did what for whom.
 
@@ -23,12 +23,12 @@ over MCP. The agent thinks with an OpenAI model, so the file needs an `OPENAI_AP
 call needs no model.
 
 ```ts
-import { type Actor, createRuntime, defineAction, definePlugin, peopleOrContacts } from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
-import { models } from "copilotz/plugins/models";
-import { chat, tool } from "copilotz/plugins/agents";
-import { access } from "copilotz/plugins/access";
-import { mcp } from "copilotz/plugins/interfaces";
+import { type Actor, createRuntime, defineAction, definePlugin, peopleOrContacts } from "pairz";
+import { memoryStore } from "pairz/stores/memory";
+import { models } from "pairz/plugins/models";
+import { chat, tool } from "pairz/plugins/agents";
+import { access } from "pairz/plugins/access";
+import { mcp } from "pairz/plugins/interfaces";
 
 const booking = {
   type: "object",
@@ -149,20 +149,20 @@ ana sees: Tue 10:00, Wed 15:00
 
 ## Install and run
 
-Start a new app with `npx copilotz@1.0.0-rc.80 init orders`. The starter includes the compiler, a
+Start a new app with `npx pairz@1.0.0-rc.81 init orders`. The starter includes the compiler, a
 plugin, a web page and tests. [Start an app](docs/guides/the-compiler.md#start-an-app).
 
 To add the runtime to an existing project:
 
 ```sh
-npm install copilotz@next                      # Node 24+ (npm, pnpm, yarn)
-bun add copilotz@next                          # Bun
-deno add jsr:@copilotz/copilotz@^1.0.0-rc.80   # Deno 2.9+ (or `deno add npm:copilotz@next`)
+npm install pairz@next                      # Node 24+ (npm, pnpm, yarn)
+bun add pairz@next                          # Bun
+deno add jsr:@pairz/pairz@^1.0.0-rc.81   # Deno 2.9+ (or `deno add npm:pairz@next`)
 ```
 
-Until 1.0, the release candidates are on npm's `next` tag, and a plain `npm install copilotz` or
-`deno add jsr:@copilotz/copilotz` gets an older version. At 1.0, stable installs drop `@next` and
-the version.
+Until 1.0, the release candidates are on npm's `next` tag, and a plain `npm install pairz` or
+`deno add jsr:@pairz/pairz` gets an older version. At 1.0, stable installs drop `@next` and the
+version.
 
 Save the example as `salon.ts`, and run it with an OpenAI key:
 
@@ -170,14 +170,13 @@ Save the example as `salon.ts`, and run it with an OpenAI key:
 OPENAI_API_KEY=sk-… node salon.ts    # or bun salon.ts, or deno run -A salon.ts
 ```
 
-On Deno, map the name `copilotz` in `deno.json`
-(`"copilotz": "jsr:@copilotz/copilotz@^1.0.0-rc.80"`) so the imports read the same everywhere.
-Copilotz runs on Node 24+, Deno 2.9+ and Bun, and it's built on web standards for Cloudflare Workers
-and the browser.
+On Deno, map the name `pairz` in `deno.json` (`"pairz": "jsr:@pairz/pairz@^1.0.0-rc.81"`) so the
+imports read the same everywhere. Pairz runs on Node 24+, Deno 2.9+ and Bun, and it's built on web
+standards for Cloudflare Workers and the browser.
 
 ## How it works
 
-Copilotz is a runtime with one contract, and every way in is a thin layer over it.
+Pairz is a runtime with one contract, and every way in is a thin layer over it.
 
 ```text
 web page · terminal · REST API · client · MCP and widgets · WhatsApp · voice · your agents
@@ -198,7 +197,7 @@ decide what's in reach, and the record keeps it. Your own agents are one more cl
 the model, and its tools call your Actions as the agent, for its person, where the chat is.
 
 The contract is built from 6 primitives, and the runtime knows nothing else. An app is a list of
-plugins, yours and Copilotz's, each made of them.
+plugins, yours and Pairz's, each made of them.
 
 | Primitive       | What it is                                                                                       | What it replaces                                        |
 | --------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
@@ -244,20 +243,20 @@ The runtime keeps these promises at every door, so your plugins don't have to.
 
 ## In the box
 
-Copilotz's own plugins are built the way yours are. Add the ones you need, and change them through
-their resources instead of forking them. They come by theme from `copilotz/plugins/<theme>`, or one
-at a time (`copilotz/plugins/interfaces/mcp`), and their front ends from `/web` and `/terminal`
-beside the theme.
+Pairz's own plugins are built the way yours are. Add the ones you need, and change them through
+their resources instead of forking them. They come by theme from `pairz/plugins/<theme>`, or one at
+a time (`pairz/plugins/interfaces/mcp`), and their front ends from `/web` and `/terminal` beside the
+theme.
 
 **The doors**
 
-- **The web:** `copilotz/web` draws the app in the browser around `webShell`, and `webPage` serves
-  the page. `listen` and `bundle` serve and bundle it on Node.
-- **The terminal:** `copilotz/terminal` draws the app in a terminal around `terminalShell`.
+- **The web:** `pairz/web` draws the app in the browser around `webShell`, and `webPage` serves the
+  page. `listen` and `bundle` serve and bundle it on Node.
+- **The terminal:** `pairz/terminal` draws the app in a terminal around `terminalShell`.
 - **REST and the client:** the runtime answers a REST API at `/api/`, and `connect` is its client
   for scripts. `api` gives people developer keys, each working in one space, with a scope.
-- **MCP:** `mcp` offers your tools to ChatGPT, Claude and any MCP client. `copilotz/web/widget`
-  draws your web Views inside them, through MCP Apps and ChatGPT's Apps SDK.
+- **MCP:** `mcp` offers your tools to ChatGPT, Claude and any MCP client. `pairz/web/widget` draws
+  your web Views inside them, through MCP Apps and ChatGPT's Apps SDK.
 - **WhatsApp and the phone:** `whatsapp`, through Meta's Cloud API, and `voice`, for calls through
   Twilio.
 - **Your site:** `webLines` puts a chat with your agents on a public page.
@@ -275,18 +274,17 @@ beside the theme.
 - **Billing:** `usage` keeps a ledger of what every model call used and cost.
 - **Compute:** `computers`, people's own machines, where agents run commands once their person says
   yes.
-- **Product packages,** released with Copilotz at its version: `@copilotz/work` has `boards` for
-  kanban and `documents` for Markdown whose saves are versions that merge. `@copilotz/team` lets
-  people make agents (`team`) and pick their models (`tiers`). `@copilotz/directory` puts many orgs
-  behind one address. `@copilotz/billing` stops an org at what it can spend (`credits`), and takes
-  its payments (`stripe`, `stripeWebhook`).
+- **Product packages,** released with Pairz at its version: `@pairz/work` has `boards` for kanban
+  and `documents` for Markdown whose saves are versions that merge. `@pairz/team` lets people make
+  agents (`team`) and pick their models (`tiers`). `@pairz/directory` puts many orgs behind one
+  address. `@pairz/billing` stops an org at what it can spend (`credits`), and takes its payments
+  (`stripe`, `stripeWebhook`).
 - **Stores:** `memoryStore`, `sqliteStore` and `postgresStore`. One conformance suite holds them to
   the same behavior, so moving from memory to PostgreSQL changes one line. Blobs stay in the store,
   or go to files with `fileBlobs`, a bucket with `httpBlobs` or Google Cloud Storage with
   `gcsBlobs`.
 - **Running it:** `maintenance` runs SQL over HTTP for operators who can't reach the database, and
-  metrics leave through `copilotz/exporters`. `copilotz/testing` is one test API for Node, Deno and
-  Bun.
+  metrics leave through `pairz/exporters`. `pairz/testing` is one test API for Node, Deno and Bun.
 
 ## Learn it
 
@@ -310,22 +308,22 @@ beside the theme.
 - **[Design records](design/)** hold the decisions behind Views, access, work (who, for whom,
   where), memory and tenancy.
 - **[AGENTS.md](AGENTS.md)** is the short guide for coding agents (Claude Code, Codex, Cursor,
-  Gemini) building an app with Copilotz. It ships in the package.
+  Gemini) building an app with Pairz. It ships in the package.
 
 ## For coding agents
 
-Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot building an app with Copilotz read
+Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot building an app with Pairz read
 [AGENTS.md](AGENTS.md), which ships in the package. The same guidance comes as an Agent Skill,
-[`copilotz`](skills/copilotz/SKILL.md): short up front, with a walkthrough, the rules and testing in
-files the agent reads when it needs them.
+[`pairz`](skills/pairz/SKILL.md): short up front, with a walkthrough, the rules and testing in files
+the agent reads when it needs them.
 
 ```sh
-npx skills add copilotzhq/copilotz                                # the skill, for any agent
-/plugin install copilotz --marketplace copilotzhq/copilotz        # Claude Code, as a plugin
-codex plugin marketplace add copilotzhq/copilotz                  # Codex, then:
-codex plugin add copilotz@copilotz
-copilot plugin install copilotzhq/copilotz                        # GitHub Copilot CLI
-gemini extensions install https://github.com/copilotzhq/copilotz  # Gemini CLI
+npx skills add pairzhq/pairz                                # the skill, for any agent
+/plugin install pairz --marketplace pairzhq/pairz        # Claude Code, as a plugin
+codex plugin marketplace add pairzhq/pairz                  # Codex, then:
+codex plugin add pairz@pairz
+copilot plugin install pairzhq/pairz                        # GitHub Copilot CLI
+gemini extensions install https://github.com/pairzhq/pairz  # Gemini CLI
 ```
 
 The docs over MCP (`search_docs`, `read_doc`, `agents_guide`) are coming; the plugins will add them
@@ -334,13 +332,12 @@ Cursor Marketplace; until then, use `npx skills add`.
 
 ## Status
 
-Copilotz 1.0 is in release candidates:
-[the newest](https://github.com/copilotzhq/copilotz/releases/latest) is on npm's `next` tag
-(`npm install copilotz@next`) and on JSR. It's a new runtime, and it doesn't read 0.x data. Copilotz
-0.x lives on the [`v0`](https://github.com/copilotzhq/copilotz/tree/v0) branch, and
+Pairz 1.0 is in release candidates: [the newest](https://github.com/pairzhq/pairz/releases/latest)
+is on npm's `next` tag (`npm install pairz@next`) and on JSR. It's a new runtime, and it doesn't
+read 0.x data. Pairz 0.x lives on the [`v0`](https://github.com/pairzhq/pairz/tree/v0) branch, and
 [CHANGELOG.md](CHANGELOG.md) says what each release changed, and how to upgrade.
 
-To work on Copilotz itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
+To work on Pairz itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

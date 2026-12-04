@@ -1,6 +1,6 @@
 /**
- * The agents theme's contracts, for plugins built on it, in Copilotz or
- * outside it (`copilotz/plugins/agents/contract`): each plugin's contract.ts,
+ * The agents theme's contracts, for plugins built on it, in Pairz or
+ * outside it (`pairz/plugins/agents/contract`): each plugin's contract.ts,
  * the shapes of its documents and resource kinds and the little code that
  * goes with them (`tool()`, `agentsOf`, `SEND`…), and nothing else. Safe in
  * the browser; plugins reach the rest by name, through the runtime.

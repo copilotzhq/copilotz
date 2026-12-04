@@ -50,7 +50,7 @@ export const notHereView = (_: unknown, ctx: ViewContext<ReactNode>): ReactNode 
   });
   return (
     <>
-      <style href="spaces-web" precedence="copilotz">{STYLE}</style>
+      <style href="spaces-web" precedence="pairz">{STYLE}</style>
       {away.length && space
         ? (
           <NotHere

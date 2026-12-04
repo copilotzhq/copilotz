@@ -1,5 +1,5 @@
 /**
- * The web host's theme: the defaults (Copilotz's) with the front ends'
+ * The web host's theme: the defaults (Pairz's) with the front ends'
  * `theme` resources merged over them in order, as CSS variables for light
  * and dark; fonts and the logo each given whole; radii that scale with
  * `radius`; values that can't end a declaration are left out; fonts load
@@ -10,7 +10,7 @@ import { assert, assertEquals, assertMatch } from "@std/assert";
 import { definePlugin } from "../../../runtime/mod.ts";
 import { test } from "../../../testing/mod.ts";
 import { fontsOf, plainColour, preloadsOf, themeCss, themeOf } from "../theme/css.ts";
-import { COPILOTZ_FULL, COPILOTZ_MARK } from "../theme/copilotz.ts";
+import { PAIRZ_FULL, PAIRZ_MARK } from "../theme/pairz.ts";
 import { DEFAULT_THEME, SYSTEM_MONO, SYSTEM_SANS } from "../theme/default.ts";
 import { iconSvg } from "../theme/icon.ts";
 import { pictureOf } from "../theme/picture.ts";
@@ -76,17 +76,17 @@ test("tokens for both screens: on :root, merged token by token, light's and dark
   assert(!bad.includes("--button-height"));
 });
 
-test("Copilotz by default: its logo, Manrope for text and Space Grotesk for headings, its own", () => {
+test("Pairz by default: its logo, Manrope for text and Space Grotesk for headings, its own", () => {
   const theme = themeOf([]);
-  assertEquals(theme.logo?.mark, COPILOTZ_MARK);
-  assertEquals(theme.logo?.full, COPILOTZ_FULL);
+  assertEquals(theme.logo?.mark, PAIRZ_MARK);
+  assertEquals(theme.logo?.full, PAIRZ_FULL);
   const css = themeCss(theme);
   assertMatch(css, /--font-sans: "Manrope", ui-sans-serif/);
   assertMatch(css, /--font-display: "Space Grotesk", "Manrope", ui-sans-serif/);
-  assertEquals(fontsOf(theme), "/assets/copilotz/fonts.css");
+  assertEquals(fontsOf(theme), "/assets/pairz/fonts.css");
   assertEquals(preloadsOf(theme), [
-    { href: "/assets/copilotz/manrope-v23-latin.woff2", type: "font/woff2" },
-    { href: "/assets/copilotz/space-grotesk-v22-latin.woff2", type: "font/woff2" },
+    { href: "/assets/pairz/manrope-v23-latin.woff2", type: "font/woff2" },
+    { href: "/assets/pairz/space-grotesk-v22-latin.woff2", type: "font/woff2" },
   ]);
 });
 

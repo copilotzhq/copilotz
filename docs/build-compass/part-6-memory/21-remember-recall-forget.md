@@ -1,6 +1,6 @@
 ---
 title: "Chapter 21: Remember, recall, forget"
-description: "Three tools with Copilotz's names and inputs let agents keep, search and drop memories; the charter says what's worth keeping, and the terminal and the web show what's kept."
+description: "Three tools with Pairz's names and inputs let agents keep, search and drop memories; the charter says what's worth keeping, and the terminal and the web show what's kept."
 section: Build Compass
 order: 210
 status: stable
@@ -26,9 +26,9 @@ and nothing it writes should vanish without a trace. And you need to see what it
 
 ### Three tools
 
-Like the board's tools in Chapter 11, they're chat's `tools` resource kind, with Copilotz's names
-and inputs. Each is offered to every agent with memory (`offer`), with no need to list it in an
-agent's `tools`. `resources/remember.ts`:
+Like the board's tools in Chapter 11, they're chat's `tools` resource kind, with Pairz's names and
+inputs. Each is offered to every agent with memory (`offer`), with no need to list it in an agent's
+`tools`. `resources/remember.ts`:
 
 ```ts
 export const remember = tool({
@@ -171,7 +171,7 @@ With a key, North writes the sentence itself; `/memories` then lists it, and so 
 Settings → Memories. The tests drive the tools with a scripted model:
 
 ```text
-✔ tool answers, kept memories and the prompt match Copilotz's memory (603.7755ms)
+✔ tool answers, kept memories and the prompt match Pairz's memory (603.7755ms)
 ✔ North remembers, recalls what it knows, and forgets (159.489709ms)
 ✔ recall looks where the conversation is, and in another space only when asked (50.717084ms)
 ✔ without an embedder, recall still matches words (48.20075ms)
@@ -185,8 +185,8 @@ it remembers a core memory, is told `Already remembered` when it repeats it, wri
 forgotten one is gone. Another test keeps a memory in your Personal space and recalls from a Work
 space: nothing, until it asks with `in`. `tests/screens.test.ts` prints `/memories` through the real
 terminal host and renders a space's Memories. And `tests/parity.test.ts` runs the same tool calls on
-Copilotz's memory (on Copilotz's identity and spaces) and on yours, and compares the answers, the
-memories kept and the next conversation's prompt.
+Pairz's memory (on Pairz's identity and spaces) and on yours, and compares the answers, the memories
+kept and the next conversation's prompt.
 
 ## Also in this chapter
 

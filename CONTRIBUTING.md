@@ -1,7 +1,7 @@
-# Contributing to Copilotz
+# Contributing to Pairz
 
-This page is for working on Copilotz itself: the layout, the rules between its layers, the test
-suite on 3 runtimes, the example app, and how a release goes out.
+This page is for working on Pairz itself: the layout, the rules between its layers, the test suite
+on 3 runtimes, the example app, and how a release goes out.
 
 ## Checking a change
 
@@ -9,11 +9,12 @@ From a clone of the repository:
 
 ```sh
 deno task check                               # types, everywhere
-deno task test                                # the suite (COPILOTZ_TEST_POSTGRES_URL adds PostgreSQL)
+deno task test                                # the suite (PAIRZ_TEST_POSTGRES_URL adds PostgreSQL)
 npm install && npm test                       # the same on Node 24 (the TypeScript as it is, not .tsx)
 bun test --timeout 60000                      # and on Bun
 npm run build                                 # the npm package, in dist/npm/
 node scripts/npm/smoke.ts                     # …packed, installed in a new project, and used
+node scripts/npm/shims.ts --smoke             # the old names' packages, in an app made before
 deno publish --dry-run                        # the JSR package
 ```
 
@@ -46,7 +47,7 @@ The models plugin has 2 suites of its own:
 
 - `plugins/models/tests/providers.test.ts` checks each adapter against a local server speaking that
   provider's API.
-- `plugins/models/tests/live.test.ts` runs against the real APIs when `COPILOTZ_LIVE=1` and the
+- `plugins/models/tests/live.test.ts` runs against the real APIs when `PAIRZ_LIVE=1` and the
   provider's key are set.
 
 ## The layout
@@ -75,7 +76,7 @@ plugins/        the features, by theme
                 the developer API, WhatsApp, voice (phone calls), MCP and maintenance; features'
                 own front ends live with them (chat/terminal.ts, chat/web.tsx…), gathered by theme
 hosts/          the places the app is used in: terminal (the Ink host and its toolkit); web (the
-                React host in the browser: theme/, the tokens and their defaults, Copilotz's look
+                React host in the browser: theme/, the tokens and their defaults, Pairz's look
                 and logo, and its fonts and icon, as data the server serves; toolkit/, the
                 components; the sign-in page; its server half, the page as a plugin and the app's
                 assets; and node/, listening and bundling on Node)
@@ -142,8 +143,8 @@ deno task chat                                # fake model, in-memory store
 deno task chat --screen                       # the whole screen; same Views
 OPENAI_API_KEY=… deno task chat               # real model (MODEL=… to pick one)
 deno task chat --rtt=1.74                     # simulate production DB round trips (ms)
-deno task chat --sqlite                       # persist to .data/copilotz.sqlite (or --sqlite=path)
-deno task chat --postgres=postgres://…        # persist to PostgreSQL (schema "copilotz")
+deno task chat --sqlite                       # persist to .data/pairz.sqlite (or --sqlite=path)
+deno task chat --postgres=postgres://…        # persist to PostgreSQL (schema "app")
 deno task chat --executors=4                  # more executors in this process
 
 deno task chat --listen=8787 --executors=0    # owner only; executors connect remotely…
@@ -213,6 +214,9 @@ every runtime for that commit on main.
      `plugins/compute/tests/program-platform.test.ts`;
    - the README's Deno install line, the versions in [AGENTS.md](AGENTS.md), and the reference's
      install line and product packages' example ([docs/reference.md](docs/reference.md));
+   - the docs' commands that install or run a release (Getting Started, the compiler's guide, the
+     business screens' guide, Build Compass) and the plugins' reference pages
+     (`docs/reference/plugins/`);
    - the `computerDownloads({ dir })` line in
      [docs/guides/installing-a-computer.md](docs/guides/installing-a-computer.md).
 
@@ -230,11 +234,13 @@ The tag runs `.github/workflows/publish.yml`. It checks that the tag names the v
 `package.json` and the computer program say. It checks that the commit is on main and that its test
 run there passed, waiting while it runs; it runs no tests of its own. It makes the tag's GitHub
 release with the computer program: built on a Mac, or the last release's binaries when the program
-hasn't changed. Then it publishes to JSR (`@copilotz/copilotz`) and to npm (`copilotz`), both
-through GitHub's OIDC, with no token.
+hasn't changed. Then it publishes to JSR (`@pairz/pairz`) and to npm (`pairz`), both through
+GitHub's OIDC, with no token. Last, on each registry, the names the packages had before the rename:
+re-exports of the new ones at the same version, built by `scripts/npm/shims.ts` (its `--smoke`
+installs them in an app that only says the old names, and runs it).
 
 A version with a pre-release part, such as `-rc.32`, goes to npm's `next` tag, so
-`npm install copilotz` keeps the last stable one.
+`npm install pairz` keeps the last stable one.
 
 A release whose commit failed its tests on main publishes nothing. It's fixed on main, and the fixed
 commit is tagged (the tag moved, while no registry has the version yet).
@@ -258,7 +264,7 @@ deno run -A scripts/describe.ts --docs                                  # every 
 deno run -A scripts/describe.ts --docs --check                          # fails when one is stale
 ```
 
-From code, `describe` is `copilotz/describe`'s, and its result is plain JSON. Run `--docs` after
+From code, `describe` is `pairz/describe`'s, and its result is plain JSON. Run `--docs` after
 changing a plugin. A new plugin needs a layer first, in `scripts/describe/catalog.ts`: `standard`,
 `package`, or `private` for what's moving to Compass, which no page shows.
 

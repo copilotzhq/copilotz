@@ -61,7 +61,7 @@ const sha256 = (bytes: Uint8Array | string) => createHash("sha256").update(bytes
 
 /** What the program is, apart from its version (see above). */
 async function sourceOf(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "copilotz-computer-"));
+  const dir = await mkdtemp(join(tmpdir(), "computer-"));
   try {
     const bundle = join(dir, "main.js");
     await run("npx", [

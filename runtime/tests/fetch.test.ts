@@ -174,7 +174,7 @@ test("the app's own hosts: any other is host routes' alone, and the app's own ne
     try {
       const fronted = (host: string, secret?: string) =>
         get(behind, "http://10.0.0.5:8080/x", {
-          headers: { "x-forwarded-host": host, ...(secret ? { "x-copilotz-front": secret } : {}) },
+          headers: { "x-forwarded-host": host, ...(secret ? { "x-pairz-front": secret } : {}) },
         });
       assertEquals((await fronted("app.test", "the-front-secret-0123")).status, 200);
       // Nobody's host: a 404, never the app's paths, nor its socket or `/connect`, nor /health.
@@ -504,12 +504,15 @@ test("the front's host is believed only with its secret, and the app's base is s
       (await (await get(rt, `http://10.0.0.5:8080${path}`, { headers })).json()).url;
     const forwarded = { "x-forwarded-host": "acme.example.com" };
     assertEquals(
-      await url("/x", { ...forwarded, "x-copilotz-front": secret }),
+      await url("/x", { ...forwarded, "x-pairz-front": secret }),
       "http://acme.example.com/x",
     );
+    // Under the header it had before 1.0 too, through 1.x.
+    const before = { ...forwarded, "x-copilotz-front": secret }; // legacy name: the front's then
+    assertEquals(await url("/x", before), "http://acme.example.com/x");
     assertEquals(await url("/x", forwarded), "http://10.0.0.5:8080/x");
     assertEquals(
-      await url("/x", { ...forwarded, "x-copilotz-front": "wrong" }),
+      await url("/x", { ...forwarded, "x-pairz-front": "wrong" }),
       "http://10.0.0.5:8080/x",
     );
     // Under the base, the path within it.
@@ -517,7 +520,7 @@ test("the front's host is believed only with its secret, and the app's base is s
     // The front's host is the site another site's request is told apart from.
     const posted = await get(rt, "http://10.0.0.5:8080/x", {
       method: "POST",
-      headers: { ...forwarded, "x-copilotz-front": secret, origin: "https://acme.example.com" },
+      headers: { ...forwarded, "x-pairz-front": secret, origin: "https://acme.example.com" },
     });
     assertEquals(posted.status, 200);
   } finally {

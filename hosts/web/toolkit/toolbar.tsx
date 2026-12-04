@@ -21,12 +21,12 @@ import { gapClass, GAPS, type Space } from "./space.tsx";
 const SHEET = sheet(
   "toolbar",
   `
-.copilotz-toolbar { display: flex; flex-wrap: wrap; align-items: center; min-width: 0;
+.pairz-toolbar { display: flex; flex-wrap: wrap; align-items: center; min-width: 0;
   padding: var(--toolbar-padding, 0); border-radius: var(--toolbar-radius, 0);
   background: var(--toolbar-background, transparent); }
-.copilotz-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
-.copilotz-toolbar-grow { flex: 1 1 var(--toolbar-grow-basis, 200px); min-width: 0; }
-.copilotz-toolbar-end { margin-left: auto; justify-content: flex-end; }
+.pairz-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.pairz-toolbar-grow { flex: 1 1 var(--toolbar-grow-basis, 200px); min-width: 0; }
+.pairz-toolbar-end { margin-left: auto; justify-content: flex-end; }
 `,
 );
 
@@ -46,17 +46,15 @@ export function Toolbar(
   const group = gapClass(gap);
   return (
     <div
-      className={cx("copilotz-toolbar", group, className)}
+      className={cx("pairz-toolbar", group, className)}
       {...(label ? { role: "group", "aria-label": label } : {})}
     >
       {SHEET}
       {GAPS}
-      {start ? <div className={cx("copilotz-toolbar-group", group)}>{start}</div> : null}
+      {start ? <div className={cx("pairz-toolbar-group", group)}>{start}</div> : null}
       {children}
-      {grow ? <div className="copilotz-toolbar-grow">{grow}</div> : null}
-      {end
-        ? <div className={cx("copilotz-toolbar-group copilotz-toolbar-end", group)}>{end}</div>
-        : null}
+      {grow ? <div className="pairz-toolbar-grow">{grow}</div> : null}
+      {end ? <div className={cx("pairz-toolbar-group pairz-toolbar-end", group)}>{end}</div> : null}
     </div>
   );
 }

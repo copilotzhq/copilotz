@@ -4,7 +4,8 @@
  *
  * - **The front.** An app behind a front of its own (a Cloudflare worker)
  *   reaches the runtime at an internal address. The front vouches for a
- *   request with its secret (`x-copilotz-front`), the same secret it gives
+ *   request with its secret (`x-pairz-front`, or the header it had before
+ *   1.0, through 1.x), the same secret it gives
  *   callers' addresses with (`resources.caller.front`, see caller.ts); then
  *   the host it forwards (`x-forwarded-host`) is the request's. Without the
  *   secret, forwarded headers are anyone's, and ignored. Routes see the
@@ -32,7 +33,18 @@
 import { loopbackAddress } from "./address.ts";
 
 /** The header the app's front carries its secret in. */
-export const FRONT = "x-copilotz-front";
+export const FRONT = "x-pairz-front";
+/**
+ * The one it had before 1.0, taken too through 1.x, so a front moves to the
+ * new one once the app runs 1.0, with no request turned away meanwhile. Any
+ * route passing a request on drops both (`FRONTS`).
+ */
+export const FRONT_BEFORE = "x-copilotz-front"; // legacy name: the front's header before 1.0
+export const FRONTS: readonly string[] = [FRONT, FRONT_BEFORE];
+
+/** What the front said its secret is: under its header, or under the one before 1.0. */
+export const frontOf = (request: Request): string | null =>
+  request.headers.get(FRONT) ?? request.headers.get(FRONT_BEFORE);
 
 /** Whether two strings are the same, taking as long whatever their first difference. */
 const same = (a: string, b: string) => {
@@ -45,7 +57,7 @@ const same = (a: string, b: string) => {
 
 /** Whether the front vouches for a request: it carries the front's secret. */
 export const vouched = (request: Request, secret: string | undefined): boolean => {
-  const said = request.headers.get(FRONT);
+  const said = frontOf(request);
   return !!secret && said !== null && same(said, secret);
 };
 

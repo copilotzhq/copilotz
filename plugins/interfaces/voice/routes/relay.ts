@@ -1,7 +1,7 @@
 /**
  * A line's socket: Twilio's ConversationRelay, at `/hooks/voice/<line>/relay`
  * (a route that takes the socket with Oxian's `upgradeWebSocket`, so it needs
- * a listener that completes it: `listen` from `copilotz/web/node`, or
+ * a listener that completes it: `listen` from `pairz/web/node`, or
  * `Deno.serve(runtime.fetch)`). Twilio turns speech into text and text
  * into speech; here, a call is a chat.
  *

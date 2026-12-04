@@ -92,7 +92,7 @@ answered, as the conversation's contact**. That's why the View reads in its own 
 queries, since chapter 3. A read inside a component would never reach the answer.
 
 Nothing is pushed to a widget afterwards. It shows what came with the answer, and after a button it
-reads again, through the server's `copilotz_read`, as the same contact.
+reads again, through the server's `pairz_read`, as the same contact.
 
 The server draws the widget's View ahead, on Node, so it loads `web.tsx`: that's what `tsx.ts` was
 for.
@@ -140,7 +140,7 @@ call (each tool's `_meta`, shortened):
 ```text
 book {"openai/toolInvocation/invoking": "Booking…", "openai/toolInvocation/invoked": "Booked.", "ui": {"visibility": ["model", "app"], "resourceUri": "ui://salon/widget-d0b39dc8903c.html"}, "openai/outputTemplate": "ui://salon/widget-d0b39dc8903c.html", ...}
 book_slot {"ui": {"visibility": ["app"]}, "openai/widgetAccessible": true, "openai/visibility": "private", ...}
-copilotz_read {"ui": {"visibility": ["app"]}, "openai/widgetAccessible": true, "openai/visibility": "private", ...}
+pairz_read {"ui": {"visibility": ["app"]}, "openai/widgetAccessible": true, "openai/visibility": "private", ...}
 ```
 
 And `book` answers with the text the model reads, and, apart from it, the widget's snapshot:
@@ -160,7 +160,7 @@ And `book` answers with the text the model reads, and, apart from it, the widget
   "booking.make": "book_slot",
   "booking.cancel": "cancel_slot"
  },
- "read": "copilotz_read"
+ "read": "pairz_read"
 }
 ```
 

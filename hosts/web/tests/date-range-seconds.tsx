@@ -16,8 +16,8 @@ type Range = { start: string; end: string };
 
 const SEP = " – ";
 const today = "2026-11-16";
-const fieldText = () => document.querySelector(".copilotz-date-field-text")!.textContent!;
-const footText = () => document.querySelector(".copilotz-date-foot-text")!.textContent!;
+const fieldText = () => document.querySelector(".pairz-date-field-text")!.textContent!;
+const footText = () => document.querySelector(".pairz-date-foot-text")!.textContent!;
 const ends = () => [...document.querySelectorAll<HTMLInputElement>(ENDS)].map((i) => i.value);
 const invalid = (i: number) =>
   document.querySelectorAll(ENDS)[i].getAttribute("aria-invalid") === "true";
@@ -103,7 +103,7 @@ for (const lang of LANGS) {
             assert.equal(fieldText(), `${from}${SEP}${to}`, `${lang} ${format}`);
             assert.equal(footText(), `${from}${SEP}${to}`);
             assert.equal(
-              document.querySelector(".copilotz-date-field")!.getAttribute("aria-label"),
+              document.querySelector(".pairz-date-field")!.getAttribute("aria-label"),
               `Choose dates: ${from}${SEP}${to}`,
             );
             const pastes = [[from, to]];
@@ -112,7 +112,7 @@ for (const lang of LANGS) {
             }
             for (const [a, b] of pastes) {
               await draw({ value: OTHER, format });
-              await click(".copilotz-date-field");
+              await click(".pairz-date-field");
               await type(ENDS, 0, a);
               await type(ENDS, 1, b);
               assert.ok(!invalid(0) && !invalid(1), `${lang} ${String(format)}: ${a}, ${b}`);
@@ -130,14 +130,14 @@ test("no spin fields with seconds: From and To hold the whole end", () =>
     await draw({ value: VALUES[0], format: "dd/MM/yyyy" });
     assert.equal(document.querySelectorAll("[role=spinbutton]").length, 0);
     assert.deepEqual(ends(), ["02/11/2026 00:00:00", "16/11/2026 12:00:00"]);
-    assert.ok(document.querySelector(".copilotz-date-end-time"));
+    assert.ok(document.querySelector(".pairz-date-end-time"));
   }));
 
 test("English with no format: a 12-hour clock, shown and read alike", () =>
   inPage("en-US", async (draw, applied) => {
     await draw({ value: { start: "2026-11-16 13:00:00", end: "2026-11-16 23:59:59" } });
     assert.equal(fieldText(), "11/16/2026 01:00:00 PM – 11/16/2026 11:59:59 PM");
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 0, "11/16/2026 13:00:00");
     assert.ok(invalid(0), "a 24-hour time where the field writes AM and PM");
     await type(ENDS, 0, "11/16/2026 1:00 pm");
@@ -159,7 +159,7 @@ test("a format that can't be read back: never shown, never read, and said once",
       await draw({ value, format: "dd/MM/yy HH:mm:ss" });
       assert.ok(!fieldText().includes("02/11/26"), fieldText());
       assert.equal(ends()[0], "11/02/2026 02:30:05 PM");
-      await click(".copilotz-date-field");
+      await click(".pairz-date-field");
       await type(ENDS, 0, "02/11/26 14:30:05");
       assert.ok(invalid(0));
       assert.ok(applyOff(), "text that can't be read blocks Apply");
@@ -180,7 +180,7 @@ test("other calendars' years, impossible days, and instants are refused", () =>
   inPage("th-TH", async (draw, applied) => {
     const value = { start: "2026-11-01 00:00:00", end: "2026-11-30 23:59:59" };
     await draw({ value });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     for (
       const wrong of [
         "02/11/2569 14:30:00", // the Buddhist year
@@ -201,7 +201,7 @@ test("other calendars' years, impossible days, and instants are refused", () =>
     assert.deepEqual(applied.splice(0), [value]);
     // Where the app's bounds allow it, a far year is the app's to allow.
     await draw({ value, max: "2600-12-31" });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 1, "02/11/2569 14:30:00");
     assert.ok(!invalid(1));
     await press("Apply");
@@ -212,7 +212,7 @@ test("a Persian year typed in Persian digits is refused; the Gregorian one is re
   inPage("fa-IR", async (draw, applied) => {
     const value = { start: "2026-11-01 00:00:00", end: "2026-11-30 23:59:59" };
     await draw({ value });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 0, "۱۴۰۵/۰۸/۱۱ ۱۴:۳۰:۰۰");
     assert.ok(invalid(0));
     await type(ENDS, 0, "۲۰۲۶/۱۱/۰۲ ۱۴:۳۰:۰۰");
@@ -225,7 +225,7 @@ test("typing: seconds left out are :00, the toolkit's own form is read, bounds h
   inPage("en-GB", async (draw, applied) => {
     const value = { start: "2026-11-01 00:00:00", end: "2026-11-30 23:59:59" };
     await draw({ value, min: "2026-10-01", max: "2026-12-31" });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 0, "02/11/2026 14:30");
     assert.ok(!invalid(0));
     await type(ENDS, 1, "2026-11-20T08:00:05");
@@ -244,12 +244,12 @@ test("typing: seconds left out are :00, the toolkit's own form is read, bounds h
 test("days picked keep each end's time; on one day, an end before the start is marked", () =>
   inPage("en-GB", async (draw, applied) => {
     await draw({ value: { start: "2026-11-01 18:00:00", end: "2026-11-30 07:30:15" } });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await click('[data-day="2026-11-10"]');
     await click('[data-day="2026-11-12"]');
     assert.deepEqual(ends(), ["10/11/2026 18:00:00", "12/11/2026 07:30:15"]);
     await press("Apply");
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await click('[data-day="2026-11-10"]');
     await click('[data-day="2026-11-10"]');
     assert.ok(invalid(1) && applyOff());
@@ -264,13 +264,13 @@ test("days picked keep each end's time; on one day, an end before the start is m
 test("presets run from 00:00:00 to 23:59:59, and show pressed only for whole days", () =>
   inPage("en-GB", async (draw, applied) => {
     await draw({ value: { start: "2026-11-01 00:00:00", end: "2026-11-30 23:59:59" } });
-    const pressed = () => document.querySelector(".copilotz-date-preset[aria-pressed=true]")!;
+    const pressed = () => document.querySelector(".pairz-date-preset[aria-pressed=true]")!;
     assert.equal(pressed().textContent, "This month");
     await draw({ value: { start: "2026-11-01 00:00:00", end: "2026-11-30 23:59:00" } });
     assert.equal(pressed().textContent, "Custom range");
     await draw({ value: { start: "2026-11-01", end: "2026-11-30 17:45" } });
     assert.deepEqual(ends(), ["01/11/2026 00:00:00", "30/11/2026 17:45:00"]);
-    await click(".copilotz-date-preset", 0);
+    await click(".pairz-date-preset", 0);
     assert.deepEqual(applied, [{ start: `${today} 00:00:00`, end: `${today} 23:59:59` }]);
   }));
 
@@ -289,7 +289,7 @@ test("an end being typed moves nothing until it's left or applied", () =>
     const format = "dd/MM/yyyy HH:mm:ss";
     // 21 to 20 in To, through 2: From stays on the 15th.
     await draw({ value, format });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 1, "2/11/2026 23:59:59");
     assert.deepEqual(ends()[0], "15/11/2026 00:00:00");
     await type(ENDS, 1, "20/11/2026 23:59:59");
@@ -298,7 +298,7 @@ test("an end being typed moves nothing until it's left or applied", () =>
     assert.deepEqual(applied.splice(0), [{ start: value.start, end: "2026-11-20 23:59:59" }]);
     // Seconds of 61, through 6: refused, and Apply with them.
     await draw({ value, format });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     await type(ENDS, 1, "21/11/2026 23:59:6");
     await type(ENDS, 1, "21/11/2026 23:59:61");
     await blur(ENDS, 1);
@@ -330,7 +330,7 @@ for (const lang of ["en-US", "ar-EG"]) {
             const target = ends()[0];
             // Pasted whole, then left.
             await draw({ value: START, format });
-            await click(".copilotz-date-field");
+            await click(".pairz-date-field");
             const before = { ends: ends(), foot: footText() };
             await type(ENDS, field, target);
             await blur(ENDS, field);
@@ -351,7 +351,7 @@ for (const lang of ["en-US", "ar-EG"]) {
             ];
             for (const [keys, expected] of ways) {
               await draw({ value: START, format });
-              await click(".copilotz-date-field");
+              await click(".pairz-date-field");
               for (const text of keys) {
                 await type(ENDS, field, text);
                 const at = `${lang} ${String(format)}: "${text}"`;
@@ -393,7 +393,7 @@ test("the window an end is typed in: 200 years either side of today", () =>
         presets: false,
         value: { start: `${day} 00:00:00`, end: `${day} 23:59:59` },
       });
-      await click(".copilotz-date-field");
+      await click(".pairz-date-field");
       const candidates = [
         "0000-01-01 00:00:00",
         "0001-01-01 00:00:00",
@@ -429,7 +429,7 @@ test("seconds turned on while open: Apply gives each end to the second, as From 
         for (const pick of [false, true]) {
           const props = { value, time, format: "dd/MM/yyyy" };
           await draw({ ...props, seconds: false });
-          await click(".copilotz-date-field");
+          await click(".pairz-date-field");
           if (pick) {
             await click('[data-day="2026-11-10"]');
             await click('[data-day="2026-11-12"]');
@@ -485,7 +485,7 @@ test("an end that would end before the start is marked, never saved as another: 
     ];
     for (const [name, field, text, crosses] of typed) {
       await draw({ value, format: "dd/MM/yyyy" });
-      await click(".copilotz-date-field");
+      await click(".pairz-date-field");
       const before = { ends: ends(), foot: footText() };
       await type(ENDS, field, text);
       await blur(ENDS, field);
@@ -515,13 +515,13 @@ test("an end that would end before the start is marked, never saved as another: 
     ];
     for (const [name, from, days, crosses] of picks) {
       await draw({ value: from, format: "dd/MM/yyyy" });
-      await click(".copilotz-date-field");
+      await click(".pairz-date-field");
       for (const day of days) await click(`[data-day="${day}"]`);
       assert.equal(invalid(1) && applyOff(), crosses, name);
       await shownIsApplied(applied, pattern, name);
     }
     // A value that ends before it starts, from the app: To is marked, and Apply is off.
     await draw({ value: { start: "2026-11-16 23:00:00", end: "2026-11-16 07:00:00" } });
-    await click(".copilotz-date-field");
+    await click(".pairz-date-field");
     assert.ok(invalid(1) && applyOff());
   }));

@@ -8,7 +8,7 @@ import { foldKeyOf, foldKeysOf, foldLabel, folds, railOf, sidebarKey } from "../
 import { test } from "../../../../testing/mod.ts";
 
 test("as the person left it, else as the app starts it: whole unless it says rail", () => {
-  assertEquals(sidebarKey("ana"), "copilotz-sidebar:ana");
+  assertEquals(sidebarKey("ana"), "pairz-sidebar:ana");
   assertEquals(railOf(null), false);
   assertEquals(railOf(null, {}), false);
   assertEquals(railOf(null, null), false);

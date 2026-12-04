@@ -297,7 +297,7 @@ test("limits: the address as the front says it; one claimed around it isn't beli
     const again = await s.call("status", {}, { headers: { "x-forwarded-for": "192.0.2.9" } });
     assertEquals(said(again), "Too many calls from here: wait a minute, then try again.");
     // Around the front: refused before anything runs.
-    const around = await s.call("status", {}, { headers: { "x-copilotz-front": "" } });
+    const around = await s.call("status", {}, { headers: { "x-pairz-front": "" } });
     assertEquals(around.status, 403);
     assertEquals(runs.status, 1);
   }, { line: { limits: { ipPerMinute: 1 } } });

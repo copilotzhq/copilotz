@@ -95,7 +95,7 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
   if (thread === null) {
     return (
       <>
-        <style href="chat-web" precedence="copilotz">{STYLE}</style>
+        <style href="chat-web" precedence="pairz">{STYLE}</style>
         <Missing fresh={fresh} />
       </>
     );
@@ -156,7 +156,7 @@ export const conversationView = (t: { _id?: string }, ctx: ViewContext<ReactNode
 
   return (
     <section className="chat" aria-label={say("conversation")}>
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       {settings.landing === "last" && thread.in && !thread.about && !thread.held &&
           !thread.fork && (!channels(settings) || thread.channel)
         ? <Remember space={thread.in} thread={t._id} />
@@ -511,7 +511,7 @@ function ThreadPage(
   });
   return (
     <section className="chat" aria-label={say("threadTitle")}>
-      <style href="chat-web" precedence="copilotz">{STYLE}</style>
+      <style href="chat-web" precedence="pairz">{STYLE}</style>
       <Header
         title={say("threadTitle")}
         thread={thread._id}

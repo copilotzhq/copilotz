@@ -44,33 +44,33 @@ export type ListGroupItem = {
 const SHEET = sheet(
   "list-group",
   `
-.copilotz-list-group { margin: 0; padding: 0; list-style: none;
+.pairz-list-group { margin: 0; padding: 0; list-style: none;
   border: var(--list-group-border-width, 1px) solid var(--border);
   border-radius: var(--list-group-radius, var(--radius-lg)); background: var(--card);
   color: var(--card-foreground); overflow: hidden; }
-.copilotz-list-group-flush { border: 0; border-radius: 0; background: transparent; }
-.copilotz-list-group > li + li { border-top: 1px solid var(--border); }
-.copilotz-list-group-item { display: flex; align-items: center; transition: background-color .15s, color .15s; }
-.copilotz-list-group-item:has(> a.copilotz-list-group-row:not([aria-disabled=true]):hover,
-  > button.copilotz-list-group-row:hover:not(:disabled)) { background: var(--accent);
+.pairz-list-group-flush { border: 0; border-radius: 0; background: transparent; }
+.pairz-list-group > li + li { border-top: 1px solid var(--border); }
+.pairz-list-group-item { display: flex; align-items: center; transition: background-color .15s, color .15s; }
+.pairz-list-group-item:has(> a.pairz-list-group-row:not([aria-disabled=true]):hover,
+  > button.pairz-list-group-row:hover:not(:disabled)) { background: var(--accent);
   color: var(--accent-foreground); }
-.copilotz-list-group-item:has(> [aria-current]) { background: var(--primary-soft); color: var(--primary-text);
+.pairz-list-group-item:has(> [aria-current]) { background: var(--primary-soft); color: var(--primary-text);
   box-shadow: inset 3px 0 0 var(--primary); }
-.copilotz-list-group-row { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0;
+.pairz-list-group-row { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0;
   min-height: var(--list-group-row-height, 44px); padding: var(--list-group-padding, 10px 14px); margin: 0;
   border: 0; background: transparent; color: inherit; font: inherit; text-align: left;
   text-decoration: none; }
-a.copilotz-list-group-row, button.copilotz-list-group-row { cursor: pointer; }
-.copilotz-list-group-row:focus-visible { outline-offset: -2px; }
-.copilotz-list-group-row:disabled, .copilotz-list-group-row[aria-disabled=true] { opacity: .55; cursor: default; }
-.copilotz-list-group-row > .copilotz-icon { color: var(--muted-foreground); }
-.copilotz-list-group-text { flex: 1; display: grid; min-width: 0; gap: 1px; }
-.copilotz-list-group-label { font-size: var(--list-group-font-size, 14px); font-weight: var(--list-group-font-weight, 560);
+a.pairz-list-group-row, button.pairz-list-group-row { cursor: pointer; }
+.pairz-list-group-row:focus-visible { outline-offset: -2px; }
+.pairz-list-group-row:disabled, .pairz-list-group-row[aria-disabled=true] { opacity: .55; cursor: default; }
+.pairz-list-group-row > .pairz-icon { color: var(--muted-foreground); }
+.pairz-list-group-text { flex: 1; display: grid; min-width: 0; gap: 1px; }
+.pairz-list-group-label { font-size: var(--list-group-font-size, 14px); font-weight: var(--list-group-font-weight, 560);
   line-height: 1.35; overflow-wrap: anywhere; }
-.copilotz-list-group-description { color: var(--muted-foreground); font-size: 12.5px; line-height: 1.4; }
-.copilotz-list-group-end { flex: none; display: flex; align-items: center; gap: 6px;
+.pairz-list-group-description { color: var(--muted-foreground); font-size: 12.5px; line-height: 1.4; }
+.pairz-list-group-end { flex: none; display: flex; align-items: center; gap: 6px;
   padding-inline-end: var(--list-group-end-padding, 14px); color: var(--muted-foreground); }
-@media (pointer: coarse) { .copilotz-list-group-row { min-height: 48px; } }
+@media (pointer: coarse) { .pairz-list-group-row { min-height: 48px; } }
 `,
 );
 
@@ -86,14 +86,14 @@ export function ListGroup(
 ): ReactNode {
   return (
     <ul
-      className={cx("copilotz-list-group", flush && "copilotz-list-group-flush", className)}
+      className={cx("pairz-list-group", flush && "pairz-list-group-flush", className)}
       aria-label={label}
     >
       {SHEET}
       {items.map((item, i) => (
-        <li key={item.key ?? item.href ?? i} className="copilotz-list-group-item">
+        <li key={item.key ?? item.href ?? i} className="pairz-list-group-item">
           {row(item)}
-          {item.end ? <span className="copilotz-list-group-end">{item.end}</span> : null}
+          {item.end ? <span className="pairz-list-group-end">{item.end}</span> : null}
         </li>
       ))}
     </ul>
@@ -104,10 +104,10 @@ function row(item: ListGroupItem): ReactNode {
   const inside = (
     <>
       {iconOf(item.icon, 18)}
-      <span className="copilotz-list-group-text">
-        <span className="copilotz-list-group-label">{item.label}</span>
+      <span className="pairz-list-group-text">
+        <span className="pairz-list-group-label">{item.label}</span>
         {item.description
-          ? <span className="copilotz-list-group-description">{item.description}</span>
+          ? <span className="pairz-list-group-description">{item.description}</span>
           : null}
       </span>
     </>
@@ -116,13 +116,13 @@ function row(item: ListGroupItem): ReactNode {
   if (item.href !== undefined) {
     return item.disabled
       ? (
-        <a className="copilotz-list-group-row" aria-disabled="true" {...current}>
+        <a className="pairz-list-group-row" aria-disabled="true" {...current}>
           {inside}
         </a>
       )
       : (
         <a
-          className="copilotz-list-group-row"
+          className="pairz-list-group-row"
           href={item.href}
           onClick={item.onSelect}
           {...current}
@@ -135,7 +135,7 @@ function row(item: ListGroupItem): ReactNode {
     return (
       <button
         type="button"
-        className="copilotz-list-group-row"
+        className="pairz-list-group-row"
         disabled={item.disabled}
         onClick={item.onSelect}
         {...current}
@@ -144,5 +144,5 @@ function row(item: ListGroupItem): ReactNode {
       </button>
     );
   }
-  return <div className="copilotz-list-group-row" {...current}>{inside}</div>;
+  return <div className="pairz-list-group-row" {...current}>{inside}</div>;
 }

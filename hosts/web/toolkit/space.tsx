@@ -15,15 +15,15 @@ export type Space = "none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 export const GAPS = sheet(
   "space",
   `
-.copilotz-gap-none { gap: 0; }
-.copilotz-gap-xs { gap: var(--space-xs, 4px); }
-.copilotz-gap-sm { gap: var(--space-sm, 8px); }
-.copilotz-gap-md { gap: var(--space-md, 12px); }
-.copilotz-gap-lg { gap: var(--space-lg, 16px); }
-.copilotz-gap-xl { gap: var(--space-xl, 24px); }
-.copilotz-gap-2xl { gap: var(--space-2xl, 32px); }
+.pairz-gap-none { gap: 0; }
+.pairz-gap-xs { gap: var(--space-xs, 4px); }
+.pairz-gap-sm { gap: var(--space-sm, 8px); }
+.pairz-gap-md { gap: var(--space-md, 12px); }
+.pairz-gap-lg { gap: var(--space-lg, 16px); }
+.pairz-gap-xl { gap: var(--space-xl, 24px); }
+.pairz-gap-2xl { gap: var(--space-2xl, 32px); }
 `,
 );
 
 /** The class that sets a gap of `space`. */
-export const gapClass = (space: Space): string => cx(`copilotz-gap-${space}`);
+export const gapClass = (space: Space): string => cx(`pairz-gap-${space}`);

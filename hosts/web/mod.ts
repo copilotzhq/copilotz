@@ -67,7 +67,7 @@ export { DEFAULT_THEME, type Theme } from "./theme/default.ts";
 // What the sign-in page says, as the app's (its `signInPage` resource): every word, and the panel
 // beside the form.
 export {
-  COPILOTZ_ABOUT,
+  PAIRZ_ABOUT,
   SIGN_IN_WORDS,
   type SignInAbout,
   type SignInPage,
@@ -144,7 +144,7 @@ export { Screen } from "./toolkit/screen.tsx";
 export { Split } from "./toolkit/split.tsx";
 export { ListGroup, type ListGroupItem } from "./toolkit/list-group.tsx";
 export { Heading, Text, type TextTone } from "./toolkit/text.tsx";
-// An app's own bars and home, without the Copilotz shell.
+// An app's own bars and home, without the Pairz shell.
 export { AppBar, type AppBarItem, TopBar } from "./toolkit/app-bar.tsx";
 export { type Tile, TileGrid } from "./toolkit/tile-grid.tsx";
 // Tables: rows to read, find and act on, their pages, and their files.
@@ -281,7 +281,7 @@ export { clock } from "./toolkit/clock.ts";
 // The client a page connects with (over Oxian, or over a host's link: a widget's), for an app's
 // own tests and hosts too.
 export { type Client, type ClientLink, connect, type Known } from "../../runtime/client.ts";
-// What a route is handed of the app's widgets (the server's half, `copilotz/web/server`).
+// What a route is handed of the app's widgets (the server's half, `pairz/web/server`).
 export type { Widgets } from "./widgets.ts";
 
 export { tableSheet } from "./toolkit/table.ts";

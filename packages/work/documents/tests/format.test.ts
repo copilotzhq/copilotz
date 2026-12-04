@@ -5,7 +5,7 @@
  * for a caret).
  */
 import assert from "node:assert/strict";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 import {
   applied,
   enter,

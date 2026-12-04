@@ -24,7 +24,7 @@ run with no network: Meta's webhook in, Meta's API out, both played locally.
 
 ## The solution
 
-Copilotz's `whatsapp` plugin, a few settings, and the runtime's `fetch` as the test's edge.
+Pairz's `whatsapp` plugin, a few settings, and the runtime's `fetch` as the test's edge.
 
 ### The number
 

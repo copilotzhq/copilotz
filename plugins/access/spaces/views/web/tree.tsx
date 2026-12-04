@@ -49,8 +49,8 @@ const foldsOf = (key: string): Folds => {
 };
 
 /** The Archived fold's key among the folds kept, and the org's other spaces'. */
-const ARCHIVED = "copilotz:archived";
-const ACROSS = "copilotz:across";
+const ARCHIVED = "pairz:archived";
+const ACROSS = "pairz:across";
 
 /**
  * The person's standing in the org, as the tree lists spaces by it: whether they run it (its
@@ -118,7 +118,7 @@ export function SpaceTree(
   const spaces = reached.filter(mine);
   const archived = shelved.filter(mine);
   const across = [...reached, ...shelved].filter((s) => !mine(s));
-  const key = `copilotz-spaces-open:${viewer}`;
+  const key = `pairz-spaces-open:${viewer}`;
   const [folds, setFolds] = useState(() => foldsOf(key));
   const fold = (space: string, open: boolean) => {
     const next = { ...folds, [space]: open };

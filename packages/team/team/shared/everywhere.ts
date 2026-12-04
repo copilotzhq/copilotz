@@ -4,7 +4,7 @@
  * the spaces plugin's Actions (`member.set`, `member.remove`), as the person
  * running the org, who manages them all. Nothing without the spaces plugin.
  */
-import type { Context } from "copilotz";
+import type { Context } from "pairz";
 
 type Seat = { space: string; on?: string };
 

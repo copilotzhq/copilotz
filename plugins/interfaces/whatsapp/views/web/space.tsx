@@ -44,7 +44,7 @@ export const whatsappView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   // Who answers there: who a customer line's chats may go to.
   const team = ctx.db.collection("thread").query<Team>("agents", { in: id }).value;
   const compact = ctx.hints.mode === "panel";
-  const style = <style href="whatsapp-web" precedence="copilotz">{STYLE}</style>;
+  const style = <style href="whatsapp-web" precedence="pairz">{STYLE}</style>;
   if (!numbers || !phones || !codes || !spaces || !team) {
     return (
       <div className="wa-tab" aria-busy="true">

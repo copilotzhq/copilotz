@@ -7,109 +7,108 @@ order: 1
 
 # Reference
 
-This page lists what Copilotz gives you to import, and what a plugin may declare. It says what each
+This page lists what Pairz gives you to import, and what a plugin may declare. It says what each
 piece is, not why it's built that way: [the architecture](architecture.md) says how it runs. Every
-plugin Copilotz ships has [a page of its own](reference/plugins.md), read from the plugin itself.
+plugin Pairz ships has [a page of its own](reference/plugins.md), read from the plugin itself.
 
 ## Install
 
-Start a new app with `npx copilotz@1.0.0-rc.80 init orders`. The starter includes the compiler, a
+Start a new app with `npx pairz@1.0.0-rc.81 init orders`. The starter includes the compiler, a
 plugin, a web page and tests. [Start an app](guides/the-compiler.md#start-an-app).
 
 To add the runtime to an existing project:
 
 ```sh
-npm install copilotz@next                      # Node 24+ (npm, pnpm, yarn)
-bun add copilotz@next                          # Bun
-deno add jsr:@copilotz/copilotz@^1.0.0-rc.80   # Deno 2.9+ (or `deno add npm:copilotz@next`)
+npm install pairz@next                      # Node 24+ (npm, pnpm, yarn)
+bun add pairz@next                          # Bun
+deno add jsr:@pairz/pairz@^1.0.0-rc.81   # Deno 2.9+ (or `deno add npm:pairz@next`)
 ```
 
-Until 1.0, the release candidates are on npm's `next` tag, and a plain `npm install copilotz` or
-`deno add jsr:@copilotz/copilotz` gets an older version. At 1.0, stable installs drop `@next` and
-the version.
+Until 1.0, the release candidates are on npm's `next` tag, and a plain `npm install pairz` or
+`deno add jsr:@pairz/pairz` gets an older version. At 1.0, stable installs drop `@next` and the
+version.
 
-On Deno, map the name in `deno.json` (`"copilotz": "jsr:@copilotz/copilotz@^1.0.0-rc.80"`), and the
-imports read the same everywhere. 3 pieces need a package of their own, installed beside it:
-`esbuild` to bundle the page's code on Node (`bundle`), `@electric-sql/pglite` for PostgreSQL in the
-process, and `@types/react` for the front ends' types. A product's plugins are packages of their own
-too, at Copilotz's version (`npm install @copilotz/work@next`,
-`deno add jsr:@copilotz/work@^1.0.0-rc.80`): see [Product packages](#product-packages).
+On Deno, map the name in `deno.json` (`"pairz": "jsr:@pairz/pairz@^1.0.0-rc.81"`), and the imports
+read the same everywhere. 3 pieces need a package of their own, installed beside it: `esbuild` to
+bundle the page's code on Node (`bundle`), `@electric-sql/pglite` for PostgreSQL in the process, and
+`@types/react` for the front ends' types. A product's plugins are packages of their own too, at
+Pairz's version (`npm install @pairz/work@next`, `deno add jsr:@pairz/work@^1.0.0-rc.81`): see
+[Product packages](#product-packages).
 
 ## Entry points
 
-The same names on npm (`copilotz/…`) and JSR (`@copilotz/copilotz/…`).
+The same names on npm (`pairz/…`) and JSR (`@pairz/pairz/…`).
 
-| Import                                 | What it has                                                                                                                                               |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `copilotz`                             | the runtime: `createRuntime`, `definePlugin`, `defineAction`, the access helpers (`people`, `inPerson`, `grant`…), `connect` (the client)…                |
-| `copilotz/stores/memory`               | `memoryStore()`: in memory, the reference every store is held to                                                                                          |
-| `copilotz/stores/sqlite`               | `sqliteStore({ path })`: one file, on `node:sqlite` or `bun:sqlite`                                                                                       |
-| `copilotz/stores/postgres`             | `postgresStore({ url, schema, tenant })` (a server, or PGlite in the process), `postgresPool`, `copyTenant`, `exportTenant`, `dropTenant`                 |
-| `copilotz/stores/latency`              | `withLatency(store, ms)`: a store with round trips, to measure                                                                                            |
-| `copilotz/blobs/files`                 | `fileBlobs({ dir })`: large values as files                                                                                                               |
-| `copilotz/blobs/http`                  | `httpBlobs({ url, headers })`: large values in a bucket (S3, GCS, R2…)                                                                                    |
-| `copilotz/blobs/gcs`                   | `gcsBlobs({ bucket, prefix })`: large values in Google Cloud Storage, as the instance's service account                                                   |
-| `copilotz/plugins/models`              | `models`: language models, embeddings, transcription and images, with the models.dev catalog                                                              |
-| `copilotz/plugins/agents`              | `chat` and its `tool`, `history`, `memory`, `memoryExtraction`, `skills`, `routines`, `openapi`, `webTools`                                               |
-| `copilotz/plugins/agents/web`          | their web front ends: `chatWeb`, `memoryWeb`, `skillsWeb`, `routinesWeb`                                                                                  |
-| `copilotz/plugins/agents/terminal`     | their terminal front ends: `chatTerminal`, `memoryTerminal`                                                                                               |
-| `copilotz/plugins/agents/<name>`       | one of them alone, `<name>` being `chat`, `history`, `memory`, `skills`, `routines`, `openapi`, `webtools`                                                |
-| `copilotz/plugins/access`              | `access` (`spaces`, `identity`, `contacts`), `googleSignIn`, `emailSignIn`, `passwordSignIn`, `email`, `devSignIn`, `accounts`                            |
-| `copilotz/plugins/access/web`          | `spacesWeb`, `contactsWeb`, `accountsWeb`                                                                                                                 |
-| `copilotz/plugins/access/terminal`     | `accessTerminal`                                                                                                                                          |
-| `copilotz/plugins/access/<name>`       | one of them alone, `<name>` being `spaces`, `identity`, `contacts`, `google`, `email` (with `passwordSignIn`), `dev`, `accounts`                          |
-| `copilotz/plugins/billing`             | `usage`: the ledger, and the port an app's pricing plugs into (`spending`)                                                                                |
-| `copilotz/plugins/billing/web`         | `usageWeb`                                                                                                                                                |
-| `copilotz/plugins/billing/terminal`    | `usageTerminal`                                                                                                                                           |
-| `copilotz/plugins/compute`             | `computers` (people's machines, where agents work), and `googleToken` (Google's tokens, for Cloud Storage's blobs)                                        |
-| `copilotz/plugins/compute/web`         | `computersWeb`                                                                                                                                            |
-| `copilotz/plugins/compute/terminal`    | `computersTerminal`                                                                                                                                       |
-| `copilotz/plugins/compute/downloads`   | `computerDownloads`: the computer program's release, served by the app (Node)                                                                             |
-| `copilotz/plugins/compute/program`     | `startPool`: the computer program's pool mode, in a process of the app's own (for an app that hosts computers)                                            |
-| `copilotz/plugins/interfaces`          | `terminalPlugin` (the terminal's data), `api`, `whatsapp`, `voice`, `mcp`, `webLines` (site chats), `maintenance`                                         |
-| `copilotz/plugins/interfaces/web`      | `webShell` (the web's root View), `apiWeb`, `whatsappWeb`                                                                                                 |
-| `copilotz/plugins/interfaces/terminal` | `terminalShell`: the terminal's root View                                                                                                                 |
-| `copilotz/plugins/interfaces/<name>`   | one of them alone, `<name>` being `mcp`, `api`, `whatsapp`, `voice`                                                                                       |
-| `copilotz/plugins/<theme>/contract`    | each theme's plugins' contracts (`access`, `agents`, `models`, `interfaces`, `compute`): shapes, and the little code with them, for plugins built on them |
-| `copilotz/web`                         | the web host in the browser (`web`), its toolkit (`Button`, `Markdown`…), what a widget asks (`display`, `surface`, `remind`)                             |
-| `copilotz/web/words`                   | the words alone, without the toolkit: `defineWords`, `wordsOf`, `formatDate`…                                                                             |
-| `copilotz/web/pt-br`                   | `ptBR`: every word of the web front ends and the sign-in page in Brazilian Portuguese, as a plugin of the page's                                          |
-| `copilotz/web/server`                  | the page's server half: `webPage` (the page, as a plugin), `widgetsOf`, `routePage` (a route's own page in the app's look)                                |
-| `copilotz/web/widget`                  | the widget host: an app's web Views inside an outside assistant (MCP Apps, ChatGPT)                                                                       |
-| `copilotz/web/theme`                   | `themeOf(plugins)`: the app's theme, for the page's first paint                                                                                           |
-| `copilotz/web/export`                  | table and document files on a server or in a browser: `exportFile`, `tablePdf`, `documentPdf`, `pdfImage`, `bars`, `barcodePng`                           |
-| `copilotz/web/node`                    | `listen` (serves `runtime.fetch` on Node and Bun, sockets included), `bundle` (the browser's code, with esbuild)                                          |
-| `copilotz/terminal`                    | the terminal host, `terminal({ runtime, me })`, and its toolkit                                                                                           |
-| `copilotz/exporters`                   | `otlp`, `exposition`: metrics out, the OpenTelemetry way                                                                                                  |
-| `copilotz/testing`                     | one test API for Deno, Node and Bun: `test`, `tempDir`, `serve`, `spawn`, `testWho`, `ticketFor`, `openTo`, `boundaries`, `createWorker`…                 |
-| `copilotz/testing/words`               | testing a front end's words (`pseudoWords`, `englishLeft`), and listing them (`wordsList`)                                                                |
-| `copilotz/describe`                    | `describe(plugin)`: what a plugin declares, as JSON                                                                                                       |
+| Import                              | What it has                                                                                                                                               |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pairz`                             | the runtime: `createRuntime`, `definePlugin`, `defineAction`, the access helpers (`people`, `inPerson`, `grant`…), `connect` (the client)…                |
+| `pairz/stores/memory`               | `memoryStore()`: in memory, the reference every store is held to                                                                                          |
+| `pairz/stores/sqlite`               | `sqliteStore({ path })`: one file, on `node:sqlite` or `bun:sqlite`                                                                                       |
+| `pairz/stores/postgres`             | `postgresStore({ url, schema, tenant })` (a server, or PGlite in the process), `postgresPool`, `copyTenant`, `exportTenant`, `dropTenant`                 |
+| `pairz/stores/latency`              | `withLatency(store, ms)`: a store with round trips, to measure                                                                                            |
+| `pairz/blobs/files`                 | `fileBlobs({ dir })`: large values as files                                                                                                               |
+| `pairz/blobs/http`                  | `httpBlobs({ url, headers })`: large values in a bucket (S3, GCS, R2…)                                                                                    |
+| `pairz/blobs/gcs`                   | `gcsBlobs({ bucket, prefix })`: large values in Google Cloud Storage, as the instance's service account                                                   |
+| `pairz/plugins/models`              | `models`: language models, embeddings, transcription and images, with the models.dev catalog                                                              |
+| `pairz/plugins/agents`              | `chat` and its `tool`, `history`, `memory`, `memoryExtraction`, `skills`, `routines`, `openapi`, `webTools`                                               |
+| `pairz/plugins/agents/web`          | their web front ends: `chatWeb`, `memoryWeb`, `skillsWeb`, `routinesWeb`                                                                                  |
+| `pairz/plugins/agents/terminal`     | their terminal front ends: `chatTerminal`, `memoryTerminal`                                                                                               |
+| `pairz/plugins/agents/<name>`       | one of them alone, `<name>` being `chat`, `history`, `memory`, `skills`, `routines`, `openapi`, `webtools`                                                |
+| `pairz/plugins/access`              | `access` (`spaces`, `identity`, `contacts`), `googleSignIn`, `emailSignIn`, `passwordSignIn`, `email`, `devSignIn`, `accounts`                            |
+| `pairz/plugins/access/web`          | `spacesWeb`, `contactsWeb`, `accountsWeb`                                                                                                                 |
+| `pairz/plugins/access/terminal`     | `accessTerminal`                                                                                                                                          |
+| `pairz/plugins/access/<name>`       | one of them alone, `<name>` being `spaces`, `identity`, `contacts`, `google`, `email` (with `passwordSignIn`), `dev`, `accounts`                          |
+| `pairz/plugins/billing`             | `usage`: the ledger, and the port an app's pricing plugs into (`spending`)                                                                                |
+| `pairz/plugins/billing/web`         | `usageWeb`                                                                                                                                                |
+| `pairz/plugins/billing/terminal`    | `usageTerminal`                                                                                                                                           |
+| `pairz/plugins/compute`             | `computers` (people's machines, where agents work), and `googleToken` (Google's tokens, for Cloud Storage's blobs)                                        |
+| `pairz/plugins/compute/web`         | `computersWeb`                                                                                                                                            |
+| `pairz/plugins/compute/terminal`    | `computersTerminal`                                                                                                                                       |
+| `pairz/plugins/compute/downloads`   | `computerDownloads`: the computer program's release, served by the app (Node)                                                                             |
+| `pairz/plugins/compute/program`     | `startPool`: the computer program's pool mode, in a process of the app's own (for an app that hosts computers)                                            |
+| `pairz/plugins/interfaces`          | `terminalPlugin` (the terminal's data), `api`, `whatsapp`, `voice`, `mcp`, `webLines` (site chats), `maintenance`                                         |
+| `pairz/plugins/interfaces/web`      | `webShell` (the web's root View), `apiWeb`, `whatsappWeb`                                                                                                 |
+| `pairz/plugins/interfaces/terminal` | `terminalShell`: the terminal's root View                                                                                                                 |
+| `pairz/plugins/interfaces/<name>`   | one of them alone, `<name>` being `mcp`, `api`, `whatsapp`, `voice`                                                                                       |
+| `pairz/plugins/<theme>/contract`    | each theme's plugins' contracts (`access`, `agents`, `models`, `interfaces`, `compute`): shapes, and the little code with them, for plugins built on them |
+| `pairz/web`                         | the web host in the browser (`web`), its toolkit (`Button`, `Markdown`…), what a widget asks (`display`, `surface`, `remind`)                             |
+| `pairz/web/words`                   | the words alone, without the toolkit: `defineWords`, `wordsOf`, `formatDate`…                                                                             |
+| `pairz/web/pt-br`                   | `ptBR`: every word of the web front ends and the sign-in page in Brazilian Portuguese, as a plugin of the page's                                          |
+| `pairz/web/server`                  | the page's server half: `webPage` (the page, as a plugin), `widgetsOf`, `routePage` (a route's own page in the app's look)                                |
+| `pairz/web/widget`                  | the widget host: an app's web Views inside an outside assistant (MCP Apps, ChatGPT)                                                                       |
+| `pairz/web/theme`                   | `themeOf(plugins)`: the app's theme, for the page's first paint                                                                                           |
+| `pairz/web/export`                  | table and document files on a server or in a browser: `exportFile`, `tablePdf`, `documentPdf`, `pdfImage`, `bars`, `barcodePng`                           |
+| `pairz/web/node`                    | `listen` (serves `runtime.fetch` on Node and Bun, sockets included), `bundle` (the browser's code, with esbuild)                                          |
+| `pairz/terminal`                    | the terminal host, `terminal({ runtime, me })`, and its toolkit                                                                                           |
+| `pairz/exporters`                   | `otlp`, `exposition`: metrics out, the OpenTelemetry way                                                                                                  |
+| `pairz/testing`                     | one test API for Deno, Node and Bun: `test`, `tempDir`, `serve`, `spawn`, `testWho`, `ticketFor`, `openTo`, `boundaries`, `createWorker`…                 |
+| `pairz/testing/words`               | testing a front end's words (`pseudoWords`, `englishLeft`), and listing them (`wordsList`)                                                                |
+| `pairz/describe`                    | `describe(plugin)`: what a plugin declares, as JSON                                                                                                       |
 
-The browser loads only `copilotz/web`, the front ends under `…/web`, and what they import. Every
-other entry point is for the process that runs the runtime, or the terminal.
+The browser loads only `pairz/web`, the front ends under `…/web`, and what they import. Every other
+entry point is for the process that runs the runtime, or the terminal.
 
-A theme's entry point (`copilotz/plugins/interfaces`) loads every plugin in it. A plugin's own
-(`copilotz/plugins/interfaces/mcp`) loads that plugin and what it imports, and nothing else: the
-same plugin, with less code in the server's memory.
+A theme's entry point (`pairz/plugins/interfaces`) loads every plugin in it. A plugin's own
+(`pairz/plugins/interfaces/mcp`) loads that plugin and what it imports, and nothing else: the same
+plugin, with less code in the server's memory.
 
 ## Product packages
 
 What a product does its own way, rather than what every app needs, is a package of its own, released
-with Copilotz at its version: `@copilotz/work@1.0.0-rc.80` goes with `copilotz@1.0.0-rc.80`. Each
-has the same entry points, its plugins (`@copilotz/work`), their front ends (`@copilotz/work/web`)
-and their shapes, for plugins built on them (`@copilotz/work/contract`), with the same names on npm
-and JSR.
+with Pairz at its version: `@pairz/work@1.0.0-rc.81` goes with `pairz@1.0.0-rc.81`. Each has the
+same entry points, its plugins (`@pairz/work`), their front ends (`@pairz/work/web`) and their
+shapes, for plugins built on them (`@pairz/work/contract`), with the same names on npm and JSR.
 
-| Package               | What it has                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `@copilotz/work`      | `boards` (kanban) and `documents` (shared Markdown with versions and merges); `boardsWeb`, `documentsWeb`    |
-| `@copilotz/directory` | `directory`: many orgs behind one address; `directoryWeb`, the org switcher, the org's page, staff's console |
-| `@copilotz/billing`   | `credits` (plans, credits, budgets), `stripe`, `stripeWebhook`; `creditsWeb`                                 |
-| `@copilotz/team`      | `team` (agents people make), `tiers` (the models an org's agents think with); `teamWeb`, `tiersWeb`          |
+| Package            | What it has                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `@pairz/work`      | `boards` (kanban) and `documents` (shared Markdown with versions and merges); `boardsWeb`, `documentsWeb`    |
+| `@pairz/directory` | `directory`: many orgs behind one address; `directoryWeb`, the org switcher, the org's page, staff's console |
+| `@pairz/billing`   | `credits` (plans, credits, budgets), `stripe`, `stripeWebhook`; `creditsWeb`                                 |
+| `@pairz/team`      | `team` (agents people make), `tiers` (the models an org's agents think with); `teamWeb`, `tiersWeb`          |
 
-They import Copilotz by its entry points alone, as an app's own plugins would. Their collections,
-Actions, events, Views and resources keep the names they had inside Copilotz, so an app's data stays
-as it is.
+They import Pairz by its entry points alone, as an app's own plugins would. Their collections,
+Actions, events, Views and resources keep the names they had inside Pairz, so an app's data stays as
+it is.
 
 ## Who, for whom, where
 
@@ -163,7 +162,7 @@ their agents reach all they do, and what they write elsewhere for them there is 
 from there). Tools that take a space (`in`) work there: check it with `workIn` from the agents'
 contract. The access plugin keeps that rule ([design](../design/work.md)).
 
-From `copilotz`:
+From `pairz`:
 
 - **`personOf(actor)`:** the person whose work this is, the one acting or the one found along `for`,
   then `via`. Read it instead of `ctx.actor.id`, which for an agent is the agent's.
@@ -201,7 +200,7 @@ The helpers say what they mean for an agent:
 | `peopleOrContacts` | both                                                                                   |
 
 Say `inPerson` for what only the person decides: consent, keys, who's in a space, money, publishing.
-Say `people` for the rest. Copilotz's own Actions do the same, and each plugin's page shows who may
+Say `people` for the rest. Pairz's own Actions do the same, and each plugin's page shows who may
 call each of its Actions. `chat.send` and `chat.attach` have a rule of their own: people and
 contacts writing as themselves, never an agent.
 
@@ -214,8 +213,8 @@ import {
   inPerson,
   people,
   personOf,
-} from "copilotz";
-import { memoryStore } from "copilotz/stores/memory";
+} from "pairz";
+import { memoryStore } from "pairz/stores/memory";
 
 const notes = definePlugin({
   name: "notes",
@@ -261,9 +260,9 @@ north for ana, note.clear: forbidden
 **Going beyond is a named grant.** Trusted code that must do what its actor couldn't acts as the
 system, for one reason: `ctx.as(grant("availability"))`. What it does is recorded as the grant,
 `via` whose work it was and `in` where. A Processor that acts on its own, for nobody, declares its
-grant ([`as`](#processors)), with no `via`. The owner counts a grant's ops in
-`copilotz.elevated.ops`, by grant. A model never holds one: your code decides what leaves it.
-Copilotz's own are `chat.hand-over`, `chat.hand-back` and `web.budget`.
+grant ([`as`](#processors)), with no `via`. The owner counts a grant's ops in `pairz.elevated.ops`,
+by grant. A model never holds one: your code decides what leaves it. Pairz's own are
+`chat.hand-over`, `chat.hand-back` and `web.budget`.
 
 ```ts
 run: async (input, ctx) => await ctx.as(grant("availability")).call("slots.all", { in: ctx.in }),
@@ -305,11 +304,11 @@ replaces). A later View, adapter or route replaces an earlier one of its name. E
 
 ### Collections
 
-Give `defineCollection` the type of one document. In a plugin assembled by `copilotz gen`, the
-compiler writes the JSON Schema that checks writes through the MongoDB collection API.
+Give `defineCollection` the type of one document. In a plugin assembled by `pairz gen`, the compiler
+writes the JSON Schema that checks writes through the MongoDB collection API.
 
 ```ts
-import { defineCollection } from "copilotz";
+import { defineCollection } from "pairz";
 
 interface Order {
   customerId: string;
@@ -392,11 +391,11 @@ write's statement and params, so a secret is written through an Action, never th
 
 ### Actions
 
-An Action names something a caller can do. In a plugin built by `copilotz gen`, type the second
+An Action names something a caller can do. In a plugin built by `pairz gen`, type the second
 parameter of `run`.
 
 ```ts
-import { defineAction } from "copilotz";
+import { defineAction } from "pairz";
 
 export default defineAction({
   description: "Calculate an order line's total in cents.",
@@ -446,7 +445,7 @@ after a failure or a restart) has `ctx.retry` true. Each nested call that comple
 recorded result without running again, and one that didn't complete runs.
 
 ```ts
-import { defineAction, people } from "copilotz";
+import { defineAction, people } from "pairz";
 
 export default defineAction({
   allow: people,
@@ -487,8 +486,8 @@ export default defineAction({
 - **Processors are apart.** Two Processors handling one event never share a call's record or a
   timer. A Processor's name is part of its calls' ids, and its position is kept by name: renamed, a
   Processor replays the log from the start, and its nested calls run again for every event it
-  replays. To rename one, let it catch up first (its lag 0, `copilotz.processor.lag`), then deploy
-  the new name with `start: "now"`.
+  replays. To rename one, let it catch up first (its lag 0, `pairz.processor.lag`), then deploy the
+  new name with `start: "now"`.
 - **`ctx.branch(key)`** keeps identical calls of concurrent work apart (each of a step's tool
   calls), when they may start in another order.
 - **Names.** `:` and `/` join a caller's parts, and no name is checked for them: a Processor named
@@ -525,7 +524,7 @@ For inventory staff, put the check in the plugin's `lib/`. Each permission docum
 person, module and space. Its collection's guard controls who can read or change it.
 
 ```ts
-import { type Actor, type AllowContext, people, personOf } from "copilotz";
+import { type Actor, type AllowContext, people, personOf } from "pairz";
 
 export const canUse = (module: string) => async (actor: Actor, _: unknown, ctx: AllowContext) =>
   people(actor) && !!ctx.in && !!await ctx.db.collection("permission").findOne({
@@ -564,7 +563,7 @@ With the same schema and stock rule, the plugin can share its admission check. T
 `product` as a string. For a schema kept in its own variable, use `as const` to keep its literals.
 
 ```ts
-import { defineAction, definePlugin, failure } from "copilotz";
+import { defineAction, definePlugin, failure } from "pairz";
 import { canUse } from "./lib/can-use.ts";
 
 const input = {
@@ -707,7 +706,7 @@ elements in the terminal, React in the browser. A name says what it shows (`book
 
 `runtime.fetch(request)` answers HTTP: its own paths (`POST /connect`, the socket at `/oxian`, the
 REST API at `/api/`) and plugins' routes. Hosts only listen: `Deno.serve(runtime.fetch)`, or
-`listen(runtime.fetch)` from `copilotz/web/node`.
+`listen(runtime.fetch)` from `pairz/web/node`.
 
 - **A route** is `(request, ctx) => Response`, keyed by a `URLPattern` pathname
   (`/hooks/whatsapp/:name`). Its `ctx` has `runtime` (trusted code), `actor` (who the request is),
@@ -799,9 +798,9 @@ The others are narrower:
   `kept`, and `call` for unrecorded Actions.
 - **`ViewContext`:** reads that answer at once, `show`, and from handlers `call` and `emit`, with
   `actor`, `in`, `viewer` and `hints`.
-- **`ToolContext`** (chat's, in `copilotz/plugins/agents`): a `Context`, so its `in` is where its
-  chat is, plus `agent`, `thread`, `trigger`, `callId` (the idempotency key for what it does
-  outside), and `ask` and `answer` to wait for a person's reply.
+- **`ToolContext`** (chat's, in `pairz/plugins/agents`): a `Context`, so its `in` is where its chat
+  is, plus `agent`, `thread`, `trigger`, `callId` (the idempotency key for what it does outside),
+  and `ask` and `answer` to wait for a person's reply.
 
 ## The runtime
 
@@ -843,7 +842,7 @@ To start over (a test against a running server), close it, empty its store (a ne
 new SQLite file, a dropped schema) and create another. In a pool of `runtimes()`, `close(id)` then
 `get(id)` starts one over, its `open` making the empty store: `get` waits until it has closed.
 
-The rest of `copilotz`:
+The rest of `pairz`:
 
 - **Running many:** `runtimes(open)`, a pool of runtimes by id, each opened on first use and closed
   when idle ([many orgs](guides/many-orgs.md)). `createOwner` and `createExecutor` place the owner
@@ -936,7 +935,7 @@ schedules: {
   `action.failed` stays on record for Processors to answer.
 - **The clock is a port:** `createRuntime({ clock })`. `manualClock(start)` moves only when a test
   says so (`advance`, `set`). A host whose clock only rings, like a Durable Object's alarm, calls
-  `runtime.wake()`. `copilotz.timer.lateness` measures how late occurrences were called.
+  `runtime.wake()`. `pairz.timer.lateness` measures how late occurrences were called.
 
 ## Models and providers
 
@@ -995,8 +994,8 @@ named by the protocol it speaks. The [models page](reference/plugins/models.md) 
 
 | API                                                                                     | What an app gives it                                                                                                                                                                                                                                                                                       |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable` from `copilotz/web`                                                         | `formats` adds or replaces named serializers. `exportChoices` chooses a menu with custom names, `exportName` the file's base name, and `exportAll` all matching rows available to the table. `footerRows` holds totals by column key.                                                                      |
-| `TableExportFormats` from `copilotz/web`                                                | A React context. Its `value` is the app's record of named formats. A table's `formats` takes precedence.                                                                                                                                                                                                   |
+| `DataTable` from `pairz/web`                                                            | `formats` adds or replaces named serializers. `exportChoices` chooses a menu with custom names, `exportName` the file's base name, and `exportAll` all matching rows available to the table. `footerRows` holds totals by column key.                                                                      |
+| `TableExportFormats` from `pairz/web`                                                   | A React context. Its `value` is the app's record of named formats. A table's `formats` takes precedence.                                                                                                                                                                                                   |
 | `DataTable.toolbarContent`, `showSinglePageSize`                                        | A React node places controls beside the built-ins. `toolbar={false}` hides the toolbar. The page-size flag also works on `Pagination`.                                                                                                                                                                     |
 | `exportFile(format, sheet, name, options?)`                                             | Gives `{ file, type, content }`. A `TableExportFormat` supplies `label`, `extension`, MIME `type` and `serialize(sheet, name, options)` returning text or bytes. Use `exportTableFile` with `options.formats` for custom names or raw scalar cells. Use `downloadTableFile` to save the file in a browser. |
 | `TableExportOptions` (DataTable’s `tableExportOptions`)                                 | `csv` sets `quote`, `delimiter`, `lineEnding`, `finalNewline` and `header`. `json` takes `"records"` or `"table"`. `tableName` names the SQL table. `values: "raw"` reads a table's field values in place of column text. `pdf` holds `TablePdfOptions`.                                                   |
@@ -1007,10 +1006,10 @@ named by the protocol it speaks. The [models page](reference/plugins/models.md) 
 | `code128`, `code39`, `ean8`, `ean13`, `eanDigits`                                       | The first four give alternating bar and space widths in modules. `code39(value, { check: true })` includes Mod 43. `eanDigits(value, length)` (8 or 13) completes or verifies an EAN.                                                                                                                      |
 
 An Action can make the same product file as the screen. The file functions live in
-`copilotz/web/export`, with no React or browser setup.
+`pairz/web/export`, with no React or browser setup.
 
 ```ts
-import { exportTableFile } from "copilotz/web/export";
+import { exportTableFile } from "pairz/web/export";
 
 const stock = {
   headers: ["Product", "Units"],
@@ -1029,26 +1028,26 @@ product labels. [Exporting a table](guides/the-web-toolkit.md#exporting-a-table)
 
 ## The web's look and words
 
-- **The theme:** the web host owns a vocabulary of tokens and its defaults, which are Copilotz's
-  look. An app rebrands with a `theme` resource (`{ radius, font, logo, tokens, light, dark }`),
-  applied from the first paint. `tokens` are the same on light and dark screens (sizes, radii);
-  `light` and `dark` are each screen's colours. Besides the theme's own (`primary`, `border`…), each
-  toolkit piece has tokens for its sizes and surfaces (`button-height`, `table-stripe`), with
-  Copilotz's values as defaults. The default fonts are served under `/assets/copilotz/`. A theme's
-  own come from Google Fonts or from the app's `page.assets`.
+- **The theme:** the web host owns a vocabulary of tokens and its defaults, which are Pairz's look.
+  An app rebrands with a `theme` resource (`{ radius, font, logo, tokens, light, dark }`), applied
+  from the first paint. `tokens` are the same on light and dark screens (sizes, radii); `light` and
+  `dark` are each screen's colours. Besides the theme's own (`primary`, `border`…), each toolkit
+  piece has tokens for its sizes and surfaces (`button-height`, `table-stripe`), with Pairz's values
+  as defaults. The default fonts are served under `/assets/pairz/`. A theme's own come from Google
+  Fonts or from the app's `page.assets`.
 - **The toolkit:** front ends compose the host's pieces (`Button`, `DataTable`, `DateRangePicker`,
   `Dialog`, `Stack`, `Grid`…) and write no CSS: the theme is their look. An app's own components,
   made of them, live in `lib/`. A route's own page uses them too (`routePage` from
-  `copilotz/web/server`, with `Screen` to centre a card in the window).
+  `pairz/web/server`, with `Screen` to centre a card in the window).
   [The web toolkit](guides/the-web-toolkit.md) shows every piece and lists every token.
 - **Words:** every word the web front ends show is English by key (`chat.send`), and an app changes
   any with a `words` resource. The keys and their English are in
-  [WORDS.md](https://github.com/copilotzhq/copilotz/blob/main/hosts/web/WORDS.md). Blanks are
-  `{name}`. Plurals are an object by the language's plural categories, chosen by `{count}`. Dates,
-  numbers and currency follow the page's language, `page: { lang: "pt-BR" }`.
-- **Brazilian Portuguese** comes in the box: `ptBR` from `copilotz/web/pt-br`, first among the
-  page's plugins (`web({ plugins: [ptBR, webShell, …] })`), says every one of those words and the
-  sign-in page's. The app's own plugins after it still have the last word.
+  [WORDS.md](https://github.com/pairzhq/pairz/blob/main/hosts/web/WORDS.md). Blanks are `{name}`.
+  Plurals are an object by the language's plural categories, chosen by `{count}`. Dates, numbers and
+  currency follow the page's language, `page: { lang: "pt-BR" }`.
+- **Brazilian Portuguese** comes in the box: `ptBR` from `pairz/web/pt-br`, first among the page's
+  plugins (`web({ plugins: [ptBR, webShell, …] })`), says every one of those words and the sign-in
+  page's. The app's own plugins after it still have the last word.
 - **Your own front end** says its words the same way: `const say = defineWords("acme", { … })`, then
   `say("key", { name })`.
 
@@ -1092,15 +1091,15 @@ shows, what it needs, and what it builds on. [The index](reference/plugins.md) l
 
 From the [product packages](#product-packages):
 
-- **`@copilotz/work`:** [`boards`](reference/plugins/boards.md)
+- **`@pairz/work`:** [`boards`](reference/plugins/boards.md)
   ([web](reference/plugins/boards-web.md)), [`documents`](reference/plugins/documents.md)
   ([web](reference/plugins/documents-web.md)).
-- **`@copilotz/team`:** [`team`](reference/plugins/team.md) ([web](reference/plugins/team-web.md)),
+- **`@pairz/team`:** [`team`](reference/plugins/team.md) ([web](reference/plugins/team-web.md)),
   [`tiers`](reference/plugins/tiers.md) ([web](reference/plugins/tiers-web.md)).
-- **`@copilotz/directory`:** [`directory`](reference/plugins/directory.md)
+- **`@pairz/directory`:** [`directory`](reference/plugins/directory.md)
   ([web](reference/plugins/directory-web.md)) and what each org gets of it,
   [`directory.member`](reference/plugins/directory-member.md).
-- **`@copilotz/billing`:** [`credits`](reference/plugins/credits.md)
+- **`@pairz/billing`:** [`credits`](reference/plugins/credits.md)
   ([web](reference/plugins/credits-web.md)), [`stripe`](reference/plugins/stripe.md),
   [`stripeWebhook`](reference/plugins/stripe-webhook.md).
 

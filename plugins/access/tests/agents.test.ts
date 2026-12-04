@@ -2,7 +2,7 @@
  * Agents as members: each works only where it's a member. A new space
  * starts with the app's default agents, the first answering its new chats;
  * its managers add others, choose who answers, and take them out. (Agents
- * people make are `@copilotz/team`'s, tested there.)
+ * people make are `@pairz/team`'s, tested there.)
  */
 import { assertEquals } from "@std/assert";
 import { type Actor, createRuntime, definePlugin, type Runtime } from "../../../runtime/mod.ts";

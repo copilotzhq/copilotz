@@ -33,7 +33,7 @@ test("a calendar: a grid, one day to tab to, whole dates as names, today and bou
   assertStringIncludes(html, 'aria-label="Monday, November 16, 2026" aria-current="date"');
   // The 17th to the 30th can't be chosen; the month's days only, 30 of them.
   assertEquals(count(html, /aria-disabled="true"/g), 14);
-  assertEquals(count(html, /class="copilotz-calendar-day"/g), 30);
+  assertEquals(count(html, /class="pairz-calendar-day"/g), 30);
   assertEquals(count(html, /aria-selected="true"/g), 1);
   assertStringIncludes(html, 'aria-label="Next month" disabled=""');
   assertStringIncludes(html, ">November 2026</h2>");
@@ -131,7 +131,7 @@ test("a range picker with no presets, and a day picker with nothing chosen yet",
       format={(day) => day.split("-").reverse().join(".")}
     />,
   );
-  assert(!none.includes("copilotz-date-preset"));
+  assert(!none.includes("pairz-date-preset"));
   assertStringIncludes(none, "01.11.2026 - 16.11.2026");
   const day = markup(
     <DatePicker
@@ -142,7 +142,7 @@ test("a range picker with no presets, and a day picker with nothing chosen yet",
     />,
   );
   assertStringIncludes(day, 'aria-label="Choose a date"');
-  assertStringIncludes(day, "copilotz-date-field-placeholder");
+  assertStringIncludes(day, "pairz-date-field-placeholder");
   assertStringIncludes(day, ">Pick a day</span>");
   assertEquals(count(day, /role="grid"/g), 1);
 });
@@ -151,7 +151,7 @@ test("the clock: no time drawn on the server; the app's zone and format when it 
   const html = markup(<LiveClock format="dd/MM/yyyy HH:mm:ss" label="Shop time" />);
   assertEquals(
     html,
-    '<time class="copilotz-live-clock"><span class="copilotz-sr">Shop time</span></time>',
+    '<time class="pairz-live-clock"><span class="pairz-sr">Shop time</span></time>',
   );
   const now = new Date("2026-11-17T01:30:05Z");
   assertEquals(clockText(now, "dd/MM/yyyy HH:mm:ss", "America/Sao_Paulo"), "16/11/2026 22:30:05");

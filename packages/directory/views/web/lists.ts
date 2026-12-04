@@ -3,7 +3,7 @@
  * the org page's sections (the shell's `orgSettings` resource) in their order
  * and for whom, and the console's orgs as staff search and sort them. Pure.
  */
-import { orgRoleName, type OrgSection, type Standing } from "copilotz/plugins/interfaces/contract";
+import { orgRoleName, type OrgSection, type Standing } from "pairz/plugins/interfaces/contract";
 import { say } from "./words.ts";
 
 /** How someone stands, in a word: their role ("Owner"), or "Staff" for staff who aren't in it. */

@@ -20,10 +20,10 @@
  * their plans costing them nothing (`plan`), and a tier's price for them
  * (`yours`) beside the app's (`price`, which pages choosing for others show).
  */
-import type { ReadContext } from "copilotz";
-import type { ModelRef, OfferedModel, Provider } from "copilotz/plugins/models/contract";
-import { agentsOf } from "copilotz/plugins/agents/contract";
-import { personOf } from "copilotz";
+import type { ReadContext } from "pairz";
+import type { ModelRef, OfferedModel, Provider } from "pairz/plugins/models/contract";
+import { agentsOf } from "pairz/plugins/agents/contract";
+import { personOf } from "pairz";
 import { type Plans, plansFor } from "./plans.ts";
 import {
   type By,

@@ -21,7 +21,7 @@ import {
   providerSaid,
   tierPriceSaid,
 } from "../tiers/views/web/words.ts";
-import { test } from "copilotz/testing";
+import { test } from "pairz/testing";
 
 const call = () => Promise.resolve({} as never);
 

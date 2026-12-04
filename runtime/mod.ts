@@ -1,4 +1,4 @@
-/** Registry names for this app. `copilotz gen` augments this interface in copilotz-env.d.ts. */
+/** Registry names for this app. `pairz gen` augments this interface in pairz-env.d.ts. */
 export interface AppNames {}
 /** Document types by plugin and collection, contributed by generated assemblies. */
 export interface AppDocuments {}
@@ -68,7 +68,15 @@ export {
 export { clientAddress, loopbackAddress, setClientAddress } from "./address.ts";
 export { bodyOf, jsonOf } from "./body.ts";
 export { cookieSafe, type CookieSettings } from "./cookies.ts";
-export { hostMatches, type HostsSettings, loopback, nearby, ownHost, vouched } from "./site.ts";
+export {
+  FRONTS,
+  hostMatches,
+  type HostsSettings,
+  loopback,
+  nearby,
+  ownHost,
+  vouched,
+} from "./site.ts";
 export { keyOf, linksOf, type LinksSettings, secretsOf, signLink, verifyLink } from "./links.ts";
 export {
   type Caller,

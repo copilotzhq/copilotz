@@ -72,7 +72,7 @@ export const documentView = (item: { _id?: string }, ctx: ViewContext<ReactNode>
   const name = namesIn(ctx, doc.in, [doc.savedBy]);
   return (
     <Page title={doc.title} width="lg" back={{ href: documentsTab(doc.in), label: "Documents" }}>
-      <style href="compass-documents" precedence="copilotz">{STYLE}</style>
+      <style href="compass-documents" precedence="pairz">{STYLE}</style>
       <Title text={doc.title} />
       <Editor key={doc._id} doc={doc} here={here} savedBy={name(doc.savedBy)} call={ctx.call} />
       <h2>History</h2>
@@ -133,7 +133,7 @@ The names on the page come from `namesIn` (`shared/who.ts`), the View side of Ch
 your name from identity's `person`, an agent's from chat's `agents` query on `thread`, the same way
 the board shows owners.
 
-Copilotz's documents page does more, and you leave it out: templates, a draft kept in the browser as
+Pairz's documents page does more, and you leave it out: templates, a draft kept in the browser as
 you type, a Split view beside Write and Preview, a conflict screen that settles each clash on its
 own, the compact `document.read` View beside a chat, and a version's own page with its changes
 (`document.version`).

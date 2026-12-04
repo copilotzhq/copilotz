@@ -10,7 +10,7 @@
  *   tried again; by another, it's refused;
  * - `code.list` `{}`, newest first, and `code.revoke` `{ id }`, while unclaimed.
  */
-import { defineAction, failure, invalid } from "copilotz";
+import { defineAction, failure, invalid } from "pairz";
 import type { CreditCode } from "../collections/credit-code.ts";
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

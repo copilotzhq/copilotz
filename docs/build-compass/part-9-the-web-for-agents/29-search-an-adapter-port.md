@@ -1,6 +1,6 @@
 ---
 title: "Chapter 29: Search, an adapter port"
-description: "Rebuild Copilotz's web tools for one person, starting with web_search: a tool that knows no search engine and asks an adapter port, so DuckDuckGo, Serper or an offline fake answers, all through the runtime's fetch."
+description: "Rebuild Pairz's web tools for one person, starting with web_search: a tool that knows no search engine and asks an adapter port, so DuckDuckGo, Serper or an offline fake answers, all through the runtime's fetch."
 section: Build Compass
 order: 290
 status: stable
@@ -29,8 +29,8 @@ strangers, about to go into the model's prompt.
 
 ### The contract
 
-Copilotz's `webTools` (from `copilotz/plugins/agents`) is an ordinary plugin of chat tools. What
-Compass keeps, by name and shape:
+Pairz's `webTools` (from `pairz/plugins/agents`) is an ordinary plugin of chat tools. What Compass
+keeps, by name and shape:
 
 - the plugin's name, `webTools`, and what it requires, `chat`;
 - the `web_search` tool, with input `{ query, count?, language?, country? }`, answering
@@ -39,9 +39,9 @@ Compass keeps, by name and shape:
 - the `webTools` resource the app patches: `search` (`adapter`, `apiKey`, `endpoint`, `options`,
   `maxResults`) and `timeout`.
 
-What it leaves out: metering. Copilotz's records each search in the usage ledger, priced by the
-`cost` resource, and asks the `modelUse` listeners and the `spending` check first, as before a model
-call. On your own machine there's no ledger, and no org to bill.
+What it leaves out: metering. Pairz's records each search in the usage ledger, priced by the `cost`
+resource, and asks the `modelUse` listeners and the `spending` check first, as before a model call.
+On your own machine there's no ledger, and no org to bill.
 
 ```text
 plugins/webtools/
@@ -137,9 +137,9 @@ export const duckduckgo: SearchAdapter = {
 
 A page's markup isn't an API, and DuckDuckGo may turn a caller away with a bot challenge. Neither is
 a crash: `unavailable()` is a public failure whose words tell the agent what to do instead ("Search
-is unavailable right now; try read_page on a known site."; `read_page` is the next chapter).
-Copilotz's adapter tries twice more with other browsers' headers; here it asks once, since one
-person's searches don't make a busy caller.
+is unavailable right now; try read_page on a known site."; `read_page` is the next chapter). Pairz's
+adapter tries twice more with other browsers' headers; here it asks once, since one person's
+searches don't make a busy caller.
 
 `adapters/serper.ts` is the third: one POST to Serper's API, its key in `X-API-KEY`, from
 `webTools.search.apiKey`.
@@ -307,8 +307,8 @@ read into results; a bot challenge or an empty page is an error the agent reads,
 on; Serper's key goes in the header and never reaches the agent; a slow engine is cut off; and an
 app naming an engine with no adapter doesn't start.
 
-`tests/parity.test.ts` runs the same calls on Copilotz's `webTools` and on yours, against the same
-fake web, and compares what the agent reads back and what each request asked for.
+`tests/parity.test.ts` runs the same calls on Pairz's `webTools` and on yours, against the same fake
+web, and compares what the agent reads back and what each request asked for.
 
 ## Also in this chapter
 

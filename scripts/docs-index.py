@@ -14,7 +14,7 @@ SECTIONS = ["Getting Started", "Build Compass", "Guides", "Operations", "Referen
 # The tracks whose chapters are listed on their index page, and shown as "Ch <n>: <title>".
 TRACKS = {"Getting Started": "getting-started", "Build Compass": "build-compass"}
 # Names that keep their capital at the start of a chapter's line in the list.
-NAMES = {"North", "North's", "Compass", "Compass's", "Copilotz", "Copilotz's", "Ana", "Bruno"}
+NAMES = {"North", "North's", "Compass", "Compass's", "Pairz", "Pairz's", "Ana", "Bruno"}
 
 
 def frontmatter(path):

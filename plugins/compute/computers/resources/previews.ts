@@ -12,14 +12,14 @@
  *   each request keeps it awake. WebSockets aren't carried (yet): 501.
  * - Who opens it: anyone, for `link`. For `members`, a cookie for that host
  *   (`cz_preview`: who, until when, signed with the `key`, for 12 hours).
- *   Without one, the browser goes to the app (`GET <app>/__copilotz/
+ *   Without one, the browser goes to the app (`GET <app>/__pairz/
  *   previews/grant?host=&to=`), where a signed-in member of its space is
  *   given a short-lived grant, back on the preview's host
- *   (`/__copilotz/grant?g=&to=`), which becomes the cookie. Only paths on
+ *   (`/__pairz/grant?g=&to=`), which becomes the cookie. Only paths on
  *   the preview are gone back to (`to`).
  */
 import type { Actor, Route, RouteContext, Runtime } from "../../../../runtime/mod.ts";
-import { personOf } from "../../../../runtime/mod.ts";
+import { FRONTS, personOf } from "../../../../runtime/mod.ts";
 import { previewUrl, schemeOf } from "../actions/preview.ts";
 import type { Preview } from "../collections/preview.ts";
 import { type PreviewsSettings, settingsOf } from "../shared/settings.ts";
@@ -27,9 +27,9 @@ import { headed } from "../shared/streams.ts";
 import { type HttpRequestHead, type HttpResponseHead, WORK } from "../shared/workloads.ts";
 
 /** Where the app gives a member a grant for a preview. */
-export const GRANT = "/__copilotz/previews/grant";
+export const GRANT = "/__pairz/previews/grant";
 /** Where a preview's host turns a grant into its cookie. */
-export const LANDING = "/__copilotz/grant";
+export const LANDING = "/__pairz/grant";
 /** The cookie that lets a member into a preview's host. */
 export const COOKIE = "cz_preview";
 
@@ -53,7 +53,8 @@ const HOP = new Set([
   "transfer-encoding",
   "upgrade",
   "host",
-  "x-copilotz-front",
+  // The front's secret, under either of its headers (the runtime's site.ts).
+  ...FRONTS,
 ]);
 
 const encoder = new TextEncoder();

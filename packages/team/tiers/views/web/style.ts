@@ -9,7 +9,7 @@ export const STYLE = `
 .tiers-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
 .tiers-now p { margin: 0; color: var(--secondary-foreground); font-size: 14.5px; line-height: 1.5; }
 .tiers-now b { color: var(--foreground); font-weight: 650; }
-.tiers-now .copilotz-button { flex: none; }
+.tiers-now .pairz-button { flex: none; }
 
 /* The tiers, as cards */
 .tiers-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(214px, 1fr)); gap: 12px; margin: 0; padding: 0;
@@ -19,7 +19,7 @@ export const STYLE = `
 .tier-card[data-current] { border-color: var(--ring); outline: 1px solid var(--ring); outline-offset: -2px; }
 .tier-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 22px; }
 .tier-card h3 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 660; letter-spacing: -.012em; }
-.tier-card-top .copilotz-badge { gap: 4px; }
+.tier-card-top .pairz-badge { gap: 4px; }
 .tier-card-for { margin: -4px 0 0; color: var(--secondary-foreground); font-size: 13.5px; line-height: 1.45; }
 .tier-card-price { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--muted-foreground); font-size: 12.5px; }
 .tier-card-price b { color: var(--foreground); font-family: var(--font-display); font-size: 21px; font-weight: 660;
@@ -39,7 +39,7 @@ export const STYLE = `
   border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary-text); font-size: 13.5px; font-weight: 600; }
 
 .tier-card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.tier-card-badges .copilotz-badge { gap: 4px; }
+.tier-card-badges .pairz-badge { gap: 4px; }
 .tier-model small { display: block; }
 .tier-new { display: grid; min-height: 160px; }
 .tier-new-button { display: grid; place-content: center; justify-items: center; gap: 6px; padding: 18px; border: 1.5px dashed var(--border);
@@ -51,7 +51,7 @@ export const STYLE = `
 .tiers-removed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -4px 0 0; color: var(--muted-foreground);
   font-size: 13px; }
 .tiers-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--secondary-foreground); font-size: 13.5px; }
-.tiers-cap > .copilotz-select { width: auto; min-width: 160px; }
+.tiers-cap > .pairz-select { width: auto; min-width: 160px; }
 .tiers-cap span { color: var(--muted-foreground); font-size: 12.5px; }
 
 /* Customizing a tier */
@@ -73,8 +73,8 @@ export const STYLE = `
 
 /* Beside the send button */
 .tiers-pick { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.tiers-pick .copilotz-button { min-width: 0; max-width: 100%; color: var(--muted-foreground); font-weight: 550; }
-.tiers-pick .copilotz-button > svg, .tiers-pick .copilotz-button > .copilotz-icon { flex: none; }
+.tiers-pick .pairz-button { min-width: 0; max-width: 100%; color: var(--muted-foreground); font-weight: 550; }
+.tiers-pick .pairz-button > svg, .tiers-pick .pairz-button > .pairz-icon { flex: none; }
 /* Never wider than the row leaves it: the name shortens with an ellipsis, the send button stays. */
 .tiers-pick-text { display: flex; min-width: 0; overflow: hidden; }
 .tiers-pick-name, .tiers-pick-price { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -113,7 +113,7 @@ export const STYLE = `
 .tiers-row-from[data-picked] { color: var(--primary-text); }
 .tiers-row-price { color: var(--muted-foreground); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tiers-row[data-editing] { grid-template-columns: 32px minmax(0, 1fr) auto; align-items: start; }
-.tiers-row[data-editing] > .copilotz-avatar { margin-top: 2px; }
+.tiers-row[data-editing] > .pairz-avatar { margin-top: 2px; }
 .tiers-row-pick { display: grid; gap: 6px; min-width: 0; }
 .tiers-row-under { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--muted-foreground); font-size: 12.5px; }
 .tiers-back { height: auto; padding: 0; font-size: 12.5px; }
@@ -130,7 +130,7 @@ export const STYLE = `
 .tiers-fallbacks-none { margin: 0; color: var(--muted-foreground); font-size: 12.5px; }
 
 .tiers-foot { display: flex; align-items: flex-start; gap: 7px; margin: 0 2px; color: var(--muted-foreground); font-size: 12.5px; line-height: 1.5; }
-.tiers-foot .copilotz-icon { flex: none; margin-top: 2px; }
+.tiers-foot .pairz-icon { flex: none; margin-top: 2px; }
 .tiers-foot a { color: var(--primary-text); text-underline-offset: 3px; }
 
 /* Choosing a tier when the org is new: one choice, a row each */
@@ -173,19 +173,19 @@ export const STYLE = `
 .tiers-space-text { flex: 1 1 200px; display: grid; gap: 1px; min-width: 0; }
 .tiers-space-text b { font-size: 14px; font-weight: 620; }
 .tiers-space-text span { color: var(--muted-foreground); font-size: 12.5px; line-height: 1.45; }
-.tiers-space > .copilotz-select { flex: 1 1 210px; max-width: 280px; }
+.tiers-space > .pairz-select { flex: 1 1 210px; max-width: 280px; }
 .tiers-space-error { flex-basis: 100%; margin: 0; color: var(--destructive-text, var(--destructive)); font-size: 12.5px; }
 .tiers-line { min-width: 0; color: var(--muted-foreground); font-size: 12.5px; line-height: 1.45; }
 .tiers-line b { color: var(--secondary-foreground); font-weight: 600; }
 .tiers-line[data-picked] .tiers-line-from { color: var(--primary-text); }
 
 @container tiers-space (max-width: 480px) {
-  .tiers-space > .copilotz-select { flex-basis: 100%; max-width: none; }
+  .tiers-space > .pairz-select { flex-basis: 100%; max-width: none; }
 }
 @container tiers (max-width: 520px) {
   .tiers-agents { padding: 14px 14px 6px; }
   .tiers-row { grid-template-columns: 32px minmax(0, 1fr); align-items: start; }
-  .tiers-row > .copilotz-avatar { margin-top: 2px; }
+  .tiers-row > .pairz-avatar { margin-top: 2px; }
   .tiers-row-price { grid-column: 2; }
 }
 `;

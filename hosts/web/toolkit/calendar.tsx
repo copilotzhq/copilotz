@@ -52,53 +52,53 @@ export type CalendarValue = string | { start: string; end?: string };
 const SHEET = sheet(
   "calendar",
   `
-.copilotz-calendar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--calendar-gap, 20px);
+.pairz-calendar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--calendar-gap, 20px);
   font-size: var(--calendar-font-size, 13px); line-height: 1; }
-.copilotz-calendar-month { flex: none; }
-.copilotz-calendar-head { display: flex; align-items: center; gap: 4px; margin-bottom: var(--calendar-head-gap, 4px); }
-.copilotz-calendar-title { flex: 1; margin: 0; text-align: center; white-space: nowrap;
+.pairz-calendar-month { flex: none; }
+.pairz-calendar-head { display: flex; align-items: center; gap: 4px; margin-bottom: var(--calendar-head-gap, 4px); }
+.pairz-calendar-title { flex: 1; margin: 0; text-align: center; white-space: nowrap;
   font-family: var(--calendar-title-font, var(--font-display)); font-size: var(--calendar-title-size, 14px);
   font-weight: var(--calendar-title-weight, 650); line-height: 1.2; }
-.copilotz-calendar-nav, .copilotz-calendar-spacer { flex: none; width: var(--calendar-day-size, 34px);
+.pairz-calendar-nav, .pairz-calendar-spacer { flex: none; width: var(--calendar-day-size, 34px);
   height: var(--calendar-day-size, 34px); }
-.copilotz-calendar-nav { display: grid; place-items: center; margin: 0; padding: 0; border: 0;
+.pairz-calendar-nav { display: grid; place-items: center; margin: 0; padding: 0; border: 0;
   border-radius: var(--calendar-day-radius, var(--radius-md)); background: transparent;
   color: var(--calendar-nav-color, var(--muted-foreground)); cursor: pointer; }
-.copilotz-calendar-nav:hover:not(:disabled) { background: var(--calendar-hover-background, var(--accent));
+.pairz-calendar-nav:hover:not(:disabled) { background: var(--calendar-hover-background, var(--accent));
   color: var(--calendar-hover-foreground, var(--accent-foreground)); }
-.copilotz-calendar-nav:disabled { opacity: .35; cursor: default; }
-.copilotz-calendar-grid { border-collapse: separate; border-spacing: 0 var(--calendar-row-gap, 2px); }
-.copilotz-calendar-grid th { width: var(--calendar-day-size, 34px); height: 26px; padding: 0;
+.pairz-calendar-nav:disabled { opacity: .35; cursor: default; }
+.pairz-calendar-grid { border-collapse: separate; border-spacing: 0 var(--calendar-row-gap, 2px); }
+.pairz-calendar-grid th { width: var(--calendar-day-size, 34px); height: 26px; padding: 0;
   color: var(--calendar-weekday-color, var(--muted-foreground)); font-size: var(--calendar-weekday-size, 11.5px);
   font-weight: 600; text-align: center; }
-.copilotz-calendar-grid td { padding: 0; text-align: center; }
-.copilotz-calendar-day { display: grid; place-items: center; width: var(--calendar-day-size, 34px);
+.pairz-calendar-grid td { padding: 0; text-align: center; }
+.pairz-calendar-day { display: grid; place-items: center; width: var(--calendar-day-size, 34px);
   height: var(--calendar-day-size, 34px); margin: 0; padding: 0; border: 0;
   border-radius: var(--calendar-day-radius, var(--radius-md)); background: transparent; color: inherit; font: inherit;
   font-variant-numeric: tabular-nums; cursor: pointer; }
-.copilotz-calendar-day:hover { background: var(--calendar-hover-background, var(--accent));
+.pairz-calendar-day:hover { background: var(--calendar-hover-background, var(--accent));
   color: var(--calendar-hover-foreground, var(--accent-foreground)); }
-.copilotz-calendar-day:focus-visible { outline-offset: 0; }
-.copilotz-calendar-day[aria-current=date] { font-weight: 700;
+.pairz-calendar-day:focus-visible { outline-offset: 0; }
+.pairz-calendar-day[aria-current=date] { font-weight: 700;
   box-shadow: inset 0 0 0 1px var(--calendar-today-ring, var(--border)); }
-td[data-between] > .copilotz-calendar-day { border-radius: var(--calendar-range-radius, 0);
+td[data-between] > .pairz-calendar-day { border-radius: var(--calendar-range-radius, 0);
   background: var(--calendar-range-background, var(--primary-soft));
   color: var(--calendar-range-foreground, var(--primary-text)); }
-td[aria-selected=true] > .copilotz-calendar-day, td[aria-selected=true] > .copilotz-calendar-day:hover {
+td[aria-selected=true] > .pairz-calendar-day, td[aria-selected=true] > .pairz-calendar-day:hover {
   background: var(--calendar-selected-background, var(--primary));
   color: var(--calendar-selected-foreground, var(--primary-foreground));
   font-weight: 650; box-shadow: none; }
-td[data-start]:not([data-end]) > .copilotz-calendar-day {
+td[data-start]:not([data-end]) > .pairz-calendar-day {
   border-start-end-radius: var(--calendar-range-radius, 0); border-end-end-radius: var(--calendar-range-radius, 0); }
-td[data-end]:not([data-start]) > .copilotz-calendar-day {
+td[data-end]:not([data-start]) > .pairz-calendar-day {
   border-start-start-radius: var(--calendar-range-radius, 0); border-end-start-radius: var(--calendar-range-radius, 0); }
-.copilotz-calendar-day[aria-disabled=true], .copilotz-calendar-day[aria-disabled=true]:hover {
+.pairz-calendar-day[aria-disabled=true], .pairz-calendar-day[aria-disabled=true]:hover {
   background: transparent; color: var(--muted-foreground); opacity: .45; cursor: default; }
 /* Touch screens: days a finger finds */
 @media (pointer: coarse) {
-  .copilotz-calendar-day, .copilotz-calendar-nav, .copilotz-calendar-spacer, .copilotz-calendar-grid th {
+  .pairz-calendar-day, .pairz-calendar-nav, .pairz-calendar-spacer, .pairz-calendar-grid th {
     width: var(--calendar-day-size-touch, 40px); }
-  .copilotz-calendar-day, .copilotz-calendar-nav, .copilotz-calendar-spacer {
+  .pairz-calendar-day, .pairz-calendar-nav, .pairz-calendar-spacer {
     height: var(--calendar-day-size-touch, 40px); }
 }
 `,
@@ -223,7 +223,7 @@ export function Calendar(
     if (!focusing.current) return;
     focusing.current = false;
     box.current?.querySelector<HTMLElement>(
-      `.copilotz-calendar-day[data-day="${active}"]`,
+      `.pairz-calendar-day[data-day="${active}"]`,
     )?.focus();
   });
 
@@ -236,7 +236,7 @@ export function Calendar(
   };
 
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!(event.target as HTMLElement).matches(".copilotz-calendar-day")) return;
+    if (!(event.target as HTMLElement).matches(".pairz-calendar-day")) return;
     const year = event.shiftKey ? 12 : 1;
     const to: Record<string, () => string> = {
       ArrowLeft: () => addDays(active, -1),
@@ -271,7 +271,7 @@ export function Calendar(
   return (
     <div
       ref={box}
-      className={cx("copilotz-calendar", className)}
+      className={cx("pairz-calendar", className)}
       role="group"
       aria-label={label}
       onKeyDown={keys}
@@ -281,13 +281,13 @@ export function Calendar(
       {shown.map((m, index) => {
         const title = `${id}-${m}`;
         return (
-          <div key={m} className="copilotz-calendar-month">
-            <div className="copilotz-calendar-head">
+          <div key={m} className="pairz-calendar-month">
+            <div className="pairz-calendar-head">
               {index === 0
                 ? (
                   <button
                     type="button"
-                    className="copilotz-calendar-nav"
+                    className="pairz-calendar-nav"
                     aria-label={say("previousMonth")}
                     disabled={!!min && previous < monthOf(min)}
                     onClick={() => onMonth(previous)}
@@ -295,15 +295,15 @@ export function Calendar(
                     <Icon name="chevron-left" size={16} />
                   </button>
                 )
-                : <span className="copilotz-calendar-spacer" />}
-              <h2 id={title} className="copilotz-calendar-title" aria-live="polite">
+                : <span className="pairz-calendar-spacer" />}
+              <h2 id={title} className="pairz-calendar-title" aria-live="polite">
                 {heading(m)}
               </h2>
               {index === shown.length - 1
                 ? (
                   <button
                     type="button"
-                    className="copilotz-calendar-nav"
+                    className="pairz-calendar-nav"
                     aria-label={say("nextMonth")}
                     disabled={!!max && next > monthOf(max)}
                     onClick={() => onMonth(addMonth(shown[0], 1))}
@@ -311,9 +311,9 @@ export function Calendar(
                     <Icon name="chevron" size={16} />
                   </button>
                 )
-                : <span className="copilotz-calendar-spacer" />}
+                : <span className="pairz-calendar-spacer" />}
             </div>
-            <table role="grid" className="copilotz-calendar-grid" aria-labelledby={title}>
+            <table role="grid" className="pairz-calendar-grid" aria-labelledby={title}>
               <thead>
                 <tr>
                   {weekdays.map((day) => (
@@ -342,7 +342,7 @@ export function Calendar(
                         >
                           <button
                             type="button"
-                            className="copilotz-calendar-day"
+                            className="pairz-calendar-day"
                             data-day={day}
                             data-popover-item={mine ? "" : undefined}
                             tabIndex={mine ? 0 : -1}

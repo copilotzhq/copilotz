@@ -29,26 +29,26 @@ const ICONS: Record<string, IconName> = {
 const SHEET = sheet(
   "notice",
   `
-.copilotz-notice { --tone: var(--info); --tone-text: var(--info-text); --tone-soft: var(--info-soft);
+.pairz-notice { --tone: var(--info); --tone-text: var(--info-text); --tone-soft: var(--info-soft);
   --tone-border: var(--info-border);
   display: flex; align-items: flex-start; gap: 10px; padding: var(--notice-padding, 10px 12px);
   border: 1px solid var(--tone-border); border-radius: var(--notice-radius, var(--radius-lg));
   background: var(--tone-soft); color: var(--tone-text); font-size: var(--notice-font-size, 14px);
   line-height: 1.45; }
-.copilotz-notice > .copilotz-icon { margin-top: 1px; color: var(--tone); }
-.copilotz-notice-neutral { --tone: var(--muted-foreground); --tone-text: var(--secondary-foreground);
+.pairz-notice > .pairz-icon { margin-top: 1px; color: var(--tone); }
+.pairz-notice-neutral { --tone: var(--muted-foreground); --tone-text: var(--secondary-foreground);
   --tone-soft: var(--muted); --tone-border: var(--border); }
-.copilotz-notice-success { --tone: var(--success); --tone-text: var(--success-text); --tone-soft: var(--success-soft);
+.pairz-notice-success { --tone: var(--success); --tone-text: var(--success-text); --tone-soft: var(--success-soft);
   --tone-border: var(--success-border); }
-.copilotz-notice-warning { --tone: var(--warning); --tone-text: var(--warning-text); --tone-soft: var(--warning-soft);
+.pairz-notice-warning { --tone: var(--warning); --tone-text: var(--warning-text); --tone-soft: var(--warning-soft);
   --tone-border: var(--warning-border); }
-.copilotz-notice-destructive { --tone: var(--destructive); --tone-text: var(--destructive-text);
+.pairz-notice-destructive { --tone: var(--destructive); --tone-text: var(--destructive-text);
   --tone-soft: var(--destructive-soft); --tone-border: var(--destructive-border); }
-.copilotz-notice-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.copilotz-notice-title { display: block; font-weight: 600; color: var(--foreground); }
-.copilotz-notice-title + .copilotz-notice-text { margin-top: 2px; color: var(--secondary-foreground); }
-.copilotz-notice-text b, .copilotz-notice-text strong { font-weight: 650; }
-.copilotz-notice-action { flex: none; align-self: center; display: flex; gap: 6px; margin: -4px -4px -4px 0; }
+.pairz-notice-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pairz-notice-title { display: block; font-weight: 600; color: var(--foreground); }
+.pairz-notice-title + .pairz-notice-text { margin-top: 2px; color: var(--secondary-foreground); }
+.pairz-notice-text b, .pairz-notice-text strong { font-weight: 650; }
+.pairz-notice-action { flex: none; align-self: center; display: flex; gap: 6px; margin: -4px -4px -4px 0; }
 `,
 );
 
@@ -67,15 +67,15 @@ export function Notice(
   return (
     <div
       role={role}
-      className={cx("copilotz-notice", tone !== "info" && `copilotz-notice-${tone}`, className)}
+      className={cx("pairz-notice", tone !== "info" && `pairz-notice-${tone}`, className)}
     >
       {SHEET}
       {glyph ? iconOf(glyph, 16) : null}
-      <div className="copilotz-notice-body">
-        {title ? <strong className="copilotz-notice-title">{title}</strong> : null}
-        {children ? <div className="copilotz-notice-text">{children}</div> : null}
+      <div className="pairz-notice-body">
+        {title ? <strong className="pairz-notice-title">{title}</strong> : null}
+        {children ? <div className="pairz-notice-text">{children}</div> : null}
       </div>
-      {action ? <div className="copilotz-notice-action">{action}</div> : null}
+      {action ? <div className="pairz-notice-action">{action}</div> : null}
     </div>
   );
 }

@@ -85,7 +85,7 @@ test("whole by default: the sidebar's sections, and the button that folds it, at
   const markup = draw();
   assertFalse(markup.includes("data-sidebar") || markup.includes("data-rail"));
   assert(markup.includes('<i id="sidebar">'));
-  assertFalse(markup.includes("copilotz-rail"));
+  assertFalse(markup.includes("pairz-rail"));
   const fold = named(markup, "Collapse sidebar");
   assertStringIncludes(fold, 'aria-expanded="true"');
   assertStringIncludes(fold, "aria-controls=");
@@ -109,11 +109,11 @@ test("started as a rail: the mark, unfolding, Search, each section's rail, and t
   assertMatch(unfold, /aria-keyshortcuts="(Meta|Control)\+B"/);
   assert(named(markup, "Search"));
   // A place for each section's rail View (read only while it shows: nothing yet, on a server).
-  assertEquals(markup.match(/class="copilotz-rail-section"/g)?.length, 2);
+  assertEquals(markup.match(/class="pairz-rail-section"/g)?.length, 2);
   // The person, by their face, with their menu.
   assertStringIncludes(named(markup, "Ana"), 'aria-haspopup="menu"');
-  assertStringIncludes(markup, "copilotz-me-rail");
-  assertFalse(markup.includes("copilotz-me-button"));
+  assertStringIncludes(markup, "pairz-me-rail");
+  assertFalse(markup.includes("pairz-me-button"));
 });
 
 test("on the rail, where the app serves many orgs: the switcher's own under the mark, once it answers", () => {
@@ -122,15 +122,15 @@ test("on the rail, where the app serves many orgs: the switcher's own under the 
   const markup = draw({ ...slot(shown), rail: "orgs.rail" }, rail);
   // A place for the slot's rail View (read only while the rail shows: nothing yet, on a server),
   // after the app's mark and before the button that unfolds the sidebar.
-  const head = /<div class="copilotz-rail-head">[\s\S]*?<\/div><nav/.exec(markup)?.[0] ?? "";
-  const order = ["Harbor: home", "copilotz-rail-org", "Expand sidebar", "Search"]
+  const head = /<div class="pairz-rail-head">[\s\S]*?<\/div><nav/.exec(markup)?.[0] ?? "";
+  const order = ["Harbor: home", "pairz-rail-org", "Expand sidebar", "Search"]
     .map((mark) => head.indexOf(mark));
   assert(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), String(order));
   // The whole switcher waits for the sidebar to unfold.
   assertFalse(markup.includes('id="switcher"'));
   // Until the slot's hook answers (or with one org), or with no rail View, the mark alone.
-  assertFalse(draw({ ...slot(undefined), rail: "orgs.rail" }, rail).includes("copilotz-rail-org"));
-  assertFalse(draw(slot(shown), rail).includes("copilotz-rail-org"));
+  assertFalse(draw({ ...slot(undefined), rail: "orgs.rail" }, rail).includes("pairz-rail-org"));
+  assertFalse(draw(slot(shown), rail).includes("pairz-rail-org"));
 });
 
 /** Where a tap lands: inside a link (`a[href]`, as the sidebar's rows are), or not. */
@@ -148,11 +148,11 @@ test("on a phone, a tap on a link in the drawer closes it at once; any other tap
 });
 
 test("on a phone, the shell keeps clear of the status bar and a notch: the safe-area insets", () => {
-  const shell = /\.copilotz-shell \{[^}]*\}/.exec(STYLE)?.[0] ?? "";
+  const shell = /\.pairz-shell \{[^}]*\}/.exec(STYLE)?.[0] ?? "";
   assertStringIncludes(
     shell,
     "padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)",
   );
   // The drawer's rows lay out as the sidebar's own, inside what hears their taps.
-  assertMatch(STYLE, /\.copilotz-sidebar-links \{ display: contents; \}/);
+  assertMatch(STYLE, /\.pairz-sidebar-links \{ display: contents; \}/);
 });

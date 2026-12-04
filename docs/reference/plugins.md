@@ -1,6 +1,6 @@
 ---
 title: "Plugins"
-description: "Every plugin Copilotz exports: what it keeps, who may call what, where it shows, what it needs."
+description: "Every plugin Pairz exports: what it keeps, who may call what, where it shows, what it needs."
 section: "Reference"
 order: 2
 ---
@@ -12,7 +12,7 @@ order: 2
 Each page here is read from the plugin itself, so it says what the code does. `plugins.json` has the
 same, as data.
 
-## In `copilotz`
+## In `pairz`
 
 - [`accounts`](plugins/accounts.md): Connected accounts: a person connects an outside account once,
   and agents working for them use it.
@@ -105,34 +105,33 @@ same, as data.
 
 - [`boards`](plugins/boards.md): Boards: kanban boards in a space, for people and agents, the team's
   operational source of truth: one real outcome per card, with its owner, what done looks like, an
-  honest column, and any blocker. In `@copilotz/work`.
-- [`boards-web`](plugins/boards-web.md): Boards' web front end, for the browser. In
-  `@copilotz/work`.
+  honest column, and any blocker. In `@pairz/work`.
+- [`boards-web`](plugins/boards-web.md): Boards' web front end, for the browser. In `@pairz/work`.
 - [`credits`](plugins/credits.md): Credits: what an org has to spend, and the check that stops it at
-  its limit. In `@copilotz/billing`.
+  its limit. In `@pairz/billing`.
 - [`credits-web`](plugins/credits-web.md): Credits' web front end: the org page's Billing section
-  (the web shell's `orgSettings`). In `@copilotz/billing`.
+  (the web shell's `orgSettings`). In `@pairz/billing`.
 - [`directory`](plugins/directory.md): The directory plugin, and what each org's runtime gets of it:
   `directory.member(dir, org)` (see shared/member.ts), with the org as `org.info` says it. In
-  `@copilotz/directory`.
+  `@pairz/directory`.
 - [`directory-member`](plugins/directory-member.md): `member(dir, org)`: the plugin each org's
   runtime gets from the directory (`dir`, its runtime) that serves it, beside the app's own plugins.
-  In `@copilotz/directory`.
+  In `@pairz/directory`.
 - [`directory-web`](plugins/directory-web.md): The directory's web front end, for apps that serve
   many orgs behind one address: it fills the web shell's `orgs` slot, and draws the org's pages. In
-  `@copilotz/directory`.
+  `@pairz/directory`.
 - [`documents`](plugins/documents.md): Documents: shared Markdown in a space, for people and agents
-  — the canonical artifact of the thing being made, and its working memory. In `@copilotz/work`.
+  — the canonical artifact of the thing being made, and its working memory. In `@pairz/work`.
 - [`documents-web`](plugins/documents-web.md): Documents' web front end, for the browser. In
-  `@copilotz/work`.
+  `@pairz/work`.
 - [`stripe`](plugins/stripe.md): Stripe: one way an org pays, for `credits`, which never asks it
-  anything. In `@copilotz/billing`.
+  anything. In `@pairz/billing`.
 - [`stripe-webhook`](plugins/stripe-webhook.md): Stripe's webhook, `POST /__stripe/<seller>`, where
-  the app's accounts send their events (see routes/webhook.ts). In `@copilotz/billing`.
+  the app's accounts send their events (see routes/webhook.ts). In `@pairz/billing`.
 - [`team`](plugins/team.md): Team: agents people make, beside those the app declares in code. In
-  `@copilotz/team`.
+  `@pairz/team`.
 - [`team-web`](plugins/team-web.md): Team's web front end, for the browser: making and changing
-  agents. In `@copilotz/team`.
+  agents. In `@pairz/team`.
 - [`tiers`](plugins/tiers.md): Tiers: how hard an app's agents think, chosen by budget rather than
-  model by model. In `@copilotz/team`.
-- [`tiers-web`](plugins/tiers-web.md): Tiers' web front end, for the browser. In `@copilotz/team`.
+  model by model. In `@pairz/team`.
+- [`tiers-web`](plugins/tiers-web.md): Tiers' web front end, for the browser. In `@pairz/team`.

@@ -13,7 +13,7 @@ Maintenance: HTTP endpoints for an app's operators, for when they can't reach it
 themselves (a client's network that keeps their database user out).
 
 ```ts
-import { maintenance } from "copilotz/plugins/interfaces";
+import { maintenance } from "pairz/plugins/interfaces";
 ```
 
 ## What it keeps
@@ -60,7 +60,7 @@ It also reads `org`, resource kinds the app and other plugins fill.
 
 It builds on no other plugin.
 
-It ships with `copilotz@1.0.0-rc.66`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

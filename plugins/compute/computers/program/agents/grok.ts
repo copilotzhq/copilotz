@@ -10,7 +10,7 @@
  * memory, subagents, plan mode or web search. Grok honors an allowlist it
  * doesn't understand by keeping every tool, so a prompt it offers any other
  * tool fails before the model acts: any but those two and the session's
- * server's (`copilotz__lookup`), which it lists with them. The only MCP server it reaches is the
+ * server's (`pairz__lookup`), which it lists with them. The only MCP server it reaches is the
  * session's, named in the session's folder (`<cwd>/<session>`), in its
  * `.grok/config.toml`: its token in a file only its user reads, there only
  * while a prompt runs, a held call waiting a day. The folder is trusted
@@ -221,7 +221,7 @@ export const grok: Adapter = (options) => {
       return {
         stopReason: stopOf(reason),
         _meta: {
-          copilotz: {
+          pairz: {
             usage: {
               input,
               output: usage?.output_tokens ?? 0,
@@ -245,9 +245,9 @@ export const grok: Adapter = (options) => {
 
   /** A session's params, checked, in a folder of its own. */
   const sessionOf = async (params: NewSessionParams, id: string, saved: boolean) => {
-    const meta = params?._meta?.copilotz;
+    const meta = params?._meta?.pairz;
     if (typeof meta?.instructions !== "string" || typeof meta.model !== "string") {
-      throw rpcError("_meta.copilotz needs the instructions and model", undefined, -32602);
+      throw rpcError("_meta.pairz needs the instructions and model", undefined, -32602);
     }
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw agentError("failed", `Grok Build has no session ${id}`);
     const cwd = join(params.cwd, id);

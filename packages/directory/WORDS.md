@@ -1,9 +1,9 @@
-# @copilotz/directory's words
+# @pairz/directory's words
 
 Every word the directory's web front end shows (the org switcher, the org's page, staff's
 console), by key, with its English. An app changes any of them with a `words` resource (see
-Copilotz's README, "Words"). They keep the keys they had in the web shell (`shell.<key>`), beside
-the shell's own (Copilotz's hosts/web/WORDS.md). `{name}` is a blank; a phrase in braces
+Pairz's README, "Words"). They keep the keys they had in the web shell (`shell.<key>`), beside
+the shell's own (Pairz's hosts/web/WORDS.md). `{name}` is a blank; a phrase in braces
 `{one, other}` has plural forms, chosen by the `{count}` blank.
 
 Generated: `deno run -A packages/directory/tests/words.ts`.

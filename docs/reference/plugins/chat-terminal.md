@@ -42,7 +42,7 @@ Nothing to set. It reads `agents`, resource kinds the app and other plugins fill
 The runtime doesn't start without [`chat`](chat.md) and [`terminal-shell`](terminal-shell.md): add
 them too.
 
-It ships with `pairz@1.0.0-rc.80`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

@@ -102,7 +102,7 @@ resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships with `pairz@1.0.0-rc.80`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## What it does on its own
 

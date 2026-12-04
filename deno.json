@@ -1,6 +1,6 @@
 {
   "name": "@pairz/pairz",
-  "version": "1.0.0-rc.80",
+  "version": "1.0.0-rc.81",
   "exports": {
     ".": "./runtime/mod.ts",
     "./gen": "./cli/mod.ts",

@@ -44,7 +44,7 @@ Nothing to set. It reads `names`, `spaceAgents`, `spaceInvite`, `spaceMembers`, 
 The runtime doesn't start without [`spaces`](spaces.md) and [`web-shell`](web-shell.md): add them
 too.
 
-It ships with `pairz@1.0.0-rc.80`.
+It ships with `pairz@1.0.0-rc.81`.
 
 ## Listing
 

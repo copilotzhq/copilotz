@@ -80,7 +80,7 @@ It also reads `directory` and `org`, resource kinds the app and other plugins fi
 
 The runtime doesn't start without [`usage`](usage.md): add it too.
 
-It ships in a package of its own, `@pairz/billing@1.0.0-rc.80`, for `pairz` `1.0.0-rc.80`: install
+It ships in a package of its own, `@pairz/billing@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install
 it beside `pairz`.
 
 ## What it does on its own

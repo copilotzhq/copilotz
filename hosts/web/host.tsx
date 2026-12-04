@@ -26,6 +26,8 @@
  * await web({ plugins: [webShell, chatWeb], root: document.getElementById("app")! });
  * ```
  */
+// First: what older browsers lack and what follows calls.
+import "./polyfills.ts";
 import { type ReactNode, useLayoutEffect } from "react";
 import { preconnect, preinit, preload } from "react-dom";
 import { type Client, connect } from "../../runtime/client.ts";

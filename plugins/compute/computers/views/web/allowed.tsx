@@ -14,7 +14,7 @@ const DOING: Record<string, string> = {
   terminal: "run commands",
   jobs: "start jobs",
   writes: "change files",
-  publish: "publish apps",
+  publish: "publish what it serves",
 };
 
 export function Allowed(

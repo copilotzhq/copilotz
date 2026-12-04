@@ -6,8 +6,8 @@
  * approval, and hints `{ agent, aside }` (the agent as it's named; asked in a
  * side thread): "assistant wants to run" on which computer, when, then what:
  * the command; a write, what it will write first (its `preview`: a new file's
- * first lines, or an edit's change); publishing, the app, where it'll be,
- * and what it's built from. What it shows scrolls in a few lines of its own,
+ * first lines, or an edit's change); publishing, its name, where it'll be,
+ * and what it's served from. What it shows scrolls in a few lines of its own,
  * however long (a command can wrap into dozens), so the answers always show
  * under it.
  */
@@ -55,12 +55,12 @@ export const askView = (a: Approval, ctx: ViewContext<ReactNode>): ReactNode => 
   );
 };
 
-/** What publishing would do: the app, where it'll be, what it's built from, and that it runs on its own. */
+/** What publishing would do: its name, where it'll be, what it's served from, and who opens it. */
 function Publish({ approval: a }: { approval: Approval }): ReactNode {
   const { name, job, port, path } = publishOf(a.detail);
   const at = addressOf(a);
   const from = [
-    path ? `the folder ${path}` : "the space's folder",
+    path ? `the folder ${path}` : undefined,
     job ? `job ${job}` : undefined,
     port ? `port ${port}` : undefined,
   ].filter(Boolean).join(" · ");
@@ -71,9 +71,8 @@ function Publish({ approval: a }: { approval: Approval }): ReactNode {
         {at ? <code className="ask-publish-at">{at.replace(/^https?:\/\//, "")}</code> : null}
       </p>
       <p className="ask-publish-from">
-        From{" "}
-        {from}. It's built and runs on its own, without this computer, at an address anyone can
-        open.
+        {from ? `From ${from}, kept running on this computer. ` : null}
+        Anyone with the address can open it.
       </p>
     </div>
   );

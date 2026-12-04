@@ -205,6 +205,13 @@ const team = {
   noCreditsUsed: "No credits used",
   priceLine: "{input} in · {output} out per 1M tokens",
   priceOwnKey: "No credits used: your key, at {price}",
+  // How a model is paid for, where turns run on people's plans first
+  paidYours: "Your {plan} · $0",
+  paidCredits: "Credits · {price}",
+  credits: "Credits",
+  paidFallBack: "Members without {plans} fall back to the next model",
+  paidConnect: "Connect {plans} to use",
+  yourPlan: "Your {plan}",
   contextSize: "{size} context",
   mediaImage: "Images",
   mediaPdf: "PDFs",

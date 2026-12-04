@@ -16,7 +16,10 @@
  *   base kind's chain there.
  * - **Which tier a turn uses**, the first that applies: the conversation's,
  *   the person's own default for new chats, the space's, the org's, the
- *   plan's (`modelChoice`).
+ *   plan's (`modelChoice`); only the org's and the plan's when the org uses
+ *   its default alone (`fixed`).
+ * - **In order:** the app's tiers by their `order`, an org's own order over
+ *   it (`tiers.order`); a cap is "up to" a tier in that order.
  */
 import type { Resources } from "pairz";
 import type { ModelRef } from "pairz/plugins/models/contract";
@@ -63,10 +66,10 @@ export type OrgKind = {
 };
 
 /**
- * What a level chose: a tier by its name; the org's also the highest tier its
- * members may use; a person's also the order of their plans (`harnesses`).
+ * What a level chose: a tier by its name; the org's also what its members
+ * may use: tiers up to one (`cap`), or only its default (`fixed`).
  */
-export type Choice = { tier?: string; cap?: string; harnesses?: string[] };
+export type Choice = { tier?: string; cap?: string; fixed?: boolean };
 
 /** Where a choice is kept. */
 export const ORG_CHOICE = "org";
@@ -154,6 +157,8 @@ export function tiersIn(
       mine.title !== undefined || mine.description !== undefined);
     out.push([name, {
       ...tier,
+      // The org's place for it, over the app's.
+      ...(mine?.order !== undefined ? { order: mine.order } : {}),
       ...(mine?.title ? { title: mine.title } : {}),
       ...(mine?.description !== undefined ? { description: mine.description } : {}),
       agents: { ...tier.agents, ...mine?.agents },
@@ -188,16 +193,24 @@ export function entryOf(
   return base && tier.agents[base] !== undefined ? tier.agents[base] : undefined;
 }
 
+/** The levels that choose a tier, first first, above the plan's. */
+const LEVELS = ["thread", "person", "space", "org"] as const;
+
 /** A tier that's still offered: one that's gone counts as none chosen. */
 const offered = (tiers: Record<string, unknown>, name?: string | null) =>
   name && Object.hasOwn(tiers, name) ? name : undefined;
 
-/** The tier in force, and who chose it: the conversation, the person, the space, the org, the plan. */
+/**
+ * The tier in force, and who chose it: the conversation, the person, the
+ * space, the org, the plan; only the org and the plan where the org uses its
+ * default alone (`fixed`).
+ */
 export function tierIn(
   tiers: Record<string, unknown>,
   levels: Levels,
 ): { tier: string; by: By } | undefined {
-  for (const by of ["thread", "person", "space", "org"] as const) {
+  const levelsNow = levels.org?.fixed ? ["org"] as const : LEVELS;
+  for (const by of levelsNow) {
     const tier = offered(tiers, levels[by]?.tier);
     if (tier) return { tier, by };
   }

@@ -7,7 +7,8 @@
  * (`tiers.choose { thread }`), for everyone in it; on home, the person's own
  * default for new chats (`{ mine }`). Each tier says its price; one over the
  * org's cap is out of reach for those who don't run it, and says who sets
- * it. Back to the default where one was chosen.
+ * it. Back to the default where one was chosen. Where the org uses only its
+ * default, it just says the tier: there's nothing to switch.
  */
 import { type ReactNode, useState } from "react";
 import type { ViewContext } from "pairz";
@@ -90,18 +91,27 @@ function TierPick(
       : []),
   ];
   const price = tier && tierPriceSaid(tier);
+  const text = (
+    <span className="tiers-pick-text">
+      <span className="tiers-pick-name">{tier?.title ?? now.tier}</span>
+      {price ? <span className="tiers-pick-price">{` · ${price}`}</span> : null}
+    </span>
+  );
+  // Only the default: the tier, said, with nothing to choose.
+  if (shown.org.fixed) {
+    return (
+      <span className="tiers-pick" data-fixed="" title={say("capDefaultNote")}>
+        {text}
+      </span>
+    );
+  }
   return (
     <span className="tiers-pick" aria-busy={busy || undefined}>
       <Menu
         label={`${say("pickLabel", { tier: tier?.title ?? now.tier, by: bySaid(now.by) })}${
           capTitle && !free ? `. ${say("pickCap", { cap: capTitle })}` : ""
         }`}
-        text={
-          <span className="tiers-pick-text">
-            <span className="tiers-pick-name">{tier?.title ?? now.tier}</span>
-            {price ? <span className="tiers-pick-price">{` · ${price}`}</span> : null}
-          </span>
-        }
+        text={text}
         icon="sparkles"
         variant="ghost"
         size="sm"

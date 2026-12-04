@@ -2,8 +2,9 @@
  * Tiers as templates: every agent does a kind of work, and the tier in force
  * (the chat's, the person's default, the space's, the org's, the plan's)
  * gives that kind its model chain; the org customizes tiers, makes new ones,
- * takes them away and adds kinds of work; a cap bounds what members choose;
- * agents people make do a kind too; what a page reads; and every model call
+ * puts them in order, takes them away and adds kinds of work; what members
+ * may use (up to a tier, or only the default); agents people make do a kind
+ * too; what a page reads; plans first, in one order; and every model call
  * says its space.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
@@ -137,11 +138,21 @@ async function start(
             record: false,
             run: (ctx) => connected[personOf(ctx.actor) ?? ""] ?? [],
           }),
-          // The plans `actor`'s person can run now, in their order, as a page prices them.
+          // The plans `actor`'s person can run now, in the plans' order, as a page prices them.
           "test.plansFor": defineAction({
             input: { type: "object" },
-            run: (ctx, input: { actor: Actor; mine?: string[] }) =>
-              plansFor(ctx.as(input.actor), input.mine),
+            run: (ctx, input: { actor: Actor }) => plansFor(ctx.as(input.actor)),
+          }),
+          // A level's choice as it's kept: read, or written as it was kept before (`put`).
+          "test.choice": defineAction({
+            input: { type: "object" },
+            run: async (ctx, input: { id: string; put?: Record<string, unknown> }) => {
+              const choices = ctx.db.collection("modelChoice");
+              if (input.put) {
+                await choices.replaceOne({ _id: input.id }, input.put, { upsert: true });
+              }
+              return await choices.findOne({ _id: input.id });
+            },
           }),
           // The chain a turn of `actor`'s gets, as chat asks for it.
           "test.model": defineAction({
@@ -493,10 +504,11 @@ test("what a page reads: the org's tiers and kinds, prices, each level's choice 
       ["north", ["north"]],
       ["east", ["east"]],
     ]);
-    assertEquals([org.plan, org.org, org.now], ["everyday", { tier: null, cap: null }, {
-      tier: "everyday",
-      by: "plan",
-    }]);
+    assertEquals([org.plan, org.org, org.now], ["everyday", {
+      tier: null,
+      cap: null,
+      fixed: false,
+    }, { tier: "everyday", by: "plan" }]);
     const here = await rt.query<Shown>("modelChoice.offered", { space: launch }, { actor: bob });
     assertEquals([here.space, here.now], [{ tier: "expert" }, { tier: "expert", by: "space" }]);
     const now = await rt.query<AgentNow>("modelChoice.agent", { agent: "north", space: launch }, {
@@ -513,7 +525,7 @@ test("what a page reads: the org's tiers and kinds, prices, each level's choice 
   }
 });
 
-test("plans first: a turn runs on its person's plans, in their order, then the APIs", async () => {
+test("plans first: a turn runs on its person's plans, in the plans' order, then the APIs", async () => {
   const rt = await start({ plans: true });
   try {
     const launch = await spaceOf(rt, "Launch", ana);
@@ -528,26 +540,20 @@ test("plans first: a turn runs on its person's plans, in their order, then the A
     connected.ana = ["h-chatgpt"];
     assertEquals(await north(ana), { model: chain, harnesses: ["h-chatgpt"] });
     assertEquals(await asked(rt, launch), "plan-sol");
-    // Every plan of hers, in the default order: the tier's model order still decides.
+    // Every plan of hers, in the plans' order: the tier's model order still decides.
     connected.ana = ["h-codex", "h-chatgpt", "h-claude"];
     assertEquals(await north(ana), {
       model: chain,
       harnesses: ["h-claude", "h-chatgpt", "h-codex"],
     });
     assertEquals(await asked(rt, launch), "plan-opus");
-    // Her own order ranks the plans that serve one model.
-    await rt.call("tiers.harnesses", { harnesses: ["h-codex"] }, { actor: ana });
-    assertEquals(await north(ana), {
-      model: chain,
-      harnesses: ["h-codex", "h-claude", "h-chatgpt"],
-    });
     assertEquals(
       await rt.call("models.check", { model: await north(ana), port: "llm" }),
-      ["h-claude/plan-opus", "h-codex/plan-sol", "h-chatgpt/plan-sol", "s/opus", "s/sol"],
+      ["h-claude/plan-opus", "h-chatgpt/plan-sol", "h-codex/plan-sol", "s/opus", "s/sol"],
     );
-    // What a page prices for her: the same plans, in the order she keeps.
-    assertEquals(await rt.call("test.plansFor", { actor: ana, mine: ["h-chatgpt"] }), {
-      harnesses: ["h-chatgpt", "h-claude", "h-codex"],
+    // What a page prices for her: the same plans, in the same order.
+    assertEquals(await rt.call("test.plansFor", { actor: ana }), {
+      harnesses: ["h-claude", "h-chatgpt", "h-codex"],
     });
     // Someone with none, or a turn for nobody: the APIs.
     assertEquals(await rt.call("test.plansFor", { actor: bob }), { harnesses: [] });
@@ -613,11 +619,11 @@ test("a plan at its limit moves the call to the next plan, not to the API", asyn
   }
 });
 
-test("a person's order of their plans: kept beside their tier, and the app's plans to order", async () => {
+test("Your AI's plans: those a tier runs on and those the person has, in one order", async () => {
   const rt = await start({ plans: true });
   try {
     const shown = () => rt.query<HarnessShown[]>("modelChoice.harnesses", {}, { actor: ana });
-    // The plans a tier's model runs on, in the default order; Grok's serves none here. Each with
+    // The plans a tier's model runs on, in the plans' order; Grok's serves none here. Each with
     // the first model, in tier order, it runs: what a test of it tries.
     assertEquals(await shown(), [
       {
@@ -642,40 +648,132 @@ test("a person's order of their plans: kept beside their tier, and the app's pla
         model: "h-codex/plan-sol",
       },
     ]);
-    connected.ana = ["h-chatgpt"];
-    await rt.call("tiers.choose", { tier: "expert", mine: true }, { actor: ana });
-    assertEquals(
-      await rt.call("tiers.harnesses", { harnesses: ["h-codex", "h-chatgpt", "h-codex"] }, {
-        actor: ana,
-      }),
-      { harnesses: ["h-codex", "h-chatgpt"] },
-    );
-    assertEquals((await shown()).map((h) => [h.name, h.connected]), [
-      ["h-codex", false],
-      ["h-chatgpt", true],
-      ["h-claude", false],
+    // Grok, connected, shows though it runs none of them: with the first model it lists.
+    connected.ana = ["h-chatgpt", { plan: "h-grok", models: ["grok-fast", "grok"] }];
+    assertEquals((await shown()).map((h) => [h.name, h.connected, h.model]), [
+      ["h-claude", false, "h-claude/plan-haiku"],
+      ["h-chatgpt", true, "h-chatgpt/plan-sol"],
+      ["h-codex", false, "h-codex/plan-sol"],
+      ["h-grok", true, "h-grok/grok-fast"],
     ]);
-    // Her tier for new chats, cleared, leaves her order; her order, cleared, leaves her tier.
-    await rt.call("tiers.choose", { tier: null, mine: true }, { actor: ana });
-    assertEquals((await shown())[0].name, "h-codex");
-    await rt.call("tiers.choose", { tier: "expert", mine: true }, { actor: ana });
-    assertEquals(await rt.call("tiers.harnesses", { harnesses: null }, { actor: ana }), {
-      harnesses: null,
+  } finally {
+    await rt.close();
+  }
+});
+
+test("a person's choice saved with an order of their plans still reads, and loses it when changed", async () => {
+  const rt = await start({ plans: true });
+  try {
+    // As it was kept when people ordered their plans.
+    await rt.call("test.choice", {
+      id: "person:ana",
+      put: { person: "ana", tier: "expert", harnesses: ["h-codex"], at: "2026-11-30T00:00:00Z" },
     });
-    assertEquals((await shown())[0].name, "h-claude");
     const mine = await rt.query<Shown>("modelChoice.offered", {}, { actor: ana });
     assertEquals(mine.person, { tier: "expert" });
-    // Only the app's plans, and only by the person themselves.
+    // Her plans run in the plans' order, whatever it said.
+    connected.ana = ["h-codex", "h-chatgpt"];
     assertEquals(
-      await refused(rt.call("tiers.harnesses", { harnesses: ["s"] }, { actor: ana })),
-      "invalid",
-    );
-    assertEquals(
-      await refused(rt.call("tiers.harnesses", { harnesses: [] }, {
+      await rt.call("test.model", {
         actor: { kind: "agent", id: "north", for: ana },
-      })),
+        agent: "north",
+      }),
+      { model: TIERS.expert.agents.north, harnesses: ["h-chatgpt", "h-codex"] },
+    );
+    await rt.call("tiers.choose", { tier: "everyday", mine: true }, { actor: ana });
+    const kept = await rt.call<Record<string, unknown>>("test.choice", { id: "person:ana" });
+    assertEquals([kept?.tier, kept?.harnesses], ["everyday", undefined]);
+  } finally {
+    await rt.close();
+  }
+});
+
+test("only the default: every chat runs on the org's tier, and nobody chooses another", async () => {
+  const rt = await start();
+  try {
+    const launch = await spaceOf(rt, "Launch", ana);
+    await join(rt, launch, bob, "manager", ana);
+    await rt.call("tiers.choose", { tier: "everyday" }, { actor: ana });
+    await rt.call("tiers.choose", { space: launch, tier: "expert" }, { actor: ana });
+    const chat = await chatIn(rt, launch, bob);
+    assertEquals(chat.first, "opus", "the space's");
+    // Only the default: what the space and the chat chose before is passed over.
+    assertEquals(await rt.call("tiers.cap", { fixed: true }, { actor: ana }), {
+      cap: null,
+      fixed: true,
+    });
+    assertEquals(await chat.again(), "haiku");
+    const shown = await rt.query<Shown>("modelChoice.offered", { space: launch }, { actor: bob });
+    assertEquals([shown.org, shown.now], [{ tier: "everyday", cap: null, fixed: true }, {
+      tier: "everyday",
+      by: "org",
+    }]);
+    for (
+      const call of [
+        () => rt.call("tiers.choose", { tier: "expert", mine: true }, { actor: bob }),
+        () => rt.call("tiers.choose", { thread: chat.thread, tier: "expert" }, { actor: bob }),
+        () => rt.call("tiers.choose", { space: launch, tier: "expert" }, { actor: bob }),
+        // Its owners and admins too: they change the org's default, or this.
+        () => rt.call("tiers.choose", { thread: chat.thread, tier: "expert" }, { actor: ana }),
+        () => rt.call("tiers.cap", { fixed: true }, { actor: bob }),
+      ]
+    ) assertEquals(await refused(call()), "forbidden");
+    // Back to what's chosen where: a choice cleared, and every tier again.
+    await rt.call("tiers.choose", { space: launch, tier: null }, { actor: bob });
+    await rt.call("tiers.cap", { tier: null }, { actor: ana });
+    const org = await rt.query<Shown>("modelChoice.offered", {}, { actor: ana });
+    assertEquals(org.org, { tier: "everyday", cap: null, fixed: false });
+    await rt.call("tiers.choose", { thread: chat.thread, tier: "expert" }, { actor: bob });
+    assertEquals(await chat.again(), "opus");
+    // Up to a tier: the org's choice keeps its default and holds no `fixed`.
+    await rt.call("tiers.cap", { tier: "everyday" }, { actor: ana });
+    const kept = await rt.call<Record<string, unknown>>("test.choice", { id: "org" });
+    assertEquals([kept?.tier, kept?.cap, kept?.fixed], ["everyday", "everyday", undefined]);
+  } finally {
+    await rt.close();
+  }
+});
+
+test("the org's order of its tiers: any tier anywhere, a new one too; a cap follows it", async () => {
+  const rt = await start();
+  try {
+    const names = async () =>
+      (await rt.query<Shown>("modelChoice.offered", {}, { actor: ana })).tiers.map((t) => t.name);
+    const { tier } = await rt.call<{ tier: string }>("tiers.save", {
+      title: "Balanced",
+      from: "expert",
+    }, { actor: ana });
+    assertEquals(await names(), ["everyday", "expert", "balanced"]);
+    // A new tier, between the app's.
+    await rt.call("tiers.order", { tiers: ["everyday", tier, "expert"] }, { actor: ana });
+    assertEquals(await names(), ["everyday", "balanced", "expert"]);
+    // Up to Balanced: Expert is over it, for members.
+    await rt.call("tiers.cap", { tier }, { actor: ana });
+    assertEquals(
+      await refused(rt.call("tiers.choose", { tier: "expert", mine: true }, { actor: bob })),
       "forbidden",
     );
+    await rt.call("tiers.choose", { tier, mine: true }, { actor: bob });
+    // One of the app's, first; customized, then back as the app has it, it keeps its place.
+    await rt.call("tiers.order", { tiers: ["expert", "everyday", tier] }, { actor: ana });
+    assertEquals(await names(), ["expert", "everyday", "balanced"]);
+    await rt.call("tiers.save", { tier: "expert", title: "Deep" }, { actor: ana });
+    await rt.call("tiers.restore", { tier: "expert" }, { actor: ana });
+    const shown = await rt.query<Shown>("modelChoice.offered", {}, { actor: ana });
+    assertEquals(shown.tiers.map((t) => [t.name, t.title, !!t.changed]), [
+      ["expert", "Expert", false],
+      ["everyday", "Everyday", false],
+      ["balanced", "Balanced", false],
+    ]);
+    // Each tier, once; by who runs the org.
+    for (
+      const [input, actor, code] of [
+        [{ tiers: ["expert", "everyday"] }, ana, "invalid"],
+        [{ tiers: ["expert", "everyday", tier, tier] }, ana, "invalid"],
+        [{ tiers: ["expert", "everyday", "nope"] }, ana, "invalid"],
+        [{ tiers: ["everyday", "expert", tier] }, bob, "forbidden"],
+      ] as const
+    ) assertEquals(await refused(rt.call("tiers.order", input, { actor })), code);
   } finally {
     await rt.close();
   }

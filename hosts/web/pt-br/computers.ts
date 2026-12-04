@@ -196,12 +196,6 @@ export const computers: Words = {
   "computers.cardOff": "Não conectado: seus agentes usam os modelos do app.",
   "computers.cardLimited":
     "No limite desde {time}: seus agentes usam seu próximo plano, ou os modelos do app, até ele voltar.",
-  "computers.orderTitle": "Usar meus planos nesta ordem",
-  "computers.orderAbout":
-    "Quando um modelo roda em mais de um dos seus planos, seus agentes tentam nesta ordem.",
-  "computers.moveUp": "Subir",
-  "computers.notConnected": "não conectado",
-  "computers.orderFailed": "Não deu para salvar a ordem: {why}",
   "computers.yoursTitle": "Seus computadores",
   "computers.yoursAbout": "Onde seus planos rodam, e o trabalho dos seus agentes.",
   "computers.yoursServes": "Roda {plans}",

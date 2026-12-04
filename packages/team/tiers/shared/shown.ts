@@ -13,7 +13,7 @@
  * from the cache (a conversation's history mostly is), and 1,000 out, each
  * agent's alike, and a tier's price is its agents' average.
  *
- * With the person's plans (`plansFor`: those they can run now, in their
+ * With the person's plans (`plansFor`: those they can run now, in the plans'
  * order, and the models those that said so run), each chain is also priced
  * as their turns would run it: at the
  * first model it would try for them (`models.check`, plans first), one of
@@ -132,7 +132,8 @@ export type Shown = {
   removed: { name: string; title: string }[];
   /** The tier the org's plan gives, when the app has plans that say. */
   plan: string | null;
-  org: { tier: string | null; cap: string | null };
+  /** The org's default, and what its members may use: up to `cap`, or only the default (`fixed`). */
+  org: { tier: string | null; cap: string | null; fixed: boolean };
   space?: { tier: string | null };
   thread?: { tier: string | null };
   /** The person's own default for new chats. */
@@ -359,8 +360,8 @@ export async function shownAt(
       return ref === undefined ? [] : [{ ref, agent: kinds[kind].base ?? kind }];
     })
   );
-  // The person's plans they can run now, in their order: what their turns go with.
-  const theirs = person ? await plansFor(ctx, levels.person?.harnesses) : { harnesses: [] };
+  // The person's plans they can run now: what their turns go with.
+  const theirs = person ? await plansFor(ctx) : { harnesses: [] };
   const shown = await modelsShown(ctx, uses, theirs);
   let cursor = 0;
   const tiersShown: TierShown[] = list.map(([name, tier]) => {
@@ -407,7 +408,11 @@ export async function shownAt(
     removed: templates.filter((t) => t.off && app[t._id])
       .map((t) => ({ name: t._id, title: app[t._id].title })),
     plan: offered(levels.plan),
-    org: { tier: offered(levels.org?.tier), cap: offered(levels.org?.cap) },
+    org: {
+      tier: offered(levels.org?.tier),
+      cap: offered(levels.org?.cap),
+      fixed: levels.org?.fixed === true,
+    },
     ...(where.space ? { space: { tier: offered(levels.space?.tier) } } : {}),
     ...(where.thread ? { thread: { tier: offered(levels.thread?.tier) } } : {}),
     person: { tier: offered(levels.person?.tier) },

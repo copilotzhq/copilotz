@@ -53,14 +53,6 @@ export const say = defineWords("computers", {
   cardLimited:
     "At its limit since {time}: your agents use your next plan, or the app's models, until it resets.",
 
-  // The person's order of their plans
-  orderTitle: "Use my plans in this order",
-  orderAbout:
-    "When a model runs on more than one of your plans, your agents try them in this order.",
-  moveUp: "Move up",
-  notConnected: "not connected",
-  orderFailed: "Couldn't save the order: {why}",
-
   // Your computers
   yoursTitle: "Your computers",
   yoursAbout: "Where your plans run, and your agents' work.",

@@ -119,6 +119,10 @@
 
 ### Fixed
 
+- **A page bundled with `bundle()` draws again.** Since 1.0.0-rc.81 the web host and the widget load
+  React's DOM client as they draw; split off by esbuild, its CommonJS names came only as the chunk's
+  default, so the page stayed blank (`createRoot` undefined). Either shape is taken now
+  (`hosts/web/dom-client.ts`), and a test bundles and runs it.
 - **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
   route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
   takes it with `ctx.upgrade()` now.

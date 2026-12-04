@@ -7,34 +7,32 @@
  *   on), on a computer of the space (`desk`, one of the space's, or
  *   `computer`, by its name or id; else the job's, whichever runs it; else
  *   one online first, as agents pick),
- *   at `https://<label>.<domain>/`. Where many orgs are served, the host is
- *   claimed for the org (its `directory` resource's `claimHost`), so its
- *   requests come here. Only who may work in the space makes one.
+ *   at `https://<label>.<domain>/` on every preview domain. Where many orgs
+ *   are served, its label is claimed for the org (its `directory`
+ *   resource's `claimName`), so its requests come here. Only who may work
+ *   in the space makes one; an agent, only for the space's members (its
+ *   `preview` tool asks its person before opening one to anyone).
  * - `computer.previews` `{ in? }`: a space's previews, as the asker sees them.
- * - `computer.unpreview` `{ label }`: takes one away (whoever made it, or
- *   the space's managers).
+ * - `computer.preview.visibility` `{ label, visibility }`: who may open it,
+ *   changed in place (its address stays).
+ * - `computer.unpreview` `{ label }`: takes one away, unpublished first.
  *
- * `in` is the space; a person's own Personal space when they give none.
+ * Changing or taking one away is for whoever made it, or the space's
+ * managers. `in` is the space; a person's own Personal space when they give
+ * none.
  */
 import { type Context, defineAction, people, personOf } from "../../../../runtime/mod.ts";
 import type { Desk } from "../collections/desk.ts";
 import type { Preview } from "../collections/preview.ts";
+import { fail, hostsOf } from "../shared/claims.ts";
 import { failed } from "../shared/failed.ts";
 import { previewUrl } from "../shared/preview-url.ts";
+import { notAnAgent, previewToChange, setVisibility, unpublish } from "../shared/publish.ts";
 import { settingsOf } from "../shared/settings.ts";
 import { jobOn } from "../shared/jobs.ts";
 import { desksIn, named } from "../shared/where.ts";
 import { type Job, WORK } from "../shared/workloads.ts";
-import { must, mustOwnOr } from "../../../access/spaces/contract.ts";
-
-const fail = (message: string, code = "invalid") => Object.assign(new Error(message), { code });
-
-/** The hosts an org claims, where many are served (the `directory` resource `member` gives an org). */
-type Hosts = {
-  claimHost?(host: string, claim?: { target?: string }): Promise<void>;
-  releaseHost?(host: string): Promise<void>;
-};
-const hostsOf = (ctx: Context) => (ctx.resources.directory ?? {}) as Hosts;
+import { must } from "../../../access/spaces/contract.ts";
 
 /** Previews' settings, or why there are none. */
 function previewsOf(ctx: Context) {
@@ -60,6 +58,101 @@ async function spaceOf(ctx: Context, given: string | undefined) {
 }
 
 const space = { type: "string" } as const;
+const visibility = { enum: ["members", "link"] } as const;
+
+/** What a preview is made of, as `computer.preview` takes it. */
+export type PreviewInput = {
+  in?: string;
+  desk?: string;
+  computer?: string;
+  job?: string;
+  port?: number;
+  visibility?: "members" | "link";
+};
+
+/** Makes a preview (see `computer.preview`): its address, and its label. */
+export async function makePreview(
+  ctx: Context,
+  input: PreviewInput,
+): Promise<{ url: string; label: string }> {
+  const settings = previewsOf(ctx);
+  const person = personOf(ctx.actor);
+  if (!person) throw fail("A preview is made for a person.", "forbidden");
+  const where = await spaceOf(ctx, input.in);
+  await must(ctx, "write", where, "You can't work in this space.");
+  // The computer named; else the job's (whichever runs it); else one online first, else the
+  // space's own (asleep, it wakes when asked).
+  const desks = await desksIn(ctx, where);
+  let who = ctx.actor?.kind === "agent" ? `agent:${ctx.actor.id}` : `person:${person}`;
+  let found: Desk | undefined;
+  let located: Job | undefined;
+  if (input.computer) {
+    const chosen = named(desks, input.computer);
+    if ("missing" in chosen) throw fail(chosen.missing, "not_found");
+    found = chosen.desk;
+  } else if (input.desk) {
+    found = desks.find((d) => d._id === input.desk);
+  } else if (input.job) {
+    const on = await jobOn(ctx, desks, where, input.job, who);
+    found = on?.desk;
+    located = on?.job;
+  }
+  const desk = found ?? (input.desk ? undefined : desks.find((d) => d.online) ?? desks[0]);
+  if (!desk) {
+    throw fail(
+      input.desk
+        ? "That computer isn't in this space."
+        : "There's no computer in this space to preview.",
+      input.desk ? "not_found" : "invalid",
+    );
+  }
+  let port = input.port;
+  let job: Job | undefined = located;
+  if (located) {
+    who = located.who;
+    port ??= located.port ?? located.ports?.[0];
+  } else if (input.job) {
+    if (!desk.online) {
+      throw fail(`${desk.name ?? "This space's computer"} is offline: give the port instead.`);
+    }
+    const scope = { space: where, folder: desk.folder, who };
+    const jobs = await ctx.workers.call<Job[]>("computer", desk.computer, WORK.jobsList, {
+      scope,
+      all: true,
+    });
+    const error = failed(jobs);
+    if (error) throw error;
+    job = jobs.find((j) => j.id === input.job) ?? jobs.find((j) => j.name === input.job);
+    if (!job) throw fail(`There's no job "${input.job}" in this space.`, "not_found");
+    who = job.who;
+    port ??= job.port ?? job.ports?.[0];
+  }
+  if (!port) {
+    throw fail(
+      job
+        ? `Job "${job.name}" says no port, and listens on none yet: which port does it serve?`
+        : "Which port? Give the port it serves, or the job that serves it.",
+    );
+  }
+  const label = newLabel();
+  // Where many orgs are served, its label is the org's on every domain, so its requests reach
+  // this runtime.
+  await hostsOf(ctx).claimName?.(label, { preview: label });
+  const made: Preview = {
+    _id: label,
+    computer: desk.computer,
+    space: where,
+    folder: desk.folder,
+    who,
+    port,
+    ...(job ? { job: job.id } : {}),
+    by: person,
+    visibility: input.visibility ?? "members",
+    at: new Date().toISOString(),
+  };
+  await ctx.as().db.collection<Preview>("preview").insertOne(made);
+  return { url: previewUrl(settings.domain, label), label };
+}
 
 export const previewAction = defineAction({
   description: "Makes an address for what a job on a space's computer serves",
@@ -74,88 +167,31 @@ export const previewAction = defineAction({
       /** A job's id (or name), as the computer lists them: its port, unless `port` says. */
       job: { type: "string" },
       port: { type: "integer", minimum: 1, maximum: 65535 },
-      visibility: { enum: ["members", "link"] },
+      visibility,
     },
     additionalProperties: false,
   },
   allow: people,
+  run: (ctx, input) => {
+    if (input.visibility === "link") notAnAgent(ctx);
+    return makePreview(ctx, input);
+  },
+});
+
+export const previewVisibilityAction = defineAction({
+  description: "Changes who may open a preview, in place: its address stays",
+  input: {
+    type: "object",
+    properties: { label: { type: "string" }, visibility },
+    required: ["label", "visibility"],
+    additionalProperties: false,
+  },
+  allow: people,
   run: async (ctx, input) => {
-    const settings = previewsOf(ctx);
-    const person = personOf(ctx.actor);
-    if (!person) throw fail("A preview is made for a person.", "forbidden");
-    const where = await spaceOf(ctx, input.in);
-    await must(ctx, "write", where, "You can't work in this space.");
-    // The computer named; else the job's (whichever runs it); else one online first, else the
-    // space's own (asleep, it wakes when asked).
-    const desks = await desksIn(ctx, where);
-    let who = ctx.actor?.kind === "agent" ? `agent:${ctx.actor.id}` : `person:${person}`;
-    let found: Desk | undefined;
-    let located: Job | undefined;
-    if (input.computer) {
-      const chosen = named(desks, input.computer);
-      if ("missing" in chosen) throw fail(chosen.missing, "not_found");
-      found = chosen.desk;
-    } else if (input.desk) {
-      found = desks.find((d) => d._id === input.desk);
-    } else if (input.job) {
-      const on = await jobOn(ctx, desks, where, input.job, who);
-      found = on?.desk;
-      located = on?.job;
-    }
-    const desk = found ?? (input.desk ? undefined : desks.find((d) => d.online) ?? desks[0]);
-    if (!desk) {
-      throw fail(
-        input.desk
-          ? "That computer isn't in this space."
-          : "There's no computer in this space to preview.",
-        input.desk ? "not_found" : "invalid",
-      );
-    }
-    let port = input.port;
-    let job: Job | undefined = located;
-    if (located) {
-      who = located.who;
-      port ??= located.port ?? located.ports?.[0];
-    } else if (input.job) {
-      if (!desk.online) {
-        throw fail(`${desk.name ?? "This space's computer"} is offline: give the port instead.`);
-      }
-      const scope = { space: where, folder: desk.folder, who };
-      const jobs = await ctx.workers.call<Job[]>("computer", desk.computer, WORK.jobsList, {
-        scope,
-        all: true,
-      });
-      const error = failed(jobs);
-      if (error) throw error;
-      job = jobs.find((j) => j.id === input.job) ?? jobs.find((j) => j.name === input.job);
-      if (!job) throw fail(`There's no job "${input.job}" in this space.`, "not_found");
-      who = job.who;
-      port ??= job.port ?? job.ports?.[0];
-    }
-    if (!port) {
-      throw fail(
-        job
-          ? `Job "${job.name}" says no port, and listens on none yet: which port does it serve?`
-          : "Which port? Give the port it serves, or the job that serves it.",
-      );
-    }
-    const label = newLabel();
-    // Where many orgs are served, the host is the org's, so its requests reach this runtime.
-    await hostsOf(ctx).claimHost?.(`${label}.${settings.domain}`);
-    const made: Preview = {
-      _id: label,
-      computer: desk.computer,
-      space: where,
-      folder: desk.folder,
-      who,
-      port,
-      ...(job ? { job: job.id } : {}),
-      by: person,
-      visibility: input.visibility ?? "members",
-      at: new Date().toISOString(),
-    };
-    await ctx.as().db.collection<Preview>("preview").insertOne(made);
-    return { url: previewUrl(settings.domain, label), label };
+    if (input.visibility === "link") notAnAgent(ctx);
+    const found = await previewToChange(ctx, input.label);
+    await setVisibility(ctx, found, input.visibility);
+    return { label: found._id, visibility: input.visibility };
   },
 });
 
@@ -183,18 +219,14 @@ export const unpreviewAction = defineAction({
   },
   allow: people,
   run: async (ctx, input) => {
-    const { domain } = previewsOf(ctx);
-    const found = await ctx.db.collection<Preview>("preview").findOne({ _id: input.label });
-    if (!found) throw fail("No such preview here.", "not_found");
-    await mustOwnOr(
-      ctx,
-      found.by,
-      "manage",
-      found.space,
-      "Only who made it, or those who manage this space, can.",
-    );
+    const { domains } = previewsOf(ctx);
+    const found = await previewToChange(ctx, input.label);
+    await unpublish(ctx, found);
     await ctx.as().db.collection("preview").deleteOne({ _id: found._id });
-    await hostsOf(ctx).releaseHost?.(`${found._id}.${domain}`);
+    const hosts = hostsOf(ctx);
+    await hosts.releaseName?.(found._id);
+    // Claimed by host before labels were names, on the domain of then.
+    for (const domain of domains) await hosts.releaseHost?.(`${found._id}.${domain}`);
     return { removed: found._id };
   },
 });

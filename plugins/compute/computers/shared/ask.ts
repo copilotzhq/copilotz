@@ -51,7 +51,7 @@ export const wordsOf = (a: { work: string; detail: string; name?: string }) => {
       terminal: `run commands on ${computer}`,
       jobs: `start jobs on ${computer}`,
       writes: `change files on ${computer}`,
-      publish: `publish apps from ${computer}`,
+      publish: `publish what ${computer} serves`,
       destroy: `destroy ${computer}`,
     } as Record<string, string>)[a.work] ?? `use ${a.work} on ${computer}`,
   };
@@ -82,7 +82,7 @@ export async function allowed(
     terminal: "run this",
     jobs: "start this job",
     writes: "change this file",
-    publish: "publish this as an app",
+    publish: "publish this",
     destroy: "destroy",
   }[a.work];
   const names = await namesFor(ctx, [a.owner]);
@@ -90,6 +90,8 @@ export async function allowed(
   const doingOn = (whose: string) =>
     a.work === "destroy"
       ? `destroy ${whose} computer for good, with its files`
+      : a.work === "publish"
+      ? `publish what ${whose} computer serves, for anyone to open`
       : `${what} on ${whose} computer`;
   const mine = a.owner === a.for;
   return await ask(ctx, {

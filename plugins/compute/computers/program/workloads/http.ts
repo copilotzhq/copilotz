@@ -4,8 +4,9 @@
  * nowhere else. Its input is the request's head (`HttpRequestHead`, one JSON
  * line) then its body, raw; its output is the response's head
  * (`HttpResponseHead`, one JSON line) then its body as it comes, so a
- * streamed answer streams. A port nothing answers on gives 502; a head it
- * can't take answers its failure instead (`Failed`, one JSON line).
+ * streamed answer streams. A port nothing answers on gives 502, marked
+ * (`UNANSWERED`: the app says the server is starting); a head it can't
+ * take answers its failure instead (`Failed`, one JSON line).
  *
  * Headers go as they came, but for those of one hop (`connection` and what
  * it names, `keep-alive`, `transfer-encoding`…), `host` (the port's own) and
@@ -15,7 +16,7 @@
  * are answered, never followed.
  */
 import type { WorkerWorkHandler } from "@oxian/oxian-js";
-import type { HttpRequestHead, HttpResponseHead } from "../../shared/workloads.ts";
+import { type HttpRequestHead, type HttpResponseHead, UNANSWERED } from "../../shared/workloads.ts";
 import { fail } from "./answer.ts";
 import type { Spaces } from "./spaces.ts";
 import { bounded, failedLine, jsonLine, splitHead } from "./streams.ts";
@@ -134,7 +135,7 @@ function unanswered(port: number, error: unknown): Uint8Array {
     (error instanceof Error ? error.message : String(error));
   const head: HttpResponseHead = {
     status: 502,
-    headers: [["content-type", "text/plain; charset=utf-8"]],
+    headers: [["content-type", "text/plain; charset=utf-8"], [UNANSWERED, "1"]],
   };
   const text = new TextEncoder().encode(`Nothing answered on port ${port} (${why})\n`);
   const line = jsonLine(head);

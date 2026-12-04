@@ -672,6 +672,28 @@ export type Cookies = {
   clear(name: string, options?: { sameSite?: "lax" | "strict" }): void;
 };
 
+/**
+ * A route's WebSocket (`ctx.upgrade`): a browser's `WebSocket`, as far as
+ * these go. It opens once the route's response is sent. `bufferedAmount` is
+ * what it has still to send: a route relaying from something faster waits
+ * for it to fall before sending more.
+ */
+export type RouteSocket = {
+  /** The subprotocol the route chose (`upgrade({ protocol })`), or `""`. */
+  readonly protocol: string;
+  readonly readyState: number;
+  readonly bufferedAmount: number;
+  binaryType: "arraybuffer" | "blob";
+  onopen: ((event: globalThis.Event) => void) | null;
+  onmessage: ((event: MessageEvent) => void) | null;
+  onclose: ((event: CloseEvent) => void) | null;
+  onerror: ((event: globalThis.Event) => void) | null;
+  addEventListener: EventTarget["addEventListener"];
+  removeEventListener: EventTarget["removeEventListener"];
+  send(data: string | ArrayBuffer | ArrayBufferView): void;
+  close(code?: number, reason?: string): void;
+};
+
 /** What a route is given beside its request. */
 export type RouteContext = {
   /** The runtime, as trusted code: what a route calls runs as the actor it names, or the system. */
@@ -682,6 +704,17 @@ export type RouteContext = {
   params: Record<string, string>;
   /** The request's cookies, and this route's to set and clear on its response. */
   cookies: Cookies;
+  /**
+   * Takes the request's WebSocket upgrade (a GET with `upgrade: websocket`):
+   * its socket, and the response the route answers with, as it is.
+   * `protocol` is the one the route speaks of those the request offers
+   * (`sec-websocket-protocol`). Whatever listens completes it:
+   * `Deno.serve(runtime.fetch)`, or `listen` from `pairz/web/node` (on Node,
+   * Bun and Deno). It throws `invalid` (400) for a request that isn't an
+   * upgrade, or doesn't offer `protocol`. A route that refuses a socket
+   * answers before calling it.
+   */
+  upgrade(options?: { protocol?: string }): { socket: RouteSocket; response: Response };
 };
 
 /**
@@ -690,6 +723,7 @@ export type RouteContext = {
  * request is as the browser sent it, on the site it asked for (the front's
  * host) and under the app's base (`/o/<org>/x` is `/x`). What it throws is
  * answered as an error (`failure`'s code: 400, 401, 403, 404, 429, else 500).
+ * A route takes a WebSocket with `ctx.upgrade()`.
  *
  * A route with `crossOrigin: true` checks `Origin` itself and reads no
  * session cookie (`actor` is anonymous, `cookies.get` returns nothing): the

@@ -36,6 +36,7 @@ export {
   type OrgsShown,
   type OrgsSlot,
   runs,
+  seesOrgUsage,
   type Standing,
 } from "./shared/orgs.ts";
 export { restand, useStanding } from "./shared/standing.ts";

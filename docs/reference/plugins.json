@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "runtime": "1.0.0-rc.66",
+  "runtime": "1.0.0-rc.81",
   "plugins": [
     {
       "format": 1,
@@ -9,9 +9,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -692,9 +692,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -772,9 +772,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -1115,9 +1115,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -1204,9 +1204,9 @@
       ],
       "package": {
         "name": "@pairz/work",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [
         {
@@ -2056,9 +2056,9 @@
       ],
       "package": {
         "name": "@pairz/work",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -2145,9 +2145,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -2816,6 +2816,7 @@
             "replyTo",
             "expectReply",
             "subthread",
+            "also",
             "hops",
             "turn",
             "failed",
@@ -2863,6 +2864,9 @@
                 "type": "boolean"
               },
               "subthread": {
+                "type": "string"
+              },
+              "also": {
                 "type": "string"
               },
               "hops": {
@@ -3159,6 +3163,8 @@
           "fields": [
             "title",
             "renamable",
+            "channel",
+            "starter",
             "agents",
             "parent",
             "fork",
@@ -3178,6 +3184,12 @@
                 "type": "string"
               },
               "renamable": {
+                "type": "boolean"
+              },
+              "channel": {
+                "type": "boolean"
+              },
+              "starter": {
                 "type": "boolean"
               },
               "agents": {
@@ -3940,6 +3952,12 @@
               },
               "renamable": {
                 "type": "boolean"
+              },
+              "channel": {
+                "type": "boolean"
+              },
+              "starter": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -4016,6 +4034,9 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 120
+              },
+              "channel": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -4215,6 +4236,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 30000
+              },
+              "under": {
+                "type": "string",
+                "minLength": 1
+              },
+              "also": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -4454,6 +4482,13 @@
         },
         {
           "kind": "setting",
+          "path": "chat.channels",
+          "summary": "The app shows a space's threads as channels (its front end's `threads` resource, named and few: see shared/threads.ts): agents are told so, and keep side work in subthreads, starting a new thread only when asked for one. Off by default.",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "kind": "setting",
           "path": "chat.transcriber",
           "summary": "The model that transcribes audio sent with a message (default: the `transcribe` alias, from `resources.model`).",
           "required": false,
@@ -4678,6 +4713,13 @@
               "secret": false
             },
             {
+              "name": "channels",
+              "type": "boolean",
+              "optional": true,
+              "doc": "The app shows a space's threads as channels (its front end's `threads` resource, named and few: see shared/threads.ts): agents are told so, and keep side work in subthreads, starting a new thread only when asked for one. Off by default.",
+              "secret": false
+            },
+            {
               "name": "transcriber",
               "type": "ModelRef",
               "optional": true,
@@ -4701,6 +4743,193 @@
     },
     {
       "format": 1,
+      "name": "chat-channels",
+      "summary": "Channels, ready made: a page's plugin that shows a space's threads as channels (Slack-like) instead of chats (ChatGPT-like).",
+      "requires": [],
+      "package": {
+        "name": "pairz",
+        "version": "1.0.0-rc.81"
+      },
+      "runtime": "1.0.0-rc.81",
+      "layer": "standard",
+      "keeps": [],
+      "indexes": [],
+      "shared": [],
+      "actions": [],
+      "tools": [],
+      "views": [],
+      "routes": [],
+      "needs": [],
+      "emits": [],
+      "changes": [],
+      "listens": [],
+      "processors": [],
+      "schedules": [],
+      "powers": [],
+      "resources": {
+        "provides": {
+          "spaceSidebar": {
+            "chats": {
+              "title": "channels",
+              "view": "chats.recent"
+            }
+          },
+          "spaceTabs": {
+            "chats": {
+              "title": "Channels",
+              "view": "chats"
+            }
+          },
+          "threads": {
+            "create": {},
+            "landing": {},
+            "named": {},
+            "replies": {},
+            "starter": {}
+          },
+          "words": {
+            "chat.addNamed": {},
+            "chat.addNamedNote": {},
+            "chat.addNamedNotePersonal": {},
+            "chat.addNamedPlaceholder": {},
+            "chat.addNamedTitle": {},
+            "chat.addNamedTo": {},
+            "chat.allChats": {},
+            "chat.archiveThisChat": {},
+            "chat.archivedNone": {},
+            "chat.archivedTitle": {},
+            "chat.chatMore": {},
+            "chat.chats": {},
+            "chat.inThisChat": {},
+            "chat.keptNamed": {},
+            "chat.landing": {},
+            "chat.latestChats": {},
+            "chat.missingTitle": {},
+            "chat.moveThisChat": {},
+            "chat.namedList": {},
+            "chat.newChat": {},
+            "chat.noChatsBody": {},
+            "chat.noChatsMatch": {},
+            "chat.noChatsTitle": {},
+            "chat.noChatsYet": {},
+            "chat.openNamed": {},
+            "chat.otherThreads": {},
+            "chat.otherThreadsNote": {},
+            "chat.renameNote": {},
+            "chat.renamePlaceholder": {},
+            "chat.renameThisChat": {},
+            "chat.restoreThisChat": {},
+            "chat.searchChats": {},
+            "chat.searchChatsLabel": {},
+            "chat.thisChat": {},
+            "chat.thisChatGroup": {},
+            "spaces.addNamed": {}
+          }
+        },
+        "reads": []
+      },
+      "adapters": {},
+      "workers": [],
+      "check": null,
+      "settings": [],
+      "listing": {
+        "listable": true,
+        "problems": [],
+        "warnings": []
+      }
+    },
+    {
+      "format": 1,
+      "name": "chat-channels-pt-br",
+      "summary": "The same, in Brazilian Portuguese: after `ptBR` and `chatChannels`, so it has the last word.",
+      "requires": [],
+      "package": {
+        "name": "pairz",
+        "version": "1.0.0-rc.81"
+      },
+      "runtime": "1.0.0-rc.81",
+      "layer": "standard",
+      "keeps": [],
+      "indexes": [],
+      "shared": [],
+      "actions": [],
+      "tools": [],
+      "views": [],
+      "routes": [],
+      "needs": [],
+      "emits": [],
+      "changes": [],
+      "listens": [],
+      "processors": [],
+      "schedules": [],
+      "powers": [],
+      "resources": {
+        "provides": {
+          "spaceSidebar": {
+            "chats": {
+              "title": "canais",
+              "view": "chats.recent"
+            }
+          },
+          "spaceTabs": {
+            "chats": {
+              "title": "Canais",
+              "view": "chats"
+            }
+          },
+          "words": {
+            "chat.addNamed": {},
+            "chat.addNamedNote": {},
+            "chat.addNamedNotePersonal": {},
+            "chat.addNamedPlaceholder": {},
+            "chat.addNamedTitle": {},
+            "chat.addNamedTo": {},
+            "chat.allChats": {},
+            "chat.archiveThisChat": {},
+            "chat.archivedNone": {},
+            "chat.archivedTitle": {},
+            "chat.chatMore": {},
+            "chat.chats": {},
+            "chat.inThisChat": {},
+            "chat.keptNamed": {},
+            "chat.landing": {},
+            "chat.latestChats": {},
+            "chat.missingTitle": {},
+            "chat.moveThisChat": {},
+            "chat.namedList": {},
+            "chat.newChat": {},
+            "chat.noChatsBody": {},
+            "chat.noChatsMatch": {},
+            "chat.noChatsTitle": {},
+            "chat.noChatsYet": {},
+            "chat.openNamed": {},
+            "chat.otherThreads": {},
+            "chat.otherThreadsNote": {},
+            "chat.renameNote": {},
+            "chat.renamePlaceholder": {},
+            "chat.renameThisChat": {},
+            "chat.restoreThisChat": {},
+            "chat.searchChats": {},
+            "chat.searchChatsLabel": {},
+            "chat.thisChat": {},
+            "chat.thisChatGroup": {},
+            "spaces.addNamed": {}
+          }
+        },
+        "reads": []
+      },
+      "adapters": {},
+      "workers": [],
+      "check": null,
+      "settings": [],
+      "listing": {
+        "listable": true,
+        "problems": [],
+        "warnings": []
+      }
+    },
+    {
+      "format": 1,
       "name": "chat-terminal",
       "summary": "Chat's terminal front end, for the process that draws the terminal.",
       "requires": [
@@ -4709,9 +4938,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -4843,9 +5072,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -4870,6 +5099,10 @@
           "place": "web"
         },
         {
+          "name": "chat.replies",
+          "place": "web"
+        },
+        {
           "name": "chat.waiting",
           "place": "web"
         },
@@ -4883,6 +5116,10 @@
         },
         {
           "name": "chats.archived",
+          "place": "web"
+        },
+        {
+          "name": "chats.others",
           "place": "web"
         },
         {
@@ -4919,7 +5156,43 @@
         }
       ],
       "routes": [],
-      "needs": [],
+      "needs": [
+        {
+          "kind": "setting",
+          "path": "threads.create",
+          "summary": "Where a person makes one: `\"header\"` (the sidebar's top, a chat's header, a space's header, home: today), `\"list\"` (\"Add\" in a space's list of them, and its header), `\"none\"` (agents and Actions only).",
+          "required": true,
+          "type": "\"header\" | \"list\" | \"none\""
+        },
+        {
+          "kind": "setting",
+          "path": "threads.named",
+          "summary": "Whether one is named before it opens (and so listed as a channel: `thread.channel`).",
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "kind": "setting",
+          "path": "threads.landing",
+          "summary": "What home opens on: `\"new\"` (a fresh composer: today), or `\"last\"` (in the space it's in, the thread last opened on this device there, else the latest channel, else the space's starter, made then).",
+          "required": true,
+          "type": "\"new\" | \"last\""
+        },
+        {
+          "kind": "setting",
+          "path": "threads.starter",
+          "summary": "The thread every space starts with, by its title (`\"general\"`): none by default.",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "kind": "setting",
+          "path": "threads.replies",
+          "summary": "Where a thread hanging from a message shows (a subthread): `\"inline\"`, its messages beside the conversation's (today), or `\"folded\"`, under the message as \"3 replies\", opened beside it, with \"Reply in thread\" on every message (Slack's).",
+          "required": false,
+          "type": "\"inline\" | \"folded\""
+        }
+      ],
       "emits": [],
       "changes": [],
       "listens": [],
@@ -4963,6 +5236,12 @@
             "explain": {},
             "names": {},
             "week": {}
+          },
+          "threads": {
+            "create": {},
+            "landing": {},
+            "named": {},
+            "replies": {}
           }
         },
         "reads": [
@@ -5021,6 +5300,12 @@
             ]
           },
           {
+            "kind": "threads",
+            "found": [
+              "source"
+            ]
+          },
+          {
             "kind": "toolViews",
             "found": [
               "source"
@@ -5037,10 +5322,55 @@
       "adapters": {},
       "workers": [],
       "check": null,
-      "settings": [],
+      "settings": [
+        {
+          "kind": "threads",
+          "type": "ThreadsSettings",
+          "inContract": false,
+          "fields": [
+            {
+              "name": "create",
+              "type": "\"header\" | \"list\" | \"none\"",
+              "optional": false,
+              "doc": "Where a person makes one: `\"header\"` (the sidebar's top, a chat's header, a space's header, home: today), `\"list\"` (\"Add\" in a space's list of them, and its header), `\"none\"` (agents and Actions only).",
+              "secret": false
+            },
+            {
+              "name": "named",
+              "type": "boolean",
+              "optional": false,
+              "doc": "Whether one is named before it opens (and so listed as a channel: `thread.channel`).",
+              "secret": false
+            },
+            {
+              "name": "landing",
+              "type": "\"new\" | \"last\"",
+              "optional": false,
+              "doc": "What home opens on: `\"new\"` (a fresh composer: today), or `\"last\"` (in the space it's in, the thread last opened on this device there, else the latest channel, else the space's starter, made then).",
+              "secret": false
+            },
+            {
+              "name": "starter",
+              "type": "string",
+              "optional": true,
+              "doc": "The thread every space starts with, by its title (`\"general\"`): none by default.",
+              "secret": false
+            },
+            {
+              "name": "replies",
+              "type": "\"inline\" | \"folded\"",
+              "optional": true,
+              "doc": "Where a thread hanging from a message shows (a subthread): `\"inline\"`, its messages beside the conversation's (today), or `\"folded\"`, under the message as \"3 replies\", opened beside it, with \"Reply in thread\" on every message (Slack's).",
+              "secret": false
+            }
+          ]
+        }
+      ],
       "listing": {
-        "listable": true,
-        "problems": [],
+        "listable": false,
+        "problems": [
+          "Setting \"threads\" (ThreadsSettings) isn't in its contract."
+        ],
         "warnings": []
       }
     },
@@ -5054,9 +5384,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -5319,6 +5649,72 @@
           ]
         },
         {
+          "name": "domain",
+          "summary": "",
+          "kind": "documents",
+          "fields": [
+            "name",
+            "space",
+            "token",
+            "by",
+            "at",
+            "verified",
+            "certificate"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "space": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "string"
+              },
+              "certificate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "space",
+              "token",
+              "by",
+              "at"
+            ]
+          },
+          "durable": true,
+          "recorded": true,
+          "private": [],
+          "shared": true,
+          "vectors": [],
+          "indexes": [
+            [
+              "space"
+            ],
+            [
+              "name"
+            ]
+          ],
+          "queries": [
+            {
+              "name": "host",
+              "internal": true
+            }
+          ]
+        },
+        {
           "name": "enrollment",
           "summary": "",
           "kind": "documents",
@@ -5561,6 +5957,8 @@
             "job",
             "by",
             "visibility",
+            "name",
+            "published",
             "at"
           ],
           "schema": {
@@ -5594,6 +5992,12 @@
                   "link"
                 ]
               },
+              "name": {
+                "type": "string"
+              },
+              "published": {
+                "type": "string"
+              },
               "at": {
                 "type": "string"
               }
@@ -5620,6 +6024,9 @@
             ],
             [
               "computer"
+            ],
+            [
+              "name"
             ]
           ],
           "queries": [
@@ -5639,6 +6046,10 @@
             {
               "name": "label",
               "internal": true
+            },
+            {
+              "name": "named",
+              "internal": true
             }
           ]
         }
@@ -5648,6 +6059,12 @@
         {
           "collection": "desk",
           "options": {}
+        },
+        {
+          "collection": "domain",
+          "options": {
+            "field": "space"
+          }
         },
         {
           "collection": "envVar",
@@ -5775,6 +6192,18 @@
               "kind",
               "detail"
             ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "internal": true
+        },
+        {
+          "name": "computer.claimNames",
+          "summary": "Claims every preview's label and published name at the directory",
+          "input": {
+            "type": "object",
+            "properties": {},
             "additionalProperties": false
           },
           "recorded": true,
@@ -6264,6 +6693,41 @@
           "tool": "preview"
         },
         {
+          "name": "computer.preview.visibility",
+          "summary": "Changes who may open a preview, in place: its address stays",
+          "input": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "visibility": {
+                "enum": [
+                  "members",
+                  "link"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "visibility"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
           "name": "computer.previews",
           "summary": "A space's previews: what its computers serve, at addresses of their own",
           "input": {
@@ -6324,6 +6788,71 @@
           "recorded": true,
           "private": [],
           "internal": true
+        },
+        {
+          "name": "computer.publish",
+          "summary": "Publishes a preview under a name, open to anyone, its job kept running",
+          "input": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 63
+              }
+            },
+            "required": [
+              "label",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
+          "name": "computer.publish.check",
+          "summary": "Whether a name is free to publish under, and where it would be",
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 63
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
         },
         {
           "name": "computer.ready",
@@ -6470,6 +6999,34 @@
         {
           "name": "computer.unpreview",
           "summary": "Takes a preview away: its address no longer opens",
+          "input": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
+          "name": "computer.unpublish",
+          "summary": "Unpublishes a preview: its name goes, with its custom domains",
           "input": {
             "type": "object",
             "properties": {
@@ -6679,6 +7236,125 @@
             "maintenance": "no"
           },
           "helper": "inPerson"
+        },
+        {
+          "name": "domain.claim",
+          "summary": "Claims a domain of yours for a published name: the DNS records that prove it",
+          "input": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 253
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "host",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
+          "name": "domain.list",
+          "summary": "The custom domains of a space's published names, or of every space you reach",
+          "input": {
+            "type": "object",
+            "properties": {
+              "in": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
+          "name": "domain.remove",
+          "summary": "Takes a custom domain away: it's no longer served",
+          "input": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 253
+              }
+            },
+            "required": [
+              "host"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
+          "name": "domain.verify",
+          "summary": "Looks for a domain's TXT record: found, the domain is served from then on",
+          "input": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 253
+              }
+            },
+            "required": [
+              "host"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
         },
         {
           "name": "env.set",
@@ -7043,7 +7719,7 @@
         },
         {
           "name": "preview",
-          "summary": "Makes a link to what one of your background jobs serves (a dev server, a site), for the people of this space to open in their browser: give the job (its id or name; it's found on whichever computer runs it) or the port it serves (and the computer, when not the default). Start the server with start_job first.",
+          "summary": "Makes a link to what one of your background jobs serves (a dev server, a site), for the people of this space to open in their browser: give the job (its id or name; it's found on whichever computer runs it) or the port it serves (and the computer, when not the default). Start the server with start_job first. visibility link: anyone with the link opens it, not only the space's members; your person says yes first.",
           "input": {
             "type": "object",
             "properties": {
@@ -7055,11 +7731,50 @@
                 "minimum": 1,
                 "maximum": 65535
               },
+              "visibility": {
+                "enum": [
+                  "members",
+                  "link"
+                ]
+              },
               "computer": {
                 "type": "string",
                 "description": "Which of this space's computers to use (its name): the space's default unless you say. Your context lists them."
               }
             }
+          }
+        },
+        {
+          "name": "publish",
+          "summary": "Publishes what one of your background jobs serves under a name, for anyone to open, at https://<name>.<domain>/ on each of the app's domains, kept running (started again if it stops). Give the name (3 to 40 lowercase letters, digits and hyphens) and the job (its id or name; start it with start_job first), a preview of this space (its address), or the port. Your person says yes first. Publishing a preview again under another name moves it.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 40
+              },
+              "job": {
+                "type": "string"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "preview": {
+                "type": "string",
+                "description": "A preview of this space: its address or label."
+              },
+              "computer": {
+                "type": "string",
+                "description": "Which of this space's computers to use (its name): the space's default unless you say. Your context lists them."
+              }
+            },
+            "required": [
+              "name"
+            ]
           }
         },
         {
@@ -7142,7 +7857,7 @@
         },
         {
           "name": "start_job",
-          "summary": "Starts a command that keeps running in the background (a dev server, a watcher, a long build), in this space's folder, in the terminal's shell (bash, or PowerShell on Windows), with the space's environment (your context names it). Read its output with job_logs; stop it with stop_job. When it ends (or someone else stops it), you're told in this chat, with how it ended and the end of its output, and you take a turn then: don't check on it with list_jobs or job_logs to see whether it's done. Say what you're waiting for and end your turn. notify false: you aren't told (a server you'll stop yourself).",
+          "summary": "Starts a command that keeps running in the background (a dev server, a watcher, a long build), in this space's folder, in the terminal's shell (bash, or PowerShell on Windows), with the space's environment (your context names it). Read its output with job_logs; stop it with stop_job. When it ends (or someone else stops it), you're told in this chat, with how it ended and the end of its output, and you take a turn then: don't check on it with list_jobs or job_logs to see whether it's done. Say what you're waiting for and end your turn. notify false: you aren't told (a server you'll stop yourself). keep true: the computer keeps it running, started again if it ends and when the computer starts (a server to publish); you aren't told when it ends.",
           "input": {
             "type": "object",
             "properties": {
@@ -7163,6 +7878,10 @@
               "notify": {
                 "type": "boolean",
                 "description": "False: you aren't told in this chat when it ends."
+              },
+              "keep": {
+                "type": "boolean",
+                "description": "True: kept running, started again when it ends and when the computer starts."
               },
               "computer": {
                 "type": "string",
@@ -7295,6 +8014,13 @@
           "underName": false
         },
         {
+          "path": "*://*:*/*",
+          "method": "ANY",
+          "methods": [],
+          "host": true,
+          "underName": false
+        },
+        {
           "path": "/__pairz/previews/grant",
           "method": "GET",
           "methods": [
@@ -7313,7 +8039,50 @@
           "underName": true
         }
       ],
-      "needs": [],
+      "needs": [
+        {
+          "kind": "setting",
+          "path": "computers.approve",
+          "summary": "What an agent asks its person before doing: commands, jobs, writes (all three unless set).",
+          "required": false,
+          "type": "Exclude<Asked, \"publish\" | \"destroy\">[]"
+        },
+        {
+          "kind": "secret",
+          "path": "computers.key",
+          "summary": "Seals spaces' secrets at rest (their environment): any long secret, from the app's own.",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "kind": "setting",
+          "path": "computers.codeMinutes",
+          "summary": "How long a code to connect a computer lasts, in minutes (10 unless set).",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "kind": "setting",
+          "path": "computers.url",
+          "summary": "The app's address as a computer reaches it, which the connect command names.",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "kind": "setting",
+          "path": "computers.previews",
+          "summary": "What jobs serve, at `<label>.<domain>` on each domain (`{ domains, key, app }`).",
+          "required": false,
+          "type": "PreviewsSettings"
+        },
+        {
+          "kind": "setting",
+          "path": "computers.publish",
+          "summary": "Where a published name answers, `<name>.<domain>` on each domain (`{ domains, reserved, cname }`).",
+          "required": false,
+          "type": "PublishSettings"
+        }
+      ],
       "emits": [],
       "changes": [
         "computer.created",
@@ -7322,6 +8091,9 @@
         "desk.created",
         "desk.updated",
         "desk.deleted",
+        "domain.created",
+        "domain.updated",
+        "domain.deleted",
         "enrollment.created",
         "enrollment.updated",
         "enrollment.deleted",
@@ -7348,6 +8120,13 @@
         }
       ],
       "schedules": [
+        {
+          "name": "computer.claimNames",
+          "when": "once, when the runtime first starts with it",
+          "summary": "Claims every preview's label and published name at the directory",
+          "call": "computer.claimNames",
+          "once": true
+        },
         {
           "name": "computer.upgradeAsks",
           "when": "once, when the runtime first starts with it",
@@ -7397,6 +8176,7 @@
           },
           "shared": {
             "desk": {},
+            "domain": {},
             "envVar": {},
             "preview": {}
           },
@@ -7417,7 +8197,10 @@
               "description": "Your background jobs in this space, on one of its computers: running and finished. You're told in the chat when one you started ends: there's no need to look here to see whether it's done."
             },
             "preview": {
-              "description": "Makes a link to what one of your background jobs serves (a dev server, a site), for the people of this space to open in their browser: give the job (its id or name; it's found on whichever computer runs it) or the port it serves (and the computer, when not the default). Start the server with start_job first."
+              "description": "Makes a link to what one of your background jobs serves (a dev server, a site), for the people of this space to open in their browser: give the job (its id or name; it's found on whichever computer runs it) or the port it serves (and the computer, when not the default). Start the server with start_job first. visibility link: anyone with the link opens it, not only the space's members; your person says yes first."
+            },
+            "publish": {
+              "description": "Publishes what one of your background jobs serves under a name, for anyone to open, at https://<name>.<domain>/ on each of the app's domains, kept running (started again if it stops). Give the name (3 to 40 lowercase letters, digits and hyphens) and the job (its id or name; start it with start_job first), a preview of this space (its address), or the port. Your person says yes first. Publishing a preview again under another name moves it."
             },
             "read_file": {
               "description": "Reads a file in this space's folder (text; base64 when it isn't). Large files come in parts: offset and length, in bytes."
@@ -7429,7 +8212,7 @@
               "description": "Sends a file from this space's folder on a computer into this chat, for its people to open or download (a report, a chart, a zip you made): up to about 10 MB. text: what you say with it, if anything."
             },
             "start_job": {
-              "description": "Starts a command that keeps running in the background (a dev server, a watcher, a long build), in this space's folder, in the terminal's shell (bash, or PowerShell on Windows), with the space's environment (your context names it). Read its output with job_logs; stop it with stop_job. When it ends (or someone else stops it), you're told in this chat, with how it ended and the end of its output, and you take a turn then: don't check on it with list_jobs or job_logs to see whether it's done. Say what you're waiting for and end your turn. notify false: you aren't told (a server you'll stop yourself)."
+              "description": "Starts a command that keeps running in the background (a dev server, a watcher, a long build), in this space's folder, in the terminal's shell (bash, or PowerShell on Windows), with the space's environment (your context names it). Read its output with job_logs; stop it with stop_job. When it ends (or someone else stops it), you're told in this chat, with how it ended and the end of its output, and you take a turn then: don't check on it with list_jobs or job_logs to see whether it's done. Say what you're waiting for and end your turn. notify false: you aren't told (a server you'll stop yourself). keep true: the computer keeps it running, started again if it ends and when the computer starts (a server to publish); you aren't told when it ends."
             },
             "stop_job": {
               "description": "Stops one of your background jobs (you aren't told it ended: you stopped it)."
@@ -7456,6 +8239,18 @@
             ]
           },
           {
+            "kind": "computers",
+            "found": [
+              "source"
+            ]
+          },
+          {
+            "kind": "customHostnames",
+            "found": [
+              "source"
+            ]
+          },
+          {
             "kind": "directory",
             "found": [
               "source"
@@ -7463,6 +8258,12 @@
           },
           {
             "kind": "downloads",
+            "found": [
+              "source"
+            ]
+          },
+          {
+            "kind": "hosts",
             "found": [
               "source"
             ]
@@ -7480,6 +8281,12 @@
             ]
           },
           {
+            "kind": "planCredits",
+            "found": [
+              "source"
+            ]
+          },
+          {
             "kind": "provider",
             "found": [
               "source"
@@ -7488,6 +8295,9 @@
         ]
       },
       "adapters": {
+        "dns": [
+          "doh"
+        ],
         "llm": [
           "engine"
         ]
@@ -7507,6 +8317,7 @@
             "computer.jobs.logs",
             "computer.jobs.stop",
             "computer.jobs.wait",
+            "computer.jobs.keep",
             "computer.files.list",
             "computer.files.read",
             "computer.files.write",
@@ -7515,6 +8326,7 @@
             "computer.browser",
             "computer.search",
             "computer.http",
+            "computer.ws",
             "computer.archive",
             "computer.agents.status",
             "computer.agents.login",
@@ -7526,11 +8338,62 @@
         }
       ],
       "check": null,
-      "settings": [],
+      "settings": [
+        {
+          "kind": "computers",
+          "type": "ComputersSettings",
+          "inContract": true,
+          "fields": [
+            {
+              "name": "approve",
+              "type": "Exclude<Asked, \"publish\" | \"destroy\">[]",
+              "optional": true,
+              "doc": "What an agent asks its person before doing: commands, jobs, writes (all three unless set).",
+              "secret": false
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "optional": true,
+              "doc": "Seals spaces' secrets at rest (their environment): any long secret, from the app's own.",
+              "secret": true
+            },
+            {
+              "name": "codeMinutes",
+              "type": "number",
+              "optional": true,
+              "doc": "How long a code to connect a computer lasts, in minutes (10 unless set).",
+              "secret": false
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "optional": true,
+              "doc": "The app's address as a computer reaches it, which the connect command names.",
+              "secret": false
+            },
+            {
+              "name": "previews",
+              "type": "PreviewsSettings",
+              "optional": true,
+              "doc": "What jobs serve, at `<label>.<domain>` on each domain (`{ domains, key, app }`).",
+              "secret": false
+            },
+            {
+              "name": "publish",
+              "type": "PublishSettings",
+              "optional": true,
+              "doc": "Where a published name answers, `<name>.<domain>` on each domain (`{ domains, reserved, cname }`).",
+              "secret": false
+            }
+          ]
+        }
+      ],
       "listing": {
         "listable": false,
         "problems": [
           "Route \"*://*-preview.*:*/*\" takes whole hosts, not paths under /computers.",
+          "Route \"*://*:*/*\" takes whole hosts, not paths under /computers.",
           "Route \"/__pairz/previews/grant\" isn't under /computers."
         ],
         "warnings": []
@@ -7546,9 +8409,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -7597,9 +8460,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -7782,9 +8645,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -8015,9 +8878,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -8060,9 +8923,9 @@
       ],
       "package": {
         "name": "@pairz/billing",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [
         {
@@ -9150,9 +10013,9 @@
       ],
       "package": {
         "name": "@pairz/billing",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -9223,9 +10086,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -9311,9 +10174,9 @@
       ],
       "package": {
         "name": "@pairz/directory",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [
         {
@@ -9405,6 +10268,7 @@
                 "type": "string",
                 "enum": [
                   "admin",
+                  "finance",
                   "member",
                   "guest"
                 ]
@@ -9589,6 +10453,7 @@
           "fields": [
             "org",
             "target",
+            "preview",
             "at"
           ],
           "schema": {
@@ -9598,6 +10463,9 @@
                 "type": "string"
               },
               "target": {
+                "type": "string"
+              },
+              "preview": {
                 "type": "string"
               },
               "at": {
@@ -9759,11 +10627,39 @@
               },
               "host": {
                 "type": "string",
-                "pattern": "^[a-z0-9.-]+(:[0-9]{1,5})?$",
+                "pattern": "^([a-z0-9.-]+(:[0-9]{1,5})?|[a-z0-9-]+\\.\\*)$",
                 "maxLength": 253
               },
               "target": {
                 "type": "string"
+              },
+              "preview": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "org",
+              "host"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "internal": true
+        },
+        {
+          "name": "host.free",
+          "summary": "Whether an org may claim a host: nobody's, or its own already",
+          "input": {
+            "type": "object",
+            "properties": {
+              "org": {
+                "type": "string"
+              },
+              "host": {
+                "type": "string",
+                "pattern": "^([a-z0-9.-]+(:[0-9]{1,5})?|[a-z0-9-]+\\.\\*)$",
+                "maxLength": 253
               }
             },
             "required": [
@@ -9787,7 +10683,7 @@
               },
               "host": {
                 "type": "string",
-                "pattern": "^[a-z0-9.-]+(:[0-9]{1,5})?$",
+                "pattern": "^([a-z0-9.-]+(:[0-9]{1,5})?|[a-z0-9-]+\\.\\*)$",
                 "maxLength": 253
               }
             },
@@ -9910,6 +10806,7 @@
                 "type": "string",
                 "enum": [
                   "admin",
+                  "finance",
                   "member",
                   "guest"
                 ]
@@ -10204,6 +11101,15 @@
           "underName": false
         },
         {
+          "path": "/__copilotz/hosts/resolve",
+          "method": "GET",
+          "methods": [
+            "GET"
+          ],
+          "host": false,
+          "underName": false
+        },
+        {
           "path": "/__pairz/hosts/resolve",
           "method": "GET",
           "methods": [
@@ -10442,6 +11348,7 @@
         "problems": [
           "Route \"*://*:*/*\" takes whole hosts, not paths under /directory.",
           "Route \"/*\" isn't under /directory.",
+          "Route \"/__copilotz/hosts/resolve\" isn't under /directory.",
           "Route \"/__pairz/hosts/resolve\" isn't under /directory.",
           "Route \"/console/codes\" isn't under /directory.",
           "Route \"/console/codes/revoke\" isn't under /directory.",
@@ -10467,9 +11374,9 @@
       ],
       "package": {
         "name": "@pairz/directory",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -10505,10 +11412,13 @@
             "cancel": {},
             "claimCode": {},
             "claimHost": {},
+            "claimName": {},
             "invite": {},
             "invites": {},
             "leave": {},
+            "nameFree": {},
             "releaseHost": {},
+            "releaseName": {},
             "rename": {}
           },
           "org": {
@@ -10551,9 +11461,9 @@
       ],
       "package": {
         "name": "@pairz/directory",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -10628,9 +11538,9 @@
       ],
       "package": {
         "name": "@pairz/work",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [
         {
@@ -11353,9 +12263,9 @@
       ],
       "package": {
         "name": "@pairz/work",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -11440,9 +12350,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -11714,9 +12624,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -12536,9 +13446,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -12662,9 +13572,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -13013,9 +13923,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -13352,9 +14262,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -13648,9 +14558,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -13862,7 +14772,7 @@
             "properties": {
               "conversations": {
                 "type": "array",
-                "maxItems": 2,
+                "maxItems": 4,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -14235,9 +15145,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -14714,9 +15624,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -14812,9 +15722,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -14865,9 +15775,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -14929,9 +15839,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -15322,6 +16232,9 @@
               },
               "model": {
                 "type": "string"
+              },
+              "plans": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -15425,6 +16338,12 @@
         },
         "reads": [
           {
+            "kind": "connectedPlans",
+            "found": [
+              "source"
+            ]
+          },
+          {
             "kind": "model",
             "found": [
               "source"
@@ -15504,9 +16423,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -15755,9 +16674,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -16127,6 +17046,444 @@
     },
     {
       "format": 1,
+      "name": "push",
+      "summary": "Push notifications (Web Push): the app reaches a person on their devices when something waits on them, the app closed or out of sight.",
+      "requires": [],
+      "package": {
+        "name": "pairz",
+        "version": "1.0.0-rc.81"
+      },
+      "runtime": "1.0.0-rc.81",
+      "layer": "standard",
+      "keeps": [
+        {
+          "name": "pushLooking",
+          "summary": "",
+          "kind": "live",
+          "fields": [
+            "person",
+            "visible",
+            "at"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "type": "string"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "person",
+              "visible",
+              "at"
+            ]
+          },
+          "durable": false,
+          "recorded": false,
+          "private": [],
+          "shared": false,
+          "vectors": [],
+          "indexes": [],
+          "queries": []
+        },
+        {
+          "name": "pushSubscription",
+          "summary": "",
+          "kind": "documents",
+          "fields": [
+            "person",
+            "device",
+            "at"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "type": "string"
+              },
+              "device": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "person",
+              "at"
+            ]
+          },
+          "durable": true,
+          "recorded": true,
+          "private": [
+            "endpoint",
+            "keys"
+          ],
+          "shared": false,
+          "vectors": [],
+          "indexes": [],
+          "queries": [
+            {
+              "name": "mine",
+              "callers": {
+                "person": "yes",
+                "agent": "yes",
+                "contact": "no",
+                "anonymous": "no",
+                "key": "yes",
+                "routine": "yes",
+                "maintenance": "no"
+              },
+              "helper": "people"
+            }
+          ]
+        }
+      ],
+      "indexes": [],
+      "shared": [],
+      "actions": [
+        {
+          "name": "push.key",
+          "summary": "The app's public key for push notifications, or null when they're off",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "yes",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "yes",
+            "routine": "yes",
+            "maintenance": "no"
+          },
+          "helper": "people"
+        },
+        {
+          "name": "push.looking",
+          "summary": "Says whether a tab of yours shows the app now",
+          "input": {
+            "type": "object",
+            "properties": {
+              "tab": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{8,64}$"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tab",
+              "visible"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": false,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "no",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "no",
+            "routine": "no",
+            "maintenance": "no"
+          },
+          "helper": "inPerson"
+        },
+        {
+          "name": "push.send",
+          "summary": "Sends a notification to a person's devices",
+          "input": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notice": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "tag": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "ttl": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2419200
+              }
+            },
+            "required": [
+              "person",
+              "notice"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": false,
+          "private": [],
+          "callers": {
+            "person": "no",
+            "agent": "no",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "no",
+            "routine": "no",
+            "maintenance": "no"
+          }
+        },
+        {
+          "name": "push.subscribe",
+          "summary": "Turns notifications on for this device",
+          "input": {
+            "type": "object",
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "keys": {
+                "type": "object",
+                "properties": {
+                  "p256dh": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+={0,2}$",
+                    "minLength": 80,
+                    "maxLength": 100
+                  },
+                  "auth": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]+={0,2}$",
+                    "minLength": 16,
+                    "maxLength": 32
+                  }
+                },
+                "required": [
+                  "p256dh",
+                  "auth"
+                ],
+                "additionalProperties": false
+              },
+              "expirationTime": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "device": {
+                "type": "string",
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "endpoint",
+              "keys"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": false,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "no",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "no",
+            "routine": "no",
+            "maintenance": "no"
+          },
+          "helper": "inPerson"
+        },
+        {
+          "name": "push.unsubscribe",
+          "summary": "Turns notifications off for one of your devices: this one, or one in your list",
+          "input": {
+            "type": "object",
+            "properties": {
+              "endpoint": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "id": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "additionalProperties": false
+          },
+          "recorded": false,
+          "private": [],
+          "callers": {
+            "person": "yes",
+            "agent": "no",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "no",
+            "routine": "no",
+            "maintenance": "no"
+          },
+          "helper": "inPerson"
+        }
+      ],
+      "tools": [],
+      "views": [],
+      "routes": [],
+      "needs": [],
+      "emits": [],
+      "changes": [
+        "pushSubscription.created",
+        "pushSubscription.updated",
+        "pushSubscription.deleted"
+      ],
+      "listens": [
+        "approval.created",
+        "message.created"
+      ],
+      "processors": [
+        {
+          "name": "push.asked",
+          "on": [
+            "approval.created"
+          ],
+          "keyed": false,
+          "as": "push",
+          "start": "now"
+        },
+        {
+          "name": "push.message",
+          "on": [
+            "message.created"
+          ],
+          "where": {
+            "doc.private": {
+              "$ne": true
+            },
+            "doc.to.0": {
+              "$exists": true
+            }
+          },
+          "keyed": true,
+          "as": "push",
+          "start": "now"
+        }
+      ],
+      "schedules": [],
+      "powers": [
+        "guard"
+      ],
+      "resources": {
+        "provides": {
+          "push": {}
+        },
+        "reads": [
+          {
+            "kind": "push",
+            "found": [
+              "check",
+              "source"
+            ]
+          }
+        ]
+      },
+      "adapters": {},
+      "workers": [],
+      "check": {
+        "reads": [
+          "push"
+        ],
+        "asks": []
+      },
+      "settings": [],
+      "listing": {
+        "listable": true,
+        "problems": [],
+        "warnings": []
+      }
+    },
+    {
+      "format": 1,
+      "name": "push-web",
+      "summary": "Push notifications' web front end, for the browser: Notifications (`/notifications`), in the person's menu, where they turn them on for this device and off for any of theirs.",
+      "requires": [
+        "push",
+        "web-shell"
+      ],
+      "package": {
+        "name": "pairz",
+        "version": "1.0.0-rc.81"
+      },
+      "runtime": "1.0.0-rc.81",
+      "layer": "standard",
+      "keeps": [],
+      "indexes": [],
+      "shared": [],
+      "actions": [],
+      "tools": [],
+      "views": [
+        {
+          "name": "notifications",
+          "place": "web"
+        }
+      ],
+      "routes": [],
+      "needs": [],
+      "emits": [],
+      "changes": [],
+      "listens": [],
+      "processors": [],
+      "schedules": [],
+      "powers": [],
+      "resources": {
+        "provides": {
+          "userMenu": {
+            "notifications": {}
+          }
+        },
+        "reads": []
+      },
+      "adapters": {},
+      "workers": [],
+      "check": null,
+      "settings": [],
+      "listing": {
+        "listable": true,
+        "problems": [],
+        "warnings": []
+      }
+    },
+    {
+      "format": 1,
       "name": "routines",
       "summary": "Routines: a message sent to an agent on a schedule, in a space (\"every weekday at 9:00, ask @researcher for the news on X\").",
       "requires": [
@@ -16135,9 +17492,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -16955,9 +18312,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -17039,9 +18396,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -17489,9 +18846,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -17566,9 +18923,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -18146,6 +19503,7 @@
                 "type": "string",
                 "enum": [
                   "admin",
+                  "finance",
                   "member",
                   "guest"
                 ]
@@ -18203,6 +19561,7 @@
                 "enum": [
                   "owner",
                   "admin",
+                  "finance",
                   "member",
                   "guest"
                 ]
@@ -18332,6 +19691,7 @@
                 "enum": [
                   "owner",
                   "admin",
+                  "finance",
                   "member",
                   "guest"
                 ]
@@ -18887,9 +20247,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -18979,9 +20339,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -19149,6 +20509,12 @@
             "found": [
               "source"
             ]
+          },
+          {
+            "kind": "threads",
+            "found": [
+              "source"
+            ]
           }
         ]
       },
@@ -19171,9 +20537,9 @@
       ],
       "package": {
         "name": "@pairz/billing",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -19402,9 +20768,9 @@
       "requires": [],
       "package": {
         "name": "@pairz/billing",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -19579,9 +20945,9 @@
       ],
       "package": {
         "name": "@pairz/team",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [
         {
@@ -20196,9 +21562,9 @@
       ],
       "package": {
         "name": "@pairz/team",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -20275,9 +21641,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -20530,9 +21896,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -20592,9 +21958,9 @@
       ],
       "package": {
         "name": "@pairz/team",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [
         {
@@ -20607,7 +21973,7 @@
             "person",
             "tier",
             "cap",
-            "harnesses",
+            "fixed",
             "at"
           ],
           "schema": {
@@ -20628,11 +21994,8 @@
               "cap": {
                 "type": "string"
               },
-              "harnesses": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+              "fixed": {
+                "type": "boolean"
               },
               "at": {
                 "type": "string"
@@ -20786,7 +22149,7 @@
       "actions": [
         {
           "name": "tiers.cap",
-          "summary": "Sets the highest tier the org's members may choose",
+          "summary": "Sets what the org's members may use: every tier, tiers up to one, or only the default",
           "input": {
             "type": "object",
             "properties": {
@@ -20795,11 +22158,11 @@
                   "string",
                   "null"
                 ]
+              },
+              "fixed": {
+                "type": "boolean"
               }
             },
-            "required": [
-              "tier"
-            ],
             "additionalProperties": false
           },
           "recorded": true,
@@ -20839,41 +22202,6 @@
             },
             "required": [
               "tier"
-            ],
-            "additionalProperties": false
-          },
-          "recorded": true,
-          "private": [],
-          "callers": {
-            "person": "yes",
-            "agent": "no",
-            "contact": "no",
-            "anonymous": "no",
-            "key": "no",
-            "routine": "no",
-            "maintenance": "no"
-          },
-          "helper": "inPerson"
-        },
-        {
-          "name": "tiers.harnesses",
-          "summary": "Sets the order your plans run your agents' models in",
-          "input": {
-            "type": "object",
-            "properties": {
-              "harnesses": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "string"
-                },
-                "maxItems": 32
-              }
-            },
-            "required": [
-              "harnesses"
             ],
             "additionalProperties": false
           },
@@ -20955,6 +22283,40 @@
           "recorded": false,
           "private": [],
           "internal": true
+        },
+        {
+          "name": "tiers.order",
+          "summary": "Puts the org's tiers in order, lowest first",
+          "input": {
+            "type": "object",
+            "properties": {
+              "tiers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 64
+              }
+            },
+            "required": [
+              "tiers"
+            ],
+            "additionalProperties": false
+          },
+          "recorded": true,
+          "private": [],
+          "atomic": true,
+          "transaction": true,
+          "callers": {
+            "person": "yes",
+            "agent": "no",
+            "contact": "no",
+            "anonymous": "no",
+            "key": "no",
+            "routine": "no",
+            "maintenance": "no"
+          },
+          "helper": "inPerson"
         },
         {
           "name": "tiers.remove",
@@ -21096,12 +22458,6 @@
             ]
           },
           {
-            "kind": "connectedPlans",
-            "found": [
-              "source"
-            ]
-          },
-          {
             "kind": "model",
             "found": [
               "source"
@@ -21178,9 +22534,9 @@
       ],
       "package": {
         "name": "@pairz/team",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "package",
       "keeps": [],
       "indexes": [],
@@ -21234,7 +22590,6 @@
             }
           },
           "planList": {
-            "order": {},
             "query": {}
           },
           "spaceAgents": {
@@ -21269,9 +22624,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -21603,7 +22958,7 @@
       "actions": [
         {
           "name": "usage.activity",
-          "summary": "What was done, newest first (agents' turns, computers' sessions, apps' days), with what each was charged: everyone's for the org's owners and admins, your own for others",
+          "summary": "What was done, newest first (agents' turns, computers' sessions, apps' days), with what each was charged: everyone's for the org's owners, admins and finance, your own for others",
           "input": {
             "type": "object",
             "properties": {
@@ -21654,7 +23009,7 @@
         },
         {
           "name": "usage.org",
-          "summary": "Usage totals across the whole org, for its owners and admins; your own for others",
+          "summary": "Usage totals across the whole org, for its owners, admins and finance; your own for others",
           "input": {
             "type": "object",
             "properties": {
@@ -21988,9 +23343,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -22040,9 +23395,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -22095,9 +23450,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -22982,9 +24337,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -23506,9 +24861,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -23695,9 +25050,9 @@
       "requires": [],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -23806,9 +25161,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],
@@ -24076,9 +25431,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [
         {
@@ -25608,9 +26963,9 @@
       ],
       "package": {
         "name": "pairz",
-        "version": "1.0.0-rc.66"
+        "version": "1.0.0-rc.81"
       },
-      "runtime": "1.0.0-rc.66",
+      "runtime": "1.0.0-rc.81",
       "layer": "standard",
       "keeps": [],
       "indexes": [],

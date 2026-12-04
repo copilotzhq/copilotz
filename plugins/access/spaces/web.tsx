@@ -132,7 +132,7 @@ export const spacesWeb: Plugin = definePlugin({
         view: "org.members",
         icon: "users",
         order: 20,
-        roles: ["owner", "admin", "member"],
+        roles: ["owner", "admin", "finance", "member"],
       },
     },
   },

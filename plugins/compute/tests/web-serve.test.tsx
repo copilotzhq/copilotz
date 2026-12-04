@@ -19,6 +19,8 @@ import { AddChoices, AddDialog } from "../computers/views/web/add.tsx";
 import { Desks } from "../computers/views/web/desks.tsx";
 import { jobActionsOf, kindsOf } from "../computers/views/web/kinds.ts";
 import { JobServe, Previews, type Served } from "../computers/views/web/serve.tsx";
+import { PublishDialog, typedName } from "../computers/views/web/publish.tsx";
+import { publishedUrls } from "../computers/shared/hosts.ts";
 import { stepView } from "../computers/views/web/step.tsx";
 import { test } from "../../../testing/mod.ts";
 
@@ -222,4 +224,65 @@ test("a tool step says the computer it ran on, where the space has several; a co
     terminal({ stdin: "ls", computer: "desktop" }, "desktop is offline: ana can start it again."),
     "no computer",
   );
+});
+
+test("a published preview: its addresses on each domain, and its custom domains, live or waiting for DNS", () => {
+  const published: Preview = {
+    ...preview,
+    visibility: "link",
+    url: "https://abcdefghij-preview.pairz.dev/",
+    name: "shop",
+    publishing: { domains: ["pairz.app", "copilotz.app"], cname: "edge.pairz.app" },
+    urls: ["https://shop.pairz.app/", "https://shop.copilotz.app/"],
+    domains: [
+      {
+        _id: "shop.example.com",
+        name: "shop",
+        space: "s1",
+        token: "pairz-0123",
+        by: "ana",
+        at: "2026-12-04T00:00:00.000Z",
+        verified: "2026-12-04T00:01:00.000Z",
+      },
+      {
+        _id: "www.example.com",
+        name: "shop",
+        space: "s1",
+        token: "pairz-4567",
+        by: "ana",
+        at: "2026-12-04T00:02:00.000Z",
+      },
+    ],
+  };
+  const drawn = text(draw(<Previews served={served([published])} jobs={[job]} me="ana" />));
+  assertStringIncludes(drawn, "Published as shop");
+  assertStringIncludes(drawn, "shop.pairz.app");
+  assertStringIncludes(drawn, "shop.copilotz.app");
+  assertStringIncludes(drawn, "Custom domains");
+  assertStringIncludes(drawn, "shop.example.com Live");
+  assertStringIncludes(drawn, "www.example.com Waiting for DNS Check DNS");
+  // A waiting one says the records to make: where it points, and the TXT record that proves it.
+  assertStringIncludes(drawn, "CNAME www.example.com edge.pairz.app");
+  assertStringIncludes(drawn, "TXT _pairz.www.example.com pairz-4567");
+  assert(!drawn.includes("pairz-0123"), "a live one's records aren't shown");
+  // One that isn't published shows neither.
+  const plain = text(draw(<Previews served={served([preview])} jobs={[job]} me="ana" />));
+  assert(!plain.includes("Custom domains"), plain);
+});
+
+test("the publish dialog: a name as it's typed, and where it'll be on each domain", () => {
+  assertEquals(typedName("My Shop_2!"), "myshop2");
+  assertEquals(publishedUrls("shop", ["pairz.app", "apps.localhost:8790"]), [
+    "https://shop.pairz.app/",
+    "http://shop.apps.localhost:8790/",
+  ]);
+  const drawn = text(draw(
+    <PublishDialog
+      preview={{ ...preview, publishing: { domains: ["pairz.app", "copilotz.app"] } }}
+      call={() => Promise.resolve({} as never)}
+      onClose={() => {}}
+    />,
+  ));
+  assertStringIncludes(drawn, "Publish under a name");
+  assertStringIncludes(drawn, "It'll be at name.pairz.app name.copilotz.app");
 });

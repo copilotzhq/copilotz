@@ -145,14 +145,19 @@ export type Provider = Endpoint & {
  * (the `harnesses` setting) runs each model on theirs first (see plans.ts).
  */
 export type Harness = {
-  /** Where it goes among a person's plans until they reorder them, lowest first. */
+  /**
+   * Where it goes among a person's plans, lowest first, the same for everyone:
+   * a maker's own plan before one that runs every maker's (Cursor's).
+   */
   order: number;
   /**
    * The models it runs, by their API id (`"anthropic/claude-opus-5-5"`) or a
    * provider's every one (`"anthropic/*"`), each by its own name for it
-   * (`"*"`: the same). An id wins over its provider's `"*"`. Only until the
-   * plan says which models it runs (`served`, on a model list): its list
-   * wins then.
+   * (`"*"`: the same). An id wins over its provider's `"*"`, and names a
+   * model the plan calls its own way (Cursor's table), or the plan's own
+   * (`"cursor-plan/composer-2.5"`). Only until the plan says which models it
+   * runs (`served`, on a model list): its list wins then, by the API's names
+   * and those this map gives.
    */
   serves: Record<string, string>;
   /**
@@ -175,8 +180,8 @@ export type ModelSettings = {
   /** What it reads besides text, where the catalog doesn't know it (or is wrong): `["image"]`. */
   input?: Media[];
   /**
-   * A person's plans (providers with `harness`), in their order: each model
-   * of the list runs on those that serve it first, model by model, and on
+   * A person's plans (providers with `harness`), in the plans' order: each
+   * model of the list runs on those that serve it first, model by model, and on
    * the list's own providers after every plan. An entry naming one of them
    * stands for its model, on plans only. Left with nothing, the list is tried
    * as written.

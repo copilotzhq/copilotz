@@ -3,9 +3,9 @@
  * `npm test`", "write `src/a.ts`", "start `npm run dev`", "publish Shop".
  * The verb comes from the kind of work (and, for a write, from its detail:
  * `write <path>` or `edit <path>`); `what` is the command, the path or the
- * app's name. A publish's detail says what it's from (`publish <name> from
- * job <job> on port <port> from <folder>`), and its `preview`, when it's an
- * address, where it'll be. And a write's `preview`, as lines to show: what
+ * app's name. A publish's detail says where and what it's from (`publish
+ * <name> at <address> from job <job> on port <port>`), and its `preview`,
+ * when it's an address, where it'll be. And a write's `preview`, as lines to show: what
  * a new file will say, or what an edit changes (a diff's `+` and `-` lines,
  * as added and removed).
  */
@@ -49,13 +49,13 @@ export type Publishing = { name: string; job?: string; port?: number; path?: str
 
 export function publishOf(detail: string): Publishing {
   const rest = /^publish\s+([\s\S]+)$/.exec(detail)?.[1] ?? detail;
-  // As it's written: `<name>[ from job <job>][ on port <port>][ from <folder>]`.
-  const at = rest.search(/ (from job \S+|on port \d+|from \S+)( |$)/);
+  // As it's written: `<name>[ at <address>][ from job <job>][ on port <port>][ from <folder>]`.
+  const at = rest.search(/ (at \S+|from job \S+|on port \d+|from \S+)( |$)/);
   const name = (at < 0 ? rest : rest.slice(0, at)).trim();
   const tail = at < 0 ? "" : rest.slice(at);
   const job = / from job (\S+)/.exec(tail)?.[1];
   const port = / on port (\d+)/.exec(tail)?.[1];
-  const path = / from (?!job )(\S+)/.exec(tail)?.[1];
+  const path = / from (?!job )(\S+)/.exec(tail.replace(/ at \S+/, ""))?.[1];
   return {
     name: name || rest,
     ...(job ? { job } : {}),

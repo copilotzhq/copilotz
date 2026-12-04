@@ -91,11 +91,19 @@ export const claimOf = (dir: Asks, resources: Resources, host: string): Promise<
     () => dir.query<Claim | null>("orgHost.resolve", { host: plainHost(host) }),
   );
 
-/** Forgets what's kept of an org, or of a host, here: it just changed. */
-export function forget(resources: Resources, what: { org?: string; host?: string }): void {
+/** Forgets what's kept of an org, a host, or a name (every host it's the first label of) here: it just changed. */
+export function forget(
+  resources: Resources,
+  what: { org?: string; host?: string; name?: string },
+): void {
   const state = stateOf(resources);
   if (what.org !== undefined) state.info.delete(what.org);
   if (what.host !== undefined) state.claims.delete(plainHost(what.host));
+  if (what.name !== undefined) {
+    for (const host of state.claims.keys()) {
+      if (host.split(".")[0] === what.name) state.claims.delete(host);
+    }
+  }
 }
 
 /** Who goes into an org: what the directory signs, and the org's `/enter` reads. */

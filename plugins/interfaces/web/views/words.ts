@@ -57,6 +57,8 @@ export const say = defineWords("shell", {
   roleOwnerLets: "Runs the org: everything admins do, and makes or unmakes owners",
   roleAdmin: "Admin",
   roleAdminLets: "Invites people, changes roles, and reaches everything in the org",
+  roleFinance: "Finance",
+  roleFinanceLets: "A member who also sees what the whole org used and spent",
   roleMember: "Member",
   roleMemberLets: "Works in their spaces, makes new ones, and sees who's in the org",
   roleGuest: "Guest",

@@ -39,11 +39,12 @@ import { createBrowserWork } from "./workloads/browser.ts";
 import { createFiles, putting } from "./workloads/files.ts";
 import { createHttp } from "./workloads/http.ts";
 import { machineInfo } from "./workloads/info.ts";
-import { createJobs } from "./workloads/jobs.ts";
+import { createJobs, type JobsOptions } from "./workloads/jobs.ts";
 import { createSpaces } from "./workloads/spaces.ts";
 import { childEnv, homeEnv } from "./workloads/processes.ts";
 import { search } from "./workloads/search.ts";
 import { findShell, type Shell } from "./workloads/shell.ts";
+import { createSockets } from "./workloads/sockets.ts";
 import { createShells, type ShellLimits } from "./workloads/terminal.ts";
 import { envVar } from "../../../../runtime/legacy-env.ts";
 
@@ -74,6 +75,8 @@ export type ComputerOptions = {
   shells?: ShellLimits;
   /** How long a job gets to stop after SIGTERM. */
   jobStopGraceMs?: number;
+  /** How a kept job that ends on its own starts again (see workloads/jobs.ts). */
+  jobRestart?: JobsOptions["restart"];
   /** Whether it starts again the jobs it keeps: unless it's only enrolling (false). */
   resume?: boolean;
   /** Who's browser, unused this long, stops (its profile stays). */
@@ -137,6 +140,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
   const shells = createShells(spaces, shell, options.shells, env);
   const jobs = createJobs(spaces, shell, {
     stopGraceMs: options.jobStopGraceMs,
+    restart: options.jobRestart,
     kept: join(ownDir(root), "jobs.json"),
     log,
     env,
@@ -218,6 +222,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
     [WORK.jobsLogs]: answer(jobs.logs),
     [WORK.jobsStop]: answer(jobs.stop),
     [WORK.jobsWait]: answer(jobs.wait),
+    [WORK.jobsKeep]: answer(jobs.keep),
     [WORK.filesList]: answer(files.list),
     [WORK.filesRead]: answer(files.read),
     [WORK.filesWrite]: answer(files.write),
@@ -230,6 +235,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
     ),
     // Streamed both ways, not one JSON value.
     [WORK.http]: createHttp(spaces),
+    [WORK.ws]: createSockets(spaces),
     [WORK.archive]: createArchive(spaces),
     [WORK.agentsStatus]: agents.status,
     [WORK.agentsLogin]: agents.login,

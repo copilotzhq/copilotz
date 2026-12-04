@@ -80,8 +80,9 @@ spaces plugin's, in every org's runtime.
 - **Addressing:** one host serves every org, so the app works on a single address such as a Cloud
   Run URL. A browser's page goes to the org it's in (its `org` cookie); everything else that names
   an org goes by its address, `/o/<org>/…` (a key, a webhook, a computer, and the page's own
-  `/connect` and socket). An org may also claim a host of its own (a preview's, an app's), which
-  then reaches only that org's routes by host.
+  `/connect` and socket). An org may also claim a host of its own (a custom domain), or a name (a
+  host's first label on every domain: a preview's label, a published app's name), which then reaches
+  only that org's routes by host.
 
 ## One address: the directory's routes
 
@@ -98,7 +99,10 @@ its body, its socket), to the org's own `runtime.fetch`, which answers it by the
   lobby's (`directory.lobby`: the sign-in page, a runtime with the page plugin).
 - **A host an org claimed** (a route for every host but the app's own, which `hosts` names): that
   org's host routes alone; `GET /__pairz/hosts/resolve?host=` says whose a host is, for the app's
-  front.
+  front. A host's own claim comes first, then its first label's name (`shop.*` for `shop.pairz.app`
+  and `shop.copilotz.app` alike), so the app's domains can change without claiming again; the org's
+  runtime checks the domain. The app's code claims hosts only outside its own domains (a custom
+  domain, once its DNS proves it's the org's), so a host's claim never takes another org's name.
 - **Its own:** `GET /orgs` and `POST /orgs` (the account's orgs, a new one), `POST /orgs/enter`,
   `POST /orgs/invites/answer`, `POST /signout` out of every org it holds a session for (each ends
   where its org is open; signing out never opens one), and staff's `/console/orgs…` and
@@ -111,10 +115,12 @@ its body, its socket), to the org's own `runtime.fetch`, which answers it by the
 - its cookies' names (below);
 - the app's own hosts (`hosts`), so a host it claimed reaches only its host routes;
 - how it reaches the directory (`resources.directory`): invitations, leaving, renaming, claiming a
-  host, gift codes; and its `/enter`.
+  host or a name (one across the app: `nameFree` says before), gift codes; and its `/enter`.
 
 **Which org a request is for** is a query (`org.info`), kept 10 seconds; hosts' claims are kept a
-minute; each is forgotten at once when the directory changes it.
+minute; each is forgotten at once when the directory changes it (a name, every host it's the first
+label of), in the process that changed it: another instance may answer the old claim for up to a
+minute.
 
 **What else lives in the directory's runtime:** whatever has one address for every org. Stripe's
 webhook (`stripeWebhook`, `POST /__stripe/<seller>`) checks the signature, then hands each fact to
@@ -156,11 +162,13 @@ before it decides an upgrade (Oxian 0.23.4), so the org's runtime can be opened 
 
 ## Roles
 
-- **In an org:** owner, admin, member, guest.
+- **In an org:** owner, admin, finance, member, guest.
   - **Owners and admins have owner access to everything in the org,** as in Google Workspace: every
     space (Personal spaces included), conversation, agent, computer and memory. That lets them
     manage what someone leaves behind and hand it over. Members are told so in the app.
   - Members reach the spaces they're members of; guests only those they were invited to.
+  - **Finance** is a member who also sees what the whole org used (the usage plugin's `usage.org`
+    and `usage.activity`), as owners and admins do. Everyone else sees their own.
 - **Platform staff,** for now, have the same access in every org. Everything they do is recorded as
   theirs in the org's event log and shows in its activity.
 - **Agents** are unchanged. They act for whoever asked, narrowed to the conversation's space, even

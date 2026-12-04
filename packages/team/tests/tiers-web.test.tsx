@@ -9,7 +9,7 @@ import { assertEquals, assertStringIncludes } from "@std/assert";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Shown } from "../tiers/mod.ts";
-import { OrgAgents, SpendNote } from "../tiers/views/web/org.tsx";
+import { moved, OrgAgents, SpendNote } from "../tiers/views/web/org.tsx";
 import { SpaceTier } from "../tiers/views/web/space.tsx";
 import { Team, type TeamAgent } from "../tiers/views/web/team.tsx";
 import {
@@ -75,7 +75,7 @@ const shown = (more: Partial<Shown> = {}): Shown => ({
   ],
   removed: [],
   plan: "everyday",
-  org: { tier: null, cap: null },
+  org: { tier: null, cap: null, fixed: false },
   person: { tier: null },
   now: { tier: "everyday", by: "plan" },
   per: "message",
@@ -141,7 +141,8 @@ test("the org's tiers: the default, each kind's model and fallbacks, and changin
   assertStringIncludes(owner, "Decides Claude Haiku 5.5 then GPT-6 Luna");
   assertStringIncludes(owner, "Make it the default");
   assertStringIncludes(owner, "New tier");
-  assertStringIncludes(owner, "Members can choose up to");
+  assertStringIncludes(owner, "Members can use All tiers Up to Everyday Only the default");
+  assertEquals(owner.includes("Up to Expert"), false, "up to the last is all of them");
   assertEquals(owner.includes("owners and admins change these"), false);
   const member = text(<OrgAgents shown={shown()} team={team} may={false} org="Acme" call={call} />);
   assertStringIncludes(member, "Only Acme's owners and admins change these.");
@@ -149,10 +150,26 @@ test("the org's tiers: the default, each kind's model and fallbacks, and changin
     [
       member.includes("Make it the default"),
       member.includes("New tier"),
-      member.includes("Members can choose"),
+      member.includes("Members can use"),
     ],
     [false, false, false],
   );
+  // Only the default: said, to everyone.
+  const fixed = shown({ org: { tier: "everyday", cap: null, fixed: true } });
+  assertStringIncludes(
+    text(<OrgAgents shown={fixed} team={team} may org="Acme" call={call} />),
+    "Every chat runs on the default: nobody switches a chat's or a space's tier.",
+  );
+  assertStringIncludes(
+    text(<OrgAgents shown={fixed} team={team} may={false} org="Acme" call={call} />),
+    "Only the org's owners and admins change these, and every chat runs on the default.",
+  );
+});
+
+test("a chain in the order it's tried: a fallback moves up to first, and back down", () => {
+  assertEquals(moved(["a", "b", "c"], 1, 0), ["b", "a", "c"]);
+  assertEquals(moved(["a", "b", "c"], 2, 1), ["a", "c", "b"]);
+  assertEquals(moved(["a", "b", "c"], 0, 2), ["b", "c", "a"]);
 });
 
 test("a heavier default on Free says how much faster it spends; a plan with no credits says so", () => {
@@ -204,4 +221,19 @@ test("a space's default tier: as the org's says so; its managers choose any, wit
   assertStringIncludes(own, "New chats here start on Expert");
   assertStringIncludes(own, "This space's managers can change its default.");
   assertEquals(own.includes("As the org: Everyday"), false);
+  // Only the default: what the space chose is passed over, and there's nothing to choose.
+  const fixed = text(
+    <SpaceTier
+      shown={shown({
+        org: { tier: "everyday", cap: null, fixed: true },
+        space: { tier: "expert" },
+      })}
+      space="s1"
+      manage
+      call={call}
+    />,
+  );
+  assertStringIncludes(fixed, "New chats here start on Everyday");
+  assertStringIncludes(fixed, "nobody switches a chat's or a space's tier");
+  assertEquals(fixed.includes("As the org: Everyday"), false);
 });

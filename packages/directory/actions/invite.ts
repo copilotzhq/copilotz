@@ -15,7 +15,7 @@ export const sendInviteAction = defineAction({
     properties: {
       org: { type: "string" },
       email: { type: "string", pattern: "^[^@\\s]+@[^@\\s]+$" },
-      role: { type: "string", enum: ["admin", "member", "guest"] },
+      role: { type: "string", enum: ["admin", "finance", "member", "guest"] },
       by: { type: "string" },
       from: { type: "string" },
     },

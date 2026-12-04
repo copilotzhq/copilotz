@@ -1,0 +1,53 @@
+---
+title: "chat-channels-pt-br"
+description: "The same, in Brazilian Portuguese: after `ptBR` and `chatChannels`, so it has the last word."
+section: "Reference"
+order: 3
+---
+
+<!-- Made by scripts/describe.ts from the plugin itself: run it again rather than edit this page. -->
+
+# chat-channels-pt-br
+
+The same, in Brazilian Portuguese: after `ptBR` and `chatChannels`, so it has the last word.
+
+```ts
+import { chatChannelsPtBR } from "pairz/plugins/agents/web";
+```
+
+## What it keeps
+
+It keeps nothing of its own.
+
+## What it lets callers do
+
+Nobody calls it: it has no Actions, tools or routes.
+
+## Where it shows
+
+It has no Views: it shows nowhere on its own.
+
+- **What it adds to resources:** `spaceSidebar` (`chats`), `spaceTabs` (`chats`), `words`
+  (`chat.addNamed`, `chat.addNamedNote`, `chat.addNamedNotePersonal`, `chat.addNamedPlaceholder`,
+  `chat.addNamedTitle`, `chat.addNamedTo`, `chat.allChats`, `chat.archiveThisChat`,
+  `chat.archivedNone`, `chat.archivedTitle`, `chat.chatMore`, `chat.chats`, `chat.inThisChat`,
+  `chat.keptNamed`, `chat.landing`, `chat.latestChats`, `chat.missingTitle`, `chat.moveThisChat`,
+  `chat.namedList`, `chat.newChat`, `chat.noChatsBody`, `chat.noChatsMatch`, `chat.noChatsTitle`,
+  `chat.noChatsYet`, `chat.openNamed`, `chat.otherThreads`, `chat.otherThreadsNote`,
+  `chat.renameNote`, `chat.renamePlaceholder`, `chat.renameThisChat`, `chat.restoreThisChat`,
+  `chat.searchChats`, `chat.searchChatsLabel`, `chat.thisChat`, `chat.thisChatGroup`,
+  `spaces.addNamed`).
+
+## What it needs
+
+Nothing to set: it works as it comes.
+
+## What it requires
+
+It builds on no other plugin.
+
+It ships with `pairz@1.0.0-rc.82`.
+
+## Listing
+
+It keeps every listing rule.

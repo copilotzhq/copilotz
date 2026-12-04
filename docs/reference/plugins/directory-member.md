@@ -36,8 +36,8 @@ It answers 1 route over HTTP:
 It has no Views: it shows nowhere on its own.
 
 - **What it adds to resources:** `cookies` (`names`, `suffix`), `directory` (`cancel`, `claimCode`,
-  `claimHost`, `invite`, `invites`, `leave`, `releaseHost`, `rename`), `org` (`base`, `id`, `kind`,
-  `name`), `page` (`base`).
+  `claimHost`, `claimName`, `invite`, `invites`, `leave`, `nameFree`, `releaseHost`, `releaseName`,
+  `rename`), `org` (`base`, `id`, `kind`, `name`), `page` (`base`).
 
 ## What it needs
 
@@ -47,7 +47,7 @@ Nothing to set. It reads `hosts`, resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships in a package of its own, `@pairz/directory@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install
+It ships in a package of its own, `@pairz/directory@1.0.0-rc.82`, for `pairz` `1.0.0-rc.82`: install
 it beside `pairz`.
 
 ## Listing

@@ -365,7 +365,7 @@ test("an agent previews its job; a member gets in through the app, and it stream
       "This preview's computer couldn't answer: no port",
     ]);
 
-    // WebSockets aren't carried.
+    // A computer whose program doesn't carry WebSockets says to update it.
     const socket = await b.send(`${url}hmr`, {
       headers: { upgrade: "websocket", connection: "upgrade" },
     });
@@ -493,7 +493,7 @@ test("who gets in: members, or anyone with a link one; and only to paths on the 
   });
 });
 
-test("a sleeping computer is woken for its preview, and kept awake; where there's a directory, hosts are claimed", async () => {
+test("a sleeping computer is woken for its preview, and kept awake; where there's a directory, labels are claimed", async () => {
   const woken: string[] = [];
   const touched: string[] = [];
   const claimed: string[] = [];
@@ -503,9 +503,10 @@ test("a sleeping computer is woken for its preview, and kept awake; where there'
     name: "cloud-test",
     resources: {
       computerWake: { wake: "test.wake", touch: "test.touch" },
-      // As a directory gives an org's runtime.
+      // As a directory gives an org's runtime: a label is claimed as a name, on every domain.
       directory: {
-        claimHost: (host: string) => Promise.resolve(void claimed.push(host)),
+        claimName: (name: string) => Promise.resolve(void claimed.push(name)),
+        releaseName: (name: string) => Promise.resolve(void released.push(name)),
         releaseHost: (host: string) => Promise.resolve(void released.push(host)),
       },
     },
@@ -530,7 +531,7 @@ test("a sleeping computer is woken for its preview, and kept awake; where there'
       port: 3000,
       visibility: "link",
     }, { actor: ana });
-    assertEquals(claimed, [`${label}.preview.test`]);
+    assertEquals(claimed, [label]);
 
     // Asleep: the request wakes it, then it's served.
     await computer.worker.stop();
@@ -553,7 +554,8 @@ test("a sleeping computer is woken for its preview, and kept awake; where there'
     }
 
     await rt.call("computer.unpreview", { label }, { actor: ana });
-    assertEquals(released, [`${label}.preview.test`]);
+    // Its name, and its host as claimed before labels were names.
+    assertEquals(released, [label, `${label}.preview.test`]);
   }, [cloud]);
 });
 

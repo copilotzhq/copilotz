@@ -207,11 +207,46 @@ function everything(): string[] {
     html(
       <ModelRow model={model({ price: { input: 3, output: 15 } })} value="" onChoose={() => {}} />,
     ),
+    html(
+      <Providers
+        listing={{
+          providers: [provider({ ready: false, plans: ["Claude"], yours: ["Claude"] })],
+          set: false,
+        }}
+        plans="members"
+        onProvider={() => {}}
+      />,
+    ),
+    html(paidModels("members")),
+    html(paidModels("mine")),
     said(agentPaletteView(null, context({ in: "s1", page: { kind: "agent", id: "maya" } }))),
     said(agentPaletteView(null, context({ in: "s1", search: "ma" }))),
     said(deleteStep({ agent: "maya", name: "Maya", call, after: () => {} })),
   ];
 }
+
+/** Models where turns run on plans first: the asker's plan, credits, and a plan's alone. */
+const paidModels = (plans: "members" | "mine") => (
+  <Results
+    found={{
+      providers: [],
+      models: [
+        model({
+          id: "a/yours",
+          plans: ["Claude"],
+          yours: "Claude",
+          price: { input: 3, output: 15 },
+        }),
+        model({ id: "a/credits", price: { input: 3, output: 15 } }),
+        model({ id: "a/plans", ready: false, plans: ["Claude", "Cursor"] }),
+      ],
+    }}
+    value=""
+    plans={plans}
+    onProvider={() => {}}
+    onChoose={() => {}}
+  />
+);
 
 test("with every word replaced, team shows no English of its own", () => {
   // The roles an agent works in are spaces' words: they are replaced too.
@@ -286,6 +321,15 @@ test("with none replaced, the English reads as before", () => {
     ),
     "$3 in · $15 out per 1M tokens",
   );
+  // Where turns run on plans first: how each is paid for the person looking.
+  const members = html(paidModels("members"));
+  assertStringIncludes(members, "Your Claude · $0");
+  assertStringIncludes(members, "Credits · $3 in · $15 out per 1M tokens");
+  assertStringIncludes(members, "Members without Claude or Cursor fall back to the next model");
+  assertEquals((members.match(/disabled=""/g) ?? []).length, 0, "all of them can be chosen");
+  const mine = html(paidModels("mine"));
+  assertStringIncludes(mine, "Connect Claude or Cursor to use");
+  assertEquals((mine.match(/disabled=""/g) ?? []).length, 1, "but the one only plans run");
 });
 
 test("in another language, blanks and plurals follow that language", () => {

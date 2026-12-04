@@ -4,9 +4,13 @@
  * - `tiers.choose` `{ tier, space?, thread?, mine? }`: the tier for the org
  *   (its owners and admins), a space (its managers), a conversation (anyone
  *   in it) or the person's own default for new chats (`mine`); null: the one
- *   above. Those who don't run the org can't choose a tier over its `cap`.
- * - `tiers.cap` `{ tier }`: the highest tier the org's members may choose
- *   (null: any), by its owners and admins.
+ *   above. Those who don't run the org can't choose a tier over its `cap`;
+ *   where the org uses only its default (`fixed`), nobody chooses below it.
+ * - `tiers.cap` `{ tier?, fixed? }`: what the org's members may use, by its
+ *   owners and admins: every tier (`tier: null`), tiers up to one (`tier`),
+ *   or only the org's default (`fixed: true`).
+ * - `tiers.order` `{ tiers }`: the org's tiers in the order it wants them,
+ *   lowest first, each once: where a cap stops.
  * - `tiers.save` `{ tier, title?, description?, kinds?, from? }`: an org's
  *   tier, by its owners and admins: its version of one of the app's, or a
  *   new one (`title`, its chains copied from `from`, else the tier in force).
@@ -19,10 +23,6 @@
  * - `tiers.restore` `{ tier }`: one of the app's back as the app has it.
  * - `tiers.kind` `{ kind?, title, base }`: a kind of work of the org's own,
  *   starting from one of the app's (its chain in every tier, until changed).
- * - `tiers.harnesses` `{ harnesses }`: the order the person's plans run
- *   their agents' models in (the app's plans, by provider; the rest after,
- *   in the app's order); null: the app's. Kept on their own choice, beside
- *   their tier for new chats.
  *
  * A change applies from each conversation's next reply.
  */
@@ -30,7 +30,6 @@ import { type Context, defineAction, failure, inPerson, invalid } from "pairz";
 import { must, ORG } from "pairz/plugins/access/contract";
 import type { ModelRef } from "pairz/plugins/models/contract";
 import type { ModelChoice } from "../collections/choice.ts";
-import { harnessesOf } from "../shared/plans.ts";
 import { orgTiersOf } from "../shared/shown.ts";
 import {
   aboveCap,
@@ -55,22 +54,30 @@ const running = (ctx: Context) => runsOrg(ctx, "do that").then(() => true, () =>
 const choices = (ctx: Context) => ctx.as().db.collection<ModelChoice>("modelChoice");
 const templates = (ctx: Context) => ctx.as().db.collection<Template>("tierTemplate");
 
-/** Keeps a level's choice, or deletes it once it holds nothing (no tier, cap or order). */
+/** Keeps a level's choice, or deletes it once it holds nothing (no tier, nor what members use). */
 async function keep(ctx: Context, had: ModelChoice | null, next: ModelChoice) {
-  if (!next.tier && !next.cap && !next.harnesses?.length) {
+  if (!next.tier && !next.cap && !next.fixed) {
     if (had) await choices(ctx).deleteOne({ _id: next._id });
     return;
   }
   await choices(ctx).replaceOne({ _id: next._id }, next, { upsert: true });
 }
 
-/** Sets or clears one level's tier, keeping what else it holds (the org's cap, a person's order). */
+/** A level's choice as it's kept now: a person's old order of their plans goes. */
+async function choiceOf(ctx: Context, id: string): Promise<ModelChoice | null> {
+  const found = await choices(ctx).findOne({ _id: id });
+  if (!found) return null;
+  const { harnesses: _, ...kept } = found as ModelChoice & { harnesses?: unknown };
+  return kept;
+}
+
+/** Sets or clears one level's tier, keeping what else it holds (the org's cap). */
 async function setTier(ctx: Context, id: string, tier: string | null, more: Partial<ModelChoice>) {
-  const had = await choices(ctx).findOne({ _id: id });
-  const next = { ...had, ...more, _id: id, at: new Date().toISOString() } as ModelChoice;
+  const before = await choiceOf(ctx, id);
+  const next = { ...before, ...more, _id: id, at: new Date().toISOString() } as ModelChoice;
   if (tier) next.tier = tier;
   else delete next.tier;
-  await keep(ctx, had, next);
+  await keep(ctx, before, next);
 }
 
 export const chooseAction = defineAction({
@@ -94,9 +101,18 @@ export const chooseAction = defineAction({
     }
     const where = [input.space, input.thread, input.mine].filter(Boolean).length;
     if (where > 1) throw invalid("Choose for one place at a time.");
-    // Over the cap: only who runs the org.
     if (input.tier) {
-      const cap = (await choices(ctx).findOne({ _id: ORG_CHOICE }))?.cap;
+      const org = await choices(ctx).findOne({ _id: ORG_CHOICE });
+      const cap = org?.cap;
+      // Only the default: nobody chooses another below the org.
+      if (org?.fixed && where) {
+        throw failure(
+          "forbidden",
+          "Every chat uses your org's default tier: its owners and admins chose so.",
+          { public: true },
+        );
+      }
+      // Over the cap: only who runs the org.
       if (aboveCap(tiers, input.tier, cap) && !await running(ctx)) {
         throw failure(
           "forbidden",
@@ -125,54 +141,61 @@ export const chooseAction = defineAction({
 });
 
 export const capAction = defineAction({
-  description: "Sets the highest tier the org's members may choose",
+  description:
+    "Sets what the org's members may use: every tier, tiers up to one, or only the default",
   input: {
     type: "object",
-    properties: { tier: { type: ["string", "null"] } },
-    required: ["tier"],
+    properties: {
+      /** The highest tier they may choose; null: any. */
+      tier: { type: ["string", "null"] },
+      /** Only the org's default: no space, conversation or person chooses another. */
+      fixed: { type: "boolean" },
+    },
     additionalProperties: false,
   },
   allow: inPerson,
   run: async (ctx, input) => {
     await runsOrg(ctx, "set what members may use");
     const { tiers } = await orgTiersOf(ctx.as());
-    if (input.tier !== null && !tiers[input.tier]) {
-      throw invalid(`There's no tier "${input.tier}".`);
-    }
-    const had = await choices(ctx).findOne({ _id: ORG_CHOICE });
-    const next = { ...had, _id: ORG_CHOICE, at: new Date().toISOString() } as ModelChoice;
-    if (input.tier) next.cap = input.tier;
-    else delete next.cap;
-    await keep(ctx, had, next);
-    return { cap: input.tier };
+    const cap = input.fixed ? null : input.tier ?? null;
+    if (cap !== null && !tiers[cap]) throw invalid(`There's no tier "${cap}".`);
+    const before = await choiceOf(ctx, ORG_CHOICE);
+    const next = { ...before, _id: ORG_CHOICE, at: new Date().toISOString() } as ModelChoice;
+    delete next.cap;
+    delete next.fixed;
+    if (input.fixed) next.fixed = true;
+    else if (cap) next.cap = cap;
+    await keep(ctx, before, next);
+    return { cap, fixed: !!input.fixed };
   },
 });
 
-export const harnessesAction = defineAction({
-  description: "Sets the order your plans run your agents' models in",
+export const orderAction = defineAction({
+  description: "Puts the org's tiers in order, lowest first",
+  transaction: true,
   input: {
     type: "object",
-    properties: {
-      /** Plans by provider name, first first; null: the app's order. */
-      harnesses: { type: ["array", "null"], items: { type: "string" }, maxItems: 32 },
-    },
-    required: ["harnesses"],
+    properties: { tiers: { type: "array", items: { type: "string" }, maxItems: 64 } },
+    required: ["tiers"],
     additionalProperties: false,
   },
   allow: inPerson,
   run: async (ctx, input) => {
-    const plans = harnessesOf(ctx);
-    const order = [...new Set(input.harnesses ?? [])];
-    const unknown = order.find((name) => !plans[name]);
-    if (unknown) throw invalid(`There's no plan "${unknown}".`);
-    const person = ctx.actor!.id;
-    const id = personChoice(person);
-    const had = await choices(ctx).findOne({ _id: id });
-    const next = { ...had, _id: id, person, at: new Date().toISOString() } as ModelChoice;
-    if (order.length) next.harnesses = order;
-    else delete next.harnesses;
-    await keep(ctx, had, next);
-    return { harnesses: order.length ? order : null };
+    await runsOrg(ctx, "change its tiers");
+    const { tiers } = await orgTiersOf(ctx.as());
+    const names = Object.keys(tiers);
+    if (
+      input.tiers.length !== names.length || names.some((name) => !input.tiers.includes(name))
+    ) throw invalid("Put each of the org's tiers in the order, once.");
+    const at = new Date().toISOString();
+    for (const [i, name] of input.tiers.entries()) {
+      await templates(ctx).updateOne(
+        { _id: name },
+        { $set: { order: i + 1, at } },
+        { upsert: true },
+      );
+    }
+    return { tiers: input.tiers };
   },
 });
 
@@ -290,7 +313,16 @@ export const restoreAction = defineAction({
     if (!appTiersOf(ctx)[input.tier]) {
       throw invalid(`"${input.tier}" isn't one of the app's tiers.`);
     }
-    await templates(ctx).deleteOne({ _id: input.tier });
+    // As the app has it, in the place the org gave it.
+    const order = (await templates(ctx).findOne({ _id: input.tier }))?.order;
+    if (order === undefined) await templates(ctx).deleteOne({ _id: input.tier });
+    else {
+      await templates(ctx).replaceOne({ _id: input.tier }, {
+        _id: input.tier,
+        order,
+        at: new Date().toISOString(),
+      });
+    }
     return { tier: input.tier };
   },
 });

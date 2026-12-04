@@ -47,6 +47,8 @@ export const WORK = {
   jobsStop: "computer.jobs.stop",
   /** Answers once a job ends, or after a while still running: `JobsWaitInput`. */
   jobsWait: "computer.jobs.wait",
+  /** Keeps a running job (or no longer): `JobsKeepInput`, answers the job. */
+  jobsKeep: "computer.jobs.keep",
   filesList: "computer.files.list",
   filesRead: "computer.files.read",
   filesWrite: "computer.files.write",
@@ -59,6 +61,8 @@ export const WORK = {
   search: "computer.search",
   /** One HTTP exchange with a port the computer serves (a job's), streamed both ways: `HttpRequestHead`. */
   http: "computer.http",
+  /** A WebSocket with a port the computer serves (a job's), relayed both ways while it's open: `WsOpened`. */
+  ws: "computer.ws",
   /** A folder of a space, as a gzipped tar, streamed: `ArchiveInput`. */
   archive: "computer.archive",
   /** Which plans' CLIs (engines) the computer has, and whether each is signed in: `EngineStatus[]`. */
@@ -72,6 +76,12 @@ export const WORK = {
   /** Signs an engine out: its sessions close and its home goes (`LogoutInput` → `{ ok: true }`). */
   agentsLogout: "computer.agents.logout",
 } as const;
+
+/**
+ * The header on `computer.http`'s 502 when nothing answered on the port (its
+ * server not up yet, or down): the app answers that it's starting.
+ */
+export const UNANSWERED = "x-pairz-unanswered";
 
 export type Enrolled = { id: string; secret: string };
 
@@ -143,8 +153,14 @@ export type Job = {
   port?: number;
   /** The TCP ports it (or what it started) listens on now, found by the program. */
   ports?: number[];
-  /** Started again whenever the computer starts (a cloud computer's wake): a server, say. */
+  /**
+   * Started again whenever the computer starts (a cloud computer's wake), and
+   * when it ends on its own (after a second, then longer each time it ends
+   * again soon, up to a minute): a server, say.
+   */
   keep?: boolean;
+  /** How often a kept job was started again after it ended on its own. */
+  restarts?: number;
   /** It ended because it was stopped (`jobs.stop`), not on its own. */
   stopped?: true;
 };
@@ -155,7 +171,7 @@ export type JobsStartInput = {
   name?: string;
   /** The port it serves, when it's a server (for previews). */
   port?: number;
-  /** Start it again whenever the computer starts. */
+  /** Start it again whenever the computer starts, and when it ends on its own. */
   keep?: boolean;
   /** Environment variables it runs with, over the computer's own (its space's, and the caller's). */
   env?: Record<string, string>;
@@ -170,6 +186,8 @@ export type JobsLogsInput = {
 };
 export type JobsLogs = { job: Job; stdout: string; stderr: string; truncated: boolean };
 export type JobsStopInput = { scope: Scope; id: string };
+/** Keeps a job of whose's running (or no longer, `keep: false`), as `JobsStartInput.keep` would have. */
+export type JobsKeepInput = { scope: Scope; id: string; keep: boolean };
 /**
  * Waits for a job of whose's to end, for `ms` at most (default and most: `WAIT_MS`); answers it,
  * with the end of what it wrote (`tail` characters of each stream, default 2,000) once it's ended.
@@ -296,7 +314,7 @@ export type SearchInput = { scope: Scope; query: string; limit?: number };
  * then its body, raw. Its output is the same: the response's head
  * (`HttpResponseHead`, one JSON line), then its body as it comes, so a
  * streamed answer streams. A port nothing listens on answers 502. Only ports
- * of the computer's own loopback; WebSocket upgrades aren't carried (yet).
+ * of the computer's own loopback. A WebSocket is `computer.ws`'s.
  */
 export type HttpRequestHead = {
   scope: Scope;
@@ -307,6 +325,17 @@ export type HttpRequestHead = {
   headers: [string, string][];
 };
 export type HttpResponseHead = { status: number; headers: [string, string][] };
+
+/**
+ * `computer.ws`: a WebSocket with `127.0.0.1:<port>` on the computer, for as
+ * long as it's open. Its input is the handshake's head (`HttpRequestHead`, a
+ * GET, offering protocols in `sec-websocket-protocol`), then frames; its
+ * output, once the socket's open, this (one JSON line: the protocol the
+ * port's server chose, or `""`), then frames (shared/sockets.ts). A socket
+ * that doesn't open answers its failure (`Failed`, one JSON line). A program
+ * older than it doesn't list it in `Info.serves`.
+ */
+export type WsOpened = { protocol: string };
 
 /**
  * `computer.archive`: a folder under the space's folder (`path`, or the

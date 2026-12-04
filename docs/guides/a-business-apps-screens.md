@@ -10,7 +10,7 @@ order: 9
 A back-office app is mostly screens: lists to search and export, forms that add and change records,
 dates, a home page of places, a printed document or two. This guide builds them for the salon's
 staff: its customers, their visits, and the services it offers. Each recipe is whole files, in the
-place they go, and each compiles against `pairz@1.0.0-rc.81`.
+place they go, and each compiles against `pairz@1.0.0-rc.82`.
 
 The pieces themselves (every prop, every token) are in [the web toolkit](the-web-toolkit.md). This
 guide is how to put them together.

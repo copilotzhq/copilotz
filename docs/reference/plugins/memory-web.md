@@ -40,7 +40,7 @@ Nothing to set: it works as it comes.
 The runtime doesn't start without [`memory`](memory.md) and [`web-shell`](web-shell.md): add them
 too.
 
-It ships with `pairz@1.0.0-rc.81`.
+It ships with `pairz@1.0.0-rc.82`.
 
 ## Listing
 

@@ -36,15 +36,15 @@ Its Views show on the web.
 
 ## What it needs
 
-Nothing to set. It reads `names`, `spaceAgents`, `spaceInvite`, `spaceMembers`, `spaceSidebar` and
-`spaceTabs`, resource kinds the app and other plugins fill.
+Nothing to set. It reads `names`, `spaceAgents`, `spaceInvite`, `spaceMembers`, `spaceSidebar`,
+`spaceTabs` and `threads`, resource kinds the app and other plugins fill.
 
 ## What it requires
 
 The runtime doesn't start without [`spaces`](spaces.md) and [`web-shell`](web-shell.md): add them
 too.
 
-It ships with `pairz@1.0.0-rc.81`.
+It ships with `pairz@1.0.0-rc.82`.
 
 ## Listing
 

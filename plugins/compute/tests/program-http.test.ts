@@ -15,6 +15,7 @@ import {
   type HttpRequestHead,
   type HttpResponseHead,
   type Scope,
+  UNANSWERED,
   WORK,
 } from "../computers/shared/workloads.ts";
 import { splitHead } from "../computers/program/workloads/streams.ts";
@@ -205,11 +206,13 @@ test("a response streams as it's made; a redirect is answered, not followed", as
   }
 });
 
-test("a port nothing answers on gives 502; a head it can't take, its failure", async () => {
+test("a port nothing answers on gives 502, marked; a head it can't take, its failure", async () => {
   const port = await freePort();
   await setup(async ({ rt }) => {
     const { head, reader } = await exchange(rt, request(port, { path: "/x" }));
     assertEquals(head.status, 502);
+    // Marked, so the app says its server is starting rather than pass the 502 on.
+    assert(head.headers?.some(([name]) => name === UNANSWERED), "marked");
     assert((await rest(reader)).includes(`port ${port}`));
 
     const unscoped = await exchange(rt, { ...request(port, {}), scope: { folder: "../x" } });

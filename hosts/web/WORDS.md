@@ -388,6 +388,19 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `computers.costMonthNoDisk` | This month: {awake} awake · {price} |
 | `computers.cursorCli` | Cursor |
 | `computers.cursorTitle` | Cursor plan |
+| `computers.domainAdd` | Add |
+| `computers.domainCopy` | Copy the {type} record's value |
+| `computers.domainHost` | A domain of yours |
+| `computers.domainLive` | Live |
+| `computers.domainName` | Name |
+| `computers.domainRecords` | Make these DNS records where the domain is managed, then check DNS: |
+| `computers.domainRemove` | Remove {host} |
+| `computers.domainsAbout` | A domain of yours can open it too, once its DNS shows it's yours. |
+| `computers.domainsTitle` | Custom domains |
+| `computers.domainType` | Type |
+| `computers.domainValue` | Value |
+| `computers.domainVerify` | Check DNS |
+| `computers.domainWaiting` | Waiting for DNS |
 | `computers.done` | Done |
 | `computers.dropTitle` | Drop to upload |
 | `computers.dropTo` | To {folder} on {computer} |
@@ -435,19 +448,14 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `computers.makeFailed` | Couldn't make your cloud computer: {why} |
 | `computers.making` | Making your cloud computer… |
 | `computers.moreFor` | More for {plan} |
-| `computers.moveUp` | Move up |
 | `computers.newFile` | New file |
 | `computers.newFileMake` | Make the file |
 | `computers.newFileName` | The new file's name |
 | `computers.newFilePlaceholder` | notes.md, or src/new.ts |
-| `computers.notConnected` | not connected |
 | `computers.offline` | Offline |
 | `computers.online` | Online |
 | `computers.openSignIn` | Open the sign-in page |
 | `computers.openTerminal` | Open {computer}'s terminal |
-| `computers.orderAbout` | When a model runs on more than one of your plans, your agents try them in this order. |
-| `computers.orderFailed` | Couldn't save the order: {why} |
-| `computers.orderTitle` | Use my plans in this order |
 | `computers.orInstall` | Or install it from {computer}'s terminal, then check again: |
 | `computers.output` | What {cli} says |
 | `computers.paletteConnect` | Connect your {plan} |
@@ -458,6 +466,18 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `computers.plansPaid` | Your plan pays for the AI. |
 | `computers.plansPrivate` | Sign-ins stay on your computers, or sealed on the server: nobody else sees them. |
 | `computers.plansTitle` | Your plans |
+| `computers.publishAbout` | Anyone can open it, signed in or not, at a name of its own. Its job is kept running: started again if it stops, and when its computer wakes. |
+| `computers.publishAt` | It'll be at |
+| `computers.publishButton` | Publish |
+| `computers.publishCancel` | Cancel |
+| `computers.publishedAt` | Where {name} is |
+| `computers.publishedBadge` | Published as {name} |
+| `computers.publishedCopy` | Copy {address} |
+| `computers.publishFree` | {name} is free. |
+| `computers.publishMenu` | Publish under a name… |
+| `computers.publishName` | Name |
+| `computers.publishNameHint` | 3 to 40 lowercase letters, digits and hyphens. |
+| `computers.publishTitle` | Publish under a name |
 | `computers.recommended` | Recommended |
 | `computers.replace` | Replace |
 | `computers.replaceAll` | one: Do the same for the other file that's already there / other: Do the same for the other {count} files that are already there |
@@ -487,6 +507,7 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `computers.stepSignInWait` | The sign-in page shows here as soon as {cli} gives it. |
 | `computers.terminal` | Terminal |
 | `computers.tryAgain` | Try again |
+| `computers.unpublishMenu` | Unpublish |
 | `computers.upload` | Upload |
 | `computers.uploadAsking` | There's one by this name already |
 | `computers.uploadCancel` | Cancel uploading {name} |
@@ -682,6 +703,8 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `shell.panelWidth` | Panel width |
 | `shell.roleAdmin` | Admin |
 | `shell.roleAdminLets` | Invites people, changes roles, and reaches everything in the org |
+| `shell.roleFinance` | Finance |
+| `shell.roleFinanceLets` | A member who also sees what the whole org used and spent |
 | `shell.roleGuest` | Guest |
 | `shell.roleGuestLets` | Reaches only the spaces they're invited to |
 | `shell.roleMember` | Member |

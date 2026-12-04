@@ -26,7 +26,7 @@ It keeps 6 collections, each on the record: every change to one is an event.
 | `invite`     | documents | `org`, `email`, `role`, `by`, `from`, `at`                                              |
 | `membership` | documents | `org`, `person`, `role`, `entered`, `at`                                                |
 | `org`        | documents | `name`, `kind`, `by`, `placement`, `suspended`, `summary`, `at`                         |
-| `orgHost`    | documents | `org`, `target`, `at`                                                                   |
+| `orgHost`    | documents | `org`, `target`, `preview`, `at`                                                        |
 | `staff`      | documents | `at`                                                                                    |
 
 Its named queries read for callers, as the rules let them:
@@ -38,30 +38,31 @@ Its named queries read for callers, as the rules let them:
 
 ## What it lets callers do
 
-Only the app's own code calls its 21 Actions, `code.claim`, `code.create`, `code.list`,
-`code.revoke`, `host.claim`, `host.release`, `invite.answer`, `invite.cancel`, `invite.mine`,
-`invite.org`, `invite.send`, `org.create`, `org.delete`, `org.enter`, `org.leave`, `org.list`,
-`org.mine`, `org.place`, `org.rename`, `org.report` and `org.suspend`: its plugins, its schedules
-and the system. Nobody outside does.
+Only the app's own code calls its 22 Actions, `code.claim`, `code.create`, `code.list`,
+`code.revoke`, `host.claim`, `host.free`, `host.release`, `invite.answer`, `invite.cancel`,
+`invite.mine`, `invite.org`, `invite.send`, `org.create`, `org.delete`, `org.enter`, `org.leave`,
+`org.list`, `org.mine`, `org.place`, `org.rename`, `org.report` and `org.suspend`: its plugins, its
+schedules and the system. Nobody outside does.
 
-It answers 14 routes over HTTP:
+It answers 15 routes over HTTP:
 
-| Method    | Path                       |
-| --------- | -------------------------- |
-| ANY       | `*://*:*/*`                |
-| ANY       | `/*`                       |
-| GET       | `/__pairz/hosts/resolve`   |
-| GET, POST | `/console/codes`           |
-| POST      | `/console/codes/revoke`    |
-| GET       | `/console/orgs`            |
-| GET, POST | `/console/orgs/:org`       |
-| GET, POST | `/console/orgs/:org/:what` |
-| ANY       | `/o/:org`                  |
-| ANY       | `/o/:org/*`                |
-| GET, POST | `/orgs`                    |
-| POST      | `/orgs/enter`              |
-| POST      | `/orgs/invites/answer`     |
-| POST      | `/signout`                 |
+| Method    | Path                        |
+| --------- | --------------------------- |
+| ANY       | `*://*:*/*`                 |
+| ANY       | `/*`                        |
+| GET       | `/__copilotz/hosts/resolve` |
+| GET       | `/__pairz/hosts/resolve`    |
+| GET, POST | `/console/codes`            |
+| POST      | `/console/codes/revoke`     |
+| GET       | `/console/orgs`             |
+| GET, POST | `/console/orgs/:org`        |
+| GET, POST | `/console/orgs/:org/:what`  |
+| ANY       | `/o/:org`                   |
+| ANY       | `/o/:org/*`                 |
+| GET, POST | `/orgs`                     |
+| POST      | `/orgs/enter`               |
+| POST      | `/orgs/invites/answer`      |
+| POST      | `/signout`                  |
 
 ## Where it shows
 
@@ -87,15 +88,16 @@ It also reads `caller`, resource kinds the app and other plugins fill.
 
 The runtime doesn't start without [`identity`](identity.md): add it too.
 
-It ships in a package of its own, `@pairz/directory@1.0.0-rc.81`, for `pairz` `1.0.0-rc.81`: install
+It ships in a package of its own, `@pairz/directory@1.0.0-rc.82`, for `pairz` `1.0.0-rc.82`: install
 it beside `pairz`.
 
 ## Listing
 
-It breaks 14 listing rules as it is:
+It breaks 15 listing rules as it is:
 
 - Route "_://_:_/_" takes whole hosts, not paths under /directory.
 - Route "/*" isn't under /directory.
+- Route "/__copilotz/hosts/resolve" isn't under /directory.
 - Route "/__pairz/hosts/resolve" isn't under /directory.
 - Route "/console/codes" isn't under /directory.
 - Route "/console/codes/revoke" isn't under /directory.

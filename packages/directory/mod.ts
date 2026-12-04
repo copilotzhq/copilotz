@@ -4,7 +4,9 @@
  * sign in, in front of every org's. It knows who signs in (the identity
  * plugin's people, by their sign-in method), which orgs each belongs to,
  * invitations to orgs by email, where each org lives, the hosts orgs claimed
- * (a preview's, an app's: `orgHost.resolve` says whose), and platform staff.
+ * (a custom domain, an app's; or a name, a first label on every domain: a
+ * published app's, a preview's; `orgHost.resolve` says whose), and
+ * platform staff.
  * An org's own data (its people's roles, spaces, conversations) lives in the
  * org: each is a runtime of its own, opened on its first use and closed when
  * idle (the app's `runtimes(open)`, in `directory.orgs`), with
@@ -74,7 +76,7 @@ import {
   orgInvitesAction,
   sendInviteAction,
 } from "./actions/invite.ts";
-import { claimHostAction, releaseHostAction } from "./actions/host.ts";
+import { claimHostAction, freeHostAction, releaseHostAction } from "./actions/host.ts";
 import {
   claimCodeAction,
   createCodeAction,
@@ -117,6 +119,7 @@ const plugin: Plugin = definePlugin({
     "invite.cancel": cancelInviteAction,
     "host.claim": claimHostAction,
     "host.release": releaseHostAction,
+    "host.free": freeHostAction,
     "code.create": createCodeAction,
     "code.claim": claimCodeAction,
     "code.list": listCodesAction,

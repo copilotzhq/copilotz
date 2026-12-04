@@ -14,13 +14,28 @@
  * A job an agent starts in a chat, for a person, is watched (`jobWatch`,
  * `computer.watch`): when it ends, the agent is told there and takes a turn,
  * so it needn't look at it again and again (its tools say so). One it stops
- * itself (`stop_job`) isn't told; `notify: false` starts one nobody's told of.
+ * itself (`stop_job`) isn't told; `notify: false` starts one nobody's told of,
+ * and so does `keep: true`, one the computer keeps running (started again
+ * when it ends, and when the computer starts: a server to publish).
+ *
+ * What a job serves gets an address (`preview`: for the space's members, or
+ * anyone with the link), and a name of its own, open to anyone and kept
+ * running (`publish`); opening it to anyone asks the agent's person first,
+ * every time (see shared/publish.ts).
  */
-import { principalOf } from "../../../../runtime/mod.ts";
+import { personOf, principalOf } from "../../../../runtime/mod.ts";
 import type { File, Tool, ToolContext } from "../../../agents/chat/contract.ts";
 import { FILE_DATA, tool } from "../../../agents/chat/contract.ts";
 import { type JobWatch, watchOf, watchTimer } from "../collections/job-watch.ts";
+import { makePreview } from "../actions/preview.ts";
+import type { Desk } from "../collections/desk.ts";
+import type { Preview } from "../collections/preview.ts";
 import { allowed } from "../shared/ask.ts";
+import { publishedUrls } from "../shared/hosts.ts";
+import { jobOn } from "../shared/jobs.ts";
+import { nameTaken, previewToChange, publish } from "../shared/publish.ts";
+import { settingsOf } from "../shared/settings.ts";
+import { answererOf, desksIn, named } from "../shared/where.ts";
 import { jobEnv } from "../shared/env.ts";
 import type { Asked } from "../shared/settings.ts";
 import { touch, whereAwake } from "../shared/wake.ts";
@@ -186,7 +201,9 @@ const startJob = tool({
     "job_logs; stop it with stop_job. When it ends (or someone else stops it), you're told in " +
     "this chat, with how it ended and the end of its output, and you take a turn then: don't " +
     "check on it with list_jobs or job_logs to see whether it's done. Say what you're waiting " +
-    "for and end your turn. notify false: you aren't told (a server you'll stop yourself).",
+    "for and end your turn. notify false: you aren't told (a server you'll stop yourself). " +
+    "keep true: the computer keeps it running, started again if it ends and when the " +
+    "computer starts (a server to publish); you aren't told when it ends.",
   input: {
     type: "object",
     properties: {
@@ -201,6 +218,11 @@ const startJob = tool({
         type: "boolean",
         description: "False: you aren't told in this chat when it ends.",
       },
+      keep: {
+        type: "boolean",
+        description: "True: kept running, started again when it ends and when the computer " +
+          "starts.",
+      },
       computer: computerChoice,
     },
     required: ["command"],
@@ -209,7 +231,7 @@ const startJob = tool({
     const { notify, ...rest } = input;
     return on(ctx, WORK.jobsStart, rest, { kind: "jobs", detail: input.command }, {
       after: (answer, where) =>
-        notify === false ? Promise.resolve(answer) : watch(ctx, answer, where),
+        notify === false || input.keep ? Promise.resolve(answer) : watch(ctx, answer, where),
     });
   },
 });
@@ -573,35 +595,164 @@ export const tools: Record<string, Tool> = {
   web_search: webSearch,
 };
 
+/** Where a preview is from, as its person reads it: ` from job web on port 5173`. */
+const fromOf = (given: { job?: string; port?: number }) =>
+  `${given.job ? ` from job ${given.job}` : ""}${given.port ? ` on port ${given.port}` : ""}`;
+
+/** The space's computer a preview of `given` is made on, as `computer.preview` picks it; or why none. */
+async function previewDesk(
+  ctx: ToolContext,
+  space: string,
+  given: { job?: string; computer?: string },
+): Promise<Desk | string> {
+  const desks = await desksIn(ctx, space);
+  if (given.computer) {
+    const chosen = named(desks, given.computer);
+    return "missing" in chosen ? chosen.missing : chosen.desk;
+  }
+  const running = given.job
+    ? (await jobOn(ctx, desks, space, given.job, `agent:${ctx.agent}`))?.desk
+    : undefined;
+  return running ?? desks.find((d) => d.online) ?? desks[0] ??
+    "There's no computer in this space to preview.";
+}
+
+/**
+ * Asks the agent's person (or the computer's owner) before opening what
+ * `desk` serves to anyone, every time: true, or what the agent is told.
+ */
+async function mayOpen(
+  ctx: ToolContext,
+  desk: Desk,
+  detail: string,
+  address?: string,
+): Promise<true | string> {
+  const person = personOf(ctx.actor);
+  if (!person) return "There's no person this work is for, so nothing to publish for.";
+  return await allowed(ctx, {
+    owner: answererOf(desk, person),
+    for: person,
+    desk: desk._id,
+    computer: desk.computer,
+    ...(desk.name ? { name: desk.name } : {}),
+    agent: ctx.agent,
+    thread: ctx.thread,
+    ...(ctx.in ? { in: ctx.in } : {}),
+    work: "publish",
+    detail,
+    ...(address ? { preview: address } : {}),
+  });
+}
+
+const failure = (error: unknown) =>
+  `Error: ${error instanceof Error ? error.message : String(error)}`;
+
 /**
  * `preview`: an address for what one of the agent's jobs serves (a dev
- * server, a site), for the space's members to open (see actions/preview.ts).
+ * server, a site), for the space's members to open, or anyone with the
+ * link (asked first; see actions/preview.ts).
  */
 tools.preview = tool({
   description: "Makes a link to what one of your background jobs serves (a dev server, a site), " +
     "for the people of this space to open in their browser: give the job (its id or name; " +
     "it's found on whichever computer runs it) or the port it serves (and the computer, when " +
-    "not the default). Start the server with start_job first.",
+    "not the default). Start the server with start_job first. visibility link: anyone with " +
+    "the link opens it, not only the space's members; your person says yes first.",
   input: {
     type: "object",
     properties: {
       job: { type: "string" },
       port: { type: "integer", minimum: 1, maximum: 65535 },
+      visibility: { enum: ["members", "link"] },
       computer: computerChoice,
     },
   },
   run: async (input, ctx) => {
     if (!ctx.in) return "This conversation isn't in a space, so there's no computer here.";
+    const given = {
+      in: ctx.in,
+      ...(input.job ? { job: input.job } : {}),
+      ...(input.port ? { port: input.port } : {}),
+      ...(input.computer ? { computer: input.computer } : {}),
+    };
     try {
-      const { url } = await ctx.call<{ url: string }>("computer.preview", {
-        in: ctx.in,
+      if (input.visibility !== "link") {
+        const { url } = await ctx.call<{ url: string }>("computer.preview", given);
+        return `${url}\nOnly this space's members can open it, signed in to the app.`;
+      }
+      const desk = await previewDesk(ctx, ctx.in, input);
+      if (typeof desk === "string") return desk;
+      const may = await mayOpen(ctx, desk, `publish a link anyone can open${fromOf(input)}`);
+      if (may !== true) return may;
+      const { url } = await makePreview(ctx, { ...given, visibility: "link" });
+      return `${url}\nAnyone with the link can open it.`;
+    } catch (error) {
+      return failure(error);
+    }
+  },
+});
+
+/**
+ * `publish`: what one of the agent's jobs serves (or a preview of the
+ * space), under a name of its own, open to anyone and kept running; its
+ * person says yes first, every time (see shared/publish.ts).
+ */
+tools.publish = tool({
+  description: "Publishes what one of your background jobs serves under a name, for anyone to " +
+    "open, at https://<name>.<domain>/ on each of the app's domains, kept running (started " +
+    "again if it stops). Give the name (3 to 40 lowercase letters, digits and hyphens) and the " +
+    "job (its id or name; start it with start_job first), a preview of this space (its " +
+    "address), or the port. Your person says yes first. Publishing a preview again under " +
+    "another name moves it.",
+  input: {
+    type: "object",
+    properties: {
+      name: { type: "string", minLength: 3, maxLength: 40 },
+      job: { type: "string" },
+      port: { type: "integer", minimum: 1, maximum: 65535 },
+      preview: { type: "string", description: "A preview of this space: its address or label." },
+      computer: computerChoice,
+    },
+    required: ["name"],
+  },
+  run: async (input, ctx) => {
+    const space = ctx.in;
+    if (!space) return "This conversation isn't in a space, so there's no computer here.";
+    const domains = settingsOf(ctx).publish?.domains;
+    if (!domains) return "This app doesn't publish what computers serve.";
+    if (!input.job && !input.port && !input.preview) {
+      return "What does it publish? Give its job, a preview of this space, or the port.";
+    }
+    const name = input.name.toLowerCase();
+    try {
+      // The preview given (one of this space's), else one made now for the job or port.
+      const label = input.preview ? /[a-z0-9]{10}-preview/.exec(input.preview)?.[0] : undefined;
+      const given = label
+        ? await ctx.db.collection<Preview>("preview").findOne({ _id: label, space })
+        : undefined;
+      if (input.preview && !given) return `There's no preview ${input.preview} in this space.`;
+      const taken = await nameTaken(ctx, name, given?._id);
+      if (taken) return taken;
+      const desk = given
+        ? (await desksIn(ctx, space)).find((d) => d.computer === given.computer) ??
+          "That preview's computer isn't in this space any more."
+        : await previewDesk(ctx, space, input);
+      if (typeof desk === "string") return desk;
+      const address = publishedUrls(name, domains)[0];
+      const from = fromOf(given ?? input);
+      const may = await mayOpen(ctx, desk, `publish ${name} at ${address}${from}`, address);
+      if (may !== true) return may;
+      const made = given?._id ?? (await makePreview(ctx, {
+        in: space,
+        desk: desk._id,
         ...(input.job ? { job: input.job } : {}),
         ...(input.port ? { port: input.port } : {}),
-        ...(input.computer ? { computer: input.computer } : {}),
-      });
-      return `${url}\nOnly this space's members can open it, signed in to the app.`;
+      })).label;
+      const published = await publish(ctx, await previewToChange(ctx, made), name);
+      return `Published as ${name}, open to anyone: ${published.urls.join(" and ")}` +
+        (published.note ? `\n${published.note}` : "");
     } catch (error) {
-      return `Error: ${error instanceof Error ? error.message : String(error)}`;
+      return failure(error);
     }
   },
 });

@@ -39,9 +39,10 @@ import { teamWeb, tiersWeb } from "@pairz/team/web";
 - **`tiers`**: which model each of the app's agents thinks with, by tier ("Everyday", "Expert"): the
   first that applies of a space's pick, the space's tier, the org's pick, the org's tier and its
   plan's (the `planTier` resource, which `@pairz/billing`'s credits fill). Its collection is
-  `modelChoice`; chat asks it through the `agentModel` resource. Where the app has people's plans
-  (Claude Code, ChatGPT…), each turn's chain runs on its person's plans first, in their order
-  (`tiers.harnesses`).
+  `modelChoice`; chat asks it through the `agentModel` resource. An org puts its tiers in its own
+  order (`tiers.order`), and says what members can use: all tiers, up to one, or only the default
+  (`tiers.cap`). Where the app has people's plans (Claude Code, ChatGPT…), each turn's chain runs on
+  its person's plans first, in the plans' own order: a subscription pays for every model it runs.
 
 Its front end's words are `team.<key>`: see
 [WORDS.md](https://github.com/pairzhq/pairz/blob/main/packages/team/WORDS.md).

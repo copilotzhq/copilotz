@@ -19,18 +19,18 @@ import { chat } from "pairz/plugins/agents";
 
 It keeps 10 collections, 7 of them on the record.
 
-| Collection | Kept as                             | Fields                                                                                                                                                                                                                                           |
-| ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `approval` | documents                           | `owner`, `for`, `agent`, `thread`, `in`, `work`, `on`, `detail`, `text`, `covers`, `name`, `people`, `preview`, `answers`, `origin`, `call`, `question`, `reply`, `status`, `grant`, `at`, `decided`                                             |
-| `file`     | documents                           | `name`, `type`, `size`, `data`, `draft`, `voice`, `transcript`, `thread`, `in`, `private`, `at`                                                                                                                                                  |
-| `grant`    | documents                           | `owner`, `agent`, `work`, `on`, `thread`, `once`, `origin`, `rev`, `at`                                                                                                                                                                          |
-| `intent`   | documents                           | `thread`, `agent`, `step`, `text`, `state`, `told`, `calls`, `outputs`, `asks`, `again`, `at`                                                                                                                                                    |
-| `live`     | in memory, gone on restart          | `thread`, `agent`, `turn`, `text`, `calls`, `retry`, `waking`, `open`, `in`, `at`                                                                                                                                                                |
-| `message`  | documents                           | `thread`, `from`, `to`, `text`, `toolCalls`, `private`, `replyTo`, `expectReply`, `subthread`, `hops`, `turn`, `failed`, `in`, `files`, `drew`, `held`, `stopped`, `tap`, `via`, `back`, `state`, `told`, `knew`, `at`; private: `state`, `told` |
-| `shown`    | records, appended and never changed | `thread`, `in`, `key`, `after`, `medium`, `fallback`, `note`, `at`                                                                                                                                                                               |
-| `thread`   | documents                           | `title`, `renamable`, `agents`, `parent`, `fork`, `in`, `about`, `held`, `archived`, `messages`, `opened`, `latest`, `at`                                                                                                                        |
-| `wait`     | documents                           | `agent`, `thread`, `trigger`, `hops`, `waitingFor`, `received`, `step`, `at`                                                                                                                                                                     |
-| `welcome`  | documents                           | `at`                                                                                                                                                                                                                                             |
+| Collection | Kept as                             | Fields                                                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `approval` | documents                           | `owner`, `for`, `agent`, `thread`, `in`, `work`, `on`, `detail`, `text`, `covers`, `name`, `people`, `preview`, `answers`, `origin`, `call`, `question`, `reply`, `status`, `grant`, `at`, `decided`                                                     |
+| `file`     | documents                           | `name`, `type`, `size`, `data`, `draft`, `voice`, `transcript`, `thread`, `in`, `private`, `at`                                                                                                                                                          |
+| `grant`    | documents                           | `owner`, `agent`, `work`, `on`, `thread`, `once`, `origin`, `rev`, `at`                                                                                                                                                                                  |
+| `intent`   | documents                           | `thread`, `agent`, `step`, `text`, `state`, `told`, `calls`, `outputs`, `asks`, `again`, `at`                                                                                                                                                            |
+| `live`     | in memory, gone on restart          | `thread`, `agent`, `turn`, `text`, `calls`, `retry`, `waking`, `open`, `in`, `at`                                                                                                                                                                        |
+| `message`  | documents                           | `thread`, `from`, `to`, `text`, `toolCalls`, `private`, `replyTo`, `expectReply`, `subthread`, `also`, `hops`, `turn`, `failed`, `in`, `files`, `drew`, `held`, `stopped`, `tap`, `via`, `back`, `state`, `told`, `knew`, `at`; private: `state`, `told` |
+| `shown`    | records, appended and never changed | `thread`, `in`, `key`, `after`, `medium`, `fallback`, `note`, `at`                                                                                                                                                                                       |
+| `thread`   | documents                           | `title`, `renamable`, `channel`, `starter`, `agents`, `parent`, `fork`, `in`, `about`, `held`, `archived`, `messages`, `opened`, `latest`, `at`                                                                                                          |
+| `wait`     | documents                           | `agent`, `thread`, `trigger`, `hops`, `waitingFor`, `received`, `step`, `at`                                                                                                                                                                             |
+| `welcome`  | documents                           | `at`                                                                                                                                                                                                                                                     |
 
 The access rules cover `file`, `live`, `message`, `shown` and `thread`: each document is in a space,
 and only those who reach the space reach it.
@@ -109,11 +109,12 @@ Its Views show to the model and elsewhere.
 
 You set it in `resources.chat`.
 
-| Setting            | Type       | Required | What it is                                                                                                      |
-| ------------------ | ---------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `chat.maxHops`     | `number`   | no       | How many agent messages in a row, after a person's, may start another agent's turn.                             |
-| `chat.maxSteps`    | `number`   | no       | How many steps (model calls) one agent turn may take before it fails, so a runaway agent stops.                 |
-| `chat.transcriber` | `ModelRef` | no       | The model that transcribes audio sent with a message (default: the `transcribe` alias, from `resources.model`). |
+| Setting            | Type       | Required | What it is                                                                                                                                                                                                                   |
+| ------------------ | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chat.maxHops`     | `number`   | no       | How many agent messages in a row, after a person's, may start another agent's turn.                                                                                                                                          |
+| `chat.maxSteps`    | `number`   | no       | How many steps (model calls) one agent turn may take before it fails, so a runaway agent stops.                                                                                                                              |
+| `chat.channels`    | `boolean`  | no       | The app shows a space's threads as channels (its front end's `threads` resource, named and few: see shared/threads.ts): agents are told so, and keep side work in subthreads, starting a new thread only when asked for one. |
+| `chat.transcriber` | `ModelRef` | no       | The model that transcribes audio sent with a message (default: the `transcribe` alias, from `resources.model`).                                                                                                              |
 
 It also reads `agentModel`, `agentSources`, `agents`, `contactSend`, `context`, `roster` and
 `tools`, resource kinds the app and other plugins fill.
@@ -122,7 +123,7 @@ It also reads `agentModel`, `agentSources`, `agents`, `contactSend`, `context`, 
 
 The runtime doesn't start without [`models`](models.md): add it too.
 
-It ships with `pairz@1.0.0-rc.81`.
+It ships with `pairz@1.0.0-rc.82`.
 
 ## What it does on its own
 

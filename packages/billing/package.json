@@ -1,6 +1,6 @@
 {
   "name": "@pairz/billing",
-  "version": "1.0.0-rc.81",
+  "version": "1.0.0-rc.82",
   "private": true,
   "type": "module",
   "description": "What an org has to spend (credits, plans, budgets) and paying for it with Stripe, on Pairz's usage ledger. A Pairz plugin.",

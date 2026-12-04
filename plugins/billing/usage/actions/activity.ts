@@ -2,8 +2,8 @@
  * `usage.activity` `{ filter?, limit? }`: what was done, newest first, as
  * people recognize it rather than as the ledger keeps it, each with what it
  * was charged (and, for staff, what it cost). Filtered as totals are
- * (`category`, `tags.space`…); everyone's for those who run the org, else
- * the caller's own (see org.ts). Each item is one of:
+ * (`category`, `tags.space`…); everyone's for those who see the org's (its
+ * owners, admins and finance), else the caller's own (see org.ts). Each item is one of:
  *
  * - `turn`: an agent's turn, the records sharing `tags.turn`: its agent,
  *   conversation, space and person, its main model (the one charged most),
@@ -371,7 +371,7 @@ export async function activity(
 export const activityAction = defineAction({
   description:
     "What was done, newest first (agents' turns, computers' sessions, apps' days), with what " +
-    "each was charged: everyone's for the org's owners and admins, your own for others",
+    "each was charged: everyone's for the org's owners, admins and finance, your own for others",
   record: false,
   input: {
     type: "object",

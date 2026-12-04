@@ -14,7 +14,6 @@
  */
 import process from "node:process";
 import { parseArgs } from "node:util";
-import { upgradeWebSocket } from "@oxian/oxian-js/http";
 import { createRuntime, defineAction, definePlugin } from "../../runtime/mod.ts";
 import { memoryStore } from "../../stores/memory/mod.ts";
 import { listen } from "../../hosts/web/node/mod.ts";
@@ -44,11 +43,11 @@ const relay = definePlugin({
       return Response.json(answer);
     },
     // A socket of its own: each message goes to an Action, and its answer back.
-    "/relay": (request, { runtime }) => {
+    "/relay": (request, { runtime, upgrade }) => {
       if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
         return new Response("Connect with a WebSocket", { status: 426 });
       }
-      const { socket, response } = upgradeWebSocket(request);
+      const { socket, response } = upgrade();
       socket.onmessage = async (event) => {
         socket.send(await runtime.call<string>("relay.say", { text: String(event.data) }));
       };

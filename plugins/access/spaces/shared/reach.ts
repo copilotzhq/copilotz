@@ -73,15 +73,19 @@ export const ROLES: Record<string, Verb[]> = {
  * The org itself, where people's org roles are kept, as memberships of it:
  * `{ space: "*", member: "person:ana", role: "admin" }`. Owners and admins
  * reach everything in the org, Personal spaces too (they manage what people
- * leave behind); members read who's in it; guests reach only the spaces
- * they were let into. Platform staff (an actor marked `staff`) reach it all.
+ * leave behind); members read who's in it, and so does finance, a member
+ * who also sees what the whole org used (`seesOrgUsage`); guests reach only
+ * the spaces they were let into. Platform staff (an actor marked `staff`)
+ * reach it all.
  */
 export const ORG = "*";
-export const ORG_ROLES = ["owner", "admin", "member", "guest"] as const;
+export const ORG_ROLES = ["owner", "admin", "finance", "member", "guest"] as const;
 export type OrgRole = typeof ORG_ROLES[number];
 const RUN = new Set<string>(["owner", "admin"]);
 /** Whether an org role runs the org. */
 export const runsOrg = (role?: string | null): boolean => !!role && RUN.has(role);
+/** Whether an org role sees what the whole org used: who runs it, and finance. */
+export const seesOrgUsage = (role?: string | null): boolean => runsOrg(role) || role === "finance";
 const ALL: Verb[] = ["read", "write", "manage"];
 
 /** The key of a person's an actor calls with (`actor.key`), if it's one. */
@@ -405,8 +409,8 @@ async function unlimited(actor: Actor, ctx: ReadContext): Promise<Reach> {
         }
       }
     }
-    // Members see who's in the org; guests only the spaces they're in.
-    if (role === "member") own.set(ORG, { can: new Set<Verb>(["read"]) });
+    // Members (finance too) see who's in the org; guests only the spaces they're in.
+    if (role === "member" || role === "finance") own.set(ORG, { can: new Set<Verb>(["read"]) });
     return own;
   }
   const own = await membershipsOf(memberKey(actor), ctx);

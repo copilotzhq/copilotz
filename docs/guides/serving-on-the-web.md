@@ -456,23 +456,27 @@ Run one instance of it per store: on Cloud Run, maximum instances 1. If a second
 anyway, this one answers every webhook with a 503 from then on and its process exits, so the
 provider's retries reach the owner, instead of this one taking messages it can't record.
 
-A route may take a WebSocket of its own, such as a voice call's relay, with Oxian's
-`upgradeWebSocket`. It answers with the response that gives, and it can refuse first, with a 403,
-before any handshake. The socket behaves like a browser's `WebSocket` for `onmessage`, `send` and
-`close`. `listen` and `Deno.serve(runtime.fetch)` complete the upgrade.
+A route may take a WebSocket of its own, such as a voice call's relay, with `ctx.upgrade()`. It
+answers with the response that gives, and it can refuse first, with a 403, before any handshake. The
+socket behaves like a browser's `WebSocket` for its events, `send`, `close` and `bufferedAmount`.
+`upgrade({ protocol })` speaks one of the subprotocols the request offers. `listen` and
+`Deno.serve(runtime.fetch)` complete the upgrade, on Node, Bun and Deno. Under `listen`, a message
+is 256 KiB at most, and the socket closes (1009) when more than 1 MiB waits to reach a slow client:
+a route relaying from something faster waits for `bufferedAmount` to fall before sending more.
 
 ```ts
-import { upgradeWebSocket } from "@oxian/oxian-js/http"; // on npm, "oxianjs/http"
-
 routes: {
-  "/voice/relay": (request, { runtime }) => {
+  "/voice/relay": (request, { runtime, upgrade }) => {
     if (!signed(request)) return new Response("Forbidden", { status: 403 });
-    const { socket, response } = upgradeWebSocket(request);
+    const { socket, response } = upgrade();
     socket.onmessage = async (event) => socket.send(await answer(runtime, event.data));
     return response;
   },
 },
 ```
+
+A route that took a socket with Oxian's `upgradeWebSocket` still works under `listen`, but not under
+`Deno.serve`.
 
 Remote executors connect to the runtime's own socket, `/oxian`, with its key, through the same
 `runtime.fetch`. The example is `examples/web-node/routes.ts`.

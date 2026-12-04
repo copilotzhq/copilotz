@@ -196,12 +196,6 @@ export const computers: Words = {
   "computers.cardOff": "Não conectado: seus agentes usam os modelos do app.",
   "computers.cardLimited":
     "No limite desde {time}: seus agentes usam seu próximo plano, ou os modelos do app, até ele voltar.",
-  "computers.orderTitle": "Usar meus planos nesta ordem",
-  "computers.orderAbout":
-    "Quando um modelo roda em mais de um dos seus planos, seus agentes tentam nesta ordem.",
-  "computers.moveUp": "Subir",
-  "computers.notConnected": "não conectado",
-  "computers.orderFailed": "Não deu para salvar a ordem: {why}",
   "computers.yoursTitle": "Seus computadores",
   "computers.yoursAbout": "Onde seus planos rodam, e o trabalho dos seus agentes.",
   "computers.yoursServes": "Roda {plans}",
@@ -252,4 +246,34 @@ export const computers: Words = {
   "computers.paletteConnect": "Conectar seu {plan}",
   "computers.grokCli": "Grok Build",
   "computers.grokTitle": "Plano do Grok",
+  "computers.publishMenu": "Publicar com um nome…",
+  "computers.unpublishMenu": "Despublicar",
+  "computers.publishTitle": "Publicar com um nome",
+  "computers.publishAbout":
+    "Qualquer pessoa pode abrir, com ou sem login, num nome só dele. O job dele fica rodando: " +
+    "é iniciado de novo se parar, e quando o computador acorda.",
+  "computers.publishName": "Nome",
+  "computers.publishNameHint": "De 3 a 40 letras minúsculas, números e hifens.",
+  "computers.publishFree": "{name} está livre.",
+  "computers.publishAt": "Vai ficar em",
+  "computers.publishButton": "Publicar",
+  "computers.publishCancel": "Cancelar",
+  "computers.publishedBadge": "Publicado como {name}",
+  "computers.publishedAt": "Onde {name} está",
+  "computers.publishedCopy": "Copiar {address}",
+  "computers.domainsTitle": "Domínios próprios",
+  "computers.domainsAbout":
+    "Um domínio seu também pode abrir, quando o DNS dele mostrar que é seu.",
+  "computers.domainHost": "Um domínio seu",
+  "computers.domainAdd": "Adicionar",
+  "computers.domainLive": "No ar",
+  "computers.domainWaiting": "Esperando o DNS",
+  "computers.domainVerify": "Verificar o DNS",
+  "computers.domainRemove": "Remover {host}",
+  "computers.domainRecords":
+    "Crie estes registros de DNS onde o domínio é gerenciado, e depois verifique o DNS:",
+  "computers.domainType": "Tipo",
+  "computers.domainName": "Nome",
+  "computers.domainValue": "Valor",
+  "computers.domainCopy": "Copiar o valor do registro {type}",
 };

@@ -6,11 +6,14 @@
  *
  * A job may say the port it serves (for previews); listed or read, a running
  * one says the ports its process tree listens on now (ports.ts). A job that's
- * kept (`keep`: a server, say) is written to the computer's list of kept jobs
- * (`kept`: `.computer/jobs.json` under its root), and started again when the
- * computer starts (a cloud computer's wake): the list is what was running
- * when it stopped. One that ends otherwise (stopped by whose it is, or on its
- * own) leaves the list.
+ * kept (`keep`, when it starts or later: a server, a published app) is
+ * written to the computer's list of kept jobs (`kept`: `.computer/jobs.json`
+ * under its root), and started again when the computer starts (a cloud
+ * computer's wake): the list is what was running when it stopped. One that
+ * ends on its own is started again, as the same job: after a second, then
+ * twice as long each time it ends again, up to a minute (`restart`); once
+ * it's stayed up a minute, a second again. Stopped by whose it is, it
+ * leaves the list.
  *
  * A job runs with the environment variables it's given (`env`: its space's,
  * and its caller's) over the computer's own; a kept job's are kept with it
@@ -23,6 +26,7 @@ import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { dirname } from "node:path";
 import type {
   Job,
+  JobsKeepInput,
   JobsListInput,
   JobsLogs,
   JobsLogsInput,
@@ -56,14 +60,21 @@ export type KeptJob = {
 type Entry = {
   job: Job;
   folder: string;
-  child: ChildProcess;
+  /** Where it runs, and what it's given over the computer's environment: to start it again. */
+  cwd: string;
+  env?: Record<string, string>;
+  child?: ChildProcess;
   stdout: string;
   stderr: string;
   /** Output was dropped (beyond what's kept). */
   dropped: boolean;
+  /** When its run ends. */
   exited: Promise<void>;
   /** Its place in the list of kept jobs, while it's there. */
   kept?: KeptJob;
+  /** A kept job's next start, while it waits for it; and how long the one after waits. */
+  restart?: ReturnType<typeof setTimeout>;
+  delay: number;
 };
 
 export type JobsOptions = {
@@ -75,6 +86,12 @@ export type JobsOptions = {
   log?: (line: string) => void;
   /** What every job's environment has over the person's (a cloud computer's home: homeEnv). */
   env?: Record<string, string>;
+  /**
+   * How a kept job that ends on its own is started again (ms): `first`
+   * after its first end, twice as long each time after, up to `most`; up
+   * `steady` long, it's back to `first`.
+   */
+  restart?: { first?: number; most?: number; steady?: number };
 };
 
 /** A port, as a job says it serves one. */
@@ -136,6 +153,9 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
   const log = options.log ?? (() => {});
   /** The jobs kept, in the order they started. */
   const keeping = new Set<KeptJob>();
+  const first = options.restart?.first ?? 1000;
+  const most = options.restart?.most ?? 60_000;
+  const steady = options.restart?.steady ?? 60_000;
   let saved: Promise<void> = Promise.resolve();
   let closed = false;
 
@@ -163,7 +183,7 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
   /** Finished jobs beyond the most kept go, oldest first. */
   function prune(folder: string, who: string) {
     const done = [...entries.values()].filter((e) =>
-      e.folder === folder && e.job.who === who && !e.job.running
+      e.folder === folder && e.job.who === who && !e.job.running && !e.kept
     );
     for (const entry of done.slice(0, Math.max(0, done.length - FINISHED))) {
       entries.delete(entry.job.id);
@@ -178,50 +198,68 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
 
   /** Jobs as they are now: those running, with the ports they listen on (when that's found). */
   async function withPorts(list: Entry[]): Promise<Job[]> {
-    const running = list.flatMap((e) => e.job.running && e.child.pid ? [e.child.pid] : []);
+    const running = list.flatMap((e) => e.job.running && e.child?.pid ? [e.child.pid] : []);
     const ports = running.length ? await portsOf(running) : undefined;
     return list.map((e) => {
-      const found = e.job.running && e.child.pid ? ports?.get(e.child.pid) : undefined;
+      const found = e.job.running && e.child?.pid ? ports?.get(e.child.pid) : undefined;
       return found ? { ...e.job, ports: found } : e.job;
     });
   }
 
-  /** Starts a job in a space's folder; `kept` when it's in the list of kept jobs. */
-  async function launch(scope: Scope, input: JobsStartInput, kept?: KeptJob): Promise<Job> {
-    if (closed) fail("The computer is stopping", "stopping");
-    const { folder: name, who } = checkScope(scope);
-    if (typeof input.command !== "string" || !input.command.trim()) fail("command is required");
-    if (input.port !== undefined && !isPort(input.port)) fail("port must be from 1 to 65535");
-    if (input.keep !== undefined && typeof input.keep !== "boolean") fail("keep is true or false");
-    const env = givenEnv(input.env);
-    const cwd = await spaces.folder(scope);
-    const id = `job-${randomBytes(6).toString("hex")}`;
-    const child = spawn(shell.path, commandArgs(shell, input.command), {
-      cwd,
-      env: childEnv({ ...options.env, ...env }),
+  /** A kept job's place in the list, as it is. */
+  const keptOf = (entry: Entry): KeptJob => ({
+    folder: entry.folder,
+    who: entry.job.who,
+    name: entry.job.name,
+    command: entry.job.command,
+    ...(entry.job.port !== undefined ? { port: entry.job.port } : {}),
+    ...(entry.env && Object.keys(entry.env).length ? { env: entry.env } : {}),
+  });
+
+  /** It's no longer kept: out of the list, and not started again. */
+  function unkeep(entry: Entry) {
+    clearTimeout(entry.restart);
+    entry.restart = undefined;
+    if (!entry.kept) return;
+    keeping.delete(entry.kept);
+    entry.kept = undefined;
+    const { keep: _keep, ...job } = entry.job;
+    entry.job = job;
+    void save();
+  }
+
+  /** A kept job ended on its own, after running `ran` ms: it starts again in a while. */
+  function again(entry: Entry, ran: number) {
+    if (ran >= steady) entry.delay = first;
+    const wait = entry.delay;
+    entry.delay = Math.min(entry.delay * 2, most);
+    log(`"${entry.job.name}" ended (${entry.job.exitCode}): starting it again in ${wait} ms`);
+    entry.restart = setTimeout(() => {
+      entry.restart = undefined;
+      if (closed || !entry.kept) return;
+      entry.job = { ...entry.job, restarts: (entry.job.restarts ?? 0) + 1 };
+      run(entry);
+    }, wait);
+  }
+
+  /** Runs the job's command (again), as a process of its own. */
+  function run(entry: Entry) {
+    const child = spawn(shell.path, commandArgs(shell, entry.job.command), {
+      cwd: entry.cwd,
+      env: childEnv({ ...options.env, ...entry.env }),
       stdio: ["ignore", "pipe", "pipe"],
       // Its own process group (see processes.ts), so stopping it reaches everything it starts.
       ...OWN,
     });
-    const entry: Entry = {
-      job: {
-        id,
-        who,
-        name: typeof input.name === "string" && input.name ? input.name : id,
-        command: input.command,
-        pid: child.pid ?? null,
-        running: true,
-        exitCode: null,
-        startedAt: new Date().toISOString(),
-        ...(input.port !== undefined ? { port: input.port } : {}),
-        ...(input.keep ? { keep: true } : {}),
-      },
-      folder: name,
-      child,
-      stdout: "",
-      stderr: "",
-      dropped: false,
-      exited: Promise.resolve(),
+    const started = Date.now();
+    const { endedAt: _ended, stopped: _stopped, ...job } = entry.job;
+    entry.child = child;
+    entry.job = {
+      ...job,
+      pid: child.pid ?? null,
+      running: true,
+      exitCode: null,
+      startedAt: new Date(started).toISOString(),
     };
     for (const stream of ["stdout", "stderr"] as const) {
       const lines = newlines(shell);
@@ -241,13 +279,13 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
           exitCode: code,
           endedAt: new Date().toISOString(),
         };
-        // Ended while the computer runs, it's no longer kept; the computer stopping keeps it.
+        // While the computer runs, a kept job stopped leaves the list, and one that ended on its
+        // own starts again; the computer stopping keeps it as it is.
         if (entry.kept && !closed) {
-          keeping.delete(entry.kept);
-          entry.kept = undefined;
-          void save();
+          if (entry.job.stopped) unkeep(entry);
+          else again(entry, Date.now() - started);
         }
-        prune(name, who);
+        prune(entry.folder, entry.job.who);
         resolve();
       };
       child.on("error", (error) => {
@@ -258,19 +296,49 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
       child.on("exit", () => signalGroup(child.pid, "SIGKILL"));
       child.on("close", (code, signal) => end(exitCode(code, signal)));
     });
-    entries.set(id, entry);
-    if (input.keep) {
-      entry.kept = kept ?? {
-        folder: name,
+  }
+
+  /** Keeps it: in the list, and started again when it ends. */
+  async function keepIt(entry: Entry, kept?: KeptJob) {
+    entry.kept = kept ?? keptOf(entry);
+    entry.job = { ...entry.job, keep: true };
+    keeping.add(entry.kept);
+    await save();
+  }
+
+  /** Starts a job in a space's folder; `kept` when it's in the list of kept jobs. */
+  async function launch(scope: Scope, input: JobsStartInput, kept?: KeptJob): Promise<Job> {
+    if (closed) fail("The computer is stopping", "stopping");
+    const { folder: name, who } = checkScope(scope);
+    if (typeof input.command !== "string" || !input.command.trim()) fail("command is required");
+    if (input.port !== undefined && !isPort(input.port)) fail("port must be from 1 to 65535");
+    if (input.keep !== undefined && typeof input.keep !== "boolean") fail("keep is true or false");
+    const env = givenEnv(input.env);
+    const id = `job-${randomBytes(6).toString("hex")}`;
+    const entry: Entry = {
+      job: {
+        id,
         who,
-        name: entry.job.name,
+        name: typeof input.name === "string" && input.name ? input.name : id,
         command: input.command,
+        pid: null,
+        running: true,
+        exitCode: null,
+        startedAt: new Date().toISOString(),
         ...(input.port !== undefined ? { port: input.port } : {}),
-        ...(env && Object.keys(env).length ? { env } : {}),
-      };
-      keeping.add(entry.kept);
-      await save();
-    }
+      },
+      folder: name,
+      cwd: await spaces.folder(scope),
+      ...(env && Object.keys(env).length ? { env } : {}),
+      stdout: "",
+      stderr: "",
+      dropped: false,
+      exited: Promise.resolve(),
+      delay: first,
+    };
+    run(entry);
+    entries.set(id, entry);
+    if (input.keep) await keepIt(entry, kept);
     return entry.job;
   }
 
@@ -359,14 +427,37 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
       return { job: entry.job, stdout: end(entry.stdout), stderr: end(entry.stderr) };
     },
 
+    /**
+     * Keeps a job of whose's (`keep`), or no longer: one that ended is started
+     * again now. Answers the job.
+     */
+    async keep(input: JobsKeepInput): Promise<Job> {
+      const entry = mine(input.scope, input.id);
+      if (typeof input.keep !== "boolean") fail("keep is true or false");
+      if (!input.keep) {
+        unkeep(entry);
+        await saved;
+        return entry.job;
+      }
+      if (closed) fail("The computer is stopping", "stopping");
+      if (!entry.kept) await keepIt(entry);
+      if (!entry.job.running && !entry.restart) run(entry);
+      return entry.job;
+    },
+
     /** SIGTERM to its group, then SIGKILL after the grace; answers once it's ended (and unkept). */
     async stop(input: JobsStopInput): Promise<Job> {
       const entry = mine(input.scope, input.id);
-      if (!entry.job.running) return entry.job;
+      if (!entry.job.running) {
+        // A kept job waiting to start again doesn't.
+        unkeep(entry);
+        await saved;
+        return entry.job;
+      }
       // Ended by this, not on its own: who waits on it hears so.
       entry.job = { ...entry.job, stopped: true };
-      signalGroup(entry.child.pid, "SIGTERM");
-      const timer = setTimeout(() => signalGroup(entry.child.pid, "SIGKILL"), stopGraceMs);
+      signalGroup(entry.child?.pid, "SIGTERM");
+      const timer = setTimeout(() => signalGroup(entry.child?.pid, "SIGKILL"), stopGraceMs);
       await entry.exited;
       clearTimeout(timer);
       await saved;
@@ -377,9 +468,10 @@ export function createJobs(spaces: Spaces, shell: Shell, options: JobsOptions = 
     async stopAll() {
       closed = true;
       await Promise.all([...entries.values()].map(async (entry) => {
+        clearTimeout(entry.restart);
         if (!entry.job.running) return;
-        signalGroup(entry.child.pid, "SIGTERM");
-        const timer = setTimeout(() => signalGroup(entry.child.pid, "SIGKILL"), 1000);
+        signalGroup(entry.child?.pid, "SIGTERM");
+        const timer = setTimeout(() => signalGroup(entry.child?.pid, "SIGKILL"), 1000);
         await entry.exited;
         clearTimeout(timer);
       }));

@@ -10,14 +10,15 @@
  * cached.
  *
  * Where the app has plans (providers with `harness`), the chain goes with
- * the plans its person has connected now, in their order, and the models
- * those that said so run: `{ model: chain, harnesses, served? }` (none for a
- * turn that's nobody's), and the models plugin runs each model on them first
- * (see shared/plans.ts). Asking which they have is one read per plugin that
- * keeps plans, beside the rest.
+ * the plans its person has connected now, in the plans' order, and the
+ * models those that said so run: `{ model: chain, harnesses, served? }`
+ * (none for a turn that's nobody's), and the models plugin runs each model
+ * on them first (see shared/plans.ts). Asking which they have is one read
+ * per plugin that keeps plans, beside the rest.
  */
 import { defineAction, personOf } from "pairz";
-import { connectedOf, harnessesOf, plansOf } from "../shared/plans.ts";
+import { connectedOf } from "pairz/plugins/models/contract";
+import { harnessesOf, plansOf } from "../shared/plans.ts";
 import { levelsOf, orgTiersOf } from "../shared/shown.ts";
 import { entryOf, kindOf, tierIn } from "../shared/tiers.ts";
 
@@ -53,6 +54,6 @@ export const modelAction = defineAction({
     const chain = entryOf(inForce ? tiers[inForce.tier] : undefined, kind, kinds);
     if (chain === undefined) return null;
     if (!plans) return chain;
-    return { model: chain, ...plansOf(ctx, connected, levels.person?.harnesses) };
+    return { model: chain, ...plansOf(ctx, connected) };
   },
 });

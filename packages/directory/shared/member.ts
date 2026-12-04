@@ -11,7 +11,7 @@
  * - **The app's own hosts** (`resources.hosts`, the directory's): a host an
  *   org claimed reaches only its host routes.
  * - **How it reaches the directory** (`resources.directory`): invitations,
- *   who leaves, its name, the hosts it claims, and gift codes.
+ *   who leaves, its name, the hosts and names it claims, and gift codes.
  * - **Its `/enter`**, which only the directory's handoff opens (see
  *   routes/enter.ts).
  */
@@ -76,6 +76,27 @@ export function member(
           await ask("host.release", { host: name });
           forget(resources, { host: name });
         },
+        /**
+         * Makes a name the org's: a host's first label, on every domain
+         * (`shop` for `shop.pairz.app` and `shop.copilotz.app`), its requests
+         * its routes' by host; one across the whole app. Refused when it's
+         * another org's.
+         */
+        claimName: async (name: string, claim: { preview?: string } = {}) => {
+          await ask("host.claim", {
+            host: `${name}.*`,
+            ...(claim.preview ? { preview: claim.preview } : {}),
+          });
+          forget(resources, { name });
+        },
+        /** The name is no longer the org's. */
+        releaseName: async (name: string) => {
+          await ask("host.release", { host: `${name}.*` });
+          forget(resources, { name });
+        },
+        /** Whether the org may claim a name: nobody's, or its own already. */
+        nameFree: (name: string) =>
+          ask<{ free: boolean }>("host.free", { host: `${name}.*` }).then((r) => r.free),
         /** A gift code's credits, for this org. */
         claimCode: (code: string, person: string) =>
           ask<{ id: string; amount: number; expires?: string; note?: string }>("code.claim", {

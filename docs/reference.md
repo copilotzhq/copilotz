@@ -13,7 +13,7 @@ plugin Pairz ships has [a page of its own](reference/plugins.md), read from the 
 
 ## Install
 
-Start a new app with `npx pairz@1.0.0-rc.81 init orders`. The starter includes the compiler, a
+Start a new app with `npx pairz@1.0.0-rc.82 init orders`. The starter includes the compiler, a
 plugin, a web page and tests. [Start an app](guides/the-compiler.md#start-an-app).
 
 To add the runtime to an existing project:
@@ -21,18 +21,18 @@ To add the runtime to an existing project:
 ```sh
 npm install pairz@next                      # Node 24+ (npm, pnpm, yarn)
 bun add pairz@next                          # Bun
-deno add jsr:@pairz/pairz@^1.0.0-rc.81   # Deno 2.9+ (or `deno add npm:pairz@next`)
+deno add jsr:@pairz/pairz@^1.0.0-rc.82   # Deno 2.9+ (or `deno add npm:pairz@next`)
 ```
 
 Until 1.0, the release candidates are on npm's `next` tag, and a plain `npm install pairz` or
 `deno add jsr:@pairz/pairz` gets an older version. At 1.0, stable installs drop `@next` and the
 version.
 
-On Deno, map the name in `deno.json` (`"pairz": "jsr:@pairz/pairz@^1.0.0-rc.81"`), and the imports
+On Deno, map the name in `deno.json` (`"pairz": "jsr:@pairz/pairz@^1.0.0-rc.82"`), and the imports
 read the same everywhere. 3 pieces need a package of their own, installed beside it: `esbuild` to
 bundle the page's code on Node (`bundle`), `@electric-sql/pglite` for PostgreSQL in the process, and
 `@types/react` for the front ends' types. A product's plugins are packages of their own too, at
-Pairz's version (`npm install @pairz/work@next`, `deno add jsr:@pairz/work@^1.0.0-rc.81`): see
+Pairz's version (`npm install @pairz/work@next`, `deno add jsr:@pairz/work@^1.0.0-rc.82`): see
 [Product packages](#product-packages).
 
 ## Entry points
@@ -95,7 +95,7 @@ plugin, with less code in the server's memory.
 ## Product packages
 
 What a product does its own way, rather than what every app needs, is a package of its own, released
-with Pairz at its version: `@pairz/work@1.0.0-rc.81` goes with `pairz@1.0.0-rc.81`. Each has the
+with Pairz at its version: `@pairz/work@1.0.0-rc.82` goes with `pairz@1.0.0-rc.82`. Each has the
 same entry points, its plugins (`@pairz/work`), their front ends (`@pairz/work/web`) and their
 shapes, for plugins built on them (`@pairz/work/contract`), with the same names on npm and JSR.
 
@@ -710,8 +710,15 @@ REST API at `/api/`) and plugins' routes. Hosts only listen: `Deno.serve(runtime
 
 - **A route** is `(request, ctx) => Response`, keyed by a `URLPattern` pathname
   (`/hooks/whatsapp/:name`). Its `ctx` has `runtime` (trusted code), `actor` (who the request is),
-  `params` and `cookies`. Routes deal with HTTP, and Actions do the work. A thrown `failure`'s code
-  answers as its status: 400, 401, 403, 404, 429, else 500.
+  `params`, `cookies` and `upgrade`. Routes deal with HTTP, and Actions do the work. A thrown
+  `failure`'s code answers as its status: 400, 401, 403, 404, 429, else 500.
+- **A route's WebSocket:** `ctx.upgrade({ protocol? })` takes the request's upgrade and gives
+  `{ socket, response }`. The route answers with `response` as it is, and `socket` is a browser's
+  `WebSocket` for events, `send`, `close` and `bufferedAmount`. `protocol` is the one the route
+  speaks of those the request offers. A request that isn't an upgrade, or doesn't offer `protocol`,
+  throws `invalid` (400). `Deno.serve(runtime.fetch)` and `listen` complete it. Under `listen`, a
+  message is 256 KiB at most, and the socket closes (1009) when more than 1 MiB waits to reach a
+  slow client.
 - **`who`** is `(request, ctx) => actor`, from a credential its plugin knows (a session's cookie, a
   key in `Authorization`). The runtime asks each plugin's in order, and the first that answers wins.
   A request nobody's `who` answers is `{ kind: "anonymous", id: "" }`.

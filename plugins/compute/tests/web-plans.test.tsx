@@ -1,6 +1,6 @@
 /**
  * A person's plans on the web: Your plans (drawn as the server would, through React's own
- * renderer), every plan the app has or those its tiers list, grouped and in the person's order;
+ * renderer), every plan the app has or those its tiers list, grouped and in the plans' order;
  * a plan's card in each state, in English and Portuguese; the connect flow in a page, the
  * founder's test end to end (an asleep cloud computer on an old program, its CLI missing: no
  * command shown), an installer that fails (its command only then, with its output and the
@@ -158,7 +158,7 @@ const READS = {
   "account.providers": [CHATGPT],
   "account.find": [],
 };
-/** As the app's tiers list the plans it uses, in the person's order (`planList`). */
+/** As the app's tiers list the plans it uses, in the plans' order (`planList`). */
 const LISTED = [
   {
     name: "claude-plan",
@@ -182,7 +182,7 @@ const LISTED = [
   },
   { name: "cursor-plan", title: "Cursor plan", plan: "Cursor plan", connected: false },
 ];
-const TIERS = { planList: { query: "modelChoice.harnesses", order: "tiers.harnesses" } };
+const TIERS = { planList: { query: "modelChoice.harnesses" } };
 /** The app keeps cloud computers: the one here wakes. */
 const CLOUD = {
   computerKinds: {
@@ -235,7 +235,7 @@ test("what pays: their plan for the AI; a cloud computer, where the app has them
   );
 });
 
-test("with tiers: the plans they list, ways of a plan as one card, in the person's order; the order to change", () => {
+test("with tiers: the plans they list, ways of a plan as one card, in the plans' order; none to change", () => {
   const plans = plansOf(LISTED, [CHATGPT]);
   assertEquals(plans.map((p) => [p.plan, p.ways.map((w) => w.provider)]), [
     ["Claude plan", ["claude-plan"]],
@@ -271,13 +271,8 @@ test("with tiers: the plans they list, ways of a plan as one card, in the person
     shown,
     "ChatGPT plan Connected Connected as ana@example.com (Plus), on the server: always ready.",
   );
-  assertStringIncludes(
-    shown,
-    "Use my plans in this order When a model runs on more than one of your plans, your agents " +
-      "try them in this order. 1 Claude plan",
-  );
-  assertStringIncludes(shown, "2 ChatGPT · not connected");
-  assertStringIncludes(shown, "3 ChatGPT plan, through Codex · not connected");
+  // A plan pays for every model it runs: there's no order of them to keep.
+  assertEquals(shown.includes("in this order"), false);
 });
 
 test("a plan's card, in each state, in English and Portuguese", () => {

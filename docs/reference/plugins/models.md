@@ -52,14 +52,14 @@ It has no Views: it shows nowhere on its own.
 
 ## What it needs
 
-Nothing to set. It reads `model`, `modelKeys`, `modelUse`, `provider`, `spending` and `usage`,
-resource kinds the app and other plugins fill.
+Nothing to set. It reads `connectedPlans`, `model`, `modelKeys`, `modelUse`, `provider`, `spending`
+and `usage`, resource kinds the app and other plugins fill.
 
 ## What it requires
 
 It builds on no other plugin.
 
-It ships with `pairz@1.0.0-rc.81`.
+It ships with `pairz@1.0.0-rc.82`.
 
 ## Listing
 

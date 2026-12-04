@@ -12,7 +12,12 @@
  * the call running then. What a job serves gets an address of its own
  * for the space's members (`computer.preview`, the `preview` tool), once the
  * app names a domain for previews (`computers: { previews }`: see
- * resources/previews.ts). A space's environment (variables and secrets, its
+ * resources/previews.ts); published under a name (`computer.publish`, the
+ * `publish` tool, which asks first), it's open to anyone at
+ * `<name>.<domain>` on each of the app's publish domains (`computers:
+ * { publish }`), kept running, and at custom domains of the org's own,
+ * proven by a DNS TXT record (`domain.claim`, `domain.verify`: see
+ * shared/domains.ts). A space's environment (variables and secrets, its
  * managers' `env.set`) is what its jobs and shells run with, and its apps
  * (see collections/env-var.ts); secrets are sealed with `computers: { key }`.
  *
@@ -57,7 +62,20 @@ import { forgetAction } from "./actions/forget.ts";
 import { goneAction } from "./actions/gone.ts";
 import { markAction } from "./actions/mark.ts";
 import { moveAction } from "./actions/move.ts";
-import { previewAction, previewsAction, unpreviewAction } from "./actions/preview.ts";
+import {
+  previewAction,
+  previewsAction,
+  previewVisibilityAction,
+  unpreviewAction,
+} from "./actions/preview.ts";
+import { publishAction, publishCheckAction, unpublishAction } from "./actions/publish.ts";
+import {
+  domainClaimAction,
+  domainListAction,
+  domainRemoveAction,
+  domainVerifyAction,
+} from "./actions/domain.ts";
+import { claimNamesAction } from "./actions/claim-names.ts";
 import { provisionAction } from "./actions/provision.ts";
 import { readyAction } from "./actions/ready.ts";
 import { renameAction } from "./actions/rename.ts";
@@ -75,6 +93,8 @@ import { enrollment } from "./collections/enrollment.ts";
 import { envVar } from "./collections/env-var.ts";
 import { jobWatch } from "./collections/job-watch.ts";
 import { preview } from "./collections/preview.ts";
+import { domain } from "./collections/domain.ts";
+import { dnsOverHttps } from "./shared/domains.ts";
 import { previewRoutes } from "./resources/previews.ts";
 import { UPLOAD, uploadRoute } from "./routes/upload.ts";
 import { tools } from "./resources/tools.ts";
@@ -94,7 +114,9 @@ export type { Computer } from "./collections/computer.ts";
 export type { Desk } from "./collections/desk.ts";
 export type { EnvVar } from "./collections/env-var.ts";
 export type { Preview } from "./collections/preview.ts";
-export type { ComputersSettings } from "./shared/settings.ts";
+export type { Domain } from "./collections/domain.ts";
+export type { ComputersSettings, PreviewsSettings, PublishSettings } from "./shared/settings.ts";
+export type { CustomHostnames, DnsTxt } from "./shared/domains.ts";
 export type { ComputerWake, WakeEstimate } from "./shared/wake.ts";
 export type { ComputerCost, ComputerPrices } from "./shared/cost.ts";
 /** Offers a computer, or a free VM of a pool, the app's release when its program is older. */
@@ -105,12 +127,12 @@ export { upgradeAsks, type Upgraded } from "./shared/upgrade.ts";
 /** Collections a person reaches only their own of. */
 const OWNED = new Set(["computer", "enrollment"]);
 /** Its records that live in spaces. */
-const PLACED = new Set(["desk", "preview", "envVar"]);
+const PLACED = new Set(["desk", "preview", "envVar", "domain"]);
 
 export const computers: Plugin = definePlugin({
   name: "computers",
   requires: ["chat", "spaces"],
-  collections: { computer, desk, enrollment, preview, envVar, jobWatch },
+  collections: { computer, desk, enrollment, preview, domain, envVar, jobWatch },
   workers: {
     computer: {
       admit: "computer.admit",
@@ -143,6 +165,17 @@ export const computers: Plugin = definePlugin({
     "computer.preview": previewAction,
     "computer.previews": previewsAction,
     "computer.unpreview": unpreviewAction,
+    "computer.preview.visibility": previewVisibilityAction,
+    // A preview published under a name, and the org's own domains for it.
+    "computer.publish": publishAction,
+    "computer.unpublish": unpublishAction,
+    "computer.publish.check": publishCheckAction,
+    "domain.claim": domainClaimAction,
+    "domain.verify": domainVerifyAction,
+    "domain.remove": domainRemoveAction,
+    "domain.list": domainListAction,
+    // Previews' labels and names claimed at the directory as names (on every domain), once.
+    "computer.claimNames": claimNamesAction,
     // For other plugins' code (apps): where a space's work goes, and whether an agent may.
     "computer.scope": scopeAction,
     "computer.allowed": allowedAction,
@@ -163,12 +196,14 @@ export const computers: Plugin = definePlugin({
     "computer.connected": connectedAction,
     "computer.prepare": prepareAction,
   },
-  // A model call on a plan's CLI (the providers below name it).
-  adapters: { llm: { engine: engineAdapter } },
+  // A model call on a plan's CLI (the providers below name it); custom domains' TXT records.
+  adapters: { llm: { engine: engineAdapter }, dns: { doh: dnsOverHttps() } },
   processors: { "computers.left": leftProcessor },
-  // Asks and yeses kept the old way are kept as chat keeps them, once, as a deploy first starts.
+  // Asks and yeses kept the old way are kept as chat keeps them, and previews' labels claimed as
+  // names, once, as a deploy first starts.
   schedules: {
     "computer.upgradeAsks": { once: true, call: "computer.upgradeAsks", input: {}, retries: 5 },
+    "computer.claimNames": { once: true, call: "computer.claimNames", input: {}, retries: 5 },
   },
   // Agents with computer tools know, each turn, whose computer they work on and what waits for a yes.
   views: contextViews,
@@ -179,7 +214,12 @@ export const computers: Plugin = definePlugin({
     computers: {},
     context: { computer: { place: "turn" } },
     // A space's members see its computers (their desks there), as they see its conversations.
-    shared: { desk: {}, preview: { field: "space" }, envVar: { field: "space" } },
+    shared: {
+      desk: {},
+      preview: { field: "space" },
+      domain: { field: "space" },
+      envVar: { field: "space" },
+    },
     // A computer's uses (a cloud computer's time, its disk) by its name, as its desks say it.
     usageNames: {
       computer: { tag: "tags.computer", collection: "desk", key: "computer", field: "name" },

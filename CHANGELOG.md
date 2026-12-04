@@ -1,3 +1,137 @@
+## 1.0.0-rc.82 — 2026-12-04
+
+### Added
+
+- **WebSockets through previews.** A preview carries a WebSocket to its job's port, both ways, for
+  as long as it's open: a dev server's live reload, or an app's own sockets. The browser's handshake
+  reaches the port's server as it was (its path, cookies, `origin` and the subprotocols it offers),
+  and the subprotocol the server chooses is the browser's. Text, binary and each side's close (its
+  code and reason) go through, over the computer's own connection (`computer.ws`), each side reading
+  only as fast as the other sends on. While a socket is open, its computer is kept awake (the
+  `computerWake` hook's `touch`, every minute). Who may open it is asked as for a page, once, as it
+  opens: a member's cookie, or anyone for a `link` preview. A members' preview's socket opens only
+  from its own pages (its `Origin`; another host's page gets 403), since a socket has no CORS and
+  the cookie goes from any page on the same site.
+  - **Update the computer program.** A computer whose program doesn't serve `computer.ws` (its
+    `info.serves` doesn't list it) answers a socket with a 501 that says to update it. A computer
+    updates itself when the app offers a newer release. One that's offline answers 503: a socket
+    doesn't wake it, the page's own requests do.
+  - **Limits.** A message is 256 KiB at most under `listen` (1 MiB under `Deno.serve`). A socket
+    closes with 1009 when more than 4 MiB waits for the other side. Each open socket is one of the
+    computer's 256 jobs at once. Someone who leaves the space keeps a socket they opened until it
+    closes. WebSocket's own pings are answered at each end, not carried through.
+- **A route takes a WebSocket with `ctx.upgrade({ protocol? })`.** It gives `{ socket, response }`:
+  the route answers with `response`, and `socket` is a browser's `WebSocket` for events, `send`,
+  `close` and `bufferedAmount` (`RouteSocket`). It works under every listener: Deno's own upgrade
+  under `Deno.serve(runtime.fetch)`, Oxian's under `listen` (Node, Bun and Deno), a `WebSocketPair`
+  on workerd. A request that isn't an upgrade, or doesn't offer `protocol`, is a 400. A route that
+  uses Oxian's `upgradeWebSocket` keeps working under `listen`. The voice relay and
+  `examples/web-node/routes.ts` use `upgrade()` now.
+
+- **Publishing is a preview made public under a name.** `computer.publish { label, name }` puts a
+  preview at `https://<name>.<domain>/` on each of the app's publish domains (`computers.publish`
+  `{ domains, reserved?, cname? }`: `["pairz.app", "copilotz.app"]`, the same app on all, no
+  redirect), open to anyone, its job kept running. A name is a DNS label (3 to 40 lowercase letters,
+  digits and hyphens, none first or last; never a word kept for the app, one ending `-preview` or
+  starting `xn--`), one across the whole app: where many orgs are served it's claimed once at the
+  directory, as the name, so changing the domains needs no new claims. Published again under another
+  name, it moves. `computer.unpublish { label }` lets the name go;
+  `computer.publish.check { name, label? }` says whether a name is free, and where it'd be.
+- **Who may open a preview changes in place.** `computer.preview.visibility { label, visibility }`:
+  its address stays (before, a new link was made). A published one stays open to anyone.
+- **Custom domains.** Offered where the app says where a domain points (`publish.cname`); without it
+  `domain.claim` refuses and the page doesn't show them. `domain.claim { host, name }` gives the DNS
+  records to make: the TXT record `_pairz.<host>` with a token, and its CNAME where the app says
+  (`publish.cname`). `domain.verify { host }` looks the TXT record up (the `dns` adapter: DNS over
+  HTTPS, Cloudflare's resolver, by default) and, found, serves the host for the name: claimed at the
+  directory, and given to the app's TLS where it has one (a `customHostnames` resource,
+  `{ add, remove }`, which Compass fills with Cloudflare for SaaS's custom hostnames).
+  `domain.remove { host }` and `domain.list { in? }`. Unpublishing a name takes its domains with it.
+- **A published app keeps running.** Publishing marks its job kept (`computer.jobs.keep`, new in the
+  computer program). A kept job that ends on its own is started again as the same job, after a
+  second, then twice as long each time it ends again, up to a minute; once it's stayed up a minute,
+  a second again. Agents keep a job too: `start_job`'s `keep`.
+- **Agents publish only after their person's yes, every time.** The `publish` tool (a job, a port or
+  a preview of the space, and a name) and the `preview` tool's `visibility: "link"` ask the
+  `publish` kind first ("publish shop at https://shop.pairz.app/ from job web"). The Actions that
+  open a preview to anyone refuse an agent calling them itself.
+- **A visitor waits on a page, not a hang.** A browser opening a preview or a published app whose
+  computer is asleep gets "Waking up <name>…", a page that reloads itself, while it wakes (one wake
+  for every visit); a fetch gets a 503 with `Retry-After`. A computer off that nothing wakes (a
+  person's own) says it's offline at once, rather than after 90 seconds. A port nothing answers on
+  yet (the server starting, or starting again) shows "Starting <name>…" rather than the program's
+  502.
+- **On the web,** a preview's menu publishes it under a name (a dialog that checks the name as it's
+  typed and shows its addresses); a published one shows its addresses and its custom domains: add
+  one, the records to make, check DNS, remove it. Their words are the app's (`computers.publish…`,
+  `computers.domain…`; in pt-BR in `ptBR`).
+
+- **The tier editor offers every model the org can run, each saying how it's paid for.** Team's
+  picker with `plans` (`model.pick`'s hint; the tier editor sets it) asks `models.offered` with
+  `plans: true`: each maker's model says the app's plans that run it (`plans`: "Claude", "Cursor")
+  and the first of the asker's connected plans that does (`yours`). It reads "Your Claude · $0", or
+  "Credits · …" where a key covers it, or, for a model only plans run, "Members without Claude or
+  Cursor fall back to the next model" (it can be chosen for a tier) or, in a person's own org,
+  "Connect Claude to use". The plans aren't providers of their own there; a plan's own models are
+  (Cursor's Composer, and what the asker's Cursor lists that's no maker's model).
+- **Any model can be first in a tier.** A fallback moves up to the model's place ("Try it first").
+- **An org puts its tiers in its own order.** `tiers.order` `{ tiers }` (each of the org's tiers,
+  once, lowest first), and "Move before"/"Move after" on a tier's card: a new tier goes anywhere,
+  not only last. A cap is "up to" a tier in that order. Back to the original keeps a tier's place.
+- **"Members can use": all tiers, up to one, or only the default.** One select on the org's Agents
+  page, `tiers.cap` `{ tier }` or `{ fixed: true }`. Only the default: every chat runs on the org's
+  default, and nobody chooses one for a space, a conversation or themselves (`tiers.choose` below
+  the org fails `forbidden`, for owners and admins too, until it's changed); the composer says the
+  tier with nothing to switch. `Shown.org.fixed` says so.
+- **Cursor's names for models.** A plan's `serves` map can name a model its own way, and a plan with
+  a list now runs a model by that name too (the API's name first). Cursor's table, `CURSOR_NAMES`,
+  goes into `cursor-plan`'s map: `gemini-3.1-pro` is `google/gemini-3.1-pro-preview`, and
+  `composer-2.5` is Cursor's own.
+- **A finance role.** An org's `finance` people are members who also see what the whole org used
+  (`usage.org`, `usage.activity`, the Usage section's everyone), as owners and admins do; everyone
+  else sees their own, by model and day. It runs nothing: Billing stays with owners and admins.
+  `seesOrgUsage` (spaces' contract, and the web shell's for a standing) says who does.
+
+### Changed
+
+- **Preview domains are a list.** `computers.previews.domains` (the first is where new previews go);
+  `domain`, a string, keeps working as a list of one. Every preview's label answers on every preview
+  domain, so `…-preview.copilotz.app` links keep working beside `pairz.dev`. Where many orgs are
+  served, a preview's label is claimed as a name (`claimName`) rather than one host; previews made
+  before are claimed that way once, as a deploy first starts (`computer.claimNames`).
+- **The directory claims names.** `host.claim` takes `<name>.*`: that first label on every domain, a
+  host's own claim coming first. An org's `directory` resource gains `claimName`, `releaseName` and
+  `nameFree` (`host.free`).
+- Published names and custom domains reach the app on hosts other than its own, so they need the
+  app's own hosts named (`hosts`), as an app serving many orgs has.
+
+- **Subscriptions pay automatically, in one order.** A turn runs each model on the person's plans
+  that run it, in the plans' own order (a maker's plan before Cursor's), before any credits. There's
+  no order for a person to keep.
+- **Your AI shows a connected plan that runs none of the tiers' models** (Cursor's, say), tested on
+  the first model it lists, instead of hiding it.
+
+### Removed
+
+- **A person's order of their plans.** `tiers.harnesses`, `modelChoice`'s `harnesses`, and Your AI's
+  "Use my plans in this order" are gone, with `planList`'s `order`. A person's choice saved with an
+  order still reads (its order passed over), and their next choice drops it.
+
+### Fixed
+
+- **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
+  route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
+  takes it with `ctx.upgrade()` now.
+
+### Known limits
+
+- A custom domain at a zone's apex needs a DNS provider that flattens a CNAME there (or an ALIAS); a
+  domain stays the org's that verified it until it's removed, even if its DNS moves.
+- Unpublishing leaves the job kept; stop it, or start it again without `keep`, to let it go.
+- Another instance of the directory may answer an old claim for up to a minute after a change.
+- Two people of one org publishing the same new name at the same moment may both succeed; the last
+  one has it.
+
 ## 1.0.0-rc.81 — 2026-12-03
 
 ### Added

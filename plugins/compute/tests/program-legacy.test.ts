@@ -118,8 +118,9 @@ for (const platform of ["darwin", "linux"] as const) {
     const paths = services(home, platform);
     assertEquals(done, [`install ${paths.now}`, `uninstall ${paths.before}`]);
     // The service names the program as its own system writes paths (posix for macOS and Linux),
-    // whatever system the test runs on: compared with either separator.
-    const slashes = (text: string) => text.replaceAll("\\", "/");
+    // whatever system the test runs on, and systemd's quoting doubles a backslash: compared with
+    // one slash for any run of either.
+    const slashes = (text: string) => text.replace(/[\\/]+/g, "/");
     assert(
       slashes(readFileSync(paths.now, "utf8")).includes(
         slashes(join(home, ".computer", "bin", "computer")),

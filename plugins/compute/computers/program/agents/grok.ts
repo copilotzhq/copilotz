@@ -15,7 +15,8 @@
  * `.grok/config.toml`: its token in a file only its user reads, there only
  * while a prompt runs, a held call waiting a day. The folder is trusted
  * (`--trust`), or Grok wouldn't read it, and its calls go without asking
- * (`--always-approve`): whether one may run is the plugin's to say.
+ * (`--always-approve`): whether one may run is the plugin's to say, and
+ * those are all it can make (`PERMISSIONS`). So Grok never asks.
  *
  * Its home is `HOME`, with `GROK_HOME` in it: a sign-in of its own, and
  * none of the person's own Grok, or of the Claude Code and Cursor settings
@@ -31,6 +32,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { OWN, signalGroup } from "../workloads/processes.ts";
 import { failureIn } from "./claude.ts";
+import { ours } from "./permission.ts";
 import { agentError, rpcError } from "./rpc.ts";
 import type {
   Adapter,
@@ -46,6 +48,14 @@ import { writeWhole } from "./write.ts";
 
 /** The only tools it may have: those that reach MCP servers. */
 const TOOLS = ["search_tool", "use_tool"];
+
+/**
+ * What Grok Build may run, on its command line: only its tools that reach
+ * MCP servers (`--tools`), its session folder trusted (`--trust`: its
+ * config is read), and every call without asking (`--always-approve`,
+ * https://docs.x.ai/build/cli/reference): there's nothing else to call.
+ */
+export const PERMISSIONS = ["--tools", TOOLS.join(","), "--trust", "--always-approve"];
 /** How long a held tool call may wait for its answer: a day. */
 const HELD_SECONDS = 86_400;
 /** How long a stopped process gets before SIGKILL. */
@@ -66,6 +76,21 @@ type Session = {
 
 // deno-lint-ignore no-explicit-any
 type Json = any;
+
+/**
+ * The tools of its own a line of Grok's output says it has (`available_commands`)
+ * or calls (`tool_call`): any but its two and the session's server's
+ * (`pairz__lookup`, as it names an MCP server's tools,
+ * https://docs.x.ai/build/features/mcp-servers), which it lists with them.
+ */
+export function ownTools(event: Json): string[] {
+  const tools: unknown[] = event?.type === "tool_call"
+    ? [event.toolName]
+    : event?.type === "available_commands"
+    ? event.tools ?? []
+    : [];
+  return tools.map(String).filter((tool) => !TOOLS.includes(tool) && !ours(tool));
+}
 
 /** ACP content blocks, as the text of a prompt. */
 const textOf = (prompt: unknown[]) =>
@@ -135,14 +160,11 @@ export const grok: Adapter = (options) => {
       "streaming-json",
       "--system-prompt-file",
       system,
-      "--tools",
-      TOOLS.join(","),
+      ...PERMISSIONS,
       "--no-memory",
       "--no-subagents",
       "--no-plan",
       "--disable-web-search",
-      "--trust",
-      "--always-approve",
       "-m",
       session.model,
       "--cwd",
@@ -161,12 +183,7 @@ export const grok: Adapter = (options) => {
       // Its session is made: what comes next goes on in it.
       if (event?.type !== "error") session.saved = true;
       if (event?.type === "available_commands" || event?.type === "tool_call") {
-        const tools: string[] = event.type === "tool_call" ? [event.toolName] : event.tools ?? [];
-        // Its two, and the session's server's tools (`<server>__<tool>`), which it lists too.
-        const ours = session.server && `${session.server.name}__`;
-        const own = tools.filter((tool) =>
-          !TOOLS.includes(tool) && !(ours && tool.startsWith(ours))
-        );
+        const own = ownTools(event);
         if (own.length && !refused) {
           refused = own.join(", ");
           options.log(`Grok Build offered tools of its own: ${refused}`);

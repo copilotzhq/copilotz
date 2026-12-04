@@ -1,56 +1,77 @@
 /**
- * What a native agent may do, when it asks (`session/request_permission`):
- * call the agent's own tools (the session's MCP server's), and nothing
- * else. Its own tools (files, commands, the web) are refused: they're off
- * in its settings too, and what it asks about that isn't plainly one of the
- * agent's tools is refused as well (fail closed).
+ * Whose a tool is, when an engine asks before using one: the agent's (the
+ * session's MCP server's, `pairz`), or the engine's own. There's one
+ * approval system, the app's: an agent's tool that needs a person's yes
+ * asks them in the conversation, as it does on any model. So an engine
+ * never asks about the agent's tools: each one's settings allow them by the
+ * server's name (engines.ts and the adapters), and its own tools are off.
+ * What still comes is answered by whose the tool says it is, never by what
+ * it says it does: the agent's, allowed; anything else, refused and told
+ * (`refused`: the app says so in the conversation).
  *
- * ACP says no more of a tool call than its id, title and kind. One named
- * with the session's server (`pairz/terminal`, `mcp__pairz__terminal`,
- * `terminal (pairz MCP Server)`) is the agent's, whatever kind the native
- * agent gives it: Gemini's says a `terminal` is `execute`, and it's ours,
- * asking its own person through the app where the app says so. One named
- * alone (`lookup`, `lookup-1712…`) is the agent's only when its kind is
- * unsaid or `other` (never reading, editing, running or fetching), since
- * a native agent's own tools can go by such names.
+ * An engine names a server's tool with the server (`pairz/terminal`,
+ * `mcp__pairz__terminal`, `pairz__terminal`, `terminal (pairz MCP Server)`);
+ * a name without it (`terminal`) could be the engine's own, and is refused.
  */
 import { MCP_NAME } from "./mcp.ts";
 
 // deno-lint-ignore no-explicit-any
 type Json = any;
 
-/** What the agent asked about, as `tools` names it, if it's one of them. */
-function toolOf(call: Json, tools: Set<string>): string | undefined {
-  const server = MCP_NAME;
-  const names = [call?.title, call?.toolCallId].filter((n) => typeof n === "string") as string[];
-  // Named with the session's server: the agent's tool, whatever its kind.
-  for (const said of names) {
-    const forms = [
-      said.replace(new RegExp(`^(?:mcp__)?${server}(?:__|/|\\.|:)`), ""),
-      said.replace(new RegExp(`\\s*\\(${server}(?: MCP Server)?\\)$`, "i"), ""),
-    ];
-    for (const form of forms) if (form !== said && tools.has(form)) return form;
-  }
-  // Named alone: only when it says it neither reads, edits, runs nor fetches.
-  if (call?.kind !== undefined && call.kind !== null && call.kind !== "other") return undefined;
-  for (const said of names) {
-    for (const form of [said, said.replace(/-\d+$/, "")]) if (tools.has(form)) return form;
-  }
-}
+/** A tool named with the session's server. */
+const OURS = new RegExp(
+  `^(?:mcp__)?${MCP_NAME}(?:__|/|\\.|:)\\S+$|^\\S+ \\(${MCP_NAME}(?: MCP Server)?\\)$`,
+  "i",
+);
 
-/** The answer to a permission request: allowed once for the agent's tools, else refused. */
+/** Whether a tool, as an engine names it, is one of the agent's (the session's server's). */
+export const ours = (name: unknown): boolean => typeof name === "string" && OURS.test(name.trim());
+
+/** A tool as a log line or a person reads it: its name, short. */
+export const shown = (name: unknown): string =>
+  typeof name === "string" && name.trim() ? name.trim().slice(0, 80) : "a tool";
+
+/**
+ * The answer to ACP's `session/request_permission`: allowed once for the
+ * agent's tools, else refused, and `refused` hears which. ACP has no field
+ * for a tool's server (https://agentclientprotocol.com/protocol/schema), so
+ * it's the names the call has: its title, its `name`, its id. The engine's
+ * own tools don't come here by any name: its settings deny them.
+ */
 export function permit(
   params: Json,
-  tools: Set<string>,
-  log: (line: string) => void,
+  refused: (tool: string) => void,
 ): { outcome: { outcome: "selected"; optionId: string } | { outcome: "cancelled" } } {
-  const tool = toolOf(params?.toolCall, tools);
+  const call = params?.toolCall;
+  const allowed = [call?.title, call?.name, call?.toolCallId].some(ours);
+  if (!allowed) refused(shown(call?.title ?? call?.name ?? call?.toolCallId));
   const options: Json[] = Array.isArray(params?.options) ? params.options : [];
-  const kinds = tool ? ["allow_once", "allow_always"] : ["reject_once", "reject_always"];
-  if (!tool) log(`refused: ${String(params?.toolCall?.title ?? "a tool call").slice(0, 120)}`);
+  const kinds = allowed ? ["allow_once", "allow_always"] : ["reject_once", "reject_always"];
   for (const kind of kinds) {
     const option = options.find((o) => o?.kind === kind && typeof o.optionId === "string");
     if (option) return { outcome: { outcome: "selected", optionId: option.optionId } };
   }
   return { outcome: { outcome: "cancelled" } };
+}
+
+/**
+ * A session's answers to its engine's `session/request_permission`s, which
+ * may name a call by its id alone (as ACP's own example does): what it
+ * announced of each call (a `tool_call` update: its title, its name) is
+ * remembered, the last few.
+ */
+export function permits(refused: (tool: string) => void) {
+  const announced = new Map<string, Json>();
+  return {
+    /** A `session/update`'s update, as the engine sent it. */
+    heard(update: Json) {
+      if (update?.sessionUpdate !== "tool_call" || typeof update.toolCallId !== "string") return;
+      announced.set(update.toolCallId, { title: update.title, name: update.name });
+      if (announced.size > 64) announced.delete(announced.keys().next().value!);
+    },
+    answer(params: Json) {
+      const known = announced.get(params?.toolCall?.toolCallId);
+      return permit({ ...params, toolCall: { ...known, ...params?.toolCall } }, refused);
+    },
+  };
 }

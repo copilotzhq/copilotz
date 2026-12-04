@@ -80,11 +80,16 @@ Model calls, by OpenTelemetry's GenAI conventions:
 
 Plugins:
 
-| Metric                         | What it measures                                                   |
-| ------------------------------ | ------------------------------------------------------------------ |
-| `pairz.usage.cost`             | the cost of uses, in USD, from the usage ledger                    |
-| `pairz.usage.price`            | the price of uses, in USD, from the usage ledger                   |
-| `pairz.memory.recall_failures` | turns that went on without recalled memories because recall failed |
+| Metric                         | What it measures                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `pairz.usage.cost`             | the cost of uses, in USD, from the usage ledger                                |
+| `pairz.usage.price`            | the price of uses, in USD, from the usage ledger                               |
+| `pairz.memory.recall_failures` | turns that went on without recalled memories because recall failed             |
+| `pairz.engine.refused`         | tools of its own a plan's CLI asked to use, refused on a computer, by `engine` |
+
+`pairz.engine.refused` is new in 1.0.0-rc.83. A plan's CLI has its own tools off and the agent's
+allowed in its settings, so it never asks: a count above zero means a CLI's version asks anyway (see
+[Agents on people's own plans](../guides/agents-on-peoples-plans.md#permissions-one-approval-system)).
 
 ## Metrics and the ledger
 

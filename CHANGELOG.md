@@ -43,12 +43,30 @@
 
 ### Fixed
 
-- **Agents on a Gemini plan can use the computer's tools.** Gemini's agent (Antigravity) says a call
-  to `pairz/terminal` is an `execute`, and the program refused any call that said it runs something:
-  every computer tool on a Gemini plan came back denied, with nothing to approve. A call named with
-  the session's server (`pairz/…`, `mcp__pairz__…`) is the agent's own now, whatever kind it's
-  given, and asks its person through the app as any computer tool does; a native agent's own tools
-  stay refused.
+- **Agents on a Gemini plan can use the computer's tools, and a plan's CLI never refuses a tool in
+  silence.** Gemini's agent (Antigravity) asked before each of the agent's tools, and the program,
+  guessing from what it said a tool did, refused `pairz/terminal` (an `execute`): every computer
+  tool on a Gemini plan came back denied, nothing reached its person to approve, and the agent told
+  them to approve a request that never came. There's one approval system now, the app's:
+  - **The CLIs don't ask.** The program starts each with settings that allow the agent's tools by
+    its server's name and keep the CLI's own off: Antigravity's `mcp(pairz/*)` rule, Claude Code's
+    `--allowedTools mcp__pairz`, Codex's `default_tools_approval_mode = "approve"`, Grok Build's
+    `--always-approve` with no tools of its own, and Cursor's SDK, which runs tools without asking.
+  - **What one asks anyway** is answered by whose tool it is, never by its kind: one named with the
+    agent's server (`pairz/…`, `mcp__pairz__…`, in the request or in the tool call it names by id),
+    allowed; anything else, refused. Claude Code's questions reach the program now
+    (`--permission-prompt-tool stdio`) instead of being denied unseen, and Codex's asking to call
+    the agent's server is a yes.
+  - **A refusal is never silent.** The model is told, where its CLI takes words, that the computer's
+    AI app blocked it and nobody can approve it; the answer says the same to the person, once per
+    tool and step; and the app counts it (`pairz.engine.refused`, by engine) and logs it. The
+    program says it as a new prompt event, `refused`, which an older app skips.
+  - **A wait and a block are told apart.** A tool waiting for a yes in a turn now adds that it's a
+    question on a card in the conversation, and that the agent goes on once it's answered.
+  - **Checked.** The suite replays each CLI's permission requests, as its vendor documents them or
+    as it was seen to send them, through the program, with no CLI or plan; and
+    `node scripts/engines-check.ts --from <root>` runs each signed-in CLI live, in a scratch copy of
+    its home, before a release is tagged.
 - **Pages work on older browsers again.** Since 1.0.0-rc.81 the web host calls
   `Promise.withResolvers` as it starts (Chrome 119, Safari 17.4, Firefox 121), and pages also use
   `AbortSignal.any` (Chrome 116): an older Chrome showed a blank page after sign-in. The web host

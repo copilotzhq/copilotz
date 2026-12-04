@@ -18,7 +18,10 @@
  * is: a session is a Cursor local agent (`Agent.create`, then
  * `Agent.resume`), with none of Cursor's tools but MCP's (`tools: ["mcp"]`),
  * reaching only the session's MCP server (the agent's tools), and the
- * session's folder its workspace. Cursor's prompt can't be replaced on most
+ * session's folder its workspace. It asks nobody before a call: "The
+ * default local agent runs tool calls … without asking for approval"
+ * (https://cursor.com/docs/sdk/typescript), and has no way to ask the
+ * runner. Cursor's prompt can't be replaced on most
  * plans: the agent's instructions go on top of it, as the folder's one
  * project rule (`.cursor/rules/agent.mdc`, always applied). A prompt is a
  * run: its text and thinking stream as ACP updates, and it answers with

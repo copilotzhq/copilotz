@@ -606,8 +606,13 @@ posix(
     });
     const session = sessionOf(rules)!;
     assertEquals(said(await step(agy("model", { session }))), "gemini-3-flash");
-    assertMatch(said(await step(agy("settings", { session }))), /"command\(\*\)"/);
-    assertEquals(said(await step(agy("shell", { session }))), "shell: no");
+    const settings = said(await step(agy("settings", { session })));
+    assertMatch(settings, /"command\(\*\)"/);
+    assertMatch(settings, /"mcp\(pairz\/\*\)"/);
+    // Its own command is refused, and told: the app says so to the person.
+    const shell = await step(agy("shell", { session }));
+    assertEquals(said(shell), "shell: no");
+    assertEquals(shell.flatMap((e) => e.type === "refused" ? [e.tool] : []), ["rm -rf ~"]);
     assertEquals(said(await step(agy("fs", { session }))), "fs: refused");
     const first = agy("call lookup", { session });
     const one = await step(first);

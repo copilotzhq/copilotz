@@ -139,7 +139,9 @@ export async function ask<A extends Ask>(
         at: new Date().toISOString(),
       });
     }
-    return `Waiting for ${owner}'s yes to ${doing}: ${a.detail}`;
+    // A question on their card, not a refusal: it goes on once they answer.
+    return `Waiting for ${owner}'s yes to ${doing}: ${a.detail}\n` +
+      "It's a question on a card in this conversation: you go on once it's answered.";
   }
   const waiting = await approvals.findOne({
     ...scope,

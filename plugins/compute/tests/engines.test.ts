@@ -14,7 +14,13 @@
 import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
 import { join } from "node:path";
 import process from "node:process";
-import { type Actor, createRuntime, defineAction, definePlugin } from "../../../runtime/mod.ts";
+import {
+  type Actor,
+  createMetrics,
+  createRuntime,
+  defineAction,
+  definePlugin,
+} from "../../../runtime/mod.ts";
 import { memoryStore } from "../../../stores/memory/mod.ts";
 import models from "../../models/mod.ts";
 import { chat, type Message, tool } from "../../agents/chat/mod.ts";
@@ -22,6 +28,7 @@ import { access } from "../../access/mod.ts";
 import { computers, type Desk } from "../mod.ts";
 import type { PlansConnected } from "../../models/contract.ts";
 import {
+  blocked,
   type EngineStatus,
   type PromptEvent,
   type PromptInput,
@@ -56,6 +63,16 @@ function cli(asked: PromptInput[]) {
         usage: { input: 100, output: 20 },
       }];
     }
+    // Its engine asks for its own shell: refused on the computer, and the answer goes on.
+    if (JSON.stringify(input.prompt).includes("use your shell")) {
+      return [
+        { i: 0, type: "session", session: "s-2" },
+        { i: 1, type: "refused", tool: "run_command" },
+        { i: 2, type: "refused", tool: "run_command" },
+        text(3, "I couldn't run that."),
+        { i: 4, type: "done", stopReason: "end_turn" },
+      ];
+    }
     if (input.session) {
       return [text(0, "Again, from the same session."), {
         i: 1,
@@ -74,6 +91,7 @@ function cli(asked: PromptInput[]) {
 async function setup(
   fn: (s: {
     rt: Awaited<ReturnType<typeof createRuntime>>;
+    metrics: ReturnType<typeof createMetrics>;
     asked: PromptInput[];
     /** What sign-ins and sign-outs the computer was asked for. */
     logins: Record<string, unknown>[];
@@ -115,10 +133,12 @@ async function setup(
       },
     },
   });
+  const metrics = createMetrics();
   const rt = await createRuntime({
     store: memoryStore(),
     plugins: [models, chat, ...access, computers, app],
     transports: [{ type: "in-process", config: { topic } }],
+    metrics,
   });
   const asked: PromptInput[] = [];
   const logins: Record<string, unknown>[] = [];
@@ -172,6 +192,7 @@ async function setup(
     assertEquals(shown[0].engines.claude?.signedIn, true);
     await fn({
       rt,
+      metrics,
       asked,
       logins,
       logouts,
@@ -227,6 +248,25 @@ test("a turn runs on its person's plan: a tool call ends a step, and the next go
     assert(!JSON.stringify(third.prompt).includes("who's on call?"), "only what's new");
     const last = (await s.history(thread, ana)).at(-1)!;
     assertEquals([last.from, last.text], ["north", "Again, from the same session."]);
+  });
+});
+
+test("a tool its engine blocked is said in the answer, once, and counted", async () => {
+  await setup(async (s) => {
+    const thread = await s.send("use your shell to list the files", ana);
+    const answer = (await s.history(thread, ana)).at(-1)!;
+    assertEquals(answer.from, "north");
+    // Plainly: who blocked it, that nobody can approve it; then what the model went on to say.
+    assertEquals(
+      answer.text,
+      `${blocked("claude", "run_command")}\n\nI couldn't run that.`,
+    );
+    assertStringIncludes(answer.text!, "Claude Code, the AI app on this computer, blocked");
+    const counted = s.metrics.collect().metrics.find((m) => m.name === "pairz.engine.refused");
+    assertEquals(
+      counted?.points.map((p) => [p.attributes, "value" in p ? p.value : undefined]),
+      [[{ engine: "claude" }, 2]],
+    );
   });
 });
 
@@ -531,10 +571,12 @@ test("a plan that lists its models runs one only when its list has it: the next 
       agents: { north: { instructions: "Lead.", model: "fake/echo", default: true } },
     },
   });
+  const metrics = createMetrics();
   const rt = await createRuntime({
     store: memoryStore(),
     plugins: [models, chat, ...access, computers, app],
     transports: [{ type: "in-process", config: { topic } }],
+    metrics,
   });
   // Her laptop runs Antigravity, which names its models with their effort and has no Gemini 4
   // Neon; her other computer, Cursor, which has it. Each says what its plan runs.

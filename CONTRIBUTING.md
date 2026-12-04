@@ -90,7 +90,7 @@ docs/           Getting Started, Build Compass, the guides, operations, the refe
 scripts/        catalog.ts (refreshes the models.dev snapshot); npm/ (builds the npm package, and
                 smoke-tests it installed); computer/ (builds the computer program); describe.ts
                 (plugins' declarations and their reference pages); docs-index.py
-                (docs/manifest.json)
+                (docs/manifest.json); engines-check.ts (the plans' CLIs, live, before a release)
 examples/       terminal-agent (an app: its plugins and resources, run in the terminal host, or in a
                 browser: web.ts serves it on Deno, harbor.tsx and brands.ts the same app as another
                 brand, gallery.tsx the logo, type and toolkit, orgs.ts many orgs on Postgres);
@@ -224,7 +224,22 @@ every runtime for that commit on main.
    `## X.Y.Z — YYYY-MM-DD`. The release notes are what's under it.
 2. **A pull request** for the branch, merged with a squash merge. The push to main runs the test
    workflow on the merge commit.
-3. **A lightweight tag** `vX.Y.Z` on the merge commit, pushed (right away, or once its tests pass):
+3. **The plans' CLIs, live, before tagging.** The suite checks how the computer program answers each
+   CLI's permission requests against recorded ones
+   (`plugins/compute/tests/engine-permissions.test.ts`), with no CLI or plan. This checks the CLIs
+   themselves, on a machine where Your AI signed them in, by hand:
+
+   ```sh
+   node scripts/engines-check.ts --from ~/Computer/<app>   # --only claude,codex; --model codex=<model>
+   ```
+
+   For each CLI installed and signed in there, it starts it as the program does, in a scratch copy
+   of its home (its sign-in, none of its sessions, in the system's temp, removed after), and has it
+   call the agent's `terminal` tool with `echo ok` end to end, with nothing asked and nothing
+   refused. It says pass, fail or skip for each (skip: not installed, or a sign-in that doesn't
+   copy), and runs nothing on the machine: the check answers the call itself. A fail is fixed before
+   the tag.
+4. **A lightweight tag** `vX.Y.Z` on the merge commit, pushed (right away, or once its tests pass):
 
    ```sh
    git tag vX.Y.Z <merge-commit> && git push origin vX.Y.Z

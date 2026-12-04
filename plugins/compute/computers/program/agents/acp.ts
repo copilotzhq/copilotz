@@ -12,6 +12,10 @@
  * calls' `results` and streams on from `from`. Leaving a step's stream only
  * detaches; `cancel` stops the prompt.
  *
+ * What an engine asks before using a tool is answered by whose tool it is
+ * (permission.ts; an adapter answers its CLI's itself, and says what it
+ * refused): one it refused is said on the prompt (`refused`) and the log.
+ *
  * A session not here whose engine can load sessions (a restart, an idle
  * one closed) is loaded again; one whose engine can't, or that doesn't
  * match, is `stale`. A session with no prompt for `idleMs` closes. A
@@ -21,7 +25,7 @@
 import type { CallResult, PromptInput } from "../../shared/workloads.ts";
 import type { Engines, Found } from "./engines.ts";
 import { createMcp, type Endpoint, type HeldCall } from "./mcp.ts";
-import { permit } from "./permission.ts";
+import { permits } from "./permission.ts";
 import { agentError, failureOf, rpcError } from "./rpc.ts";
 import {
   emit as add,
@@ -33,7 +37,13 @@ import {
   step,
   wake,
 } from "./steps.ts";
-import type { Peer, PromptResponse, SessionUpdate, Usage } from "./types.ts";
+import {
+  type Peer,
+  type PromptResponse,
+  REFUSED,
+  type SessionUpdate,
+  type Usage,
+} from "./types.ts";
 
 export type SessionsOptions = {
   engines: Engines;
@@ -273,16 +283,27 @@ export function createSessions(options: SessionsOptions): Sessions {
       endpoint.close();
       throw error;
     }
-    const tools = new Set(input.tools.map((tool) => tool.name));
+    // A tool the engine asked to use that isn't the agent's: refused, on the log, and told.
+    const refuse = (tool: string) => {
+      log(`${input.engine}: refused ${tool}`);
+      const prompt = session?.prompting ? session.prompt : undefined;
+      if (prompt && !prompt.ended) emit(prompt, { type: "refused", tool });
+    };
+    const permissions = permits(refuse);
     peer.onRequest((method, params) => {
       if (method === "session/request_permission") {
-        return Promise.resolve(permit(params, tools, (line) => log(`${input.engine}: ${line}`)));
+        return Promise.resolve(permissions.answer(params));
       }
       log(`${input.engine} asked ${method}: refused`);
       return Promise.reject(rpcError(`Not supported: ${method}`, undefined, -32601));
     });
     peer.onNotification((method, params) => {
+      if (method === REFUSED) {
+        if (!params?.sessionId || params.sessionId === session?.id) refuse(String(params?.tool));
+        return;
+      }
       const update = params?.update as SessionUpdate | undefined;
+      if (method === "session/update") permissions.heard(update);
       if (
         method !== "session/update" || !session?.prompting || params?.sessionId !== session.id ||
         !session.prompt || !PASSED.has(update?.sessionUpdate as string)

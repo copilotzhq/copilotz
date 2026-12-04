@@ -1,6 +1,6 @@
 ---
 title: "Agents on people's own plans"
-description: "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, a tier's models on people's plans (in the tier's order, or subscriptions whenever possible, with a tier's fallbacks), Cursor's names for models, choosing a tier's models by how each is paid for, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
+description: "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, a tier's models on people's plans (in the tier's order, or subscriptions whenever possible, with a tier's fallbacks), Cursor's names for models, choosing a tier's models by how each is paid for, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, permissions (one approval system: the CLIs never ask), waking a computer that sleeps, and what a plan costs."
 section: Guides
 order: 6
 ---
@@ -362,6 +362,37 @@ program's own adapters speak it for Claude Code, Codex and Grok Build, and Curso
 for Cursor's SDK. None of them is shipped with the program: people install the CLI they use, or Sign
 in installs it.
 
+## Permissions: one approval system
+
+An agent on a plan asks its person only through the app. A tool that needs a yes (a desk's
+`approve`) puts a question on a card in the conversation, as on any model, and the turn waits: the
+model reads "Waiting for Ana's yes to run this on her computer: …". The CLI never asks anything
+itself. The computer program starts each one with settings that allow the agent's tools (its MCP
+server, `pairz`) by the server's name, and keep the CLI's own tools off:
+
+| CLI         | The agent's tools, without asking                                 | Its own tools                         |
+| ----------- | ----------------------------------------------------------------- | ------------------------------------- |
+| Claude Code | `--allowedTools mcp__pairz`                                       | `--tools ""`                          |
+| Codex       | `default_tools_approval_mode = "approve"` on the server           | off by its features and model catalog |
+| Antigravity | `"allow": ["mcp(pairz/*)"]` in its settings' `permissions`        | denied there (`command(*)`, …)        |
+| Grok Build  | `--always-approve`, with nothing but the agent's tools to approve | `--tools search_tool,use_tool`        |
+| Cursor      | its SDK runs tool calls without asking                            | `tools: ["mcp"]`                      |
+
+What a CLI asks anyway is answered by whose tool it is, never by what it says the tool does. One
+named with the agent's server (`pairz/terminal`, `mcp__pairz__terminal`) is allowed. Anything else
+is refused, and never silently:
+
+- The model is told, where the CLI takes words with a refusal (Claude Code, Codex's older
+  approvals), that the computer's AI app blocked it and nobody can approve it.
+- The answer says it to the person, in the same words, once per tool and step: "Antigravity, the AI
+  app on this computer, blocked "rm -rf ~", one of its own tools: they're off there, and nobody can
+  approve them. The agent's own tools still work." The model reads it after, so it doesn't wait for
+  a yes that can't come.
+- The app counts it (`pairz.engine.refused`, by engine) and logs it, as the computer does.
+
+`node scripts/engines-check.ts` checks each CLI live before a release
+([CONTRIBUTING.md](../../CONTRIBUTING.md#releasing)).
+
 ## Waking a computer
 
 A cloud computer sleeps when it isn't used, and a plan's call wakes it. The computers plugin asks
@@ -453,6 +484,10 @@ it is charged while it's awake."
 - A plan at its limit is tried first on each call until it resets: it fails in seconds.
 - Plans run at their CLI's own effort, whatever the chain says, but for a model a plan names with
   its effort.
+- Cursor's SDK has no way to ask the program anything: a Cursor team whose admins limit which MCP
+  tools run without approval could hold the agent's tools for a yes nobody here can give.
+- Grok Build approves every call it makes (`--always-approve`): it reaches only the agent's tools,
+  and a call that offers it tools of its own fails at once.
 - Grok Build reaches an agent's tools through its own search: a tool call takes it a few more model
   turns. Its built-in skills stay in its prompt. Grok keeps a copy of each session at xAI.
 - A computer program older than 1.0.0-rc.66 has no Grok Build or Cursor: Sign in says it doesn't

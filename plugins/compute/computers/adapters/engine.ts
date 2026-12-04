@@ -17,6 +17,12 @@
  * other instructions or tools, a fresh session is given the whole history.
  * A step tried again (its stream broke) reattaches to the same answer, from
  * where the step began.
+ *
+ * A tool of the CLI's own that the computer refused (`refused`: there's one
+ * approval system, the app's, and the CLI's own tools are off) is said in
+ * the answer, in the words the model gets where its CLI takes any
+ * (`blocked`): its person sees it, and the model reads after that nobody
+ * can approve it.
  */
 import type {
   LlmAdapter,
@@ -28,6 +34,7 @@ import type {
 } from "../../../models/contract.ts";
 import type { EngineEvent } from "../actions/engine.ts";
 import { engineFailure, type EngineName } from "../shared/engines.ts";
+import { blocked } from "../shared/workloads.ts";
 
 /** Where a session's answer is, carried in each step's state. */
 export type EngineState = {
@@ -286,6 +293,7 @@ export const engineAdapter: LlmAdapter = {
       let thought = 0;
       let waking = false;
       let stale: string | undefined;
+      const refused = new Set<string>();
       const events = await call<AsyncIterable<EngineEvent>>("computer.engine", {
         engine,
         model: connection.model,
@@ -322,6 +330,15 @@ export const engineAdapter: LlmAdapter = {
             ) {
               thought = Date.now();
               yield { type: "thinking" };
+            }
+          } else if (event.type === "refused") {
+            // Its engine blocked a tool of its own: said in the answer, once a step, so its person
+            // sees it and the model reads it after, never a yes anyone could give.
+            const tool = String(event.tool);
+            if (!refused.has(tool)) {
+              refused.add(tool);
+              yield { type: "text", text: `${wrote ? "\n\n" : ""}${blocked(engine, tool)}\n\n` };
+              wrote = true;
             }
           } else if (event.type === "call") {
             calls.push({

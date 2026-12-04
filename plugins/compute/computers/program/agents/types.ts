@@ -8,8 +8,17 @@
  * line. The client (acp.ts) asks `initialize`, `session/new` or
  * `session/load`, then `session/prompt`, hearing `session/update`s as it
  * goes; `session/cancel` stops a prompt. What it passes and expects beyond
- * ACP's own is under `_meta.pairz`.
+ * ACP's own is under `_meta.pairz`, and an adapter's refusals are told as
+ * `REFUSED`.
  */
+
+/**
+ * What an adapter tells the client when it refused a tool its CLI asked to
+ * use that isn't one of the agent's (`{ sessionId, tool }`): an ACP
+ * extension notification (its name starts with `_`), as a native agent's
+ * `session/request_permission` is refused (permission.ts).
+ */
+export const REFUSED = "_pairz/refused";
 
 /** How a peer went: its exit code (a process's), and why, when it broke. */
 export type Ended = { code: number | null; error?: string };

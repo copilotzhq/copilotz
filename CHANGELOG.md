@@ -43,6 +43,12 @@
 
 ### Fixed
 
+- **Agents on a Gemini plan can use the computer's tools.** Gemini's agent (Antigravity) says a call
+  to `pairz/terminal` is an `execute`, and the program refused any call that said it runs something:
+  every computer tool on a Gemini plan came back denied, with nothing to approve. A call named with
+  the session's server (`pairz/…`, `mcp__pairz__…`) is the agent's own now, whatever kind it's
+  given, and asks its person through the app as any computer tool does; a native agent's own tools
+  stay refused.
 - **Pages work on older browsers again.** Since 1.0.0-rc.81 the web host calls
   `Promise.withResolvers` as it starts (Chrome 119, Safari 17.4, Firefox 121), and pages also use
   `AbortSignal.any` (Chrome 116): an older Chrome showed a blank page after sign-in. The web host

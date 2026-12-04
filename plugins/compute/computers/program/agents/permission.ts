@@ -5,11 +5,14 @@
  * in its settings too, and what it asks about that isn't plainly one of the
  * agent's tools is refused as well (fail closed).
  *
- * ACP says no more of a tool call than its id, title and kind, so one is
- * the agent's when its kind is unsaid or `other` (never reading, editing,
- * running or fetching), and its title or id names one of the session's
- * tools, alone or with the server's name (`pairz/lookup`,
- * `mcp__pairz__lookup`, `lookup (pairz MCP Server)`, `lookup-1712…`).
+ * ACP says no more of a tool call than its id, title and kind. One named
+ * with the session's server (`pairz/terminal`, `mcp__pairz__terminal`,
+ * `terminal (pairz MCP Server)`) is the agent's, whatever kind the native
+ * agent gives it: Gemini's says a `terminal` is `execute`, and it's ours,
+ * asking its own person through the app where the app says so. One named
+ * alone (`lookup`, `lookup-1712…`) is the agent's only when its kind is
+ * unsaid or `other` (never reading, editing, running or fetching), since
+ * a native agent's own tools can go by such names.
  */
 import { MCP_NAME } from "./mcp.ts";
 
@@ -18,17 +21,20 @@ type Json = any;
 
 /** What the agent asked about, as `tools` names it, if it's one of them. */
 function toolOf(call: Json, tools: Set<string>): string | undefined {
-  if (call?.kind !== undefined && call.kind !== null && call.kind !== "other") return undefined;
   const server = MCP_NAME;
   const names = [call?.title, call?.toolCallId].filter((n) => typeof n === "string") as string[];
+  // Named with the session's server: the agent's tool, whatever its kind.
   for (const said of names) {
     const forms = [
-      said,
       said.replace(new RegExp(`^(?:mcp__)?${server}(?:__|/|\\.|:)`), ""),
       said.replace(new RegExp(`\\s*\\(${server}(?: MCP Server)?\\)$`, "i"), ""),
-      said.replace(/-\d+$/, ""),
     ];
-    for (const form of forms) if (tools.has(form)) return form;
+    for (const form of forms) if (form !== said && tools.has(form)) return form;
+  }
+  // Named alone: only when it says it neither reads, edits, runs nor fetches.
+  if (call?.kind !== undefined && call.kind !== null && call.kind !== "other") return undefined;
+  for (const said of names) {
+    for (const form of [said, said.replace(/-\d+$/, "")]) if (tools.has(form)) return form;
   }
 }
 

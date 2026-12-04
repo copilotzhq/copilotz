@@ -5,7 +5,9 @@
  * or someone's own machine, how it is now, its system, what it asks first)
  * and which is the default, as its tools take `computer` to use another;
  * where its folder is; what waits for a yes, from whom, and where they
- * answer; and the space's environment its shell and jobs have, by name.
+ * answer (for platform staff, on a computer that isn't theirs: all of it,
+ * from its owner, each time); and the space's environment its shell and jobs
+ * have, by name.
  */
 import type { ViewContext } from "../../../../runtime/mod.ts";
 import { personOf } from "../../../../runtime/mod.ts";
@@ -16,7 +18,7 @@ import { OS_NAMES } from "../program/release.ts";
 import { tools } from "../resources/tools.ts";
 import { settingsOf } from "../shared/settings.ts";
 import type { ComputerWake } from "../shared/wake.ts";
-import { answererOf, stateOf } from "../shared/where.ts";
+import { answererOf, staffOn, stateOf } from "../shared/where.ts";
 import { nameOf, namesIn } from "../../../access/spaces/contract.ts";
 
 const ASKED = { terminal: "run commands", jobs: "start jobs", writes: "write or edit files" };
@@ -37,6 +39,7 @@ function lineOf(
   person: string,
   asked: string[],
   shown: (id: string) => string,
+  staff: boolean,
 ): string {
   const info = desk.info as Info | undefined;
   const whose = desk.owner === person ? `${shown(person)}'s own` : `${shown(desk.owner)}'s`;
@@ -52,9 +55,9 @@ function lineOf(
     : state === "waking"
     ? "waking"
     : `offline until ${shown(desk.owner)} starts it again`;
-  const answerer = answererOf(desk, person);
+  const answerer = answererOf(desk, person, staff);
   const asks = asked.length
-    ? `${shown(answerer)} says yes before you ${asked.join(", ")}`
+    ? `${shown(answerer)} says yes before you ${asked.join(", ")}${staff ? ", each time" : ""}`
     : "nothing needs a yes";
   return `- ${desk.name ?? desk.computer}${desk.default ? " (the default)" : ""}: ${kind}, ` +
     `${whose}${system}; ${how}; ${asks}.`;
@@ -72,7 +75,10 @@ export const contextViews = {
     });
     if (desks.status !== "ready") return undefined;
     const here = [...desks.value].sort((a, b) => Number(!!b.default) - Number(!!a.default));
-    const askedOn = (d: Desk) => (d.approve ?? settingsOf(ctx).approve).map((w) => ASKED[w]);
+    // Staff's work on someone else's computer: its owner says yes to all of it, each time.
+    const staff = (d: Desk) => staffOn(ctx.actor, d);
+    const askedOn = (d: Desk) =>
+      staff(d) ? Object.values(ASKED) : (d.approve ?? settingsOf(ctx).approve).map((w) => ASKED[w]);
     // People by name.
     const names = namesIn(ctx, [person, ...here.map((d) => d.owner)]);
     const shown = (id: string) => nameOf(id, names);
@@ -82,7 +88,7 @@ export const contextViews = {
         `This space has ${here.length} computers, not machines of yours. Your computer tools ` +
         "use the default unless you name another: each takes `computer` (its name). Choose " +
         "by what the work needs, or as your person asks:",
-        ...here.map((d) => lineOf(d, person, askedOn(d), shown)),
+        ...here.map((d) => lineOf(d, person, askedOn(d), shown, staff(d))),
         "On each, your terminal, jobs and files are in its folder for this space, and your " +
         "browser and web searches run there too (the browser hidden, unless you show its " +
         "window on its owner's screen for them to watch or step in). A job runs on the " +
@@ -125,7 +131,7 @@ export const contextViews = {
     const info = desk.info as Info | undefined;
     const sep = info?.os === "win32" ? "\\" : "/";
     const asked = askedOn(desk);
-    const answerer = shown(answererOf(desk, person));
+    const answerer = shown(answererOf(desk, person, staff(desk)));
     return [
       `You work on this space's computer, ${desk.name ?? "theirs"} (${owned}${
         info?.os ? `, ${OS_NAMES[info.os] ?? info.os}` : ""
@@ -139,7 +145,15 @@ export const contextViews = {
           : "the browser hidden, unless you show its window on their screen for them to " +
             "watch or step in: to sign in, say"
       }).`,
-      ...(asked.length
+      ...(staff(desk)
+        ? [
+          `${shown(person)} is here as staff, and this computer is ${answerer}'s: before you ` +
+          `${asked.join(", ")}, ${answerer} says yes, each time. The tool asks them, and you ` +
+          `wait: tell ${shown(person)} you're waiting for ${answerer}'s yes. Once they ` +
+          `answer, it runs, and you go on with what it returned (or their no). Reading ` +
+          `files, listing and searching need no yes.`,
+        ]
+        : asked.length
         ? [
           `Before you ${asked.join(", ")}, ${answerer} says yes: the tool asks them, and you ` +
           `wait. They see your request where they talk with you and answer there (on the ` +

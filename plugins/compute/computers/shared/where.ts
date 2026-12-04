@@ -2,20 +2,21 @@
  * Where an agent's work goes: a computer in the conversation's space (its
  * desk there: the one the agent names, else the space's default, else one
  * online), its folder, and who answers what it asks (the person it works
- * for, unless the computer's owner keeps that to themselves). Agents use a
- * space's computers only in its conversations, and none when it has none.
+ * for, unless the computer's owner keeps that to themselves, or the work is
+ * platform staff's on a computer that isn't theirs: see `staffOn`). Agents
+ * use a space's computers only in its conversations, and none when it has
+ * none.
  */
-import type { Context } from "../../../../runtime/mod.ts";
-import { personOf } from "../../../../runtime/mod.ts";
+import type { Actor, Context } from "../../../../runtime/mod.ts";
+import { personOf, principalOf } from "../../../../runtime/mod.ts";
 import type { Desk } from "../collections/desk.ts";
 import type { Scope } from "./workloads.ts";
 import { nameOf, namesFor } from "../../../access/spaces/contract.ts";
 
-/** Where work goes: the desk, whom it's for, who answers, its scope, and how many the space has. */
+/** Where work goes: the desk, whom it's for, its scope, and how many computers the space has. */
 export type Where = {
   desk: Desk;
   person: string;
-  answerer: string;
   scope: Scope;
   computers?: number;
 };
@@ -133,14 +134,32 @@ export async function whereFor(
   return { ...placed(desk, person, space, who), computers: desks.length };
 }
 
-/** Who answers what an agent working for `person` asks at this desk. */
-export const answererOf = (desk: Pick<Desk, "answers" | "owner">, person: string): string =>
-  desk.answers === "owner" ? desk.owner : person;
+/**
+ * Whether work at this desk is platform staff's on someone else's computer:
+ * whom it's for (the actor, or the person an agent works for) is in the org
+ * as staff (the app's support access, marked `staff` on them by the access
+ * plugin), and the computer isn't theirs. Its owner then says yes to every
+ * piece of it, each on its own, whatever the desk asks (see shared/ask.ts).
+ */
+export function staffOn(actor: Actor | undefined, desk: Pick<Desk, "owner">): boolean {
+  const principal = principalOf(actor);
+  return principal?.kind === "person" && principal.staff === true && principal.id !== desk.owner;
+}
 
-/** Work on this desk: its folder in the space, and who answers. */
+/**
+ * Who answers what an agent working for `person` asks at this desk: the
+ * owner, where they keep that to themselves or the work is staff's on their
+ * computer (`staff`, see `staffOn`); else `person`.
+ */
+export const answererOf = (
+  desk: Pick<Desk, "answers" | "owner">,
+  person: string,
+  staff = false,
+): string => desk.answers === "owner" || staff ? desk.owner : person;
+
+/** Work on this desk: its folder in the space. */
 const placed = (desk: Desk, person: string, space: string, who: string): Where => ({
   desk,
   person,
-  answerer: answererOf(desk, person),
   scope: { space, folder: desk.folder, who },
 });

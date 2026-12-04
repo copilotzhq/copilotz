@@ -98,8 +98,11 @@ export const approveAction = defineAction({
         ...(answer === "thread" ? { thread: asked.thread } : {}),
       });
       for (const other of covered) {
-        // One whose step isn't written yet is answered on its own card, by this yes already.
-        if (other._id === asked._id || !await asking(ctx, other)) continue;
+        // One whose step isn't written yet is answered on its own card, by this yes already; one
+        // asked every time (staff's agent on someone else's computer) waits for its own.
+        if (
+          other._id === asked._id || !other.answers.includes(answer) || !await asking(ctx, other)
+        ) continue;
         const { modifiedCount } = await approvals.updateOne(
           { _id: other._id, status: "pending" },
           { $set: { status: "allowed", grant: answer, decided: now } },

@@ -33,12 +33,8 @@ export const allowedAction = defineAction({
     });
     if ("missing" in where) return where.missing;
     return await allowed(ctx, {
-      owner: where.answerer,
+      desk: where.desk,
       for: where.person,
-      desk: where.desk._id,
-      computer: where.desk.computer,
-      ...(where.desk.name ? { name: where.desk.name } : {}),
-      ...(where.desk.approve ? { approve: where.desk.approve } : {}),
       agent: input.agent,
       thread: input.thread,
       in: where.scope.space,

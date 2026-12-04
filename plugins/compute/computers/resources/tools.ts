@@ -35,7 +35,7 @@ import { publishedUrls } from "../shared/hosts.ts";
 import { jobOn } from "../shared/jobs.ts";
 import { nameTaken, previewToChange, publish } from "../shared/publish.ts";
 import { settingsOf } from "../shared/settings.ts";
-import { answererOf, desksIn, named } from "../shared/where.ts";
+import { desksIn, named } from "../shared/where.ts";
 import { jobEnv } from "../shared/env.ts";
 import type { Asked } from "../shared/settings.ts";
 import { touch, whereAwake } from "../shared/wake.ts";
@@ -84,12 +84,8 @@ async function on(
   if ("missing" in where) return where.missing;
   if (asked) {
     const may = await allowed(ctx, {
-      owner: where.answerer,
+      desk: where.desk,
       for: where.person,
-      desk: where.desk._id,
-      computer: where.desk.computer,
-      ...(where.desk.name ? { name: where.desk.name } : {}),
-      ...(where.desk.approve ? { approve: where.desk.approve } : {}),
       agent: ctx.agent,
       thread: ctx.thread,
       in: where.scope.space,
@@ -630,11 +626,8 @@ async function mayOpen(
   const person = personOf(ctx.actor);
   if (!person) return "There's no person this work is for, so nothing to publish for.";
   return await allowed(ctx, {
-    owner: answererOf(desk, person),
+    desk,
     for: person,
-    desk: desk._id,
-    computer: desk.computer,
-    ...(desk.name ? { name: desk.name } : {}),
     agent: ctx.agent,
     thread: ctx.thread,
     ...(ctx.in ? { in: ctx.in } : {}),

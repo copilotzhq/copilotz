@@ -2157,6 +2157,7 @@
           "fields": [
             "owner",
             "for",
+            "staff",
             "agent",
             "thread",
             "in",
@@ -2186,6 +2187,9 @@
               },
               "for": {
                 "type": "string"
+              },
+              "staff": {
+                "type": "boolean"
               },
               "agent": {
                 "type": "string"

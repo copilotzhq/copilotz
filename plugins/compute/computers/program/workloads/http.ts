@@ -12,7 +12,7 @@
  * `accept-encoding`: fetch asks for the encodings it decodes, and decodes
  * them (each runtime decodes only what it asked for itself), so a response
  * comes decoded, without its `content-encoding` (or its length). Redirects
- * are answered, never followed.
+ * are answered, never followed. A WebSocket is `computer.ws`'s (sockets.ts).
  */
 import type { WorkerWorkHandler } from "@oxian/oxian-js";
 import type { HttpRequestHead, HttpResponseHead } from "../../shared/workloads.ts";
@@ -42,7 +42,7 @@ const UNSENT = new Set(["CONNECT", "TRACE", "TRACK"]);
 const METHOD = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 
 /** The head as the plugin sent it, checked. */
-function checkHead(value: unknown): HttpRequestHead {
+export function checkHead(value: unknown): HttpRequestHead {
   const head = value as Partial<HttpRequestHead> | undefined;
   if (!head || typeof head !== "object") fail("The head must be an object");
   const { port, method, path, headers } = head;
@@ -62,7 +62,7 @@ function checkHead(value: unknown): HttpRequestHead {
 }
 
 /** The headers to send on: of more than one hop, its host the port's own, its encodings fetch's. */
-function forwarded(given: [string, string][], port: number): Headers {
+export function forwarded(given: [string, string][], port: number): Headers {
   const named = new Set(
     given.filter(([name]) => name.toLowerCase() === "connection")
       .flatMap(([, value]) => value.split(",").map((name) => name.trim().toLowerCase())),

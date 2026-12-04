@@ -365,7 +365,7 @@ test("an agent previews its job; a member gets in through the app, and it stream
       "This preview's computer couldn't answer: no port",
     ]);
 
-    // WebSockets aren't carried.
+    // A computer whose program doesn't carry WebSockets says to update it.
     const socket = await b.send(`${url}hmr`, {
       headers: { upgrade: "websocket", connection: "upgrade" },
     });

@@ -32,9 +32,9 @@
  *   adjustments for what new rates would change, so totals follow.
  * - **Across an org** (where the app serves many): `usage.org` (totals, with
  *   names for what they're grouped by) and `usage.activity` (what was done,
- *   newest first: turns, computers' sessions, apps' days) give its owners
- *   and admins everyone's, and anyone else their own, at their price (cost
- *   too for staff). Its web front end (web.tsx) is the org page's Usage
+ *   newest first: turns, computers' sessions, apps' days) give its owners,
+ *   admins and finance everyone's, and anyone else their own, at their
+ *   price (cost too for staff). Its web front end (web.tsx) is the org page's Usage
  *   section.
  * - **Names** for what tags point to (a space, a conversation, a computer)
  *   come from whoever owns it: the `usageNames` resource kind (a tag, the

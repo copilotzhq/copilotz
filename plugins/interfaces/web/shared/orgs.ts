@@ -21,7 +21,7 @@ export type Standing = {
 
 /** The roles in an org, in the order they let more, each with what it lets (said when read). */
 export const ORG_ROLES: readonly {
-  readonly value: "owner" | "admin" | "member" | "guest";
+  readonly value: "owner" | "admin" | "finance" | "member" | "guest";
   readonly label: string;
   readonly lets: string;
 }[] = [
@@ -41,6 +41,15 @@ export const ORG_ROLES: readonly {
     },
     get lets() {
       return say("roleAdminLets");
+    },
+  },
+  {
+    value: "finance",
+    get label() {
+      return say("roleFinance");
+    },
+    get lets() {
+      return say("roleFinanceLets");
     },
   },
   {
@@ -71,6 +80,10 @@ export const orgRoleName = (role: string | null | undefined): string =>
 /** Whether someone runs the org (owner or admin), or is staff, who reach all of it. */
 export const runs = (standing: Standing | undefined): boolean =>
   !!standing && (standing.staff || standing.role === "owner" || standing.role === "admin");
+
+/** Whether someone sees what the whole org used: who runs it, finance, and staff. */
+export const seesOrgUsage = (standing: Standing | undefined): boolean =>
+  runs(standing) || standing?.role === "finance";
 
 /**
  * An `orgSettings` resource: a section of the org's page, from the plugin it

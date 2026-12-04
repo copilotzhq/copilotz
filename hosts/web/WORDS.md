@@ -435,19 +435,14 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `computers.makeFailed` | Couldn't make your cloud computer: {why} |
 | `computers.making` | Making your cloud computer… |
 | `computers.moreFor` | More for {plan} |
-| `computers.moveUp` | Move up |
 | `computers.newFile` | New file |
 | `computers.newFileMake` | Make the file |
 | `computers.newFileName` | The new file's name |
 | `computers.newFilePlaceholder` | notes.md, or src/new.ts |
-| `computers.notConnected` | not connected |
 | `computers.offline` | Offline |
 | `computers.online` | Online |
 | `computers.openSignIn` | Open the sign-in page |
 | `computers.openTerminal` | Open {computer}'s terminal |
-| `computers.orderAbout` | When a model runs on more than one of your plans, your agents try them in this order. |
-| `computers.orderFailed` | Couldn't save the order: {why} |
-| `computers.orderTitle` | Use my plans in this order |
 | `computers.orInstall` | Or install it from {computer}'s terminal, then check again: |
 | `computers.output` | What {cli} says |
 | `computers.paletteConnect` | Connect your {plan} |
@@ -682,6 +677,8 @@ Generated: `deno run -A hosts/web/tests/keys.ts`.
 | `shell.panelWidth` | Panel width |
 | `shell.roleAdmin` | Admin |
 | `shell.roleAdminLets` | Invites people, changes roles, and reaches everything in the org |
+| `shell.roleFinance` | Finance |
+| `shell.roleFinanceLets` | A member who also sees what the whole org used and spent |
 | `shell.roleGuest` | Guest |
 | `shell.roleGuestLets` | Reaches only the spaces they're invited to |
 | `shell.roleMember` | Member |

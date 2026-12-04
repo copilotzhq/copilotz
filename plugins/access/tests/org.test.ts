@@ -1,6 +1,7 @@
 /**
  * The org's roles: owners and admins reach everything in the org, Personal
- * spaces too; members only their spaces (and who's in the org); guests only
+ * spaces too; members only their spaces (and who's in the org), and finance
+ * as members (it sees the org's usage, which usage tests); guests only
  * the spaces they're let into, and make none; staff reach it all. Only
  * owners make owners, an org keeps one, and taking someone out ends their
  * memberships and sessions and hands on the spaces only they managed. An
@@ -83,6 +84,17 @@ test("roles change by the org's owners and admins; only owners make owners; one 
     // Coming back in keeps the role you had.
     await rt.call("org.join", { person: "dan" });
     assertEquals(await rt.call("org.me", {}, { actor: dan }), { role: "guest", staff: false });
+    // Finance: a member as far as spaces go, who sees who's in the org; it runs nothing.
+    assertEquals(await role("dan", "finance", bob), "done");
+    assertEquals(await rt.call("org.me", {}, { actor: dan }), { role: "finance", staff: false });
+    const people = await rt.call<{ people: unknown[] }>("org.people", {}, { actor: dan });
+    assertEquals(people.people.length, 3);
+    const { space: bobs } = await rt.call<{ space: string }>("space.personal", {}, { actor: bob });
+    const can = (await rt.call<{ can: boolean }>("space.can", { space: bobs, verb: "read" }, {
+      actor: dan,
+    })).can;
+    assertEquals(can, false);
+    assertEquals(await role("cleo", "member", dan), "forbidden");
   } finally {
     await rt.close();
   }

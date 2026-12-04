@@ -1,6 +1,6 @@
 /**
- * Usage across an org: its owners and admins (and platform staff) see
- * everyone's totals and activity (`usage.org`, `usage.activity`), after
+ * Usage across an org: its owners, admins and finance (and platform staff)
+ * see everyone's totals and activity (`usage.org`, `usage.activity`), after
  * asking the org who's calling (`org.me`); anyone else sees their own, and
  * no filter of theirs reaches anyone else's. An app without org roles has
  * nobody who sees everyone's. Totals group and filter by category (agents,
@@ -95,6 +95,31 @@ test("the org's owners and admins see everyone's totals; members their own", asy
     );
     assertEquals(carol.all, false);
     assertEquals(byPerson(carol.totals), { carol: 8000 });
+  } finally {
+    await runtime.close();
+  }
+});
+
+test("finance sees everyone's, by model and day; a member their own, by the same", async () => {
+  const runtime = await started({ ana: "owner", dan: "finance", carol: "member" });
+  try {
+    const seen = (who: string) =>
+      runtime.call<{ totals: Totals[]; all: boolean }>(
+        "usage.org",
+        { by: ["subject", "day", "tags.person"] },
+        { actor: person(who) },
+      );
+    const dan = await seen("dan");
+    assertEquals(dan.all, true);
+    assertEquals(byPerson(dan.totals), { ana: 3000, bob: 4000, carol: 8000 });
+    assert(dan.totals.every((t) => t.key.subject === "openai/gpt-5.4-mini" && t.key.day));
+    const everyone = await runtime.call<Activity>("usage.activity", {}, { actor: person("dan") });
+    assertEquals([everyone.all, everyone.items.length], [true, 4]);
+    // A member: her own calls, tokens and price, by model and day.
+    const carol = await seen("carol");
+    assertEquals([carol.all, byPerson(carol.totals)], [false, { carol: 8000 }]);
+    assertEquals(carol.totals[0].uses, 1);
+    assert(carol.totals[0].price > 0);
   } finally {
     await runtime.close();
   }

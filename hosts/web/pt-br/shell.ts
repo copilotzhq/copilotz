@@ -30,6 +30,8 @@ export const shell: Words = {
   "shell.panelWidth": "Largura do painel",
   "shell.roleAdmin": "Administrador",
   "shell.roleAdminLets": "Convida pessoas, muda papéis e tem acesso a tudo na organização",
+  "shell.roleFinance": "Financeiro",
+  "shell.roleFinanceLets": "Um membro que também vê o que a organização toda usou e gastou",
   "shell.roleGuest": "Convidado",
   "shell.roleGuestLets": "Acessa só os espaços para os quais foi convidado",
   "shell.roleMember": "Membro",

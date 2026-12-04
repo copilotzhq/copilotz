@@ -200,7 +200,7 @@ export const inviteToOrgAction = defineAction({
     type: "object",
     properties: {
       email: { type: "string", pattern: "^[^@\\s]+@[^@\\s]+$" },
-      role: { type: "string", enum: ["admin", "member", "guest"] },
+      role: { type: "string", enum: ["admin", "finance", "member", "guest"] },
     },
     required: ["email"],
     additionalProperties: false,

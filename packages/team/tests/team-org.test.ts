@@ -1,19 +1,23 @@
 /**
  * The org's team: the app's agents, changed or taken off by its owners and
  * admins, and agents the org makes for itself, which work in every space;
- * new spaces start with the team as it is. An agent proposes one, and it's
- * made only on its person's yes. And the app's welcome: once per person.
+ * new spaces start with the team as it is. The org's version of one of the
+ * app's keeps only what it changed of its tools, so tools the app adds
+ * later reach it. An agent proposes one, and it's made only on its person's
+ * yes. And the app's welcome: once per person.
  */
 import { assertEquals } from "@std/assert";
-import { type Actor, createRuntime, definePlugin, type Runtime } from "pairz";
+import { type Actor, createRuntime, defineAction, definePlugin, type Runtime } from "pairz";
 import { memoryStore } from "pairz/stores/memory";
+import { sqliteStore } from "pairz/stores/sqlite";
 import models, { type LlmAdapter } from "pairz/plugins/models";
-import { type Agent, chat } from "pairz/plugins/agents";
+import { type Agent, chat, type Team } from "pairz/plugins/agents";
+import { tool } from "pairz/plugins/agents/contract";
 import { access } from "pairz/plugins/access";
 import { ORG } from "pairz/plugins/access/contract";
 import { team } from "../team/mod.ts";
 import { tiers } from "../tiers/mod.ts";
-import { test } from "pairz/testing";
+import { tempFile, test } from "pairz/testing";
 
 const ana: Actor = { kind: "person", id: "ana" };
 const bob: Actor = { kind: "person", id: "bob" };
@@ -134,6 +138,113 @@ test("the org's team: changed, taken off, put back; its own agents work in every
     }
   } finally {
     await rt.close();
+  }
+});
+
+/**
+ * The app at a release: North and East with the tools it gives them then, and an Action that
+ * writes an agent as it was kept before (`test.put`) or reads one as it's kept.
+ */
+async function release(path: string, defaults: string[]): Promise<Runtime> {
+  const noop = tool({ description: "Does a thing.", run: () => "done" });
+  return await createRuntime({
+    store: await sqliteStore({ path }),
+    plugins: [
+      models,
+      chat,
+      ...access,
+      team,
+      definePlugin({
+        name: "app",
+        adapters: { llm: { s: script } },
+        actions: {
+          "test.put": defineAction({
+            input: { type: "object" },
+            run: async (ctx, input: { agent: string; put?: Record<string, unknown> }) => {
+              const agents = ctx.as().db.collection("agent");
+              if (input.put) {
+                await agents.replaceOne({ _id: input.agent }, input.put, { upsert: true });
+              }
+              return await agents.findOne({ _id: input.agent });
+            },
+          }),
+        },
+        resources: {
+          provider: { s: { adapter: "s", apiKey: "k" } },
+          tools: { search: noop, files: noop, notes: noop, publish: noop },
+          agents: {
+            north: { instructions: "I lead.", model: "s/north", default: true, tools: defaults },
+            east: { instructions: "I build.", model: "s/east", default: true, tools: defaults },
+          },
+        },
+      }),
+    ],
+  });
+}
+
+test("the org's version of an app's agent keeps its tool changes: tools the app adds later reach it", async () => {
+  const path = tempFile(".sqlite");
+  const tools = async (rt: Runtime, agent: string) => (await named(rt, [agent]))[agent].tools;
+  const kept = async (rt: Runtime, agent: string) =>
+    (await rt.call<{ tools?: unknown }>("test.put", { agent }))?.tools;
+  const before = await release(path, ["search", "files"]);
+  try {
+    await before.call("org.join", { person: "ana", role: "owner" });
+    // Files taken away, Notes added: only that is kept.
+    await before.call("agent.update", { agent: "north", tools: ["search", "notes"] }, {
+      actor: ana,
+    });
+    assertEquals(await kept(before, "north"), { add: ["notes"], remove: ["files"] });
+    assertEquals(await tools(before, "north"), ["search", "notes"]);
+    // East, saved before rc.83: its whole list, Files left out and Notes added.
+    await before.call("test.put", {
+      agent: "east",
+      put: {
+        name: "East",
+        instructions: "I build.",
+        tools: ["search", "notes"],
+        in: ORG,
+        by: "person:ana",
+        at: "2026-11-01T00:00:00Z",
+      },
+    });
+    // The org's own agent keeps its own list.
+    await before.call("agent.create", { name: "Ledger", in: ORG, tools: ["search"] }, {
+      actor: ana,
+    });
+  } finally {
+    await before.close();
+  }
+  // The next release gives its agents Publish.
+  const after = await release(path, ["search", "files", "publish"]);
+  try {
+    // North gets it; Files stays taken away.
+    assertEquals(await tools(after, "north"), ["search", "publish", "notes"]);
+    // East's old list: the app's, plus what it had beyond them; nothing taken away.
+    assertEquals(await tools(after, "east"), ["search", "files", "publish", "notes"]);
+    assertEquals(await tools(after, "ledger"), ["search"]);
+    // What the agent's page shows and edits, and what people find it as: the same.
+    const shown = await after.query<Team>("thread.agents", { names: ["north"] }, { actor: ana });
+    assertEquals(shown.agents.north.tools, ["search", "publish", "notes"]);
+    const known = await after.query<Record<string, Agent>>("agent.known", {}, { actor: ana });
+    assertEquals(known.north.tools, ["search", "publish", "notes"]);
+    assertEquals(known.north.model, "s/north", "the app's, over which the org's version goes");
+    // East's next save, of anything, keeps its changes the new way.
+    await after.call("agent.update", { agent: "east", description: "Builds." }, { actor: ana });
+    assertEquals(await kept(after, "east"), { add: ["notes"], remove: [] });
+    // Taken away again in the editor: it stays away.
+    await after.call("agent.update", { agent: "east", tools: ["search", "publish", "notes"] }, {
+      actor: ana,
+    });
+    assertEquals(await kept(after, "east"), { add: ["notes"], remove: ["files"] });
+    assertEquals(await tools(after, "east"), ["search", "publish", "notes"]);
+    // Ledger, saved again: still its own whole list.
+    await after.call("agent.update", { agent: "ledger", tools: ["search", "notes"] }, {
+      actor: ana,
+    });
+    assertEquals(await kept(after, "ledger"), ["search", "notes"]);
+  } finally {
+    await after.close();
   }
 });
 

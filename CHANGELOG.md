@@ -34,8 +34,19 @@
   said is off. A model list given `harnesses` without `plansFirst` runs the same way (`models.check`
   too), and a plan at its limit hands over to the next entry: without the switch, the same model on
   credits.
+- **Edited agents keep getting the app's new tools.** The org's version of one of the app's agents
+  keeps only what the org changed of its tools, `tools: { add, remove }`, so tools the app gives its
+  agents later (rc.82's `publish`, `save_file`, `send_file`) reach it, switched on in its editor.
+  `agent.update` still takes the whole list. An agent the org made keeps its own list.
+  - **An override saved before this release** kept its whole list: it reads as the app's tools plus
+    what the list has beyond them, nothing taken away, and is kept the new way on its next save. So
+    a tool the org took off one of the app's agents before rc.83 comes back once: take it off again
+    in the agent's editor.
 
 ### Fixed
+
+- **`agent.known` shows the org's version of one of the app's agents over the app's,** with the
+  app's model and its tools, rather than without a model.
 
 - **Cursor's names for three more models.** `CURSOR_NAMES` gains `gemini-3-flash` (Google's
   `gemini-3-flash-preview`), `glm-5p3` and `glm-5p3-flash` (Z.ai's `glm-5.3`, `glm-5.3-flash`), read

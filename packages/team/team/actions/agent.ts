@@ -12,10 +12,12 @@
  * joins every space in use, and new ones as they're made; it can work `like`
  * one of the app's agents (that one's model, where the app chooses). One of
  * the app's agents changed (`agent.update`) is the org's version of it, its
- * model still the app's to choose; deleted (`agent.delete`), it's off the
- * team: it leaves every space and joins no new one. `agent.restore` puts it
- * back, as the org had it; `agent.reset` drops the org's changes, back to
- * the app's, on the team.
+ * model still the app's to choose, and its `tools` (the whole list, as for
+ * any agent) kept as what they change of the app's, so tools the app adds
+ * later reach it; deleted (`agent.delete`), it's off the team: it leaves
+ * every space and joins no new one. `agent.restore` puts it back, as the
+ * org had it; `agent.reset` drops the org's changes, back to the app's, on
+ * the team.
  */
 import { type Context, defineAction, inPerson, invalid, people } from "pairz";
 import type { Completion, ModelRef } from "pairz/plugins/models/contract";
@@ -29,6 +31,7 @@ import {
 } from "pairz/plugins/agents/contract";
 import { must, ORG } from "pairz/plugins/access/contract";
 import type { AgentDoc } from "../collections/agent.ts";
+import { toolChanges, toolsOf } from "../shared/definition.ts";
 import { joinEverywhere, leaveEverywhere } from "../shared/everywhere.ts";
 import { checkInstructions } from "../shared/limits.ts";
 
@@ -222,11 +225,16 @@ export const updateAgentAction = defineAction({
     const cleared = (["description", "icon", "effort", "like"] as const).filter((f) =>
       given[f] === ""
     );
-    const set = Object.fromEntries(
+    const set: Record<string, unknown> = Object.fromEntries(
       Object.entries(given).filter(([field, value]) =>
         value !== undefined && !cleared.includes(field as never)
       ),
     );
+    // One of the app's keeps only what changes the app's tools; a whole list from before rc.83
+    // becomes that too.
+    if (app && (given.tools || Array.isArray(found.tools))) {
+      set.tools = toolChanges(given.tools ?? toolsOf(found.tools!, app.tools), app.tools);
+    }
     const changed = await ctx.db.collection("agent").updateOne({ _id: agent }, {
       ...(Object.keys(set).length ? { $set: set } : {}),
       ...(cleared.length ? { $unset: Object.fromEntries(cleared.map((f) => [f, ""])) } : {}),

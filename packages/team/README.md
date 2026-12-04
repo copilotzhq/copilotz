@@ -35,7 +35,9 @@ import { teamWeb, tiersWeb } from "@pairz/team/web";
 - **`team`**: agents people make where they belong (a space), with their instructions, tools and
   model, added to other spaces by those who've met them, changed only by who manage the space they
   belong to; removed, one leaves every space it worked in. Its collection is `agent`; chat asks it
-  what an agent not in the app's code is (the `agentSources` resource).
+  what an agent not in the app's code is (the `agentSources` resource). The org's version of one of
+  the app's agents keeps only what the org changed of its tools (`{ add, remove }`), so tools the
+  app gives its agents later reach it.
 - **`tiers`**: which model each of the app's agents thinks with, by tier ("Everyday", "Expert"): the
   first that applies of a space's pick, the space's tier, the org's pick, the org's tier and its
   plan's (the `planTier` resource, which `@pairz/billing`'s credits fill). Its collection is

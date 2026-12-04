@@ -38,7 +38,7 @@ Nothing to set. It reads `agentKinds`, resource kinds the app and other plugins 
 
 The runtime doesn't start without [`team`](team.md) and [`web-shell`](web-shell.md): add them too.
 
-It ships in a package of its own, `@pairz/team@1.0.0-rc.82`, for `pairz` `1.0.0-rc.82`: install it
+It ships in a package of its own, `@pairz/team@1.0.0-rc.83`, for `pairz` `1.0.0-rc.83`: install it
 beside `pairz`.
 
 ## Listing

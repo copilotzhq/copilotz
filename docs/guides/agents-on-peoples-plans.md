@@ -1,6 +1,6 @@
 ---
 title: "Agents on people's own plans"
-description: "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, plans first and in the person's order, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
+description: "An agent's model calls can run on the plan of the person it works for (Claude, ChatGPT, Google AI through Antigravity, Grok, Cursor), through the plan's CLI on a computer of theirs: the providers, plans first in one order, Cursor's names for models, choosing a tier's models by how each is paid for, connecting plans in one flow (a computer readied, a missing CLI installed, signed in, tested), Your AI, signing out, which computer a call runs on, a plan at its limit, what a cloud computer keeps, what runs where, waking a computer that sleeps, and what a plan costs."
 section: Guides
 order: 6
 ---
@@ -62,7 +62,8 @@ tiers: {
 ```
 
 For each model, in the chain's order, every plan of the person's that serves it comes first, in the
-person's order; then the API entries, as the chain lists them. Someone with only ChatGPT gets
+plans' order; then the API entries, as the chain lists them. So a subscription pays for every model
+it runs, before any credits, with nothing for the person to set. Someone with only ChatGPT gets
 `chatgpt/gpt-6.2-sol`, then Anthropic's API, then OpenAI's; someone with Claude and ChatGPT gets
 `claude-plan/claude-opus-5-5`, `chatgpt/gpt-6.2-sol`, `codex-plan/gpt-6.2-sol`, then the APIs. A
 plan at its limit hands over to the next entry at once, so to the next plan while there is one.
@@ -72,20 +73,22 @@ plan at its limit hands over to the next entry at once, so to the next plan whil
   (`engines.<engine>.models`) as it says its plans' status, and `computer.connected` answers such a
   plan as `{ plan: "gemini-plan", models: [...] }`. A plan with a list runs a model its list has by
   the model's API name (`gemini-4-neon`), or by that name and the entry's `effort`
-  (`gemini-4-hydrogen-high`, for `effort: "high"`), and it's asked by that name, the one with the
-  effort first. One whose list lacks the model is passed over: the next plan, or the API, runs it.
-  The model's catalog entry stays the API's, for its prices and limits.
+  (`gemini-4-hydrogen-high`, for `effort: "high"`), or by the name its `serves` map gives the model
+  (Cursor's table, below), and it's asked by that name, the one with the effort first. One whose
+  list lacks the model is passed over: the next plan, or the API, runs it. The model's catalog entry
+  stays the API's, for its prices and limits.
 - **A plan without a list** (Claude Code, Codex and ChatGPT on the server run their maker's models
   by the API's names) goes by its provider's data: `harness: { order, serves, plan }`. `serves` maps
   API ids, or a whole provider (`"anthropic/*"`), to the plan's own names (`"*"`: the same). The
   plans that list theirs keep a `serves` map too, for until their computer has said its list. `plan`
   is the plan people know it as ("ChatGPT"), shared by `chatgpt` and `codex-plan`.
-- **The order** is the plans' own until the person changes it: Claude Code (10), ChatGPT on the
-  server (20), Codex (30), Grok Build (40), Antigravity (50), Cursor (60). The person reorders their
-  plans with `tiers.harnesses` `{ harnesses: ["codex-plan"] }`, kept on their own tier choice:
-  theirs first, the rest after. Their order ranks the plans that serve one model; the tier's model
-  order still comes first. `modelChoice.harnesses` lists the app's plans (those a tier's model runs
-  on) in their order, each with whether they have it.
+- **The order** is the plans' own, the same for everyone, a maker's own plan before Cursor's: Claude
+  Code (10), ChatGPT on the server (20), Codex (30), Grok Build (40), Antigravity (50), Cursor (60).
+  It ranks the plans that serve one model; the tier's model order still comes first. There's no
+  order for a person to keep: a person's choice saved with one (`harnesses`, from when people
+  ordered their plans) still reads, its order passed over, and their next choice drops it.
+  `modelChoice.harnesses` lists the app's plans (those a tier's model runs on, and those the person
+  has connected, even running none of them) in that order, each with whether they have it.
 - **Which they have** is asked on each turn, of the plugins that keep plans (the `connectedPlans`
   resource): their ChatGPT account, connected; a plan signed in on a computer of theirs that's on,
   or that wakes when asked (a cloud computer), and none while nobody's there. A stale answer costs
@@ -98,6 +101,40 @@ plan at its limit hands over to the next entry at once, so to the next plan whil
 
 `models.check` `{ model: { model: chain, harnesses, served }, port: "llm" }` answers what a chain
 would try, in order: a page prices the first (a plan at $0).
+
+### Cursor's names for models
+
+Cursor lists most makers' models by the API's names (`claude-opus-5-5`, `gpt-6.2-sol`). Where it
+names one its own way, a small table in the computers plugin says which model it is (`CURSOR_NAMES`,
+in `resources/engines.ts`), as does each of Cursor's own models:
+
+| Cursor's name    | The model                       |
+| ---------------- | ------------------------------- |
+| `gemini-3.1-pro` | `google/gemini-3.1-pro-preview` |
+| `composer-2.5`   | `cursor-plan/composer-2.5`      |
+
+It goes into `cursor-plan`'s `serves` map (the model's id → Cursor's name), so Cursor runs
+`google/gemini-3.1-pro-preview` as `gemini-3.1-pro`, from its list or without one, and a chain entry
+naming `cursor-plan/gemini-3.1-pro` stands for the Google model. A name Cursor lists that's neither
+in the table nor an API's (`grok-4.7-fast`) is Cursor's own: the person whose Cursor lists it is
+offered it as `cursor-plan/grok-4.7-fast`. Add a line when Cursor names a maker's model its own way.
+
+## Choosing a tier's models
+
+The tier editor's picker (team's `model.pick`, with `plans`) offers every model the org can run,
+from `models.offered` with `plans: true`. Each says how it's paid for the person looking:
+
+- **"Your Claude · $0"**: a subscription of theirs runs it (`OfferedModel.yours`, the first of their
+  connected plans that does, by its list where it said one).
+- **"Credits · $3 in · $15 out per 1M tokens"**: a key covers it, the app's or the org's (`ready`).
+- **"Members without Claude or Cursor fall back to the next model"**: only plans run it (`plans`:
+  the app's plans that do, as people know them). It can be chosen for a tier: a member with one of
+  those plans runs it there, and anyone else's turn moves on to the chain's next model. In a
+  person's own org it says "Connect Claude to use", and can't be chosen until they do.
+
+The plans aren't providers of their own there: their models are their makers'. A plan's own models
+are (Cursor's Composer), under the plan. Any model can be first in a tier's chain: a fallback moves
+up to the model's place ("Try it first").
 
 ## Connecting plans: one flow
 
@@ -199,8 +236,10 @@ adds two sections:
   such as ChatGPT, are among the plans, not cards of their own). One card per plan the app uses:
   where it runs now and its backup ("Running on MacBook (online), with Cloud computer ready as
   backup"), its limit, and one action: Connect, Fix or Sign out. With the app's tiers, the plans are
-  theirs to list (the `planList` resource: `{ query, order }`, `modelChoice.harnesses` and
-  `tiers.harnesses`), and the person orders them (Move up). Without, every plan the app has shows.
+  theirs to list (the `planList` resource: `{ query }`, `modelChoice.harnesses`): those a tier runs
+  on, and those the person has connected, Cursor's too when its list runs none of the tiers' models
+  (tested on the first model it lists). Without, every plan the app has shows. Either way in the
+  plans' order: there's no order to set.
 - **Your computers:** each one's state, the plans it runs, its month (the `computer.cost` View, in
   `month` mode), and its Terminal. A card a cloud computer serves says its hour (`cost`), and "In
   the cloud" its price (`price`).
@@ -359,7 +398,13 @@ it is charged while it's awake."
   for a chain entry that sets an effort it has.
 - A computer program older than 1.0.0-rc.68 says no list: its plans go by their `serves` maps
   (Antigravity by Google's API names, which it doesn't run) until it updates.
-- A connected plan whose list runs none of the tiers' models doesn't show among Your AI's plans.
+- Cursor's table is kept by hand: a model Cursor names its own way, with no line yet, runs on Cursor
+  only where a chain names it on the plan (`cursor-plan/<name>`), as its own model.
+- The picker offers a maker's models only where the app can reach the maker by some key (declared,
+  or keyable with `modelKeys`): an app with neither reaches a model only its plans run by naming it
+  on a plan (`grok-plan/grok-4.7`).
+- "Your Claude" goes by the person's list where their plan said one, else by its map: a model the
+  map serves that their plan doesn't include shows as theirs until their computer says its list.
 - Cursor's status asks Cursor's servers for its models, for up to 10 s.
 - With one plan, a tier's checker can run on the same maker's models as its builder: plans come
   first, whatever the vendor.

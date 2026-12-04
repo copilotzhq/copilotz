@@ -153,9 +153,14 @@ It runs on Node 24+, Deno 2.9+ and Bun.
 
 **Computers and plans**
 
-- Run a tier's models on each person's plans first, in their order → `harness` on a provider,
-  `tiers.harnesses`, `modelChoice.harnesses`, `connectedPlans` →
+- Run a tier's models on each person's plans first → `harness` on a provider,
+  `modelChoice.harnesses`, `connectedPlans` →
   [Plans first](docs/guides/agents-on-peoples-plans.md#plans-first).
+- Run a model a plan names its own way (Cursor's) → `serves` (`CURSOR_NAMES`) →
+  [Cursor's names for models](docs/guides/agents-on-peoples-plans.md#cursors-names-for-models).
+- Offer a tier's models by how each is paid for → `models.offered` with `plans`, `model.pick`'s
+  `plans` →
+  [Choosing a tier's models](docs/guides/agents-on-peoples-plans.md#choosing-a-tiers-models).
 - See what a chain would try for someone → `models.check` with `harnesses` →
   [Plans first](docs/guides/agents-on-peoples-plans.md#plans-first).
 - Run agents on a person's Grok plan → `grok-plan`, engine `grok` →

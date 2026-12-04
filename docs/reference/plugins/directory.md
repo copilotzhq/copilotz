@@ -44,24 +44,25 @@ Only the app's own code calls its 21 Actions, `code.claim`, `code.create`, `code
 `org.mine`, `org.place`, `org.rename`, `org.report` and `org.suspend`: its plugins, its schedules
 and the system. Nobody outside does.
 
-It answers 14 routes over HTTP:
+It answers 15 routes over HTTP:
 
-| Method    | Path                       |
-| --------- | -------------------------- |
-| ANY       | `*://*:*/*`                |
-| ANY       | `/*`                       |
-| GET       | `/__pairz/hosts/resolve`   |
-| GET, POST | `/console/codes`           |
-| POST      | `/console/codes/revoke`    |
-| GET       | `/console/orgs`            |
-| GET, POST | `/console/orgs/:org`       |
-| GET, POST | `/console/orgs/:org/:what` |
-| ANY       | `/o/:org`                  |
-| ANY       | `/o/:org/*`                |
-| GET, POST | `/orgs`                    |
-| POST      | `/orgs/enter`              |
-| POST      | `/orgs/invites/answer`     |
-| POST      | `/signout`                 |
+| Method    | Path                        |
+| --------- | --------------------------- |
+| ANY       | `*://*:*/*`                 |
+| ANY       | `/*`                        |
+| GET       | `/__copilotz/hosts/resolve` |
+| GET       | `/__pairz/hosts/resolve`    |
+| GET, POST | `/console/codes`            |
+| POST      | `/console/codes/revoke`     |
+| GET       | `/console/orgs`             |
+| GET, POST | `/console/orgs/:org`        |
+| GET, POST | `/console/orgs/:org/:what`  |
+| ANY       | `/o/:org`                   |
+| ANY       | `/o/:org/*`                 |
+| GET, POST | `/orgs`                     |
+| POST      | `/orgs/enter`               |
+| POST      | `/orgs/invites/answer`      |
+| POST      | `/signout`                  |
 
 ## Where it shows
 
@@ -92,10 +93,11 @@ it beside `pairz`.
 
 ## Listing
 
-It breaks 14 listing rules as it is:
+It breaks 15 listing rules as it is:
 
 - Route "_://_:_/_" takes whole hosts, not paths under /directory.
 - Route "/*" isn't under /directory.
+- Route "/__copilotz/hosts/resolve" isn't under /directory.
 - Route "/__pairz/hosts/resolve" isn't under /directory.
 - Route "/console/codes" isn't under /directory.
 - Route "/console/codes/revoke" isn't under /directory.

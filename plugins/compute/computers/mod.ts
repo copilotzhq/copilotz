@@ -12,7 +12,7 @@
  * the call running then. Work for platform staff on a computer that isn't
  * theirs (an actor marked `staff`) is all asked, of its owner, once at a
  * time, whatever the computer asks; and staff change nothing on it from its
- * panel (see shared/where.ts, `staffOn`). What a job serves gets an address
+ * panel, its previews included (see shared/where.ts, `staffOn`). What a job serves gets an address
  * of its own for the space's members (`computer.preview`, the `preview`
  * tool), once the app names a domain for previews (`computers: { previews }`:
  * see resources/previews.ts); published under a name (`computer.publish`, the

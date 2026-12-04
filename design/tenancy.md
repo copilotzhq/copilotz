@@ -179,7 +179,8 @@ before it decides an upgrade (Oxian 0.23.4), so the org's runtime can be opened 
     conversation, for a routine) covers it, and staff can't answer it. The agent tells staff it
     waits for the owner's yes; the owner sees the card where the app shows what agents ask them.
     From the computer's page, staff look but change nothing (its terminal, jobs, writes and uploads
-    are refused). The org's own people, admins included, work as the computer says.
+    are refused, and so are its previews, publishing and custom domains). The org's own people,
+    admins included, work as the computer says.
 - **Agents** are unchanged. They act for whoever asked, narrowed to the conversation's space, even
   when that person is an admin.
 

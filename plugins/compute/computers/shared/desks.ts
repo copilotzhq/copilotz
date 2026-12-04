@@ -12,7 +12,7 @@ import { shareable } from "./engines.ts";
 import { folderFor } from "./folder.ts";
 import { wake } from "./wake.ts";
 import { must } from "../../../access/spaces/contract.ts";
-import { staffOn } from "./where.ts";
+import { STAFF_LOOK, staffOn } from "./where.ts";
 
 /** A space's name for its folder: "personal" for someone's own, else its name. */
 async function nameOf(ctx: Context, space: string) {
@@ -96,12 +96,7 @@ export async function personalDesk(
   await must(ctx, "write", desk.in, "You can't work in this space.");
   // Staff change nothing on someone else's computer themselves: an agent can, step by step,
   // once its owner says yes to each.
-  if (changes && staffOn(ctx.actor, desk)) {
-    throw forbidden(
-      "This computer isn't yours: as staff, you can't change anything on it yourself. An " +
-        "agent here can, once its owner says yes to each step.",
-    );
-  }
+  if (changes && staffOn(ctx.actor, desk)) throw forbidden(STAFF_LOOK);
   // Where its owner answers for it, nobody else changes anything on it without them.
   if (desk.answers === "owner" && desk.owner !== ctx.actor!.id && changes) {
     throw forbidden("Its owner keeps this computer's answers: only they work on it directly.");

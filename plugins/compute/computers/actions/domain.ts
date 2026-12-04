@@ -12,9 +12,10 @@
  *   of every space the asker reaches.
  *
  * For those who may change the published preview: who made it, or who
- * manages its space. People only: agents don't add domains. Only where the
- * app says where a domain points (`publish.cname`): without it, `claim`
- * refuses and the page doesn't offer them.
+ * manages its space; never platform staff on a computer that isn't theirs.
+ * People only: agents don't add domains. Only where the app says where a
+ * domain points (`publish.cname`): without it, `claim` refuses and the page
+ * doesn't offer them.
  */
 import { type Context, defineAction, people, personOf } from "../../../../runtime/mod.ts";
 import type { Domain } from "../collections/domain.ts";
@@ -22,7 +23,7 @@ import type { Preview } from "../collections/preview.ts";
 import { fail } from "../shared/claims.ts";
 import { claimDomain, recordName, removeDomain, verifyDomain } from "../shared/domains.ts";
 import { plainHost } from "../shared/hosts.ts";
-import { previewToChange } from "../shared/publish.ts";
+import { notStaffOn, previewToChange } from "../shared/publish.ts";
 import { settingsOf } from "../shared/settings.ts";
 
 const host = { type: "string", minLength: 4, maxLength: 253 } as const;
@@ -45,7 +46,9 @@ const recordsOf = (ctx: Context, domain: Domain) => {
 async function publishedAs(ctx: Context, name: string): Promise<Preview> {
   const found = await ctx.db.collection<Preview>("preview").findOne({ name });
   if (!found) throw fail(`Nothing here is published as ${name}.`, "not_found");
-  return await previewToChange(ctx, found._id);
+  const preview = await previewToChange(ctx, found._id);
+  await notStaffOn(ctx, preview.computer);
+  return preview;
 }
 
 /** A domain the caller reaches, and its published preview, which they may change. */

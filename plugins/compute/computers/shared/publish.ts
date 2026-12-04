@@ -9,7 +9,9 @@
  *
  * Who changes a preview (who may open it, publishing it, its domains): who
  * made it, or those who manage its space. An agent does it only through
- * its tools, which ask its person first (`publish`, every time).
+ * its tools, which ask its person first (`publish`, every time). Platform
+ * staff change none of it themselves on a computer that isn't theirs
+ * (`notStaffOn`): their agent can, its owner asked first (see shared/ask.ts).
  */
 import type { Context } from "../../../../runtime/mod.ts";
 import { mustOwnOr } from "../../../access/spaces/contract.ts";
@@ -20,6 +22,7 @@ import { failed } from "./failed.ts";
 import { nameProblem, publishedUrls } from "./hosts.ts";
 import { settingsOf } from "./settings.ts";
 import { WORK } from "./workloads.ts";
+import { STAFF_LOOK, staffOn } from "./where.ts";
 
 /** What an agent is told when it calls what opens a preview to anyone itself. */
 export const AGENTS_ASK =
@@ -29,6 +32,20 @@ export const AGENTS_ASK =
 /** Refuses an agent: it opens a preview to anyone only through its tools, which ask first. */
 export function notAnAgent(ctx: Pick<Context, "actor">): void {
   if (ctx.actor?.kind === "agent") throw fail(AGENTS_ASK, "forbidden");
+}
+
+/**
+ * Refuses platform staff who, themselves, make, open, publish or take away
+ * a preview of a computer that isn't theirs (see `staffOn`). An agent isn't
+ * refused here: its tools ask the computer's owner first.
+ */
+export async function notStaffOn(ctx: Context, computer: string): Promise<void> {
+  if (ctx.actor?.kind !== "person") return;
+  const found = await ctx.as().db.collection<{ owner: string }>("computer").findOne(
+    { _id: computer },
+    { projection: { owner: 1 } },
+  );
+  if (staffOn(ctx.actor, { owner: found?.owner ?? "" })) throw fail(STAFF_LOOK, "forbidden");
 }
 
 /** A preview the caller may change: who made it, or those who manage its space. */

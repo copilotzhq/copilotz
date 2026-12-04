@@ -16,7 +16,8 @@ routine can't answer for them, since `chat.approve` is `inPerson`.
 
 Platform staff in a customer's org (with `@pairz/directory`) are the exception: on a computer that
 isn't theirs, its owner says yes to every command, job, write, publish or destroy an agent does for
-them, once at a time, whatever the computer is set to ask. Staff change nothing on it from its page.
+them, once at a time, whatever the computer is set to ask. Staff change nothing on it from its page,
+its previews and what it publishes included.
 
 ## Where the program comes from
 

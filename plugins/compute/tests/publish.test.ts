@@ -409,6 +409,66 @@ test("an agent opens a preview to anyone, or publishes, only after its person's 
   });
 });
 
+test("staff change no preview of a customer's computer themselves; their agent asks its owner", async () => {
+  await setup(async ({ rt, launch, thread, get, preview }) => {
+    /** Platform staff, in ana's org: the computer is ana's. */
+    const fs: Actor = { kind: "person", id: "fs", staff: true };
+    const { label } = await preview();
+    await rt.call("computer.publish", { label, name: "shop" }, { actor: ana });
+    await rt.call("domain.claim", { host: "shop.example.com", name: "shop" }, { actor: ana });
+    const other = await preview({ port: 4000 });
+    const before = await rt.query<Preview[]>("preview.here", { in: launch }, { actor: ana });
+
+    // From the computer's page, staff make, open, publish or take away nothing of what it serves.
+    const tries: [string, Record<string, unknown>][] = [
+      ["computer.preview", { in: launch, job: "j1" }],
+      ["computer.preview", { in: launch, port: 3000, visibility: "link" }],
+      ["computer.preview.visibility", { label: other.label, visibility: "link" }],
+      ["computer.publish", { label: other.label, name: "blog" }],
+      ["computer.unpublish", { label }],
+      ["computer.unpreview", { label: other.label }],
+      ["domain.claim", { host: "www.example.com", name: "shop" }],
+      ["domain.verify", { host: "shop.example.com" }],
+      ["domain.remove", { host: "shop.example.com" }],
+    ];
+    for (const [name, input] of tries) {
+      const [code, message] = await rt.call(name, input, { actor: fs }).then(
+        () => ["done", ""],
+        (error) => [(error as { code?: string }).code, (error as Error).message],
+      );
+      assertEquals(code, "forbidden", name);
+      assertStringIncludes(message!, "as staff, you can't change anything on it yourself", name);
+    }
+    assertEquals(await rt.query("preview.here", { in: launch }, { actor: ana }), before);
+    assertEquals((await get("https://shop.apps.test/")).status, 200);
+
+    // The org's people, as ever: a member makes a preview, its owner opens one to anyone.
+    await rt.call("computer.preview", { in: launch, job: "j1" }, { actor: bob });
+    await rt.call("computer.preview.visibility", { label: other.label, visibility: "link" }, {
+      actor: ana,
+    });
+
+    // Staff's agent publishes once the computer's owner says yes, this once.
+    const agent: Actor = { kind: "agent", id: "assistant", for: fs };
+    const tool = async (name: string, input: Record<string, unknown>) =>
+      String(await rt.call("test.tool", { tool: name, thread, input }, { actor: agent }));
+    assertStringIncludes(
+      await tool("publish", { name: "demo", job: "web" }),
+      "Waiting for ana's yes",
+    );
+    const [asked] = await rt.query<Approval[]>("approval.pending", {}, { actor: ana });
+    assertEquals([asked.for, asked.work, asked.answers], ["fs", "publish", ["once", "deny"]]);
+    await rt.call("chat.approve", { approval: asked._id, answer: "once" }, { actor: ana });
+    await rt.idle();
+    assertEquals(
+      await tool("publish", { name: "demo", job: "web" }),
+      "Published as demo, open to anyone: https://demo.apps.test/ and https://demo.more.test/",
+    );
+    // A preview for the space's members asks nobody, as before.
+    assertStringIncludes(await tool("preview", { job: "web" }), "Only this space's members");
+  });
+});
+
 test("a custom domain answers for a name once its TXT record is found, until it's taken away", async () => {
   const records: Record<string, string[]> = {};
   const added: string[] = [];

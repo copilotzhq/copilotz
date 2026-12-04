@@ -32,8 +32,9 @@
   for a conversation, for a routine) covers it, a "Yes, always" to another ask doesn't either, and
   staff can't answer it. The agent tells staff it's waiting for the owner's yes, and the owner sees
   the card wherever the app shows what agents ask them. On the computer's page, staff can look but
-  not change anything: its terminal, jobs, writes and uploads are refused. The org's own people work
-  as the computer says, as before. Before, an agent working for staff cloned a repository and
+  not change anything: its terminal, jobs, writes and uploads are refused, and so are making,
+  opening, publishing or taking away its previews and their custom domains. The org's own people
+  work as the computer says, as before. Before, an agent working for staff cloned a repository and
   started a server on a customer's cloud computer set to ask nothing, and nobody was asked.
 - **A tier's order comes first now: the default runs a chain model by model.** Where the app has
   people's plans, a turn runs the tier's first model on the member's plans that run it, then on

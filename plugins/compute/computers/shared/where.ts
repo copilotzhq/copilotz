@@ -146,6 +146,10 @@ export function staffOn(actor: Actor | undefined, desk: Pick<Desk, "owner">): bo
   return principal?.kind === "person" && principal.staff === true && principal.id !== desk.owner;
 }
 
+/** What staff are told when they change something themselves on a computer that isn't theirs. */
+export const STAFF_LOOK = "This computer isn't yours: as staff, you can't change anything on it " +
+  "yourself. An agent here can, once its owner says yes to each step.";
+
 /**
  * Who answers what an agent working for `person` asks at this desk: the
  * owner, where they keep that to themselves or the work is staff's on their

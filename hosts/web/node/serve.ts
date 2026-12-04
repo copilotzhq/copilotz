@@ -4,8 +4,8 @@
  * request; the adapter turns it into one, and completes the upgrade the
  * handler accepts: a runtime's own socket (`/oxian`, its own or another
  * runtime's a route forwarded the request to) straight to its Hypervisor,
- * and a route's (a voice call's relay) with Oxian's route upgrade
- * (`upgradeWebSocket`). Each request it hands
+ * and a route's (`ctx.upgrade()`: a voice call's relay, a preview's socket)
+ * with Oxian's route upgrade. Each request it hands
  * on says where it came from (the socket's peer: `clientAddress`), which
  * what's this machine's alone goes by (dev sign-in). Bun and Deno run it
  * too, through their Node compatibility.

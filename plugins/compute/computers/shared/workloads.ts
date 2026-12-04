@@ -59,6 +59,8 @@ export const WORK = {
   search: "computer.search",
   /** One HTTP exchange with a port the computer serves (a job's), streamed both ways: `HttpRequestHead`. */
   http: "computer.http",
+  /** A WebSocket with a port the computer serves (a job's), relayed both ways while it's open: `WsOpened`. */
+  ws: "computer.ws",
   /** A folder of a space, as a gzipped tar, streamed: `ArchiveInput`. */
   archive: "computer.archive",
   /** Which plans' CLIs (engines) the computer has, and whether each is signed in: `EngineStatus[]`. */
@@ -296,7 +298,7 @@ export type SearchInput = { scope: Scope; query: string; limit?: number };
  * then its body, raw. Its output is the same: the response's head
  * (`HttpResponseHead`, one JSON line), then its body as it comes, so a
  * streamed answer streams. A port nothing listens on answers 502. Only ports
- * of the computer's own loopback; WebSocket upgrades aren't carried (yet).
+ * of the computer's own loopback. A WebSocket is `computer.ws`'s.
  */
 export type HttpRequestHead = {
   scope: Scope;
@@ -307,6 +309,17 @@ export type HttpRequestHead = {
   headers: [string, string][];
 };
 export type HttpResponseHead = { status: number; headers: [string, string][] };
+
+/**
+ * `computer.ws`: a WebSocket with `127.0.0.1:<port>` on the computer, for as
+ * long as it's open. Its input is the handshake's head (`HttpRequestHead`, a
+ * GET, offering protocols in `sec-websocket-protocol`), then frames; its
+ * output, once the socket's open, this (one JSON line: the protocol the
+ * port's server chose, or `""`), then frames (shared/sockets.ts). A socket
+ * that doesn't open answers its failure (`Failed`, one JSON line). A program
+ * older than it doesn't list it in `Info.serves`.
+ */
+export type WsOpened = { protocol: string };
 
 /**
  * `computer.archive`: a folder under the space's folder (`path`, or the

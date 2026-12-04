@@ -7515,6 +7515,7 @@
             "computer.browser",
             "computer.search",
             "computer.http",
+            "computer.ws",
             "computer.archive",
             "computer.agents.status",
             "computer.agents.login",

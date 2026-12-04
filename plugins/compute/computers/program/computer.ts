@@ -44,6 +44,7 @@ import { createSpaces } from "./workloads/spaces.ts";
 import { childEnv, homeEnv } from "./workloads/processes.ts";
 import { search } from "./workloads/search.ts";
 import { findShell, type Shell } from "./workloads/shell.ts";
+import { createSockets } from "./workloads/sockets.ts";
 import { createShells, type ShellLimits } from "./workloads/terminal.ts";
 import { envVar } from "../../../../runtime/legacy-env.ts";
 
@@ -230,6 +231,7 @@ export async function startComputer(options: ComputerOptions): Promise<Computer>
     ),
     // Streamed both ways, not one JSON value.
     [WORK.http]: createHttp(spaces),
+    [WORK.ws]: createSockets(spaces),
     [WORK.archive]: createArchive(spaces),
     [WORK.agentsStatus]: agents.status,
     [WORK.agentsLogin]: agents.login,

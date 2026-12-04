@@ -710,8 +710,15 @@ REST API at `/api/`) and plugins' routes. Hosts only listen: `Deno.serve(runtime
 
 - **A route** is `(request, ctx) => Response`, keyed by a `URLPattern` pathname
   (`/hooks/whatsapp/:name`). Its `ctx` has `runtime` (trusted code), `actor` (who the request is),
-  `params` and `cookies`. Routes deal with HTTP, and Actions do the work. A thrown `failure`'s code
-  answers as its status: 400, 401, 403, 404, 429, else 500.
+  `params`, `cookies` and `upgrade`. Routes deal with HTTP, and Actions do the work. A thrown
+  `failure`'s code answers as its status: 400, 401, 403, 404, 429, else 500.
+- **A route's WebSocket:** `ctx.upgrade({ protocol? })` takes the request's upgrade and gives
+  `{ socket, response }`. The route answers with `response` as it is, and `socket` is a browser's
+  `WebSocket` for events, `send`, `close` and `bufferedAmount`. `protocol` is the one the route
+  speaks of those the request offers. A request that isn't an upgrade, or doesn't offer `protocol`,
+  throws `invalid` (400). `Deno.serve(runtime.fetch)` and `listen` complete it. Under `listen`, a
+  message is 256 KiB at most, and the socket closes (1009) when more than 1 MiB waits to reach a
+  slow client.
 - **`who`** is `(request, ctx) => actor`, from a credential its plugin knows (a session's cookie, a
   key in `Authorization`). The runtime asks each plugin's in order, and the first that answers wins.
   A request nobody's `who` answers is `{ kind: "anonymous", id: "" }`.

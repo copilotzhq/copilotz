@@ -9,7 +9,8 @@
  *   exchange with the port (`computer.http`), streamed both ways. A
  *   computer that's asleep is woken first, when the app has a wake hook
  *   (`computerWake`: `{ wake, touch }`, Actions called with `{ computer }`);
- *   each request keeps it awake. WebSockets aren't carried (yet): 501.
+ *   each request keeps it awake. A WebSocket is relayed too, for as long as
+ *   it's open, keeping it awake (`computer.ws`: preview-sockets.ts).
  * - Who opens it: anyone, for `link`. For `members`, a cookie for that host
  *   (`cz_preview`: who, until when, signed with the `key`, for 12 hours).
  *   Without one, the browser goes to the app (`GET <app>/__pairz/
@@ -24,6 +25,7 @@ import { previewUrl, schemeOf } from "../actions/preview.ts";
 import type { Preview } from "../collections/preview.ts";
 import { type PreviewsSettings, settingsOf } from "../shared/settings.ts";
 import { headed } from "../shared/streams.ts";
+import { previewSocket, upgrading } from "./preview-sockets.ts";
 import { type HttpRequestHead, type HttpResponseHead, WORK } from "../shared/workloads.ts";
 
 /** Where the app gives a member a grant for a preview. */
@@ -334,12 +336,6 @@ async function servePreview(request: Request, ctx: RouteContext): Promise<Respon
   if (!settings || !preview) return text(404, "There's no preview here.");
   const url = new URL(request.url);
   if (url.pathname === LANDING) return await land(url, host, settings);
-  if (request.headers.get("upgrade")?.toLowerCase() === "websocket") {
-    return text(
-      501,
-      "Previews don't carry WebSockets yet, so live reload won't connect: reload the page by hand.",
-    );
-  }
   if (preview.visibility !== "link") {
     let allowed = false;
     for (const cookie of cookiesOf(request, COOKIE)) {
@@ -359,6 +355,16 @@ async function servePreview(request: Request, ctx: RouteContext): Promise<Respon
         `${settings.app}${GRANT}?host=${encodeURIComponent(host)}&to=${encodeURIComponent(to)}`,
       );
     }
+  }
+  if (upgrading(request)) {
+    const { hook } = configOf(runtime);
+    return await previewSocket(
+      request,
+      ctx,
+      preview,
+      headersFor(request, host),
+      () => touch(runtime, preview.computer, hook),
+    );
   }
   return await forward(request, url, runtime, preview, host).catch((error) => {
     console.error("previews:", error instanceof Error ? error.message : error);

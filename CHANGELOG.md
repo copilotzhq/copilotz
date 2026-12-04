@@ -1,3 +1,37 @@
+## Unreleased
+
+### Added
+
+- **WebSockets through previews.** A preview carries a WebSocket to its job's port, both ways, for
+  as long as it's open: a dev server's live reload, or an app's own sockets. The browser's handshake
+  reaches the port's server as it was (its path, cookies, `origin` and the subprotocols it offers),
+  and the subprotocol the server chooses is the browser's. Text, binary and each side's close (its
+  code and reason) go through, over the computer's own connection (`computer.ws`), each side reading
+  only as fast as the other sends on. While a socket is open, its computer is kept awake (the
+  `computerWake` hook's `touch`, every minute). Who may open it is asked as for a page, once, as it
+  opens: a member's cookie, or anyone for a `link` preview.
+  - **Update the computer program.** A computer whose program doesn't serve `computer.ws` (its
+    `info.serves` doesn't list it) answers a socket with a 501 that says to update it. A computer
+    updates itself when the app offers a newer release. One that's offline answers 503: a socket
+    doesn't wake it, the page's own requests do.
+  - **Limits.** A message is 256 KiB at most under `listen` (1 MiB under `Deno.serve`). A socket
+    closes with 1009 when more than 4 MiB waits for the other side. Each open socket is one of the
+    computer's 256 jobs at once. Someone who leaves the space keeps a socket they opened until it
+    closes. WebSocket's own pings are answered at each end, not carried through.
+- **A route takes a WebSocket with `ctx.upgrade({ protocol? })`.** It gives `{ socket, response }`:
+  the route answers with `response`, and `socket` is a browser's `WebSocket` for events, `send`,
+  `close` and `bufferedAmount` (`RouteSocket`). It works under every listener: Deno's own upgrade
+  under `Deno.serve(runtime.fetch)`, Oxian's under `listen` (Node, Bun and Deno), a `WebSocketPair`
+  on workerd. A request that isn't an upgrade, or doesn't offer `protocol`, is a 400. A route that
+  uses Oxian's `upgradeWebSocket` keeps working under `listen`. The voice relay and
+  `examples/web-node/routes.ts` use `upgrade()` now.
+
+### Fixed
+
+- **A voice line's call under `Deno.serve(runtime.fetch)`.** Its relay took the socket with Oxian's
+  route upgrade, which only `listen` completes, so Deno answered Twilio's socket with a 204. It
+  takes it with `ctx.upgrade()` now.
+
 ## 1.0.0-rc.81 — 2026-12-03
 
 ### Added

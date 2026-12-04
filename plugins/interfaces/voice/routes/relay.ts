@@ -1,9 +1,8 @@
 /**
  * A line's socket: Twilio's ConversationRelay, at `/hooks/voice/<line>/relay`
- * (a route that takes the socket with Oxian's `upgradeWebSocket`, so it needs
- * a listener that completes it: `listen` from `pairz/web/node`, or
- * `Deno.serve(runtime.fetch)`). Twilio turns speech into text and text
- * into speech; here, a call is a chat.
+ * (a route that takes the socket, `ctx.upgrade()`, which `listen` from
+ * `pairz/web/node` or `Deno.serve(runtime.fetch)` completes). Twilio turns
+ * speech into text and text into speech; here, a call is a chat.
  *
  * **Opening it:** Twilio's signature of the socket's address (the one the
  * webhook gave, with its ticket) is checked with the line's auth token, then
@@ -48,14 +47,13 @@
  * window (Twilio already waits for the caller to finish), the chat made
  * while the greeting plays, words sent as they come.
  */
-import { upgradeWebSocket } from "@oxian/oxian-js/http";
 import type { Actor, Route, Runtime } from "../../../../runtime/mod.ts";
 import type { Admitted, Started } from "../actions/call.ts";
 import type { Saying } from "../views/call.ts";
 import { declaredOf, GOODBYE_MS, lastsMs, type VoiceNumber } from "../shared/settings.ts";
 import { signed } from "../shared/signature.ts";
 
-/** A route's socket, as far as a call uses it (Oxian's `upgradeWebSocket` gives one). */
+/** A route's socket, as far as a call uses it (`ctx.upgrade()` gives one). */
 export type RelaySocket = {
   readonly readyState: number;
   onmessage: ((event: { data: unknown }) => void) | null;
@@ -69,7 +67,7 @@ const plain = (status: number, text: string) =>
   new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
 /** Answers a request for a line's socket: the socket, or why not. */
-export const relayRoute: Route = async (request, { runtime, params }) => {
+export const relayRoute: Route = async (request, { runtime, params, upgrade }) => {
   let named = "";
   try {
     named = decodeURIComponent(params.name ?? "");
@@ -97,7 +95,7 @@ export const relayRoute: Route = async (request, { runtime, params }) => {
   if (!call) return plain(401, "That ticket was used, or is too old");
   let upgraded: { socket: RelaySocket; response: Response };
   try {
-    upgraded = upgradeWebSocket(request) as unknown as typeof upgraded;
+    upgraded = upgrade() as unknown as typeof upgraded;
   } catch {
     await runtime.call("voice.over", { call: call._id, reason: "setup" }).catch(() => {});
     return plain(400, "Not a socket");

@@ -12,7 +12,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { tempDir, test } from "../../../testing/mod.ts";
 import { moveFromBefore, removeServiceBefore, type Services } from "../computers/program/legacy.ts";
 import { ownDir } from "../computers/program/legacy-paths.ts";
@@ -61,23 +61,23 @@ function before(home: string, platform: "darwin" | "linux") {
     join(home, ".zshrc"),
     'alias ll="ls -l"\n\n# Copilotz computer\nexport PATH="$HOME/.copilotz/bin:$PATH"\n',
   );
-  if (platform === "darwin") {
-    put(join(home, "Library", "LaunchAgents", "com.copilotz.computer.plist"), "<plist/>");
-  } else {
-    put(join(home, ".config", "systemd", "user", "copilotz-computer.service"), "[Unit]");
-  }
+  put(services(home, platform).before, platform === "darwin" ? "<plist/>" : "[Unit]");
   return state;
 }
 
+/**
+ * Where macOS's and Linux's services are, as the program plans them: with those systems' own
+ * separators, whatever system the test runs on (service.ts's `posix.join`).
+ */
 const services = (home: string, platform: "darwin" | "linux") =>
   platform === "darwin"
     ? {
-      now: join(home, "Library", "LaunchAgents", "local.computer.plist"),
-      before: join(home, "Library", "LaunchAgents", "com.copilotz.computer.plist"),
+      now: posix.join(home, "Library", "LaunchAgents", "local.computer.plist"),
+      before: posix.join(home, "Library", "LaunchAgents", "com.copilotz.computer.plist"),
     }
     : {
-      now: join(home, ".config", "systemd", "user", "computer.service"),
-      before: join(home, ".config", "systemd", "user", "copilotz-computer.service"),
+      now: posix.join(home, ".config", "systemd", "user", "computer.service"),
+      before: posix.join(home, ".config", "systemd", "user", "copilotz-computer.service"),
     };
 
 for (const platform of ["darwin", "linux"] as const) {

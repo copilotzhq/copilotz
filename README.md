@@ -149,7 +149,7 @@ ana sees: Tue 10:00, Wed 15:00
 
 ## Install and run
 
-Start a new app with `npx pairz@1.0.0-rc.81 init orders`. The starter includes the compiler, a
+Start a new app with `npx pairz@1.0.0-rc.82 init orders`. The starter includes the compiler, a
 plugin, a web page and tests. [Start an app](docs/guides/the-compiler.md#start-an-app).
 
 To add the runtime to an existing project:
@@ -157,7 +157,7 @@ To add the runtime to an existing project:
 ```sh
 npm install pairz@next                      # Node 24+ (npm, pnpm, yarn)
 bun add pairz@next                          # Bun
-deno add jsr:@pairz/pairz@^1.0.0-rc.81   # Deno 2.9+ (or `deno add npm:pairz@next`)
+deno add jsr:@pairz/pairz@^1.0.0-rc.82   # Deno 2.9+ (or `deno add npm:pairz@next`)
 ```
 
 Until 1.0, the release candidates are on npm's `next` tag, and a plain `npm install pairz` or
@@ -170,7 +170,7 @@ Save the example as `salon.ts`, and run it with an OpenAI key:
 OPENAI_API_KEY=sk-… node salon.ts    # or bun salon.ts, or deno run -A salon.ts
 ```
 
-On Deno, map the name `pairz` in `deno.json` (`"pairz": "jsr:@pairz/pairz@^1.0.0-rc.81"`) so the
+On Deno, map the name `pairz` in `deno.json` (`"pairz": "jsr:@pairz/pairz@^1.0.0-rc.82"`) so the
 imports read the same everywhere. Pairz runs on Node 24+, Deno 2.9+ and Bun, and it's built on web
 standards for Cloudflare Workers and the browser.
 

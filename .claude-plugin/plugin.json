@@ -1,6 +1,6 @@
 {
   "name": "pairz",
-  "version": "1.0.0-rc.81",
+  "version": "1.0.0-rc.82",
   "displayName": "Pairz",
   "description": "Build apps on Pairz, the TypeScript runtime for apps that people and AI use alike: the pairz skill (setup, the offline test loop, the rules).",
   "author": {

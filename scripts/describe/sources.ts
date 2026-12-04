@@ -377,7 +377,7 @@ async function runs(home: string, folder: string, plugin: string) {
     texts.push(used.text);
     for (const want of used.wants) queue.push({ file: want.file, start: { names: [want.name] } });
   }
-  return { text: texts.join("\n"), files: [...done.keys()].sort() };
+  return { text: texts.join("\n"), texts, files: [...done.keys()].sort() };
 }
 
 // ---------------------------------------------------------------------------
@@ -593,7 +593,9 @@ export async function found(
   home ??= at ? pathOf(at) : entry;
   const folder = folderOf(home);
   const code = await runs(home, folder, pluginName);
-  const reads = readsIn(code.text);
+  // File by file: a route's key (`"*://*:*/*"`) reads as a comment's start, which mustn't swallow
+  // the files after it.
+  const reads = [...new Set(code.texts.flatMap(readsIn))].sort();
   // Its contract: what its module exports, and its folder's mod.ts and contract.ts.
   const contract = new Set(exported.keys());
   for (const name of ["mod.ts", "contract.ts"]) {

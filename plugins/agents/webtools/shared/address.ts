@@ -70,20 +70,17 @@ export function blocked(address: string): boolean {
   return six[0] === 0xff; // multicast
 }
 
-/** The platform's resolver (Deno, Node and Bun all have `node:dns`). */
-const platform: Resolve = async (host) => {
-  const { lookup } = await import("node:dns/promises");
-  return (await lookup(host, { all: true })).map((a) => a.address);
-};
-
 const NAMES = /(^|\.)(localhost|local|internal|localdomain|home\.arpa)$/i;
 
 /**
  * Throws unless every address of the URL's host is allowed. A literal address
  * is checked as written (the URL parser has already made `2130706433` into
  * `127.0.0.1`); a name is resolved, and one that doesn't resolve fails.
+ * The resolver comes from the caller (`resolve.ts` on a server): this file is
+ * reachable from the contract, which the browser bundles, so it never imports
+ * `node:dns` itself.
  */
-export async function allowed(url: URL, resolve: Resolve = platform): Promise<void> {
+export async function allowed(url: URL, resolve: Resolve): Promise<void> {
   const host = url.hostname.replace(/^\[|\]$/g, "");
   const refuse = () =>
     failure(

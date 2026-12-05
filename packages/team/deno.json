@@ -1,6 +1,6 @@
 {
   "name": "@pairz/team",
-  "version": "1.0.0-rc.83",
+  "version": "1.0.0-rc.84",
   "license": "MIT",
   "exports": {
     ".": "./mod.ts",
@@ -8,7 +8,7 @@
     "./contract": "./contract.ts"
   },
   "imports": {
-    "pairz": "jsr:@pairz/pairz@1.0.0-rc.83"
+    "pairz": "jsr:@pairz/pairz@1.0.0-rc.84"
   },
   "publish": {
     "exclude": ["**/tests/", "**/*.test.ts", "**/*.test.tsx", "package.json"]

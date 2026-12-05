@@ -38,7 +38,7 @@ import { previewOf, type Refused, refusedShare, shareAsk } from "../shared/share
 import { audience } from "../../../access/spaces/contract.ts";
 import { chatOf } from "../shared/chat-of.ts";
 import { noted, revived, startedWith } from "../shared/summary.ts";
-import { runTool, type ToolAt, toolsOf, toolText } from "../shared/tools.ts";
+import { runTool, sourcedTools, type ToolAt, toolsOf, toolText } from "../shared/tools.ts";
 import {
   type Agent,
   type Prompt,
@@ -230,7 +230,16 @@ const turn = async (ctx: Context, event: Event, acting: Acting) => {
   // The agent as the turn found it (its sources asked here, as trusted code: the org's version
   // of one of the app's, whoever it's talking with), so the prompt doesn't work it out again as
   // a read for the agent, which reads only what its person does.
-  const composed = await ctx.render("llm.thread", current, { viewer, hints: { agent } }) as Prompt;
+  const sourced = Object.entries(await sourcedTools(ctx, { agent: t.agent, thread: t.thread }))
+    .map(([name, tool]) => ({
+      name,
+      description: tool.description,
+      input: tool.input ?? { type: "object", properties: {} },
+    }));
+  const composed = await ctx.render("llm.thread", current, {
+    viewer,
+    hints: { agent, sourced },
+  }) as Prompt;
   const instructions = composed.system.join("\n\n");
   // The conversation up to here repeats in the next calls: a cache point, before what's new each turn.
   const history = composed.history.map((m, i, all) =>

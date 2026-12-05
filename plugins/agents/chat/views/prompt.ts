@@ -110,6 +110,10 @@ export function prompt(thread: Thread, ctx: ViewContext): Prompt {
       input: resources[tool].input ?? { type: "object", properties: {} },
     };
   });
+  // What its tool sources offer it here, found by the turn (a View reads nothing async).
+  for (const tool of (ctx.hints.sourced ?? []) as LlmTool[]) {
+    if (!tools.some((t) => t.name === tool.name)) tools.push(tool);
+  }
   if (agent?.tools?.includes(SEND)) {
     const people = peopleIn(history, agents);
     tools.push(

@@ -11,7 +11,7 @@ status: stable
 Start an app on Node 24 or newer with the project template:
 
 ```sh
-npx pairz@1.0.0-rc.83 init orders
+npx pairz@1.0.0-rc.84 init orders
 cd orders
 npm run check
 npm run dev

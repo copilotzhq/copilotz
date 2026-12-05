@@ -10,7 +10,7 @@ import { refused, unavailable } from "./errors.ts";
 
 const encoder = new TextEncoder();
 
-export const base64url = (bytes: Uint8Array) =>
+export const base64url = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
 export const fromBase64url = (text: string) =>
@@ -20,7 +20,8 @@ export const fromBase64url = (text: string) =>
   );
 
 /** A new secret: `bytes` random bytes, base64url. */
-export const random = (bytes = 32) => base64url(crypto.getRandomValues(new Uint8Array(bytes)));
+export const random = (bytes = 32): string =>
+  base64url(crypto.getRandomValues(new Uint8Array(bytes)));
 
 /** SHA-256, hex: how a sign-in's state is kept (never the state itself). */
 export async function digest(text: string): Promise<string> {
@@ -29,7 +30,7 @@ export async function digest(text: string): Promise<string> {
 }
 
 /** PKCE's S256 challenge for a verifier. */
-export const challenge = async (verifier: string) =>
+export const challenge = async (verifier: string): Promise<string> =>
   base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
 
 /** Where the person signs in: the authorization code flow, with PKCE and a state. */
@@ -58,7 +59,7 @@ const TOKEN_MS = 30_000;
 const REVOKE_MS = 5_000;
 
 /** An OAuth error code as it may be said: a short word (`invalid_grant`), nothing else. */
-export const codeWord = (code: unknown) =>
+export const codeWord = (code: unknown): string | undefined =>
   typeof code === "string" && /^[\w.-]{1,60}$/.test(code) ? code : undefined;
 
 /** The OAuth error a provider answered with: `{ error: "invalid_grant" }`, or `{ error: { code } }`. */
@@ -161,7 +162,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 /** A token this close to running out is renewed before it's used. */
-export const SKEW = MINUTE;
+export const SKEW: number = MINUTE;
 
 /**
  * When an answer's access token runs out: as it says (`expires_in`), else as

@@ -22,3 +22,4 @@ export * from "./skills/mod.ts";
 export * from "./routines/mod.ts";
 export * from "./openapi/mod.ts";
 export * from "./webtools/mod.ts";
+export * from "./mcpclient/mod.ts";

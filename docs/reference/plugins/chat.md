@@ -116,14 +116,14 @@ You set it in `resources.chat`.
 | `chat.channels`    | `boolean`  | no       | The app shows a space's threads as channels (its front end's `threads` resource, named and few: see shared/threads.ts): agents are told so, and keep side work in subthreads, starting a new thread only when asked for one. |
 | `chat.transcriber` | `ModelRef` | no       | The model that transcribes audio sent with a message (default: the `transcribe` alias, from `resources.model`).                                                                                                              |
 
-It also reads `agentModel`, `agentSources`, `agents`, `contactSend`, `context`, `roster` and
-`tools`, resource kinds the app and other plugins fill.
+It also reads `agentModel`, `agentSources`, `agents`, `contactSend`, `context`, `roster`,
+`toolSources` and `tools`, resource kinds the app and other plugins fill.
 
 ## What it requires
 
 The runtime doesn't start without [`models`](models.md): add it too.
 
-It ships with `pairz@1.0.0-rc.83`.
+It ships with `pairz@1.0.0-rc.84`.
 
 ## What it does on its own
 

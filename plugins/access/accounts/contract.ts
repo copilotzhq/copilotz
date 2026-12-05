@@ -153,3 +153,16 @@ export type Changed = {
   provider: string;
   status: Status | "disconnected";
 };
+
+/** OAuth's pieces and sealing, for plugins that keep tokens of their own (mcpClient). */
+export {
+  base64url,
+  challenge,
+  codeWord,
+  digest,
+  expiresOf,
+  random,
+  SKEW,
+  tokens,
+} from "./shared/oauth.ts";
+export { seal, type Tokens, unseal } from "./shared/seal.ts";

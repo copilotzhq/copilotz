@@ -4,7 +4,8 @@
  * followed for a GET), within a timeout. Responses are read up to a cap.
  */
 import { type Context, failure } from "../../../../runtime/mod.ts";
-import { allowed } from "../../webtools/shared/address.ts";
+import { allowed } from "../../webtools/contract.ts";
+import { resolve } from "./resolve.ts";
 import type { Settings } from "./settings.ts";
 
 const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"];
@@ -19,7 +20,7 @@ export async function reachable(url: URL, settings: Settings): Promise<void> {
   if (url.protocol !== "https:") {
     throw failure("invalid", `${url.origin} isn't https`, { public: true });
   }
-  await allowed(url);
+  await allowed(url, resolve);
 }
 
 export function guarded(ctx: Context, settings: Settings): typeof globalThis.fetch {

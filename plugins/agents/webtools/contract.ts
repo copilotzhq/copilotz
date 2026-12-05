@@ -68,3 +68,10 @@ export type WebToolsSettings = {
 };
 
 export type WebToolsContext = Pick<Context, "resources" | "adapters" | "fetch" | "signal">;
+
+/**
+ * The private-address guard, for whoever else fetches an address a person gave.
+ * Pass it a resolver (`node:dns`'s `lookup` on a server): this file is bundled
+ * for the browser, so the guard doesn't bring one.
+ */
+export { allowed, blocked } from "./shared/address.ts";

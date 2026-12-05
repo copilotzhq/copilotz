@@ -6,6 +6,7 @@
 import { failure } from "../../../../runtime/mod.ts";
 import type { WebToolsContext } from "../contract.ts";
 import { allowed } from "./address.ts";
+import { platform } from "./resolve.ts";
 import { settingsOf } from "./settings.ts";
 import { readable } from "./text.ts";
 
@@ -75,7 +76,7 @@ export async function fetchPage(
       if (!s.ports.has(port)) {
         throw failure("forbidden", `Port ${port} isn't one pages are read on`);
       }
-      await allowed(url, s.resolve);
+      await allowed(url, s.resolve ?? platform);
       const response = await ctx.fetch(url.href, {
         method: "GET",
         redirect: "manual",

@@ -451,7 +451,9 @@ export type EngineUsage = { input: number; output: number; cached?: number; cach
  * `refused`: the engine asked to use a tool that isn't one of the agent's
  * (its own shell, files, the web), and the program said no. The prompt goes
  * on; the app tells the person, and counts it. An app before 1.0.0-rc.83
- * skips it.
+ * skips it. Its `request` (a program since 1.0.0-rc.84) is what the engine
+ * asked, as JSON, for the logs: what looks like a secret redacted, at most
+ * 2 KB.
  */
 export type PromptEvent =
   & { i: number }
@@ -460,7 +462,7 @@ export type PromptEvent =
     /** An ACP `SessionUpdate`: text, thinking, a tool call's progress. */
     | { type: "update"; update: unknown }
     | { type: "call"; call: { id: string; name: string; arguments: unknown } }
-    | { type: "refused"; tool: string }
+    | { type: "refused"; tool: string; request?: string }
     | { type: "done"; stopReason: string; usage?: EngineUsage }
     | { type: "failed"; code: string; message: string }
   );

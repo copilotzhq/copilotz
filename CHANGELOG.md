@@ -1,3 +1,28 @@
+## 1.0.0-rc.85 — 2026-12-05
+
+### Fixed
+
+- **Agents on a Gemini plan can use the computer's tools (again).** On Antigravity (`agy acp`), an
+  agent's call to one of the computer's tools was refused, and the person saw the refusal notice:
+  over ACP, Antigravity loads no permission rules from its settings, allow, ask or deny (its open
+  bugs [#1966](https://github.com/google-antigravity/antigravity-cli/issues/1966),
+  [#1781](https://github.com/google-antigravity/antigravity-cli/issues/1781),
+  [#1785](https://github.com/google-antigravity/antigravity-cli/issues/1785)), so it asked about
+  them, and it names them `mcp_pairz_<tool>` ("Run mcp_pairz_read_file"), a name the program didn't
+  know. The program now knows a call is the agent's by its name and kind, never its title: `name`
+  exactly `mcp_pairz_<tool>` for one of the session's tools, of kind `other` or none (its own
+  command is titled with the command line, so "Run mcp_pairz_terminal" as a title proves nothing).
+  Antigravity's own tools are denied by hooks the program writes in its home
+  (`~/.gemini/config/hooks.json`: `PreToolUse` denies every tool but `mcp_pairz_…`, telling its
+  model "off in Pairz: the agent's own tools only", and approves the agent's), since its settings'
+  deny rules weren't applied either; not on Windows, where the shell that runs a hook isn't
+  documented. The settings stay, for when Antigravity reads them over ACP, and the program still
+  refuses anything else that asks.
+- **A refusal logs what was asked.** When the program refuses a tool an engine asked for, the
+  computer's log and the app's (`refused`, with its new `request`) keep the request as the engine
+  sent it, what looks like a secret redacted, at most 2 KB, so a change in how a CLI asks shows the
+  next time.
+
 ## 1.0.0-rc.84 — 2026-12-05
 
 ### Added

@@ -14,8 +14,9 @@
 
 /**
  * What an adapter tells the client when it refused a tool its CLI asked to
- * use that isn't one of the agent's (`{ sessionId, tool }`): an ACP
- * extension notification (its name starts with `_`), as a native agent's
+ * use that isn't one of the agent's (`{ sessionId, tool, request }`, the
+ * request as its CLI sent it, for the logs): an ACP extension notification
+ * (its name starts with `_`), as a native agent's
  * `session/request_permission` is refused (permission.ts).
  */
 export const REFUSED = "_pairz/refused";

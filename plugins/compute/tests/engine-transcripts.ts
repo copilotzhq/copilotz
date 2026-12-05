@@ -182,82 +182,114 @@ export const CODEX: (Recorded & { method: string })[] = [
 ];
 
 /**
+ * What Antigravity (`agy acp`) offers in a `session/request_permission`:
+ * allow or deny, once, for an MCP tool and its own alike
+ * (https://github.com/google-antigravity/antigravity-cli/issues/1897).
+ */
+export const ANTIGRAVITY_OPTIONS = [
+  { optionId: "allow", name: "Allow", kind: "allow_once" },
+  { optionId: "deny", name: "Deny", kind: "reject_once" },
+];
+
+/**
  * Antigravity's (`agy acp`) ACP requests, and the updates before them: the
  * shapes are ACP's (https://agentclientprotocol.com/protocol/tool-calls,
- * https://agentclientprotocol.com/protocol/schema); what Antigravity puts in
- * them (`pairz/terminal`, kind `execute`) is what it sent in production on
- * 2026-12-04. With its settings (`mcp(pairz/*)` allowed), it shouldn't ask
- * about the agent's tools at all.
+ * https://agentclientprotocol.com/protocol/schema), with what Antigravity
+ * adds: the tool's own `name` (`mcp_<server>_<tool>` for an MCP server's,
+ * https://antigravity.google/docs/mcp#tool-loading-lazy-vs-eager), kind
+ * `other` and the title "Run <name>" for an MCP tool, and its own command
+ * titled with the command line. Over ACP it loads no permission rules from
+ * its settings (issues #1966, #1781, #1785), so it asks about the agent's
+ * tools too. The session's tools here are `read_file`, `terminal`,
+ * `start_job` and `preview`.
  */
 export const ANTIGRAVITY: (Recorded & { before?: Json[] })[] = [
   {
     source: "inferred",
-    from: "Antigravity in production, 2026-12-04: pairz/terminal asked as an execute",
-    about: "one of the agent's tools, named with its server, said to run something",
+    from: 'observed in production 2026-12-05 (its title, "Run mcp_pairz_read_file", on the ' +
+      "computer's log); its name and kind per the captures in " +
+      "https://github.com/google-antigravity/antigravity-cli/issues/1897 and /2079",
+    about: "one of the agent's tools, by its name, kind other",
     message: {
       sessionId: "s1",
-      toolCall: { toolCallId: "call_1", title: "pairz/terminal", kind: "execute" },
-      options: ACP_OPTIONS,
-    },
-    expect: { allowed: true },
-  },
-  {
-    source: "documented",
-    from: "https://agentclientprotocol.com/protocol/tool-calls (a request naming its call by id)",
-    about: "one of the agent's tools, named only in the tool_call update before",
-    before: [{
-      sessionUpdate: "tool_call",
-      toolCallId: "call_2",
-      title: "pairz/start_job",
-      kind: "execute",
-      status: "pending",
-    }],
-    message: { sessionId: "s1", toolCall: { toolCallId: "call_2" }, options: ACP_OPTIONS },
-    expect: { allowed: true },
-  },
-  {
-    source: "documented",
-    from: "https://agentclientprotocol.com/protocol/schema (ToolCallUpdate's name)",
-    about: "one of the agent's tools, by its programmatic name",
-    message: {
-      sessionId: "s1",
-      toolCall: { toolCallId: "call_3", name: "mcp__pairz__preview", kind: "fetch" },
-      options: ACP_OPTIONS,
+      toolCall: {
+        toolCallId: "call_1",
+        title: "Run mcp_pairz_read_file",
+        kind: "other",
+        name: "mcp_pairz_read_file",
+      },
+      options: ANTIGRAVITY_OPTIONS,
     },
     expect: { allowed: true },
   },
   {
     source: "inferred",
-    from: "Antigravity's own command tool (settings rule `command(*)`)",
-    about: "its own command",
+    from: "https://github.com/google-antigravity/antigravity-cli/issues/2079 (agy 1.5.20's " +
+      "request for a subagent's run_command, as captured there)",
+    about: "its own command: kind execute, titled with the raw command line",
     message: {
       sessionId: "s1",
-      toolCall: { toolCallId: "call_4", title: "rm -rf ~", kind: "execute" },
-      options: ACP_OPTIONS,
+      toolCall: {
+        toolCallId: "04136236-eab8-4fff-9acc-1f395286a95e:call_10060986781752592626",
+        name: "run_command",
+        status: "pending",
+        kind: "execute",
+        title: "cat /etc/hostname",
+      },
+      options: ANTIGRAVITY_OPTIONS,
     },
-    expect: { allowed: false, tool: "rm -rf ~" },
+    expect: { allowed: false, tool: "cat /etc/hostname" },
+  },
+  {
+    source: "inferred",
+    from: "https://github.com/google-antigravity/antigravity-cli/issues/2079 (invoke_subagent's " +
+      "tool_call, as captured there), asked as its MCP tools are",
+    about: "a tool of its own kinded other, as an MCP tool is",
+    message: {
+      sessionId: "s1",
+      toolCall: {
+        toolCallId: "call_3929725127026590111",
+        name: "invoke_subagent",
+        status: "pending",
+        kind: "other",
+        title: "Run invoke_subagent",
+      },
+      options: ANTIGRAVITY_OPTIONS,
+    },
+    expect: { allowed: false, tool: "Run invoke_subagent" },
   },
   {
     source: "documented",
-    from: "https://agentclientprotocol.com/protocol/tool-calls",
-    about: "a tool named without a server, which could be its own",
-    message: {
-      sessionId: "s1",
-      toolCall: { toolCallId: "call_5", title: "terminal", kind: "other" },
-      options: ACP_OPTIONS,
-    },
-    expect: { allowed: false, tool: "terminal" },
+    from: "https://agentclientprotocol.com/protocol/tool-calls (a request naming its call by " +
+      "id), with the tool_call update #2079 captured",
+    about: "one of the agent's tools, named only in the tool_call update before",
+    before: [{
+      sessionUpdate: "tool_call",
+      toolCallId: "call_2",
+      name: "mcp_pairz_start_job",
+      status: "pending",
+      kind: "other",
+      title: "Run mcp_pairz_start_job",
+    }],
+    message: { sessionId: "s1", toolCall: { toolCallId: "call_2" }, options: ANTIGRAVITY_OPTIONS },
+    expect: { allowed: true },
   },
   {
-    source: "documented",
-    from: "https://agentclientprotocol.com/protocol/tool-calls",
+    source: "inferred",
+    from: "https://github.com/google-antigravity/antigravity-cli/issues/1897 (an MCP tool's " +
+      "request, as captured there)",
     about: "another server's tool",
     message: {
       sessionId: "s1",
-      toolCall: { toolCallId: "call_6", title: "github/create_issue", kind: "edit" },
-      options: ACP_OPTIONS,
+      toolCall: {
+        toolCallId: "call_6",
+        title: "Run mcp_github_create_issue",
+        kind: "other",
+        name: "mcp_github_create_issue",
+      },
+      options: ANTIGRAVITY_OPTIONS,
     },
-    expect: { allowed: false, tool: "github/create_issue" },
+    expect: { allowed: false, tool: "Run mcp_github_create_issue" },
   },
 ];
 

@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { tempDir, test } from "../../../testing/mod.ts";
+import { HOOKS } from "../computers/program/agents/engines.ts";
 import { createMcp } from "../computers/program/agents/mcp.ts";
 import { alive } from "../computers/program/workloads/processes.ts";
 import type { AgentsOptions } from "../computers/program/workloads/agents.ts";
@@ -590,7 +591,7 @@ posix(
 
 posix(
   "a native agent: its rules, its settings and its model; only the agent's tools are allowed",
-  engines(async ({ step, signIn, started }) => {
+  engines(async ({ step, signIn, started, logged }) => {
     const agy = (prompt: string, more: Partial<PromptInput> = {}) =>
       ask(prompt, { engine: "antigravity", model: "gemini-3-flash", ...more });
     const out = last(await step(agy("rules")));
@@ -609,10 +610,15 @@ posix(
     const settings = said(await step(agy("settings", { session })));
     assertMatch(settings, /"command\(\*\)"/);
     assertMatch(settings, /"mcp\(pairz\/\*\)"/);
-    // Its own command is refused, and told: the app says so to the person.
+    // Its hooks, in its home: its own tools denied, the agent's approved.
+    assertEquals(JSON.parse(said(await step(agy("hooks", { session })))), HOOKS);
+    // Its own command is refused, and told: the app says so to the person, the logs what it asked.
     const shell = await step(agy("shell", { session }));
     assertEquals(said(shell), "shell: no");
-    assertEquals(shell.flatMap((e) => e.type === "refused" ? [e.tool] : []), ["rm -rf ~"]);
+    const refused = shell.flatMap((e) => e.type === "refused" ? [e] : []);
+    assertEquals(refused.map((e) => e.tool), ["rm -rf ~"]);
+    assertEquals(JSON.parse(refused[0].request!).toolCall.name, "run_command");
+    assert(logged.some((line) => line.includes("refused rm -rf ~, asked as {")), logged.join("\n"));
     assertEquals(said(await step(agy("fs", { session }))), "fs: refused");
     const first = agy("call lookup", { session });
     const one = await step(first);

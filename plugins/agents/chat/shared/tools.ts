@@ -14,7 +14,7 @@
  */
 import type { Context, Description, Resources, Viewer } from "../../../../runtime/mod.ts";
 import { check } from "./agents.ts";
-import type { ActionTool, Step, Tool, ToolContext } from "./types.ts";
+import type { ActionTool, Step, Tool, ToolContext, ToolSource } from "./types.ts";
 
 /** Each `tools` resource's tools, made once: an Action's entry as the tool it is. */
 const made = new WeakMap<object, Record<string, Tool>>();
@@ -53,6 +53,29 @@ export function toolsOf(ctx: { resources: Resources; describe?(): Description })
 }
 
 /**
+ * What the app's `toolSources` offer an agent here, beyond its `tools`. A
+ * source that fails offers nothing this time: the turn goes on without it.
+ */
+export async function sourcedTools(
+  ctx: Context,
+  at: { agent: string; thread: string },
+): Promise<Record<string, Tool>> {
+  const sources = Object.entries((ctx.resources.toolSources ?? {}) as Record<string, ToolSource>);
+  const fixed = toolsOf(ctx);
+  const found: Record<string, Tool> = {};
+  for (const [key, source] of sources) {
+    try {
+      for (const [name, tool] of Object.entries(await source.tools(at, ctx))) {
+        if (!Object.hasOwn(fixed, name)) found[name] ??= tool;
+      }
+    } catch (error) {
+      console.warn(`The tool source "${key}" failed:`, (error as Error).message);
+    }
+  }
+  return found;
+}
+
+/**
  * What a call ran into: its output as the agent's step keeps it, what was
  * thrown, if anything, and whether its input didn't fit the tool's schema.
  */
@@ -69,7 +92,11 @@ export async function runTool(
   at: ToolAt,
 ): Promise<ToolRun> {
   const tools = toolsOf(ctx);
-  const tool = Object.hasOwn(tools, name) ? tools[name] : undefined;
+  let tool = Object.hasOwn(tools, name) ? tools[name] : undefined;
+  if (!tool) {
+    const sourced = await sourcedTools(ctx, at);
+    tool = Object.hasOwn(sourced, name) ? sourced[name] : undefined;
+  }
   const failed = (error: unknown) =>
     `Error: ${error instanceof Error ? error.message : String(error)}`;
   try {

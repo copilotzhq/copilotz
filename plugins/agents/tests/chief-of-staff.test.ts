@@ -175,7 +175,7 @@ test("another chat of the same space: said there, answered back", async () => {
 });
 
 test("from Personal, a routine kept in another space waits for its person's yes; with it, it starts a chat there each run", async () => {
-  await setup(async ({ rt, personal, launch, say }) => {
+  await setup(async ({ rt, personal, launch, say: _say }) => {
     const routine = {
       in: launch,
       name: "Launch check",

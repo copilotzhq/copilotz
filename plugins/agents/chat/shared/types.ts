@@ -150,6 +150,20 @@ export type ToolContext = Context & {
   answer?: { from: string; text: string };
 };
 
+/**
+ * A `toolSources` resource: tools that come from data rather than the app's
+ * code (a person's connected servers). Asked each turn, as the turn's agent
+ * (`ctx`), and again when a call runs. Every tool it answers is offered to
+ * that agent; a tool of the `tools` resource wins a name. It should answer
+ * from what's stored: a turn waits on it.
+ */
+export type ToolSource = {
+  tools(
+    at: { agent: string; thread: string },
+    ctx: Context,
+  ): Promise<Record<string, Tool>>;
+};
+
 /** A tool whose `run` input type comes from its JSON Schema. */
 export const tool = <const S extends JSONSchema>(
   def: {

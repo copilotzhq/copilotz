@@ -1,3 +1,32 @@
+## 1.0.0-rc.84 — 2026-12-05
+
+### Added
+
+- **The MCP client: agents use outside MCP servers' tools, connected at runtime.** A new plugin,
+  `mcpClient` (beside `webTools`), lets a person connect an MCP server to a space while the app runs
+  (`mcp.connect`), with no restart: every agent in that space gets its tools, named
+  `<connection>_<tool>`, through chat's one tool path, so API models and engines (Claude Code,
+  Codex, Cursor) alike call them. A connection is its person's, used only in turns that work for
+  them; a space's manager can share theirs with the space (`mcp.set { shared }`), and switch it off
+  for some agents (`mcp.set { off }`). Tokens stay in the app, sealed at rest with the accounts'
+  sealing (`mcpClient.key`), never on a computer.
+- **Sign-in as the MCP spec of 2026-07-28 asks.** OAuth 2.1 with PKCE (S256), `resource` and
+  `state`: the server's protected-resource metadata, or, where a server has none, its authorization
+  server's metadata at its own address; then a client id by the first that works: one registered by
+  hand for that issuer (`mcpClient.clients`, each bound to the servers it may sign in to), the app's
+  client metadata document (`/oauth/mcp-client.json`, where the authorization server says it reads
+  them), or dynamic registration. `iss` is checked where the authorization server says it sends it;
+  `offline_access` is asked for only where it's offered; tokens are renewed when they can be, and a
+  connection that can't is `needs_reconnect`. A token can also be typed in, for servers without
+  OAuth.
+- **Both protocol versions.** Streamable HTTP, stateless 2026-07-28 (`server/discover`) first,
+  falling back to the 2025-11-25 handshake (`initialize`) for servers that don't speak it yet.
+  Server addresses pass the web tools' private-address guard (`loopback` opens localhost, for
+  development only); requests, responses, results and tool counts have limits.
+- **Chat: `toolSources`.** A resource of tools that come from data rather than code, asked each turn
+  as the turn's agent and again when a call runs (`ToolSource`, `sourcedTools`). A tool of the
+  `tools` resource wins a name.
+
 ## 1.0.0-rc.83 — 2026-12-04
 
 ### Added

@@ -95,7 +95,7 @@ below follow the course repository and its hand-written plugin assembly.
 ```sh
 mkdir compass && cd compass
 npm init -y && npm pkg set type=module
-npm install pairz@1.0.0-rc.83 react@19 react-dom@19
+npm install pairz@1.0.0-rc.84 react@19 react-dom@19
 npm install -D typescript @types/node @types/react @types/react-dom esbuild
 ```
 

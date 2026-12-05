@@ -205,7 +205,8 @@ jobs:
           if [ -n "$failed" ]; then echo "::warning::not on JSR at $VERSION:$failed"; exit 1; fi
       # The old names, after the packages they re-export, from a folder outside this workspace. They
       # import versions published minutes ago: Deno's minimum dependency age (24 h by default) would
-      # refuse them, so it's off for these (rc.83's old names failed so).
+      # refuse them, so it's off for these, in each one's deno.json: `deno publish` ignores the
+      # `--min-dep-age` flag (rc.83's and rc.84's old names failed so).
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -222,7 +223,8 @@ jobs:
               echo "::notice::$name@$VERSION is on JSR already"
               continue
             fi
-            (cd "$dir" && deno publish --min-dep-age=0) || failed="$failed $name"
+            jq '.minimumDependencyAge = 0' "$dir/deno.json" > "$dir/deno.tmp" && mv "$dir/deno.tmp" "$dir/deno.json"
+            (cd "$dir" && deno publish) || failed="$failed $name"
           done
           if [ -n "$failed" ]; then echo "::warning::not on JSR at $VERSION:$failed"; exit 1; fi
 

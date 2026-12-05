@@ -4,7 +4,7 @@
  * followed for a GET), within a timeout. Responses are read up to a cap.
  */
 import { type Context, failure } from "../../../../runtime/mod.ts";
-import { allowed } from "../../webtools/contract.ts";
+import { allowed } from "../../webtools/shared/address.ts";
 import type { Settings } from "./settings.ts";
 
 const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"];

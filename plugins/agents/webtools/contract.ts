@@ -68,6 +68,3 @@ export type WebToolsSettings = {
 };
 
 export type WebToolsContext = Pick<Context, "resources" | "adapters" | "fetch" | "signal">;
-
-/** The private-address guard, for whoever else fetches an address a person gave. */
-export { allowed, blocked } from "./shared/address.ts";

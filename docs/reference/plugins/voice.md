@@ -97,7 +97,7 @@ You set it in `resources.voice`: 4 settings are required, and 1 is a secret, kep
 The runtime doesn't start without [`chat`](chat.md), [`spaces`](spaces.md) and
 [`contacts`](contacts.md): add them too.
 
-It ships with `pairz@1.0.0-rc.84`.
+It ships with `pairz@1.0.0-rc.85`.
 
 ## What it does on its own
 

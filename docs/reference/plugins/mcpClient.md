@@ -79,7 +79,7 @@ You set it in `resources.mcpClient`, and 1 is a secret, kept out of your code.
 The runtime doesn't start without [`chat`](chat.md), [`spaces`](spaces.md),
 [`accounts`](accounts.md) and [`webTools`](webTools.md): add them too.
 
-It ships with `pairz@1.0.0-rc.84`.
+It ships with `pairz@1.0.0-rc.85`.
 
 ## Listing
 

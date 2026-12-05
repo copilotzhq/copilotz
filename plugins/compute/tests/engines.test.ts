@@ -67,7 +67,12 @@ function cli(asked: PromptInput[]) {
     if (JSON.stringify(input.prompt).includes("use your shell")) {
       return [
         { i: 0, type: "session", session: "s-2" },
-        { i: 1, type: "refused", tool: "run_command" },
+        {
+          i: 1,
+          type: "refused",
+          tool: "run_command",
+          request: '{"toolCall":{"name":"run_command"}}\n{"forged":"line"}',
+        },
         { i: 2, type: "refused", tool: "run_command" },
         text(3, "I couldn't run that."),
         { i: 4, type: "done", stopReason: "end_turn" },
@@ -253,7 +258,21 @@ test("a turn runs on its person's plan: a tool call ends a step, and the next go
 
 test("a tool its engine blocked is said in the answer, once, and counted", async () => {
   await setup(async (s) => {
-    const thread = await s.send("use your shell to list the files", ana);
+    const warned: string[] = [];
+    const warn = console.warn;
+    console.warn = (...said: unknown[]) => void warned.push(said.join(" "));
+    let thread: string;
+    try {
+      thread = await s.send("use your shell to list the files", ana);
+    } finally {
+      console.warn = warn;
+    }
+    // On the app's log, with what the engine asked as the computer kept it: on one line.
+    const line = warned.find((said) => said.includes("refused, asked as"));
+    assertStringIncludes(
+      line!,
+      '"run_command": refused, asked as {"toolCall":{"name":"run_command"}} {',
+    );
     const answer = (await s.history(thread, ana)).at(-1)!;
     assertEquals(answer.from, "north");
     // Plainly: who blocked it, that nobody can approve it; then what the model went on to say.

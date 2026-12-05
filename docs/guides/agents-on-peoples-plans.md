@@ -374,14 +374,24 @@ server, `pairz`) by the server's name, and keep the CLI's own tools off:
 | ----------- | ----------------------------------------------------------------- | ------------------------------------- |
 | Claude Code | `--allowedTools mcp__pairz`                                       | `--tools ""`                          |
 | Codex       | `default_tools_approval_mode = "approve"` on the server           | off by its features and model catalog |
-| Antigravity | `"allow": ["mcp(pairz/*)"]` in its settings' `permissions`        | denied there (`command(*)`, …)        |
+| Antigravity | a hook that approves `mcp_pairz_*` (`auto_approve`)               | a hook that denies every other tool   |
 | Grok Build  | `--always-approve`, with nothing but the agent's tools to approve | `--tools search_tool,use_tool`        |
 | Cursor      | its SDK runs tool calls without asking                            | `tools: ["mcp"]`                      |
 
+Antigravity's hooks are `PreToolUse` hooks in its home's `~/.gemini/config/hooks.json`
+([its hooks](https://antigravity.google/docs/hooks)), not on Windows, where the shell that runs a
+hook isn't documented. Over ACP it loads no permission rules from its settings, allow, ask or deny
+(open bugs [#1966](https://github.com/google-antigravity/antigravity-cli/issues/1966),
+[#1781](https://github.com/google-antigravity/antigravity-cli/issues/1781),
+[#1785](https://github.com/google-antigravity/antigravity-cli/issues/1785)). Its settings still say
+the same (`"allow": ["mcp(pairz/*)"]`, `command(*)` and the rest denied), for when it does.
+
 What a CLI asks anyway is answered by whose tool it is, never by what it says the tool does. One
-named exactly as one of the agent's tools with its server (`pairz/terminal`, `mcp__pairz__terminal`)
-is allowed. Anything else is refused, and never silently (Antigravity titles its own command with
-the command, so `pairz/../…` is refused too):
+named as the agent's, with its server, in the CLI's own field is allowed: Claude Code's `tool_name`
+`mcp__pairz__terminal`; Antigravity's `name`, exactly `mcp_pairz_<tool>` for one of the session's
+tools, of kind `other` or none. Never by a title: Antigravity titles its own command with the
+command line, so a command titled "Run mcp_pairz_terminal" is refused too. Anything else is refused,
+and never silently:
 
 - The model is told, where the CLI takes words with a refusal (Claude Code, Codex's older
   approvals), that the computer's AI app blocked it and nobody can approve it.
@@ -389,7 +399,9 @@ the command, so `pairz/../…` is refused too):
   app on this computer, blocked "rm -rf ~", one of its own tools: they're off there, and nobody can
   approve them. The agent's own tools still work." The model reads it after, so it doesn't wait for
   a yes that can't come.
-- The app counts it (`pairz.engine.refused`, by engine) and logs it, as the computer does.
+- The app counts it (`pairz.engine.refused`, by engine) and logs it, as the computer does, with the
+  request as the CLI sent it (what looks like a secret redacted, at most 2 KB), so a change in how a
+  CLI asks shows.
 
 `node scripts/engines-check.ts` checks each CLI live before a release
 ([CONTRIBUTING.md](../../CONTRIBUTING.md#releasing)).

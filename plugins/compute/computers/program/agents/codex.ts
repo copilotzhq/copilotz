@@ -494,8 +494,9 @@ export const codex: Adapter = (options) => {
    */
   const ask = (method: string, params: Json) => {
     const answer = answerTo(method, params, (tool) => {
+      const sessionId = params?.threadId ?? params?.conversationId;
       for (const handler of heard) {
-        handler(REFUSED, { sessionId: params?.threadId ?? params?.conversationId, tool });
+        handler(REFUSED, { sessionId, tool, request: { method, params } });
       }
     });
     const allowed = (answer as Json)?.action === "accept";

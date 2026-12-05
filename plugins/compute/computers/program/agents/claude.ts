@@ -177,10 +177,10 @@ export const claude: Adapter = (options) => {
     for (const handler of heard) handler("session/update", { sessionId: session.id, update });
   };
 
-  /** Tells the client a tool Claude Code asked to use was refused. */
-  const refuse = (session: Session, tool: string) => {
+  /** Tells the client a tool Claude Code asked to use was refused, and how it asked. */
+  const refuse = (session: Session, tool: string, request: unknown) => {
     options.log(`refused ${tool}`);
-    for (const handler of heard) handler(REFUSED, { sessionId: session.id, tool });
+    for (const handler of heard) handler(REFUSED, { sessionId: session.id, tool, request });
   };
 
   /** Sends a JSON line to its process. */
@@ -276,7 +276,7 @@ export const claude: Adapter = (options) => {
         if (turn && event.rate_limit_info?.status === "rejected") turn.failure = "limit";
         return;
       case "control_request": {
-        const response = answerTo(event.request, (tool) => refuse(session, tool));
+        const response = answerTo(event.request, (tool) => refuse(session, tool, event.request));
         send(child, {
           type: "control_response",
           response: { ...response, request_id: event.request_id },

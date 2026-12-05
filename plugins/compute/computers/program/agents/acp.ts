@@ -14,7 +14,9 @@
  *
  * What an engine asks before using a tool is answered by whose tool it is
  * (permission.ts; an adapter answers its CLI's itself, and says what it
- * refused): one it refused is said on the prompt (`refused`) and the log.
+ * refused): one it refused is said on the prompt (`refused`) and the log,
+ * each with the request (`logged`: secret-looking values redacted, at most
+ * 2 KB), so a change in how an engine asks shows.
  *
  * A session not here whose engine can load sessions (a restart, an idle
  * one closed) is loaded again; one whose engine can't, or that doesn't
@@ -25,7 +27,7 @@
 import type { CallResult, PromptInput } from "../../shared/workloads.ts";
 import type { Engines, Found } from "./engines.ts";
 import { createMcp, type Endpoint, type HeldCall } from "./mcp.ts";
-import { permits } from "./permission.ts";
+import { logged, permits } from "./permission.ts";
 import { agentError, failureOf, rpcError } from "./rpc.ts";
 import {
   emit as add,
@@ -283,11 +285,15 @@ export function createSessions(options: SessionsOptions): Sessions {
       endpoint.close();
       throw error;
     }
-    // A tool the engine asked to use that isn't the agent's: refused, on the log, and told.
-    const refuse = (tool: string) => {
-      log(`${input.engine}: refused ${tool}`);
+    // A tool the engine asked to use that isn't the agent's: refused, on the log, and told, each
+    // with what it asked.
+    const refuse = (tool: string, request?: unknown) => {
+      const asked = request === undefined ? undefined : logged(request);
+      log(`${input.engine}: refused ${tool}${asked ? `, asked as ${asked}` : ""}`);
       const prompt = session?.prompting ? session.prompt : undefined;
-      if (prompt && !prompt.ended) emit(prompt, { type: "refused", tool });
+      if (prompt && !prompt.ended) {
+        emit(prompt, { type: "refused", tool, ...(asked ? { request: asked } : {}) });
+      }
     };
     const permissions = permits(new Set(input.tools.map((tool) => tool.name)), refuse);
     peer.onRequest((method, params) => {
@@ -299,7 +305,9 @@ export function createSessions(options: SessionsOptions): Sessions {
     });
     peer.onNotification((method, params) => {
       if (method === REFUSED) {
-        if (!params?.sessionId || params.sessionId === session?.id) refuse(String(params?.tool));
+        if (!params?.sessionId || params.sessionId === session?.id) {
+          refuse(String(params?.tool), params?.request);
+        }
         return;
       }
       const update = params?.update as SessionUpdate | undefined;

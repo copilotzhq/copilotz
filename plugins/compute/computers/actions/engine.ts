@@ -17,7 +17,8 @@
  * more when it ends: a running step is use, and it stays warm after it.
  *
  * A tool of its own the CLI asked to use, refused on the computer
- * (`refused`), is counted (`pairz.engine.refused`, by engine) and logged.
+ * (`refused`), is counted (`pairz.engine.refused`, by engine) and logged,
+ * with the request the computer sends (redacted, at most 2 KB).
  */
 import { defineAction, failure, people, personOf } from "../../../../runtime/mod.ts";
 import { originOf } from "../../../agents/chat/contract.ts";
@@ -43,6 +44,11 @@ export type EngineEvent =
   | { type: "waking"; seconds?: number; slower?: true };
 
 const decoder = new TextDecoder();
+
+/** What a computer sent, as one line of the log, no longer than the program keeps it (2 KB). */
+const oneLine = (text: string) =>
+  // deno-lint-ignore no-control-regex
+  text.slice(0, 2048).replace(/[\x00-\x1f\u2028\u2029]/g, " ");
 
 /** JSON lines from a job's output, one value each. */
 async function* lines(output: ReadableStream<Uint8Array>): AsyncGenerator<PromptEvent> {
@@ -155,12 +161,17 @@ export const engineAction = defineAction({
           await limitOf(ctx, computer._id, engine, new Date().toISOString());
         }
         if (event.type === "done" && limited) await limitOf(ctx, computer._id, engine);
-        // A tool of its own it asked for, refused there: counted, and on the log (the answer says it).
+        // A tool of its own it asked for, refused there: counted, and on the log with the request
+        // as the computer kept it (redacted, short), so a change in how it asks shows (the answer
+        // says it to the person).
         if (event.type === "refused") {
           refusals.add(1, { engine });
+          const asked = typeof event.request === "string"
+            ? `, asked as ${oneLine(event.request)}`
+            : "";
           console.warn(
             `computers: ${engine} on ${computer._id} asked for ${JSON.stringify(event.tool)}: ` +
-              "refused",
+              `refused${asked}`,
           );
         }
         yield event;

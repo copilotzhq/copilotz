@@ -4,8 +4,8 @@
  * to `FAKE_LOG`), and answers ACP v1 on stdio, scripted by what each prompt
  * says:
  *
- * - `rules`, `settings`, `model`: its session folder's `AGENTS.md`, its
- *   settings, its model;
+ * - `rules`, `settings`, `hooks`, `model`: its session folder's `AGENTS.md`,
+ *   its settings, its hooks, its model;
  * - `call <tool>`: asks to call the agent's tool, calls it over MCP, says `got <result>`;
  * - `shell`: asks to run a command, and says what it was told;
  * - `fs`: asks the client for a file, and says what it was told.
@@ -115,15 +115,18 @@ function agent() {
             id,
             readFileSync(join(home, ".gemini", "antigravity-cli", "settings.json"), "utf8"),
           );
+        } else if (command === "hooks") {
+          chunk(id, readFileSync(join(home, ".gemini", "config", "hooks.json"), "utf8"));
         } else if (command === "model") chunk(id, session.model);
         else if (command === "call") {
           const told = await request("session/request_permission", {
             sessionId: id,
-            // As Antigravity names a tool of the client's server, and kinds a command (2026-12-04).
+            // As Antigravity asks about a tool of the client's server (engine-transcripts.ts).
             toolCall: {
               toolCallId: `${tool}-${Date.now()}`,
-              title: `pairz/${tool}`,
-              kind: "execute",
+              title: `Run mcp_pairz_${tool}`,
+              kind: "other",
+              name: `mcp_pairz_${tool}`,
             },
             options: [
               { optionId: "yes", name: "Allow", kind: "allow_once" },
@@ -135,7 +138,13 @@ function agent() {
         } else if (command === "shell") {
           const told = await request("session/request_permission", {
             sessionId: id,
-            toolCall: { toolCallId: "lookup-1", title: "rm -rf ~", kind: "execute" },
+            // As Antigravity asks about its own command: titled with the command line.
+            toolCall: {
+              toolCallId: "lookup-1",
+              title: "rm -rf ~",
+              kind: "execute",
+              name: "run_command",
+            },
             options: [
               { optionId: "yes", name: "Allow", kind: "allow_once" },
               { optionId: "no", name: "Reject", kind: "reject_once" },

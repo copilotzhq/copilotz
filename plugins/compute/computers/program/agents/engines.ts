@@ -10,9 +10,10 @@
  *   config dir (`CLAUDE_CONFIG_DIR`, whose sign-in is its own);
  * - `codex`: Codex, through our adapter (codex.ts), its home `CODEX_HOME`;
  * - `antigravity`: `agy acp`, a native ACP agent, its home its `HOME` (it
- *   has no other): its settings there allow the agent's tools and deny
- *   every built-in one (`SETTINGS`). Its sign-in may be the system
- *   keyring's, shared with the person's own.
+ *   has no other): its hooks there deny every tool of its own and approve
+ *   the agent's (`HOOKS`), and its settings say the same (`SETTINGS`), for
+ *   when it reads them over ACP. Its sign-in may be the system keyring's,
+ *   shared with the person's own.
  * - `grok`: Grok Build, through our adapter (grok.ts), its home its `HOME`
  *   (with `GROK_HOME` in it: Grok reads the person's Claude Code and Cursor
  *   settings from their home too). It signs in with a device code.
@@ -58,6 +59,7 @@ import { codex } from "./codex.ts";
 import { CURSOR_RUNNER } from "./cursor-runner.ts";
 import { grok } from "./grok.ts";
 import { MCP_NAME } from "./mcp.ts";
+import { ANTIGRAVITY_PREFIX } from "./permission.ts";
 import { agentError, spawnPeer } from "./rpc.ts";
 import type { Engine, Peer, Ran } from "./types.ts";
 import { writeWhole } from "./write.ts";
@@ -90,11 +92,14 @@ const CREDENTIALS = [
 
 /**
  * Antigravity's settings: the agent's tools, every one of the session's
- * server's, without asking (an MCP tool no rule names asks first, in ACP
- * too: "actions that your rules already allow or deny don't prompt",
- * https://antigravity.google/docs/ide/extensions/acp); none of its own
- * (files, commands, the web). Rules are `mcp(server/*)`, `command(*)`…:
- * https://antigravity.google/docs/permissions.
+ * server's, without asking ("actions that your rules already allow or deny
+ * don't prompt", https://antigravity.google/docs/ide/extensions/acp); none
+ * of its own (files, commands, the web). Rules are `mcp(server/*)`,
+ * `command(*)`…: https://antigravity.google/docs/permissions. Over ACP,
+ * though, `agy acp` loads none of them, allow, ask or deny (open bugs:
+ * https://github.com/google-antigravity/antigravity-cli/issues/1966, /1781,
+ * /1785): they're kept for when it does. Meanwhile its hooks (`HOOKS`) deny
+ * its own tools, and the program refuses whatever else asks (permission.ts).
  */
 export const SETTINGS = {
   permissions: {
@@ -109,6 +114,95 @@ export const SETTINGS = {
     ],
   },
 };
+
+/** What a hook tells Antigravity's model when it denies one of its own tools. */
+export const OFF = "off in Pairz: the agent's own tools only";
+
+/** `text`, as a regex reads it literally. */
+const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+
+/**
+ * A regex for every name that doesn't start with `prefix`: one that parts
+ * from it somewhere, or stops before its end. In any engine's flavor (Go's
+ * RE2, JavaScript, POSIX ERE): no lookahead, plain groups, anchored at both
+ * ends, so it means the same tested against part of a name or the whole.
+ */
+export function notStartingWith(prefix: string): string {
+  const chars = [...prefix];
+  const parts = chars.map((c, i) => `${literal(chars.slice(0, i).join(""))}[^${literal(c)}]`);
+  const shorter = chars.slice(1).map((_, i) => literal(chars.slice(0, i + 1).join("")));
+  return `^((${parts.join("|")}).*|${shorter.join("|")})$`;
+}
+
+/**
+ * A hook's command, printing `answer` (https://antigravity.google/docs/hooks:
+ * a JSON object on stdout) after reading its input to the end (the call, as
+ * JSON on stdin), so nothing writes to a closed pipe. It's `/bin/sh -c
+ * '<script>'`, the same in whichever shell runs it: the script runs in
+ * `sh`, which reads no profile, so nothing of the person's shell setup
+ * changes it. The answer's `'` is written as JSON's `\u0027`, so the script
+ * sits in single quotes.
+ */
+export function answering(answer: Record<string, string>): string {
+  const json = JSON.stringify(answer).replaceAll("'", "\\u0027");
+  // In the script's double quotes, \ " $ and ` are what's special.
+  const quoted = json.replace(/[\\"$`]/g, "\\$&");
+  return `/bin/sh -c 'cat >/dev/null; printf "%s\\n" "${quoted}"'`;
+}
+
+/**
+ * Antigravity's hooks (`~/.gemini/config/hooks.json`, in its home:
+ * https://antigravity.google/docs/hooks), which it runs over ACP, where it
+ * loads no rules from its settings: before each tool (`PreToolUse`; its
+ * `matcher` is a regex on the tool's name), one that isn't the agent's
+ * (`mcp_pairz_<tool>`, permission.ts) is denied, its model told why; the
+ * agent's are approved (`auto_approve`: `allow` only hands a call on to the
+ * next check). A deny is reported to hold over ACP (issue #1785 above);
+ * `auto_approve` over ACP is untested, and where it doesn't hold Antigravity
+ * asks, and the program answers (permission.ts), as it does for anything
+ * else that asks: which of the agent's tools a session has is its to check,
+ * since these hooks are the same for every session.
+ */
+export const HOOKS = {
+  "pairz-own-tools-off": {
+    PreToolUse: [{
+      matcher: notStartingWith(ANTIGRAVITY_PREFIX),
+      hooks: [{
+        type: "command",
+        command: answering({ decision: "deny", reason: OFF }),
+        timeout: 10,
+      }],
+    }],
+  },
+  "pairz-agent-tools": {
+    PreToolUse: [{
+      matcher: `^${literal(ANTIGRAVITY_PREFIX)}.*$`,
+      hooks: [{
+        type: "command",
+        command: answering({ decision: "auto_approve" }),
+        timeout: 10,
+      }],
+    }],
+  },
+};
+
+/**
+ * Readies Antigravity's home: its settings, and its hooks. Not its hooks on
+ * Windows: there, the shell that runs a hook's command isn't documented,
+ * and `/bin/sh` isn't one, so its own tools that ask are refused by the
+ * program alone (permission.ts).
+ */
+export async function prepareAntigravity(home: string): Promise<void> {
+  await writeWhole(
+    join(home, ".gemini", "antigravity-cli", "settings.json"),
+    JSON.stringify(SETTINGS, null, 2) + "\n",
+  );
+  if (WINDOWS) return;
+  await writeWhole(
+    join(home, ".gemini", "config", "hooks.json"),
+    JSON.stringify(HOOKS, null, 2) + "\n",
+  );
+}
 
 /** Every engine, by name. */
 export const ENGINES: Record<string, Engine> = {
@@ -169,11 +263,7 @@ export const ENGINES: Record<string, Engine> = {
     // A process per session: needed for MCP servers the client gives over HTTP.
     args: ["acp", "--process-per-session"],
     rules: true,
-    prepare: (home) =>
-      writeWhole(
-        join(home, ".gemini", "antigravity-cli", "settings.json"),
-        JSON.stringify(SETTINGS, null, 2) + "\n",
-      ),
+    prepare: prepareAntigravity,
     login: ["acp", "--login"],
   },
   grok: {
